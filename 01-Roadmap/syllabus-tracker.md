@@ -1,6 +1,24 @@
-# ✅ Complete 5-Month Syllabus Checkbox Tracker
+# ✅ Complete 6-Month (26-Week) Syllabus Checkbox Tracker
 
 > Check off each module **only after**: (1) SRE note written, (2) hands-on lab/CLI tested, and (3) recall quiz passed.
+
+## 📆 Exact Start & End Dates (All 26 Weeks)
+
+| Week | Start (Mon) | End (Sun) | Primary Focus | Week | Start (Mon) | End (Sun) | Primary Focus |
+|------|-------------|-----------|---------------|------|-------------|-----------|---------------|
+| **W01** | Dec 28, 2026 | Jan 03, 2027 | Hardware, Net/CIDR, Linux M01–06 | **W14** | Mar 29, 2027 | Apr 04, 2027 | Jenkins + GH Actions/OIDC · AZ-104 |
+| **W02** | Jan 04, 2027 | Jan 10, 2027 | Linux M07–14 + Nginx Basics | **W15** | Apr 05, 2027 | Apr 11, 2027 | Docker + Trivy/SBOM/cosign |
+| **W03** | Jan 11, 2027 | Jan 17, 2027 | Linux M15–21 + Git/GitHub | **W16** | Apr 12, 2027 | Apr 18, 2027 | Ansible (Roles, Vault, Dyn Inv) |
+| **W04** | Jan 18, 2027 | Jan 24, 2027 | GitLab CI + Maven + Mock #1 | **W17** | Apr 19, 2027 | Apr 25, 2027 | DevSecOps: Sonar/Gitleaks/Vault/ESO |
+| **W05** | Jan 25, 2027 | Jan 31, 2027 | AWS M01–11 + AWS-1 | **W18** | Apr 26, 2027 | May 02, 2027 | Kubernetes Core (CKA) |
+| **W06** | Feb 01, 2027 | Feb 07, 2027 | AWS M12–18 + AWS-2 & 3 | **W19** | May 03, 2027 | May 09, 2027 | Helm/Kustomize/Argo CD · Warm DMs |
+| **W07** | Feb 08, 2027 | Feb 14, 2027 | AWS M19–25 + DB Ops + AWS-4 | **W20** | May 10, 2027 | May 16, 2027 | Python, Boto3, Flask + Resume Final |
+| **W08** | Feb 15, 2027 | Feb 21, 2027 | AWS M26–32 + Mock #2 | **W21** | May 17, 2027 | May 23, 2027 | Prom/Grafana/Loki/OTel + SRE/FinOps |
+| **W09** | Feb 22, 2027 | Feb 28, 2027 | Azure M01–08 + AZ-4 | **W22** | May 24, 2027 | May 30, 2027 | GenAI/RAG Capstone · Full Apps Live |
+| **W10** | Mar 01, 2027 | Mar 07, 2027 | Azure M09–16 + AZ-1 & 2 | **W23** | May 31, 2027 | Jun 06, 2027 | CKA Final Sprint & 🎯 CKA Exam |
+| **W11** | Mar 08, 2027 | Mar 14, 2027 | Azure M17–23 + AZ-3 | **W24** | Jun 07, 2027 | Jun 13, 2027 | 4 Tech Mocks & 6 STAR Stories |
+| **W12** | Mar 15, 2027 | Mar 21, 2027 | Azure M24–30 + Mock #3 | **W25** | Jun 14, 2027 | Jun 20, 2027 | System Design & Mesh/eBPF |
+| **W13** | Mar 22, 2027 | Mar 28, 2027 | Terraform + AWS-8 & AZ-8 | **W26** | Jun 21, 2027 | Jun 27, 2027 | Blank-File Drills & Offer Pipeline |
 
 ---
 
