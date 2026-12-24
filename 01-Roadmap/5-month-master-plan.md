@@ -3,6 +3,7 @@
 > **Start:** Mon **Dec 28, 2026** | **End:** Sun **May 30, 2027** | **Duration:** **22 Weeks (440 Core Hours)**
 > **Cadence:** Mon–Fri **2 hrs/day** (10 h/wk) + Sat–Sun **5 hrs/day** (10 h/wk) = **20 hrs/wk**
 > **Definition of Done:** *No module counts as DONE until it has (1) concise SRE notes, (2) a working CLI/lab artifact committed to Git, and (3) a 5-question recall check passed.*
+> **Deep Concept Checklist (5-YOE bar):** [weekly-must-know-concepts.md](weekly-must-know-concepts.md) · **Course Links:** [course-resources-guide.md](course-resources-guide.md)
 
 ---
 
