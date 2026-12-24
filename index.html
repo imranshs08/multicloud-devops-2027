@@ -97,6 +97,50 @@
     .meta { color: var(--muted); font-size: 0.8rem; margin-top: 3px; }
     h2 { font-size: 1.15rem; margin: 26px 0 12px; }
     .proj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .tool-tile {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      transition: 0.16s ease;
+    }
+    .tool-tile:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      background: rgba(30, 41, 59, 0.85);
+    }
+    .tool-logo {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.06);
+      padding: 4px;
+      font-size: 1rem;
+    }
+    .tool-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .tool-name { font-weight: 600; font-size: 0.86rem; line-height: 1.2; }
+    .tool-week { color: var(--muted); font-size: 0.72rem; margin-top: 2px; }
+    .cat-label {
+      color: var(--muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin: 14px 0 8px;
+    }
     footer { color: var(--muted); font-size: 0.8rem; margin-top: 36px; text-align: center; }
   </style>
 </head>
@@ -140,6 +184,9 @@
         <div class="kpi-note">CKA: May 16 · Full Apps: May 3</div>
       </div>
     </section>
+
+    <h2>🛠️ All Topics &amp; Tools You Will Master (20+ Skills)</h2>
+    <div id="stackContainer"></div>
 
     <div class="toolbar">
       <button class="btn active" data-filter="all">All 22 Weeks</button>
@@ -300,6 +347,77 @@
       }
     });
 
+    const STACK = [
+      { cat: "☁️ Multi-Cloud Platforms", items: [
+        ["AWS (30+ Services)", "W05–W08", "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg", "☁️", "viewer.html?file=03-AWS/README.md"],
+        ["Microsoft Azure", "W09–W12", "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg", "🔷", "viewer.html?file=04-Azure/README.md"]
+      ]},
+      { cat: "🧱 Foundations & Source Control", items: [
+        ["Hardware & RAID", "W01", "https://cdn.simpleicons.org/intel/38BDF8", "🖥️", "viewer.html?file=01-Roadmap/weekly-must-know-concepts.md"],
+        ["Networking & CIDR", "W01", "https://cdn.simpleicons.org/cloudflare/F38020", "🌐", "viewer.html?file=01-Roadmap/weekly-must-know-concepts.md"],
+        ["Linux (70+ Cmds)", "W01–W03", "https://cdn.simpleicons.org/linux/FCC624", "🐧", "viewer.html?file=02-Foundations/README.md"],
+        ["Bash Scripting", "W03", "https://cdn.simpleicons.org/gnubash/4EAA25", "💲", "viewer.html?file=02-Foundations/README.md"],
+        ["Git", "W03", "https://cdn.simpleicons.org/git/F05032", "🌿", "viewer.html?file=02-Foundations/README.md"],
+        ["GitHub", "W03", "https://cdn.simpleicons.org/github/FFFFFF", "🐙", "viewer.html?file=02-Foundations/README.md"]
+      ]},
+      { cat: "🔁 CI/CD & Build Automation", items: [
+        ["GitLab CI/CD", "W04", "https://cdn.simpleicons.org/gitlab/FC6D26", "🦊", "viewer.html?file=02-Foundations/README.md"],
+        ["Apache Maven", "W04", "https://cdn.simpleicons.org/apachemaven/C71A36", "📦", "viewer.html?file=02-Foundations/README.md"],
+        ["Jenkins", "W14", "https://cdn.simpleicons.org/jenkins/D24939", "⚙️", "viewer.html?file=05-DevOps-Tools/README.md"]
+      ]},
+      { cat: "🏗️ IaC, Config & Automation", items: [
+        ["Terraform", "W13", "https://cdn.simpleicons.org/terraform/844FBA", "🏗️", "viewer.html?file=05-DevOps-Tools/README.md"],
+        ["Ansible", "W16", "https://cdn.simpleicons.org/ansible/EE0000", "🔧", "viewer.html?file=05-DevOps-Tools/README.md"],
+        ["Python & Boto3", "W18", "https://cdn.simpleicons.org/python/3776AB", "🐍", "viewer.html?file=05-DevOps-Tools/README.md"],
+        ["Flask REST APIs", "W18", "https://cdn.simpleicons.org/flask/FFFFFF", "🧪", "viewer.html?file=05-DevOps-Tools/README.md"]
+      ]},
+      { cat: "🐳 Containers, Orchestration & Security", items: [
+        ["Docker", "W15", "https://cdn.simpleicons.org/docker/2496ED", "🐳", "viewer.html?file=05-DevOps-Tools/README.md"],
+        ["Kubernetes (CKA)", "W17", "https://cdn.simpleicons.org/kubernetes/326CE5", "☸️", "viewer.html?file=05-DevOps-Tools/README.md"],
+        ["Helm", "W19", "https://cdn.simpleicons.org/helm/38BDF8", "⎈", "viewer.html?file=05-DevOps-Tools/README.md"],
+        ["Trivy Security", "W15", "https://cdn.simpleicons.org/trivy/38BDF8", "🛡️", "viewer.html?file=05-DevOps-Tools/README.md"]
+      ]},
+      { cat: "📈 Observability & Generative AI", items: [
+        ["Prometheus", "W19", "https://cdn.simpleicons.org/prometheus/E6522C", "🔥", "viewer.html?file=05-DevOps-Tools/README.md"],
+        ["Grafana", "W19", "https://cdn.simpleicons.org/grafana/F46800", "📊", "viewer.html?file=05-DevOps-Tools/README.md"],
+        ["LLMs & RAG", "W20", "https://cdn.simpleicons.org/langchain/FFFFFF", "🧠", "viewer.html?file=06-GenAI-AIOps/README.md"],
+        ["Hugging Face", "W20", "https://cdn.simpleicons.org/huggingface/FFD21E", "🤗", "viewer.html?file=06-GenAI-AIOps/README.md"],
+        ["Claude AI", "W20", "https://cdn.simpleicons.org/anthropic/D97757", "🤖", "viewer.html?file=06-GenAI-AIOps/README.md"],
+        ["Google Gemini", "W20", "https://cdn.simpleicons.org/googlegemini/8E75B2", "✨", "viewer.html?file=06-GenAI-AIOps/README.md"],
+        ["Streamlit", "W20", "https://cdn.simpleicons.org/streamlit/FF4B4B", "🎈", "viewer.html?file=06-GenAI-AIOps/README.md"]
+      ]}
+    ];
+
+    function renderStack() {
+      const root = document.getElementById("stackContainer");
+      root.innerHTML = "";
+      STACK.forEach(group => {
+        const lbl = document.createElement("div");
+        lbl.className = "cat-label";
+        lbl.textContent = group.cat;
+        root.appendChild(lbl);
+        const grid = document.createElement("div");
+        grid.className = "stack-grid";
+        group.items.forEach(([name, wk, logo, emoji, href]) => {
+          const a = document.createElement("a");
+          a.className = "tool-tile";
+          a.href = href;
+          a.innerHTML = `
+            <div class="tool-logo">
+              <img src="${logo}" alt="${name} logo" loading="lazy"
+                   onerror="this.replaceWith(document.createTextNode('${emoji}'))" />
+            </div>
+            <div>
+              <div class="tool-name">${name}</div>
+              <div class="tool-week">${wk}</div>
+            </div>`;
+          grid.appendChild(a);
+        });
+        root.appendChild(grid);
+      });
+    }
+
+    renderStack();
     renderWeeks("all");
     renderProjects();
     updateStats();
