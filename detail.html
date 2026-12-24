@@ -172,21 +172,51 @@
     .check-item.done { opacity: 0.72; text-decoration: line-through; }
     .check-item input { margin-top: 4px; accent-color: var(--ok); width: 16px; height: 16px; flex-shrink: 0; cursor: pointer; }
 
-    /* Interview Flip Card */
+    /* Interview Deck */
     .quiz-card {
       background: linear-gradient(135deg, rgba(17,25,42,0.94), rgba(30,41,59,0.75));
       border: 1px solid rgba(56,189,248,0.3); border-radius: 16px; padding: 20px 24px; margin-bottom: 16px;
     }
-    .quiz-q { font-size: 1rem; font-weight: 600; color: #f8fafc; margin: 6px 0 12px; }
-    .quiz-btn {
-      cursor: pointer; background: var(--accent); color: #04111d; border: none;
-      border-radius: 9px; padding: 8px 15px; font-weight: 700; font-size: 0.84rem;
+    .quiz-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .quiz-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+    .quiz-search {
+      flex: 1; min-width: 180px; background: rgba(15,23,42,0.9); border: 1px solid var(--border);
+      border-radius: 9px; padding: 8px 12px; color: var(--text); font-size: 0.86rem; outline: none;
     }
-    .quiz-btn:hover { opacity: 0.92; }
+    .quiz-search:focus { border-color: var(--accent); }
+    .quiz-mini-btn {
+      cursor: pointer; background: rgba(30,41,59,0.8); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 7px 11px; font-size: 0.78rem;
+    }
+    .quiz-mini-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .qa-list { display: grid; gap: 10px; }
+    .qa-item {
+      background: rgba(15,23,42,0.68); border: 1px solid rgba(148,163,184,0.16);
+      border-radius: 12px; padding: 13px 15px; transition: 0.15s ease;
+    }
+    .qa-item.mastered { border-color: rgba(52,211,153,0.45); }
+    .qa-top { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+    .qa-num {
+      font-size: 0.7rem; font-weight: 700; color: var(--accent);
+      background: rgba(56,189,248,0.14); border-radius: 6px; padding: 2px 7px; flex-shrink: 0; margin-top: 2px;
+    }
+    .qa-q { flex: 1; font-size: 0.94rem; font-weight: 600; color: #f8fafc; line-height: 1.45; }
+    .qa-master {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 0.74rem; color: var(--muted);
+      cursor: pointer; flex-shrink: 0; margin-top: 2px; user-select: none;
+    }
+    .qa-master input { accent-color: var(--ok); cursor: pointer; }
+    .qa-actions { margin-top: 9px; }
+    .quiz-btn {
+      cursor: pointer; background: rgba(56,189,248,0.14); color: var(--accent);
+      border: 1px solid rgba(56,189,248,0.3); border-radius: 8px; padding: 5px 11px;
+      font-weight: 600; font-size: 0.78rem;
+    }
+    .quiz-btn:hover { background: var(--accent); color: #04111d; }
     .quiz-a {
-      display: none; margin-top: 12px; padding: 13px 16px;
+      display: none; margin-top: 10px; padding: 11px 14px;
       border-left: 3px solid var(--ok); background: rgba(52,211,153,0.08);
-      border-radius: 0 10px 10px 0; font-size: 0.92rem;
+      border-radius: 0 9px 9px 0; font-size: 0.9rem; color: #e2e8f0;
     }
     .quiz-a.open { display: block; }
 
@@ -228,6 +258,10 @@
   <div class="wrap" id="app"><div class="box"><p class="muted">Loading interactive lesson…</p></div></div>
 
   <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script src="data/q-cloud-foundations.js"></script>
+  <script src="data/q-cicd-iac.js"></script>
+  <script src="data/q-containers-sec.js"></script>
+  <script src="data/q-obs-ai.js"></script>
   <script>
     const WEEK_DATES = {
       W01:"Mon Dec 28, 2026 – Sun Jan 03, 2027", W02:"Mon Jan 04 – Sun Jan 10, 2027",
@@ -667,12 +701,20 @@
       ].filter(Boolean).join("");
 
       const snapHtml = t.snap ? `<div class="snap-grid">${t.snap.map(([k, v]) => `<div class="snap-card"><div class="snap-k">${k}</div><div class="snap-v">${v}</div></div>`).join("")}</div>` : "";
-      const quizHtml = t.quiz ? `
+      const qaBank = (window.INTERVIEW_BANK && window.INTERVIEW_BANK[topicSlug]) || (t.quiz ? [t.quiz] : []);
+      const quizHtml = qaBank.length ? `
         <div class="quiz-card" id="quiz">
-          <div class="story-label">🎤 Senior 5-YOE Interview Snap Check</div>
-          <div class="quiz-q">${t.quiz[0]}</div>
-          <button class="quiz-btn" id="quizBtn">Reveal Senior Answer 💡</button>
-          <div class="quiz-a" id="quizAns">${t.quiz[1]}</div>
+          <div class="quiz-head">
+            <div class="story-label">🎤 Senior 5-YOE Interview Snap Check</div>
+            <span class="badge ok" id="qaStat">0 / ${qaBank.length} mastered</span>
+          </div>
+          <div class="quiz-tools">
+            <input class="quiz-search" id="qaSearch" type="search" placeholder="Search ${qaBank.length} interview questions…" />
+            <button class="quiz-mini-btn" id="qaExpand">Expand All</button>
+            <button class="quiz-mini-btn" id="qaCollapse">Collapse All</button>
+            <button class="quiz-mini-btn" id="qaShuffle">Shuffle 🔀</button>
+          </div>
+          <div class="qa-list" id="qaList"></div>
         </div>` : "";
       const projectsHtml = t.projects ? `<div class="box"><h2>🏆 Projects Using ${t.name}</h2><div class="concept-list">${t.projects.map(p => `<div class="concept-item">• ${p}</div>`).join("")}</div></div>` : "";
       const weekBody = t.weeks.map((w, idx) => {
@@ -718,6 +760,88 @@
         ${weekBody}
         <div class="nav-row">${prevNextTopic(topicSlug)}</div>`;
       wireInteractive();
+      if (qaBank.length) wireQuizDeck(topicSlug, qaBank);
+    }
+
+    const QA_KEY = "multicloud_devops_2027_qa_v1";
+    const qaState = JSON.parse(localStorage.getItem(QA_KEY) || "{}");
+    const saveQa = () => localStorage.setItem(QA_KEY, JSON.stringify(qaState));
+
+    function escHtml(s) {
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function wireQuizDeck(slug, originalBank) {
+      const listEl = document.getElementById("qaList");
+      const statEl = document.getElementById("qaStat");
+      const searchEl = document.getElementById("qaSearch");
+      let items = originalBank.map((pair, idx) => ({ q: pair[0], a: pair[1], idx }));
+
+      function updateStat() {
+        const done = originalBank.filter((_, i) => qaState[`${slug}_${i}`]).length;
+        if (statEl) statEl.textContent = `${done} / ${originalBank.length} mastered`;
+      }
+
+      function draw(filterText = "") {
+        const ft = filterText.trim().toLowerCase();
+        const shown = ft ? items.filter(it => it.q.toLowerCase().includes(ft) || it.a.toLowerCase().includes(ft)) : items;
+        listEl.innerHTML = shown.map((it, pos) => {
+          const key = `${slug}_${it.idx}`;
+          const m = !!qaState[key];
+          return `<div class="qa-item${m ? " mastered" : ""}">
+            <div class="qa-top">
+              <span class="qa-num">Q${String(pos + 1).padStart(2, "0")}</span>
+              <div class="qa-q">${escHtml(it.q)}</div>
+              <label class="qa-master" title="Mark mastered">
+                <input type="checkbox" data-qa="${key}" ${m ? "checked" : ""} />
+                <span>${m ? "Done" : "Mark"}</span>
+              </label>
+            </div>
+            <div class="qa-actions">
+              <button class="quiz-btn" type="button">Reveal Senior Answer 💡</button>
+              <div class="quiz-a">${escHtml(it.a)}</div>
+            </div>
+          </div>`;
+        }).join("") || `<p class="muted">No matching questions.</p>`;
+
+        listEl.querySelectorAll(".quiz-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const ans = btn.nextElementSibling;
+            const open = ans.classList.toggle("open");
+            btn.textContent = open ? "Hide Answer" : "Reveal Senior Answer 💡";
+          });
+        });
+        listEl.querySelectorAll("input[data-qa]").forEach(cb => {
+          cb.addEventListener("change", e => {
+            qaState[e.target.dataset.qa] = e.target.checked;
+            saveQa();
+            const card = e.target.closest(".qa-item");
+            card.classList.toggle("mastered", e.target.checked);
+            e.target.nextElementSibling.textContent = e.target.checked ? "Done" : "Mark";
+            updateStat();
+          });
+        });
+      }
+
+      searchEl.addEventListener("input", () => draw(searchEl.value));
+      document.getElementById("qaExpand").addEventListener("click", () => {
+        listEl.querySelectorAll(".quiz-a").forEach(a => a.classList.add("open"));
+        listEl.querySelectorAll(".quiz-btn").forEach(b => b.textContent = "Hide Answer");
+      });
+      document.getElementById("qaCollapse").addEventListener("click", () => {
+        listEl.querySelectorAll(".quiz-a").forEach(a => a.classList.remove("open"));
+        listEl.querySelectorAll(".quiz-btn").forEach(b => b.textContent = "Reveal Senior Answer 💡");
+      });
+      document.getElementById("qaShuffle").addEventListener("click", () => {
+        for (let i = items.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [items[i], items[j]] = [items[j], items[i]];
+        }
+        draw(searchEl.value);
+      });
+
+      draw();
+      updateStat();
     }
 
     render();
