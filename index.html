@@ -105,7 +105,7 @@
     .proj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
     .stack-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
       gap: 10px;
       margin-bottom: 10px;
     }
@@ -450,6 +450,18 @@
       ]}
     ];
 
+    function formatShortDate(iso) {
+      const d = new Date(iso + "T00:00:00");
+      return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    }
+
+    function weekDateSpan(wkRange) {
+      const parts = wkRange.split("–").map(s => parseInt(s.trim().slice(1), 10) - 1);
+      const sIso = WEEK_ISO[parts[0]][0];
+      const eIso = WEEK_ISO[parts[parts.length - 1]][1];
+      return `${formatShortDate(sIso)} – ${formatShortDate(eIso)}`;
+    }
+
     function renderStack() {
       const root = document.getElementById("stackContainer");
       root.innerHTML = "";
@@ -471,7 +483,7 @@
             </div>
             <div>
               <div class="tool-name">${name}</div>
-              <div class="tool-week">${wk}</div>
+              <div class="tool-week">${wk} · ${weekDateSpan(wk)}</div>
             </div>`;
           grid.appendChild(a);
         });
