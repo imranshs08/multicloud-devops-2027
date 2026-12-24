@@ -86,7 +86,11 @@
       background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
       transition: 0.15s ease;
     }
+    .item:hover { border-color: rgba(56,189,248,0.45); }
     .item.done { border-color: rgba(52,211,153,0.45); opacity: 0.82; }
+    .item-body { flex: 1; text-decoration: none; color: inherit; display: block; }
+    .item-body:hover .title { color: var(--accent); }
+    .open-hint { color: var(--accent); font-size: 0.74rem; margin-top: 4px; display: inline-block; }
     .item input { margin-top: 4px; accent-color: var(--ok); width: 16px; height: 16px; cursor: pointer; }
     .tag { display: inline-block; font-size: 0.7rem; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,0.14); color: var(--accent); margin-right: 6px; }
     .tag.m2 { background: rgba(251,191,36,0.14); color: var(--warn); }
@@ -298,15 +302,16 @@
       grid.innerHTML = "";
       WEEKS.filter(w => filter === "all" || w[1] === filter).forEach(([id, m, dates, title, gate]) => {
         const done = !!state["w_" + id];
-        const el = document.createElement("label");
+        const el = document.createElement("div");
         el.className = "item" + (done ? " done" : "");
         el.innerHTML = `
-          <input type="checkbox" ${done ? "checked" : ""} data-k="w_${id}" />
-          <div>
+          <input type="checkbox" ${done ? "checked" : ""} data-k="w_${id}" aria-label="Mark ${id} done" />
+          <a class="item-body" href="detail.html?week=${id}">
             <div><span class="tag ${m}">${id}</span><span class="meta">${dates}</span></div>
             <div class="title">${title}</div>
             <div class="meta">${gate}</div>
-          </div>`;
+            <span class="open-hint">Open ${id} details →</span>
+          </a>`;
         el.querySelector("input").addEventListener("change", e => {
           state["w_" + id] = e.target.checked;
           el.classList.toggle("done", e.target.checked);
@@ -321,14 +326,15 @@
       grid.innerHTML = "";
       PROJECTS.forEach(([id, m, title, wk]) => {
         const done = !!state["p_" + id];
-        const el = document.createElement("label");
+        const el = document.createElement("div");
         el.className = "item" + (done ? " done" : "");
         el.innerHTML = `
-          <input type="checkbox" ${done ? "checked" : ""} data-k="p_${id}" />
-          <div>
+          <input type="checkbox" ${done ? "checked" : ""} data-k="p_${id}" aria-label="Mark ${id} done" />
+          <a class="item-body" href="detail.html?week=${wk}">
             <div><span class="tag ${m}">${id}</span><span class="meta">${wk}</span></div>
             <div class="title">${title}</div>
-          </div>`;
+            <span class="open-hint">Open ${wk} build details →</span>
+          </a>`;
         el.querySelector("input").addEventListener("change", e => {
           state["p_" + id] = e.target.checked;
           el.classList.toggle("done", e.target.checked);
@@ -355,50 +361,50 @@
 
     const STACK = [
       { cat: "☁️ Multi-Cloud Platforms", items: [
-        ["AWS (30+ Services)", "W05–W08", "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg", "☁️", "viewer.html?file=03-AWS/README.md"],
-        ["Microsoft Azure", "W09–W12", "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg", "🔷", "viewer.html?file=04-Azure/README.md"]
+        ["AWS (30+ Services)", "W05–W08", "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg", "☁️", "detail.html?topic=aws"],
+        ["Microsoft Azure", "W09–W12", "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg", "🔷", "detail.html?topic=azure"]
       ]},
       { cat: "🧱 Foundations, Web & Databases", items: [
-        ["Hardware & RAID", "W01", "https://cdn.simpleicons.org/intel/38BDF8", "🖥️", "viewer.html?file=01-Roadmap/weekly-must-know-concepts.md"],
-        ["Networking & CIDR", "W01", "https://cdn.simpleicons.org/cloudflare/F38020", "🌐", "viewer.html?file=01-Roadmap/weekly-must-know-concepts.md"],
-        ["Linux (70+ Cmds)", "W01–W03", "https://cdn.simpleicons.org/linux/FCC624", "🐧", "viewer.html?file=02-Foundations/README.md"],
-        ["Nginx Reverse Proxy", "W02", "https://cdn.simpleicons.org/nginx/009639", "🔀", "viewer.html?file=01-Roadmap/weekly-must-know-concepts.md"],
-        ["Bash Scripting", "W03", "https://cdn.simpleicons.org/gnubash/4EAA25", "💲", "viewer.html?file=02-Foundations/README.md"],
-        ["DB Ops (RDS/PG)", "W07", "https://cdn.simpleicons.org/postgresql/4169E1", "🗄️", "viewer.html?file=01-Roadmap/weekly-must-know-concepts.md"]
+        ["Hardware & RAID", "W01", "https://cdn.simpleicons.org/intel/38BDF8", "🖥️", "detail.html?topic=hardware"],
+        ["Networking & CIDR", "W01", "https://cdn.simpleicons.org/cloudflare/F38020", "🌐", "detail.html?topic=networking"],
+        ["Linux (70+ Cmds)", "W01–W03", "https://cdn.simpleicons.org/linux/FCC624", "🐧", "detail.html?topic=linux"],
+        ["Nginx Reverse Proxy", "W02", "https://cdn.simpleicons.org/nginx/009639", "🔀", "detail.html?topic=nginx"],
+        ["Bash Scripting", "W03", "https://cdn.simpleicons.org/gnubash/4EAA25", "💲", "detail.html?topic=bash"],
+        ["DB Ops (RDS/PG)", "W07", "https://cdn.simpleicons.org/postgresql/4169E1", "🗄️", "detail.html?topic=db-ops"]
       ]},
       { cat: "🔁 SCM, CI/CD & GitOps", items: [
-        ["Git", "W03", "https://cdn.simpleicons.org/git/F05032", "🌿", "viewer.html?file=02-Foundations/README.md"],
-        ["GitHub", "W03", "https://cdn.simpleicons.org/github/FFFFFF", "🐙", "viewer.html?file=02-Foundations/README.md"],
-        ["GitLab CI/CD", "W04", "https://cdn.simpleicons.org/gitlab/FC6D26", "🦊", "viewer.html?file=02-Foundations/README.md"],
-        ["Apache Maven", "W04", "https://cdn.simpleicons.org/apachemaven/C71A36", "📦", "viewer.html?file=02-Foundations/README.md"],
-        ["Jenkins", "W14", "https://cdn.simpleicons.org/jenkins/D24939", "⚙️", "viewer.html?file=05-DevOps-Tools/README.md"],
-        ["GitHub Actions + OIDC", "W14", "https://cdn.simpleicons.org/githubactions/2088FF", "⚡", "viewer.html?file=05-DevOps-Tools/README.md"],
-        ["Argo CD (GitOps)", "W19", "https://cdn.simpleicons.org/argo/EF7B4D", "🐙", "viewer.html?file=05-DevOps-Tools/README.md"]
+        ["Git", "W03", "https://cdn.simpleicons.org/git/F05032", "🌿", "detail.html?topic=git"],
+        ["GitHub", "W03", "https://cdn.simpleicons.org/github/FFFFFF", "🐙", "detail.html?topic=github"],
+        ["GitLab CI/CD", "W04", "https://cdn.simpleicons.org/gitlab/FC6D26", "🦊", "detail.html?topic=gitlab"],
+        ["Apache Maven", "W04", "https://cdn.simpleicons.org/apachemaven/C71A36", "📦", "detail.html?topic=maven"],
+        ["Jenkins", "W14", "https://cdn.simpleicons.org/jenkins/D24939", "⚙️", "detail.html?topic=jenkins"],
+        ["GitHub Actions + OIDC", "W14", "https://cdn.simpleicons.org/githubactions/2088FF", "⚡", "detail.html?topic=github-actions"],
+        ["Argo CD (GitOps)", "W19", "https://cdn.simpleicons.org/argo/EF7B4D", "🐙", "detail.html?topic=argocd"]
       ]},
       { cat: "🏗️ IaC, Config & Automation", items: [
-        ["Terraform", "W13", "https://cdn.simpleicons.org/terraform/844FBA", "🏗️", "viewer.html?file=05-DevOps-Tools/README.md"],
-        ["Ansible", "W16", "https://cdn.simpleicons.org/ansible/EE0000", "🔧", "viewer.html?file=05-DevOps-Tools/README.md"],
-        ["Python & Boto3", "W20", "https://cdn.simpleicons.org/python/3776AB", "🐍", "viewer.html?file=05-DevOps-Tools/README.md"],
-        ["Flask REST APIs", "W20", "https://cdn.simpleicons.org/flask/FFFFFF", "🧪", "viewer.html?file=05-DevOps-Tools/README.md"]
+        ["Terraform", "W13", "https://cdn.simpleicons.org/terraform/844FBA", "🏗️", "detail.html?topic=terraform"],
+        ["Ansible", "W16", "https://cdn.simpleicons.org/ansible/EE0000", "🔧", "detail.html?topic=ansible"],
+        ["Python & Boto3", "W20", "https://cdn.simpleicons.org/python/3776AB", "🐍", "detail.html?topic=python"],
+        ["Flask REST APIs", "W20", "https://cdn.simpleicons.org/flask/FFFFFF", "🧪", "detail.html?topic=flask"]
       ]},
       { cat: "🐳 Containers, K8s & DevSecOps", items: [
-        ["Docker", "W15", "https://cdn.simpleicons.org/docker/2496ED", "🐳", "viewer.html?file=05-DevOps-Tools/README.md"],
-        ["Trivy + SBOM/cosign", "W15", "https://cdn.simpleicons.org/trivy/38BDF8", "🛡️", "viewer.html?file=05-DevOps-Tools/README.md"],
-        ["SonarQube (SAST)", "W17", "https://cdn.simpleicons.org/sonar/4E9BCD", "🔍", "viewer.html?file=01-Roadmap/weekly-must-know-concepts.md"],
-        ["Vault & ESO Secrets", "W17", "https://cdn.simpleicons.org/vault/FFEC6E", "🔐", "viewer.html?file=01-Roadmap/weekly-must-know-concepts.md"],
-        ["Kubernetes (CKA)", "W18", "https://cdn.simpleicons.org/kubernetes/326CE5", "☸️", "viewer.html?file=05-DevOps-Tools/README.md"],
-        ["Helm & Kustomize", "W19", "https://cdn.simpleicons.org/helm/38BDF8", "⎈", "viewer.html?file=05-DevOps-Tools/README.md"]
+        ["Docker", "W15", "https://cdn.simpleicons.org/docker/2496ED", "🐳", "detail.html?topic=docker"],
+        ["Trivy + SBOM/cosign", "W15", "https://cdn.simpleicons.org/trivy/38BDF8", "🛡️", "detail.html?topic=trivy"],
+        ["SonarQube (SAST)", "W17", "https://cdn.simpleicons.org/sonar/4E9BCD", "🔍", "detail.html?topic=sonarqube"],
+        ["Vault & ESO Secrets", "W17", "https://cdn.simpleicons.org/vault/FFEC6E", "🔐", "detail.html?topic=vault"],
+        ["Kubernetes (CKA)", "W18", "https://cdn.simpleicons.org/kubernetes/326CE5", "☸️", "detail.html?topic=kubernetes"],
+        ["Helm & Kustomize", "W19", "https://cdn.simpleicons.org/helm/38BDF8", "⎈", "detail.html?topic=helm"]
       ]},
       { cat: "📈 3-Pillar Observability & GenAI", items: [
-        ["Prometheus", "W21", "https://cdn.simpleicons.org/prometheus/E6522C", "🔥", "viewer.html?file=05-DevOps-Tools/README.md"],
-        ["Grafana & Loki", "W21", "https://cdn.simpleicons.org/grafana/F46800", "📊", "viewer.html?file=05-DevOps-Tools/README.md"],
-        ["OpenTelemetry", "W21", "https://cdn.simpleicons.org/opentelemetry/F5A800", "📡", "viewer.html?file=01-Roadmap/weekly-must-know-concepts.md"],
-        ["Jaeger / Tempo", "W21", "https://cdn.simpleicons.org/jaeger/60D0E4", "🧵", "viewer.html?file=01-Roadmap/weekly-must-know-concepts.md"],
-        ["LLMs & RAG", "W22", "https://cdn.simpleicons.org/langchain/FFFFFF", "🧠", "viewer.html?file=06-GenAI-AIOps/README.md"],
-        ["Hugging Face", "W22", "https://cdn.simpleicons.org/huggingface/FFD21E", "🤗", "viewer.html?file=06-GenAI-AIOps/README.md"],
-        ["Claude AI", "W22", "https://cdn.simpleicons.org/anthropic/D97757", "🤖", "viewer.html?file=06-GenAI-AIOps/README.md"],
-        ["Google Gemini", "W22", "https://cdn.simpleicons.org/googlegemini/8E75B2", "✨", "viewer.html?file=06-GenAI-AIOps/README.md"],
-        ["Streamlit", "W22", "https://cdn.simpleicons.org/streamlit/FF4B4B", "🎈", "viewer.html?file=06-GenAI-AIOps/README.md"]
+        ["Prometheus", "W21", "https://cdn.simpleicons.org/prometheus/E6522C", "🔥", "detail.html?topic=prometheus"],
+        ["Grafana & Loki", "W21", "https://cdn.simpleicons.org/grafana/F46800", "📊", "detail.html?topic=grafana"],
+        ["OpenTelemetry", "W21", "https://cdn.simpleicons.org/opentelemetry/F5A800", "📡", "detail.html?topic=opentelemetry"],
+        ["Jaeger / Tempo", "W21", "https://cdn.simpleicons.org/jaeger/60D0E4", "🧵", "detail.html?topic=jaeger"],
+        ["LLMs & RAG", "W22", "https://cdn.simpleicons.org/langchain/FFFFFF", "🧠", "detail.html?topic=rag"],
+        ["Hugging Face", "W22", "https://cdn.simpleicons.org/huggingface/FFD21E", "🤗", "detail.html?topic=huggingface"],
+        ["Claude AI", "W22", "https://cdn.simpleicons.org/anthropic/D97757", "🤖", "detail.html?topic=claude"],
+        ["Google Gemini", "W22", "https://cdn.simpleicons.org/googlegemini/8E75B2", "✨", "detail.html?topic=gemini"],
+        ["Streamlit", "W22", "https://cdn.simpleicons.org/streamlit/FF4B4B", "🎈", "detail.html?topic=streamlit"]
       ]}
     ];
 
