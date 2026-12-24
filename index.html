@@ -139,6 +139,38 @@
     .tool-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .tool-name { font-weight: 600; font-size: 0.86rem; line-height: 1.2; }
     .tool-week { color: var(--muted); font-size: 0.72rem; margin-top: 2px; }
+    .this-week {
+      background: linear-gradient(135deg, rgba(56,189,248,0.12), rgba(129,140,248,0.10));
+      border: 1px solid rgba(56,189,248,0.38);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 22px;
+      backdrop-filter: blur(12px);
+    }
+    .tw-top {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between;
+    }
+    .tw-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--ok);
+    }
+    .tw-title { font-size: 1.2rem; font-weight: 700; margin: 8px 0 4px; }
+    .tw-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .tw-chip {
+      display: inline-flex; align-items: center; gap: 7px;
+      text-decoration: none; color: var(--text);
+      background: rgba(15,23,42,0.78); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 12px; font-size: 0.82rem; transition: 0.15s ease;
+    }
+    .tw-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .tw-chip img { width: 16px; height: 16px; object-fit: contain; }
+    .tw-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
+    .tw-cta {
+      text-decoration: none; background: var(--accent); color: #04111d;
+      font-weight: 700; font-size: 0.84rem; padding: 7px 14px; border-radius: 9px;
+    }
+    .tw-cta:hover { opacity: 0.9; }
     .cat-label {
       color: var(--muted);
       font-size: 0.76rem;
@@ -189,6 +221,8 @@
         <div class="kpi-note">CKA: Jun 6 · Full Apps: May 24</div>
       </div>
     </section>
+
+    <section class="this-week" id="thisWeekBox"></section>
 
     <h2>🛠️ All Topics &amp; Tools You Will Master (34 Skills)</h2>
     <div id="stackContainer"></div>
@@ -437,6 +471,74 @@
       });
     }
 
+    const WEEK_ISO = [
+      ["2026-12-28","2027-01-03"],["2027-01-04","2027-01-10"],["2027-01-11","2027-01-17"],
+      ["2027-01-18","2027-01-24"],["2027-01-25","2027-01-31"],["2027-02-01","2027-02-07"],
+      ["2027-02-08","2027-02-14"],["2027-02-15","2027-02-21"],["2027-02-22","2027-02-28"],
+      ["2027-03-01","2027-03-07"],["2027-03-08","2027-03-14"],["2027-03-15","2027-03-21"],
+      ["2027-03-22","2027-03-28"],["2027-03-29","2027-04-04"],["2027-04-05","2027-04-11"],
+      ["2027-04-12","2027-04-18"],["2027-04-19","2027-04-25"],["2027-04-26","2027-05-02"],
+      ["2027-05-03","2027-05-09"],["2027-05-10","2027-05-16"],["2027-05-17","2027-05-23"],
+      ["2027-05-24","2027-05-30"],["2027-05-31","2027-06-06"],["2027-06-07","2027-06-13"],
+      ["2027-06-14","2027-06-20"],["2027-06-21","2027-06-27"]
+    ];
+
+    function weekMatches(wkRange, targetId) {
+      const n = parseInt(targetId.slice(1), 10);
+      if (wkRange.includes("–")) {
+        const [a, b] = wkRange.split("–").map(s => parseInt(s.trim().slice(1), 10));
+        return n >= a && n <= b;
+      }
+      return wkRange.trim() === targetId;
+    }
+
+    let currentWkIdx = (() => {
+      const now = new Date();
+      for (let i = 0; i < WEEK_ISO.length; i++) {
+        const s = new Date(WEEK_ISO[i][0] + "T00:00:00");
+        const e = new Date(WEEK_ISO[i][1] + "T23:59:59");
+        if (now <= e) return i;
+      }
+      return WEEK_ISO.length - 1;
+    })();
+
+    function renderThisWeek(idx) {
+      const box = document.getElementById("thisWeekBox");
+      const [id, m, dates, title, gate] = WEEKS[idx];
+      const now = new Date();
+      const startDt = new Date(WEEK_ISO[idx][0] + "T00:00:00");
+      const endDt = new Date(WEEK_ISO[idx][1] + "T23:59:59");
+      const statusLabel = now < startDt ? "⏳ UP NEXT (Kickoff Week)" : (now <= endDt ? "🟢 ACTIVE THIS WEEK" : "✅ PAST WEEK");
+
+      const allTools = STACK.flatMap(g => g.items);
+      const weekTools = allTools.filter(item => weekMatches(item[1], id) || (id === "W23" && item[0].includes("Kubernetes")));
+      const chipsHtml = weekTools.length
+        ? weekTools.map(([name, , logo, emoji, href]) =>
+            `<a class="tw-chip" href="${href}"><img src="${logo}" alt="${name}" onerror="this.replaceWith(document.createTextNode('${emoji}'))" />${name}</a>`
+          ).join("")
+        : `<span class="meta">Review, Mocks, System Design &amp; Job Applications Sprint</span>`;
+
+      box.innerHTML = `
+        <div class="tw-top">
+          <div class="tw-badge">${statusLabel} · <span class="tag ${m}" style="margin:0">${id}</span></div>
+          <div style="display:flex;gap:6px">
+            <button class="btn" id="twPrev" ${idx === 0 ? "disabled" : ""}>← Prev</button>
+            <button class="btn" id="twNext" ${idx === WEEKS.length - 1 ? "disabled" : ""}>Next →</button>
+          </div>
+        </div>
+        <div class="tw-title">📌 Topics in ${id}: ${title}</div>
+        <div class="meta"><b>${dates}</b> · Gate: ${gate} · Slots: Mon–Fri 08–10 AM · Sat–Sun 08–10 AM &amp; 08–11 PM</div>
+        <div class="tw-chips">${chipsHtml}</div>
+        <div class="tw-actions">
+          <a class="tw-cta" href="detail.html?week=${id}">Open ${id} Full Details &amp; Must-Knows →</a>
+          <span class="meta">Click any topic chip above to open only its details.</span>
+        </div>`;
+
+      box.querySelector("#twPrev").onclick = () => { if (idx > 0) renderThisWeek(idx - 1); };
+      box.querySelector("#twNext").onclick = () => { if (idx < WEEKS.length - 1) renderThisWeek(idx + 1); };
+    }
+
+    renderThisWeek(currentWkIdx);
     renderStack();
     renderWeeks("all");
     renderProjects();
