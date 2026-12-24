@@ -42,18 +42,25 @@
 - [ ] 25 Azure CDN · [ ] 26 Image & Snapshot · [ ] 27 MySQL Flexible Server · [ ] 28 Monitor/Insights/Logs/KQL
 - [ ] 29 Storage Security (SAS/RBAC/ATP) · [ ] 30 Mount Azure File Storage
 
-## 6. DevOps Tools — Month 4 & Month 5 (W13–W19)
-- [ ] **Terraform (18 mods · W13):** Intro, IaC, AWS+Azure, Providers, `init/plan/validate/apply/destroy`, State, Local vs Remote + Lock, AWS/Azure deploys, Workspaces, Local/Remote Modules, Real-time project
-- [ ] **Jenkins (14 mods · W14):** Install, CI/CD, Plugins, Mgmt/Backup, Scheduling/Periodic/Poll SCM, Webhooks, Job types, Declarative/Scripted Jenkinsfile, Master-Agent, Users/RBAC, Workspaces
-- [ ] **Docker (18 mods · W15):** Intro, Install, Containers vs VMs, Images/Layers, CLI/Engine/`runc`, Hub/ECR/ACR, `exec` vs `attach`, Dockerfile/Multi-stage, Custom images, Networking, Volumes, Trivy scan
-- [ ] **Ansible (18 mods · W16):** Intro/Config, SSH, YAML, Docker+Apache, Inventory (static/dynamic), Hosts/Groups, Vault, Ad-hoc, Galaxy, Playbooks/Tags/Error handling, Handlers, Jinja2, Modules, Roles, Var precedence
-- [ ] **Kubernetes (22 mods · W17):** Intro, Arch, Components, API, Objects, Setup, API versions, Desired state, Pods/RS/Deploy, Updates/Canary/Rollback, Scaling/HPA/VPA/CA, Services/Ingress, ConfigMaps, Secrets, Namespaces, Minikube/kind, Logging, `kubectl`
-- [ ] **Python (20 mods · W18):** Intro, Install, Types/Strings/Numbers, Lists/Arrays, Tuples, Dicts, Sets, Control flow, Functions, OOP/Classes, File/JSON, Exceptions, `argparse`/Scripting, `requests` APIs, Boto3/Azure SDK, Flask REST + `pytest`
-- [ ] **Prometheus & Grafana (8 mods · W19):** Intro, Setup (Docker/Helm/K8s), Exporters/Alertmanager/PromQL, Dashboards, Panel types, CI/CD pipeline monitoring & alerts *(PDF p.32 M9 copy-paste typo excluded)*
+## 6. DevOps Tools — Months 4 & 5 (W13–W21)
+- [ ] **Terraform (18 mods · W13):** Intro, IaC, AWS+Azure, Providers, `init/plan/validate/apply/destroy`, State, Local vs Remote + Lock, AWS/Azure deploys, Workspaces, Local/Remote Modules, `tflint`/`checkov`, Drift/Import
+- [ ] **Jenkins + GitHub Actions (W14):** Declarative `Jenkinsfile`, Controller/Agents, webhooks, RBAC, cleanWs + **GitHub Actions** (reusable workflows, matrix, environments, **OIDC keyless AWS/Azure auth!**)
+- [ ] **Docker + Supply Chain (W15):** Containers vs VMs, Layers, Dockerfile/Multi-stage, non-root, Networking, Volumes, Compose, ECR/ACR, **Trivy CVE gate, SBOM (`syft`) & `cosign` signing**
+- [ ] **Ansible (18 mods · W16):** SSH, YAML, Static/Dynamic Inventory, Vault, Ad-hoc, Galaxy, Playbooks/Tags/Error handling, Handlers, Jinja2, Roles, Var precedence, `ansible-lint`
+- [ ] **DevSecOps & Secrets (W17 · NEW!):** **SonarQube** SAST quality gate · **Gitleaks** secret scan · **HashiCorp Vault** & **External Secrets Operator (ESO)** dynamic secrets
+- [ ] **Kubernetes Core (22 mods · W18):** Arch, `etcd`, API, Pods/RS/Deploy/STS/DS, Probes/QoS, Rolling/Canary/Rollback, HPA/VPA/PDB, Services/Ingress/Gateway API, RBAC, NetworkPolicy, `securityContext`, `kubectl`
+- [ ] **Helm, Kustomize & Argo CD GitOps (W19 · NEW!):** Helm charts/`values.yaml`/`--atomic` rollback · Kustomize `base/`+`overlays/` · **Argo CD** (Pull CD, self-heal, App-of-Apps, Rollouts)
+- [ ] **Python (20 mods · W20):** Types, Dicts/Sets, Functions, OOP/Classes, File/JSON/YAML, Exceptions, `argparse`/`subprocess`, `requests` (timeouts/retries), Boto3 paginators, Azure SDK, Flask REST + `pytest`
+- [ ] **3-Pillar Observability, SRE & FinOps (W21):** **Prometheus & Grafana** (`kube-prometheus-stack`, PromQL histograms, Alertmanager, CI/CD dash) + **Loki/Fluent Bit** (logs) + **OpenTelemetry/Tempo/Jaeger** (traces) + **SLI/SLO/Error Budgets & DORA 4** + **FinOps (Karpenter/Spot/OpenCost)**
 
-## 7. Generative AI & Career (W20–W22)
-- [ ] **GenAI/AIOps (W20):** Fundamentals, LLMs, Prompting, AI SQL/Python/TF, Embeddings, RAG, SRE Chatbot, Security/PII, Streamlit Deployment, End-to-End Capstone
-- [ ] **Soft Skills & Career:** Comm pitches (W01/11/19) · RCA post-mortems · 6 STAR stories · ATS Resume Final (W18) · LinkedIn Overhaul (W16–17) · 4 Monthly Mocks · 4 Live Tech Mocks · 60–80 Applications (May 3–30)
+## 6b. Extra 5-YOE Essentials Integrated
+- [ ] **Nginx / Reverse Proxy Basics (W02):** TLS, `keepalive`, rate limiting, `X-Forwarded-For`, zero-downtime reload
+- [ ] **DB Ops for SREs (W07):** RDS Proxy/PgBouncer pooling, slow queries, **tested restore drill**, expand-and-contract migrations
+- [ ] **Service Mesh & eBPF Concepts (W25 · 2 h max):** Istio/Linkerd mTLS & retries vs Gateway API / Cilium eBPF
+
+## 7. Generative AI, Certs & Career (W22–W26)
+- [ ] **GenAI/AIOps (W22):** Fundamentals, LLMs, Prompting, Embeddings, RAG, SRE Chatbot, Security/PII redaction, Streamlit Deployment, End-to-End Capstone (`CAP-1`)
+- [ ] **Soft Skills & Career:** Comm pitches · RCA post-mortems · 6 STAR stories · ATS Resume Final (W20) · LinkedIn Overhaul (W16) · Warm Outreach (May 3) · 4 Monthly Mocks · 4 Live Tech Mocks · **CKA Exam (Jun 6)** · 60–80 Applications (May 24–Jun 27)
 
 ## 8. All 16 Cloud Portfolio Projects
 - [ ] AWS-1 Static Site · [ ] AWS-2 Secure VPC · [ ] AWS-3 EC2+ELB+ASG · [ ] AWS-4 3-Tier Multi-AZ

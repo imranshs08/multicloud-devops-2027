@@ -1,6 +1,6 @@
-# 🧠 Weekly Must-Know Concepts — 5-YOE DevOps & Multi-Cloud Mastery (W01–W22)
+# 🧠 Weekly Must-Know Concepts — 6-Month (26-Week) 5-YOE DevOps & Multi-Cloud Mastery (W01–W26)
 
-> **Purpose:** Your **exact knowledge contract** for every week (`Dec 28, 2026 – May 30, 2027`). Do not mark a week complete until you can **explain the concepts without notes** and pass the **"Can You Do This Cold?"** exit checks.
+> **Purpose:** Your **exact knowledge contract** for every week (`Dec 28, 2026 – Jun 27, 2027` · **520 Core Hours**). Do not mark a week complete until you can **explain the concepts without notes** and pass the **"Can You Do This Cold?"** exit checks.
 >
 > **Time Slots:** Mon–Fri `08:00–10:00 AM` · Sat–Sun `08:00–10:00 AM` & `08:00–11:00 PM` (20 hrs/wk)
 > **Companions:** [5-month-master-plan.md](5-month-master-plan.md) · [course-resources-guide.md](course-resources-guide.md)
@@ -43,6 +43,7 @@
 - **Package Management:** RHEL (`rpm -qa/-qf/-ql`, `yum`/`dnf` repo files in `/etc/yum.repos.d/`, GPG keys, `dnf history undo`) vs Debian/Ubuntu (`dpkg`, `apt update/upgrade/autoremove`, `/etc/apt/sources.list.d/`).
 - **Storage, Mounting & LVM:** Block devices (`lsblk`, `blkid`, `fdisk`/`parted`), filesystems (`ext4` vs `xfs` — XFS can grow but **cannot shrink!**), **LVM** (`PV → VG → LV` + online `lvextend -r`), `mount`/`umount`, **`/etc/fstab` fields (6 cols) + UUID vs `/dev/sdX` + `nofail`**, NFS vs CIFS/SMB mounts, loop mounts.
 - **Archival & Disk/Inodes:** `tar -czf/-xzf/-tzf/-C`, `gzip`/`bzip2`/`xz`, `df -h`, **`df -i` (inodes!)**, `du -shx * | sort -h`, `ncdu`, swap (`mkswap`, `swapon`, `vm.swappiness`), `logrotate` (`daily`, `rotate`, `maxsize`, `compress`, `delaycompress`, `notifempty`, `create`, **`copytruncate`**).
+- **Nginx Reverse Proxy Basics (Added 5-YOE!):** `server`/`location`/`upstream` blocks, `proxy_pass`, **`X-Forwarded-For` / `X-Forwarded-Proto`**, TLS termination, `keepalive` upstream connections, rate limiting (`limit_req_zone`), `nginx -t` + zero-downtime `nginx -s reload`.
 
 ### 5-YOE Production Gotchas
 - **Disk shows 100% full in `df -h` but `du -sh` shows low usage?** A running process holds an open descriptor to a **deleted file**! Find via `lsof +L1` and truncate (`> /proc/<pid>/fd/<fd>`) or gracefully reload/restart — `rm` only unlinks the directory entry!
@@ -156,7 +157,7 @@
 - **CloudWatch:** Metrics (standard 1m vs detailed), Namespaces, **Log Groups/Streams/Retention** (don't leave Never Expire — huge hidden bill!), Metric Filters, **Alarms** (`OK`/`ALARM`/`INSUFFICIENT_DATA`, Composite Alarms), **Logs Insights** query syntax, CloudWatch Agent (RAM & disk metrics aren't collected by default!).
 - **CloudTrail:** API audit trail (WHO did WHAT, WHEN, FROM WHERE); **Management Events** vs **Data Events** (S3 object/Lambda invoke — expensive at scale!) vs Insights; Multi-Region Trail → immutable S3 + Log File Validation + KMS + Athena querying.
 - **CloudFront (CDN):** Edge caching, Origins (S3 via **OAC**, ALB, custom), Cache Policy / TTL / Origin Request Policy, Invalidation (cost!), Signed URLs vs Signed Cookies, Geo-restriction, **Viewer Protocol Policy (Redirect HTTP→HTTPS)**, Lambda@Edge vs CloudFront Functions.
-- **RDS (SQL):** Engines (MySQL, Postgres, MariaDB, Oracle, SQL Server, Aurora); **Multi-AZ** (sync standby, **DR/HA**, auto failover, no read traffic!) vs **Read Replicas** (async, **read scaling**, promotable!); Automated Backups (PITR up to 35d) vs Manual Snapshots; Subnet Groups, Parameter Groups, RDS Proxy (Lambda connection pooling!), IAM DB Auth, Encryption at rest (must enable at creation!).
+- **RDS (SQL) + DB Ops for SREs (Added 5-YOE!):** Engines (MySQL, Postgres, Aurora); **Multi-AZ** (sync standby, **DR/HA**, no read traffic!) vs **Read Replicas** (async, read scaling); Backups (PITR up to 35d) + **actually testing a restore!**; **RDS Proxy / PgBouncer** connection pooling; slow query logs & basic indexing/EXPLAIN; replication lag; **expand-and-contract zero-downtime schema migrations**; IAM DB Auth; Encryption at rest (enable at creation!).
 - **DynamoDB (NoSQL):** Single-table design mindset, **Partition Key** (hot partition risk!) + optional Sort Key, **LSI** (same PK, created w/ table) vs **GSI** (different PK/SK, anytime), **On-Demand vs Provisioned (+ Auto Scaling)**, RCU/WCU math, **DAX** (in-memory cache), **TTL**, **DynamoDB Streams**, Global Tables (multi-region active-active).
 - **Elastic Beanstalk:** Managed PaaS (underlying EC2/ALB/ASG you still own/patch); **Deployment Policies:** All-at-once (downtime), Rolling, Rolling w/ Additional Batch, **Immutable** (zero risk, slow), **Blue/Green** (swap URLs!).
 
@@ -295,44 +296,41 @@
 
 ---
 
-## W14 · Mar 29 – Apr 04, 2027 — Jenkins CI/CD (M01–M14) + GitLab+TF + AZ-104 Exam
-**Study:** Jenkins Zero to Hero (Ricardo Andre Gonzalez Gomez) + Jenkins Docs
+## W14 · Mar 29 – Apr 04, 2027 — Jenkins + GitHub Actions + OIDC + AZ-104 Exam
+**Study:** Jenkins Zero to Hero (Declarative focus) + GitHub Actions Docs
 
 ### Must-Know Concepts
-- **Architecture & Setup:** Controller (formerly Master) vs **Agents** (static SSH/JNLP vs **ephemeral Docker/Kubernetes agents** — clean builds, auto-scale!), `$JENKINS_HOME` backup/DR, plugin dependency & LTS upgrade discipline, global tool configs.
-- **Triggers & Job Types:** Manual vs **Build Periodically (cron `H/15 * * * *` hash spread!)** vs **Poll SCM** (wasteful!) vs **Webhooks** (event-driven, instant, secret HMAC validation!); Freestyle vs Pipeline vs Matrix vs **Multibranch Pipeline** (`Jenkinsfile` auto-discovers branches & PRs!).
-- **Declarative vs Scripted `Jenkinsfile`:** `pipeline`, `agent`, `environment`, `parameters`, `options` (`timeout`, `disableConcurrentBuilds`, `buildDiscarder`), `stages`/`stage`/`steps`, **`parallel`**, **`when` conditions**, **`post` (`always/success/failure/cleanup`)**, `input` (manual prod approval gate!), **Shared Libraries** (`vars/*.groovy` for org-wide DRY CI/CD!).
-- **Security & Workspaces:** Matrix-based RBAC, **Credentials Binding (`withCredentials`, `credentials()`)**, **avoiding shell interpolation injection** (`sh 'echo "$SECRET"'` single quotes, NOT double quotes!), **OIDC/short-lived IAM/Managed Identity** over long-lived keys, workspace cleanup (`cleanWs()`), `archiveArtifacts` & `stash`/`unstash`.
+- **Jenkins (Declarative Focus):** Controller vs **ephemeral Docker/K8s Agents** (set Controller executors = `0`!), `$JENKINS_HOME` backup/DR, cron **`H/15 * * * *`** hash spread, **Webhooks**, **Multibranch Pipeline**, Declarative `Jenkinsfile` (`pipeline`, `agent`, `options`, `parallel`, `when`, `post`, `input` manual prod gate!), **Shared Libraries**, `withCredentials` + **single-quoted shell** (blocks Groovy injection!), `cleanWs()`.
+- **GitHub Actions (Added 5-YOE!):** Workflows (`.github/workflows/*.yml`), triggers (`push`, `pull_request`, `workflow_dispatch`, `workflow_call`), **Reusable Workflows & Composite Actions**, `matrix` strategy, **Environments** (required reviewers, secrets, protection rules), concurrency cancel-in-progress, dependency caching (`actions/cache`), **least-privilege `permissions:` block** (`contents: read`, `id-token: write`).
+- **OIDC Keyless Auth (Critical!):** How GitHub Actions / GitLab CI exchanges a short-lived JWT with **AWS IAM Identity Provider (`sts:AssumeRoleWithWebIdentity`)** or **Azure Entra ID Federated Identity Credential** — **zero long-lived access keys or client secrets stored in CI!**
 
 ### 5-YOE Production Gotchas
-- **Double-quoted Groovy `sh "curl -H 'Auth: $TOKEN'"` exposes secrets in console & leaks Groovy injection** — always use **single quotes** with env binding!
-- **Cron `*/15 * * * *` across 200 jobs causes thundering herd** — use Jenkins **`H/15 * * * *`**!
-- **Running builds on the Controller node** lets a compromised build steal every credential in `$JENKINS_HOME` — always set Controller executors to **`0`**!
+- **Never store `AWS_ACCESS_KEY_ID` or static Azure SP secrets in CI** — always configure **OIDC trust policy restricted to exact repo + branch/environment!**
+- **Double-quoted Groovy `sh "curl -H 'Auth: $TOKEN'"`** leaks secrets & enables injection; always use single quotes.
+- **Unpinned 3rd-party GitHub Actions (`@main`)** = supply chain risk — pin by **full commit SHA**!
 
 ### Can You Do This Cold?
-- [ ] Build **AWS-5 & AZ-6**: Parameterized Declarative `Jenkinsfile` (`plan → manual approval → apply`) using ephemeral agent, credentials binding, `cleanWs()`, and webhook trigger.
+- [ ] Build **AWS-5 & AZ-6**: Declarative `Jenkinsfile` + a parallel **GitHub Actions OIDC workflow** deploying with zero static cloud keys!
 - [ ] **Sun Apr 4, 2027:** Sit **Microsoft AZ-104** *(only if timed mocks ≥85%!)*.
 
 ---
 
-## W15 · Apr 05 – Apr 11, 2027 — Docker Mastery (M01–M18)
-**Study:** Bret Fisher — Docker Mastery (Udemy)
+## W15 · Apr 05 – Apr 11, 2027 — Docker Mastery + Supply Chain Security (Trivy · SBOM · cosign)
+**Study:** Bret Fisher — Docker Mastery (Udemy) + Trivy / Sigstore Docs
 
 ### Must-Know Concepts
-- **Kernel Mechanics (Container ≠ Lightweight VM!):** Shared host Linux kernel; **Namespaces** (`pid`, `net`, `mnt`, `uts`, `ipc`, `user` = isolation) + **cgroups v2** (CPU/memory/I/O limits) + OverlayFS Union File System (read-only image layers + thin CoW writable layer); Docker architecture (`dockerd → containerd → runc` OCI runtime).
-- **Image & `Dockerfile` Mastery:** Layer caching order (least-changing first!); `FROM`, `WORKDIR`, `COPY` vs `ADD` (prefer `COPY`!), `RUN` (chain w/ `&&` + clean apt/apk cache in same layer!), `ARG` (build-time) vs `ENV` (runtime), `EXPOSE` (metadata only!), **`CMD` vs `ENTRYPOINT` (exec form `["app"]` vs shell form — PID 1 signal trap!)**, `HEALTHCHECK`, **`.dockerignore`**.
-- **Production Hardening:** **Multi-stage builds** (build SDK in stage 1 → copy binary/artifact to **`alpine` / `scratch` / `distroless`** — shrink 1 GB → <50 MB!), **non-root `USER`**, read-only rootfs, drop Linux capabilities (`--cap-drop=ALL`), digest pinning (`@sha256:...`), **Trivy CVE gate** (`--severity HIGH,CRITICAL --exit-code 1`).
-- **Networking, Volumes & Compose:** **Bridge** (user-defined gives **embedded DNS resolution**; default `bridge` does NOT!), `host`, `none`, `overlay` (multi-host Swarm), port publishing (`-p host:container`); **Named Volumes** vs **Bind Mounts** vs **`tmpfs`**; **`docker-compose.yml`** (`depends_on` w/ `condition: service_healthy`, networks, secrets, limits, restart policies).
-- **CLI & Registries:** `docker exec` (new process — safe to exit) vs `attach` (PID 1 stdout — Ctrl+C kills container unless `Ctrl+P Ctrl+Q`!), `inspect`, `stats`, `logs -f --tail`, `system df`, `buildx` multi-arch (`amd64`/`arm64`), **Docker Hub / AWS ECR / Azure ACR** (immutable tags, Git SHA tags — **never `:latest` in prod!**).
+- **Kernel Mechanics:** Shared host kernel; **Namespaces** (`pid/net/mnt/uts/ipc/user`) + **cgroups v2** + OverlayFS; `dockerd → containerd → runc`.
+- **`Dockerfile` & Hardening:** Layer caching order, `COPY` vs `ADD`, `ARG` vs `ENV`, **`CMD` vs `ENTRYPOINT` (exec form!)**, `HEALTHCHECK`, **`.dockerignore`**, **Multi-stage builds** (`alpine`/`scratch`/`distroless` <50 MB), **non-root `USER`**, read-only rootfs, `--cap-drop=ALL`, digest pinning.
+- **Supply Chain Security (Added 5-YOE!):** **Trivy** CVE gate (`--severity HIGH,CRITICAL --exit-code 1`), **SBOM generation (`syft` / `trivy image --format cyclonedx`)** (inventory of every OS + app package for audit/zero-day response!), **Image Signing (`cosign sign` + keyless OIDC / `cosign verify`)** so clusters only run signed images!
+- **Networking, Volumes & Compose:** User-defined **bridge** (embedded DNS!) vs `host`/`none`/`overlay`; Named Volumes vs Bind Mounts vs `tmpfs`; `docker-compose.yml` (`service_healthy`), `exec` vs `attach`, `buildx` multi-arch, **ECR / ACR immutable Git-SHA tags**.
 
 ### 5-YOE Production Gotchas
-- **Shell-form `CMD "python app.py"` runs under `/bin/sh -c`**, swallowing `SIGTERM` → container hangs 10s then gets `SIGKILL`ed! Use **exec form** `CMD ["python", "app.py"]`.
-- **Copying `.git` or `.env` into image** bakes secrets into intermediate layers even if deleted in a later `RUN`! Always use `.dockerignore` + BuildKit `--mount=type=secret`.
-- **Never trust `:latest`** — tag with immutable Git commit SHA + semver!
+- **Shell-form `CMD`** swallows `SIGTERM` → 10s hang + `SIGKILL`. Always use **exec form**.
+- **Deleting a secret in a later `RUN` layer** leaves it readable in earlier layers — use `.dockerignore` + BuildKit `--mount=type=secret`.
+- **Never deploy `:latest` in prod!**
 
 ### Can You Do This Cold?
-- [ ] Build **AWS-6 & AZ-5**: Multi-stage Python Flask/FastAPI image (<50–80 MB, non-root, `HEALTHCHECK`, Trivy clean) pushed via Jenkins to **ECR/ACR**.
-- [ ] Run a 3-tier `docker-compose.yml` with custom bridge DNS, persistent volume & health-gated startup.
+- [ ] Build **AWS-6 & AZ-5**: Multi-stage Python image (<80 MB, non-root, Trivy clean) + generate **CycloneDX SBOM** + push immutable SHA tag to ECR/ACR.
 
 ---
 
@@ -340,137 +338,171 @@
 **Study:** Jeff Geerling — Ansible 101 (YouTube) *(or Mumshad Ansible Udemy)*
 
 ### Must-Know Concepts
-- **Agentless Architecture & Config:** Push-based over SSH (Linux) / WinRM (Windows) + Python on target; `ansible.cfg` precedence, `forks` (parallelism), SSH multiplexing (`ControlMaster`), passwordless ed25519 keys, `--check` (dry-run) & `--diff`.
-- **Inventory & Ad-Hoc:** Static (`hosts.ini` / `inventory.yml` w/ groups & children) vs **Dynamic Inventory Plugins** (`amazon.aws.aws_ec2`, `azure.azcollection.azure_rm` — query tags live!); Ad-hoc (`ansible all -m ping`, `-m setup` facts, `-m service`, `--become`).
-- **Playbooks, Modules & Idempotency:** Desired state (prefer declarative modules like `apt`/`dnf`/`copy`/`template`/`lineinfile`/`user`/`service` over `shell`/`command`!); **`changed_when` / `failed_when`**, `register`, `set_fact`, `tags`, `delegate_to`, `run_once`, **`block / rescue / always`** error handling, `serial` (rolling batches!).
-- **Handlers, Jinja2 & Variables:** **`notify` → `handlers`** (run **once** at end of play even if notified 5× — unless `meta: flush_handlers`!); **Jinja2 `.j2` templates** (`{{ var }}`, `{% if %}`, `{% for %}`, filters like `default`/`to_json`/`b64encode`); **Variable Precedence** (memorize key hierarchy: `role defaults` < `inventory group_vars` < `inventory host_vars` < `playbook vars` < `set_fact` < **`-e extra_vars` wins everything!**).
-- **Roles, Galaxy & Vault:** Standard role layout (`ansible-galaxy init`: `tasks/`, `handlers/`, `templates/`, `files/`, `vars/`, `defaults/`, `meta/main.yml`), `requirements.yml` collection/role pinning, **Ansible Vault** (`create`, `edit`, `encrypt_string`, `--vault-password-file`), linting w/ **`ansible-lint` + `yamllint`**.
+- **Agentless Architecture:** Push over SSH/WinRM + Python on target; `ansible.cfg`, `forks`, SSH `ControlMaster`, `--check`/`--diff`.
+- **Inventory & Ad-Hoc:** Static (`inventory.yml`) vs **Dynamic Inventory Plugins** (`aws_ec2`, `azure_rm`); `ping`/`setup`/`service`/`--become`.
+- **Playbooks & Idempotency:** Declarative modules over `shell`/`command`; `changed_when`/`failed_when`, `register`, `set_fact`, `tags`, `block/rescue/always`, `serial` rolling batches.
+- **Handlers, Jinja2 & Vars:** `notify → handlers` (runs once at end unless `meta: flush_handlers`), `.j2` templates, **Variable Precedence** (`defaults` < `group_vars` < `host_vars` < `playbook vars` < `set_fact` < **`-e extra_vars`**).
+- **Roles, Galaxy & Vault:** `ansible-galaxy init`, `requirements.yml`, **Ansible Vault**, `ansible-lint` + `yamllint`.
 
 ### 5-YOE Production Gotchas
-- **Idempotency failure:** Using `shell: echo "foo" >> /etc/app.conf` appends duplicates every run! Use `lineinfile` / `blockinfile` / `template`.
-- **Handler doesn't fire if a task fails later in the play** unless `--force-handlers` is set!
-- **Never commit plaintext Vault password file** — pass via CI masked variable or Vault ID script.
+- `shell: echo line >> file` breaks idempotency — use `lineinfile` / `template`.
+- Later task failure skips handlers unless `--force-handlers` is set.
 
 ### Can You Do This Cold?
-- [ ] Build reusable Roles (`common`, `docker`, `nginx`, `app`) configuring TF-provisioned cloud VMs with Vault secrets + Jinja2 config + **verify `changed=0` on 2nd run!**
-- [ ] Complete **LinkedIn Overhaul** (headline, About, 30+ skills, top 3 Featured repos).
+- [ ] Reusable Roles (`common`, `docker`, `nginx`, `app`) w/ Vault + Jinja2 → **`changed=0` on 2nd run!** + **LinkedIn Overhaul**.
 
 ---
 
-## W17 · Apr 19 – Apr 25, 2027 — Kubernetes Mastery (M01–M22) + Month 4 Gate + Warm Outreach!
+## W17 · Apr 19 – Apr 25, 2027 — DevSecOps & Secrets Week (SonarQube · Gitleaks · Vault · ESO) + Month 4 Gate
+**Study:** Official Docs + Hands-On Local Docker/K8s Labs
+
+### Must-Know Concepts
+- **SAST & Code Quality (SonarQube):** Static analysis for bugs, code smells, security hotspots & test coverage; **Quality Gate** breaking the PR pipeline before merge! Differentiate **SAST** (source code) vs **DAST** (running app) vs **SCA** (open-source deps).
+- **Secret Scanning (Gitleaks / TruffleHog):** Pre-commit hooks (`pre-commit`) + CI scan on PR diffs & full Git history; remediation rule = **rotate immediately first, then scrub history w/ `git filter-repo`!**
+- **HashiCorp Vault:** Architecture (Raft integrated storage, Seal/Unseal/Shamir keys/Auto-unseal via KMS/Key Vault), Auth Methods (**AppRole, Kubernetes Auth, OIDC/JWT**), **Static KV v2 vs Dynamic Secrets** (short-lived DB/AWS creds generated on demand & auto-revoked!), Policies (HCL least privilege), Audit devices.
+- **External Secrets Operator (ESO) / Secrets Store CSI:** Syncing secrets from **AWS Secrets Manager / Azure Key Vault / Vault** into K8s Secrets cleanly — **never store base64 Secrets in Git!**
+
+### 5-YOE Production Gotchas
+- **Committing a secret to a *private* repo is still an incident** — rotate first!
+- **Base64 K8s `Secret` in Git = plaintext!** Use **ESO** or **SealedSecrets/SOPS** with KMS.
+- **Dynamic Vault DB creds** eliminate shared static passwords & shrink blast radius to minutes!
+
+### Can You Do This Cold?
+- [ ] Wire **Gitleaks + SonarQube Quality Gate + Trivy + SBOM** into one CI pipeline.
+- [ ] Run Vault locally (dev/Raft), create a KV v2 policy + read secret via API/K8s auth, and pass **Month 4 Mock Test #4 (≥80%)**!
+
+---
+
+# ☸️ MONTH 5 — Kubernetes, GitOps, Python, 3-Pillar Observability, SRE & FinOps
+
+## W18 · Apr 26 – May 02, 2027 — Kubernetes Core & CKA Foundations (M01–M22)
 **Study:** Mumshad Mannambeth — CKA (Udemy) + `kubernetes.io/docs`
 
 ### Must-Know Concepts
-- **Architecture & Reconciliation:** Control Plane (`kube-apiserver`, **`etcd`** [Raft consensus, quorum odd # 3/5!], `kube-scheduler`, `kube-controller-manager`, `cloud-controller-manager`) vs Worker (`kubelet`, `kube-proxy` [iptables/IPVS/eBPF Cilium], **`containerd`** CRI); Declarative **desired vs actual state** control loops; K8s API groups/versions (`v1`, `apps/v1`, `networking.k8s.io/v1`).
-- **Core Workloads:** Pods (multi-container sidecar/ambassador/adapter, **Init Containers**), ReplicaSets, **Deployments** (`RollingUpdate` `maxSurge`/`maxUnavailable`, **`rollout undo/history/status`**, Canary basics), **StatefulSets** (stable DNS, ordered rollout, per-pod PVC), **DaemonSets** (logs/monitoring agent per node), **Jobs & CronJobs**.
-- **Config, Secrets & Storage:** ConfigMaps (env vs volume — **subPath disables auto-reload!**), **Secrets** (Opaque, TLS, `dockerconfigjson` — **base64 is NOT encryption!** Enable KMS encryption at rest or **External Secrets Operator / CSI Key Vault**!), **PV / PVC / StorageClass** (`ReadWriteOnce/ReadOnlyMany/ReadWriteMany`, `Retain` vs `Delete`, `WaitForFirstConsumer`).
-- **Probes, Resources & Autoscaling:** **`startupProbe` vs `readinessProbe` (traffic gate!) vs `livenessProbe` (restart gate!)**; `requests` (scheduling!) vs `limits` (**CPU = throttled**, **Memory = `OOMKilled` Exit 137!**); QoS classes (`Guaranteed`, `Burstable`, `BestEffort`); **HPA**, **VPA**, **Cluster Autoscaler / Karpenter**; **PodDisruptionBudgets (PDB)**, Taints/Tolerations, Node/Pod Affinity & `topologySpreadConstraints`.
-- **Networking, Security & Maintenance:** Services (`ClusterIP`, `NodePort`, `LoadBalancer`, `ExternalName`, Headless `None`, Endpoints/EndpointSlices), **CoreDNS** (`svc.ns.svc.cluster.local`), **Ingress** (TLS/host/path) & **Gateway API**, **CNI** (Calico/Cilium/Flannel), **NetworkPolicies** (default-allow until 1 policy selects pod!), **RBAC** (`Role`/`ClusterRole` + `RoleBinding`/`ClusterRoleBinding`, `ServiceAccount`, `kubectl auth can-i`), `securityContext` (`runAsNonRoot`, `readOnlyRootFilesystem`, drop `ALL` caps), **`etcd` snapshot/restore**, **`kubeadm` upgrade** (control plane → workers drain/uncordon, max 1 minor skew!).
+- **Architecture:** Control Plane (`kube-apiserver`, **`etcd`** [odd quorum 3/5!], `scheduler`, `controller-manager`) vs Worker (`kubelet`, `kube-proxy` [iptables/IPVS/eBPF], `containerd`); reconciliation loops; API groups/versions.
+- **Workloads:** Pods (sidecars, **Init Containers**), ReplicaSets, **Deployments** (`maxSurge`/`maxUnavailable`, rollback), **StatefulSets** (stable DNS, ordered rollout, per-pod PVC), **DaemonSets**, Jobs/CronJobs.
+- **Config, Secrets & Storage:** ConfigMaps (`subPath` breaks auto-reload!), Secrets (enable KMS encryption at rest!), **PV / PVC / StorageClass** (`RWO/ROX/RWX`, `Retain`/`Delete`, `WaitForFirstConsumer`).
+- **Probes, QoS & Scaling:** `startupProbe` / `readinessProbe` / `livenessProbe`; `requests` vs `limits` (**CPU throttled**, **Mem = `OOMKilled` 137**); **HPA / VPA / Cluster Autoscaler / Karpenter**; **PDB**, Taints/Tolerations, Affinity, `topologySpreadConstraints`.
+- **Networking, Security & Maintenance:** Services (`ClusterIP`/`NodePort`/`LB`/Headless), **CoreDNS**, Ingress & **Gateway API**, CNI, **NetworkPolicies** (default-allow until 1 policy matches!), **RBAC** (`auth can-i`), `securityContext` (`runAsNonRoot`, `readOnlyRootFilesystem`, drop `ALL`), **`etcd` backup/restore**, **`kubeadm` upgrade**.
 
 ### 5-YOE Production Gotchas
-- **`CrashLoopBackOff` vs `ImagePullBackOff` vs `Pending` vs `OOMKilled (137)`:** Check `kubectl describe pod` Events + `kubectl logs --previous` + exit code!
-- **Liveness probe hitting an external DB** triggers cascading cluster restart storms when the DB blips — keep liveness shallow!
-- **Secret mounted via `subPath`** never updates dynamically; restart/Reloader required!
-- **`etcd` restore needs the new data dir updated in `/etc/kubernetes/manifests/etcd.yaml`** (static pod)!
+- **Shallow liveness probes** — never check external DB health or one blip restarts the whole fleet!
+- **`etcd` restore** requires updating the static pod manifest `/etc/kubernetes/manifests/etcd.yaml` data dir!
 
 ### Can You Do This Cold?
-- [ ] Build **AWS-7 (EKS + TF + Jenkins)** & **AZ-7 (AKS + TF + Jenkins)** with Ingress, HPA, ConfigMap/Secret, probes & PDB.
-- [ ] Pass **Month 4 Mock Test #4 (≥80%)** + turn on **Open to Work (recruiters)** + send **10 targeted warm DMs**!
+- [ ] Debug `CrashLoopBackOff`, `OOMKilled`, `Pending`, `ImagePullBackOff`, and CoreDNS failure purely via `kubectl`.
 
 ---
 
-# 🐍 MONTH 5 — Python, Observability, GenAI Capstone, Certs & Full Job Launch
+## W19 · May 03 – May 09, 2027 — Helm, Kustomize & Argo CD GitOps + EKS/AKS + 🚀 Warm Outreach!
+**Study:** Official Helm, Kustomize & Argo CD Docs + Hands-On Kind/EKS/AKS
 
-## W18 · Apr 26 – May 02, 2027 — Python for DevOps & Automation (M01–M20)
+### Must-Know Concepts
+- **Helm (Packaging):** `Chart.yaml`, `values.yaml`, `templates/` (Go templating, `{{ .Values.* }}`, `helpers.tpl`, `include`), `helm lint`, `helm template` (dry-run inspect!), **`helm upgrade --install --atomic --timeout`**, `helm history` & `helm rollback`, OCI registries (push charts to ECR/ACR!).
+- **Kustomize (Overlay Patching):** Template-free YAML patching; **`base/` + `overlays/dev|staging|prod`**, `kustomization.yaml`, strategic merge patches vs JSON6902 patches, `configMapGenerator` (auto hash suffix → auto rollout!), `images:` tag override (`kubectl apply -k`).
+- **Argo CD (Pull-Based GitOps — Huge 5-YOE Must!):** **Push CD vs Pull CD** (why GitOps eliminates giving CI cluster-admin creds!); **`Application` & `AppProject` CRDs**, Sync Policies (**Automated `prune` + `selfHeal`**), Drift Detection, **Sync Waves & Hooks** (`PreSync` DB migrate!), **App-of-Apps pattern / `ApplicationSet`** (multi-cluster/multi-env!); **Argo Rollouts** overview (**Canary traffic split & automated metric rollback!**).
+
+### 5-YOE Production Gotchas
+- **`helm --atomic`** auto-rolls back failed releases — lifesaver in CI/CD!
+- **Argo CD `prune: true` + `selfHeal: true` in prod** can delete manually added resources/hotfixes immediately — know your break-glass override procedure!
+- **ConfigMap changes don't restart Deployments** unless hashed (Kustomize `configMapGenerator` / Helm checksum annotation)!
+
+### Can You Do This Cold?
+- [ ] Build **AWS-7 (EKS + TF + Argo CD)** & **AZ-7 (AKS + TF + Argo CD)**: Package app w/ Helm/Kustomize → deploy declaratively via Argo CD → prove self-heal after manual `kubectl delete`!
+- [ ] **🚀 Warm Outreach Starts (May 3):** Enable **Open to Work (recruiters)** + send **10 targeted DMs**!
+
+---
+
+## W20 · May 10 – May 16, 2027 — Python for DevOps & Automation (M01–M20)
 **Study:** Veeramalla Python for DevOps (YouTube) *(or Angela Yu selected modules)*
 
 ### Must-Know Concepts
-- **Core Python & Data Structures:** `venv` / `pip` / `requirements.txt`; types, f-strings, slicing, **mutability** (list/dict/set vs tuple/str); **list/dict comprehensions**, generators (memory-safe log streaming!), nested dicts (`d.get("a", {}).get("b")`), sets (`union/intersection/diff`).
-- **Functions, OOP & Reliability:** `def`, `*args`/`**kwargs`, defaults (**never mutable default `def f(x=[])`!**), `lambda`, LEGB scope; **OOP** (`class`, `__init__`, inheritance, encapsulation, `__str__`/`__repr__`, dataclasses); **Files & Structured Data** (`with open(...)`, `pathlib`, `json`, `pyyaml`, `csv`); **Exceptions** (`try/except/else/finally`, catch specific exceptions — **never bare `except:`**, custom exceptions).
-- **DevOps Scripting & APIs:** **`argparse`** (`--dry-run`, `--region`, `--verbose`), **`os.environ`**, **`subprocess.run(..., check=True, capture_output=True, text=True)`** (avoid `shell=True` injection!), `logging` module (structured levels, **not `print()`**); **`requests`** (`timeout=` mandatory!, `raise_for_status()`, retries/exponential backoff, pagination, Bearer/API key auth).
-- **Cloud SDKs & REST Webhooks:** **AWS `boto3`** (`client` vs `resource`, **paginators** — never assume 1 page returns all EC2/S3!, `ClientError` handling, STS assume role); **Azure SDK** (`DefaultAzureCredential`!); **Flask REST API** (`@app.route`, JSON payloads, `/health`, `/metrics`, **HMAC webhook signature verification**!), **unit testing w/ `pytest` + mocking (`unittest.mock`)**.
+- **Core Python & Reliability:** `venv`/`pip`, types, f-strings, mutability, comprehensions, generators (memory-safe log parsing!), nested dicts, sets; functions (`*args`/`**kwargs`, avoid mutable defaults!), **OOP** (`class`, `__init__`, dataclasses, inheritance), `with open()`, `json`/`pyyaml`, specific `try/except` (never bare `except:`!).
+- **DevOps Scripting, Cloud SDKs & APIs:** **`argparse`** (`--dry-run` default!), `os.environ`, **`subprocess.run(..., check=True)`** (no `shell=True`!), structured `logging`; **`requests`** (mandatory `timeout=`, `raise_for_status()`, exponential backoff, pagination); **`boto3`** (**paginators**, `ClientError`, STS); **Azure SDK (`DefaultAzureCredential`)**; **Flask REST** (`/health`, `/metrics`, HMAC webhook auth) + **`pytest` + mocking**.
 
 ### 5-YOE Production Gotchas
-- **Missing `timeout=` on `requests.get()`** hangs automation forever in cron/K8s jobs!
-- **Calling `boto3.client('ec2').describe_snapshots()` without pagination** silently misses resources!
-- **Always build destructive scripts with `--dry-run` default + explicit `--apply` flag + audit JSON log!**
+- Missing `timeout=` on `requests` hangs CronJobs forever; missing `boto3` pagination silently skips resources!
 
 ### Can You Do This Cold?
-- [ ] Build **Boto3 Orphan EC2/EBS/Snapshot Cleaner** (`--dry-run`, paginator, `logging`, webhook alert, `pytest` tests).
-- [ ] Build **Flask GitHub → Slack/Jira Webhook** + finalize **Resume vFINAL** (single-column ATS PDF).
+- [ ] Ship **Boto3 Orphan EC2/EBS/Snapshot Cleaner** (`--dry-run`, paginator, `pytest`) + **Flask Webhook** + **Resume vFINAL (ATS PDF)**.
 
 ---
 
-## W19 · May 03 – May 09, 2027 — Prometheus, Grafana & Pipeline Observability (M01–M08) + 🚀 Full Apps Live!
-**Study:** Anton Putra Prometheus & Grafana (YouTube) *(or Udemy Observability course)*
+## W21 · May 17 – May 23, 2027 — 3-Pillar Observability (Metrics · Logs · Traces) + SRE/DORA + FinOps
+**Study:** Anton Putra Prometheus & Grafana (YouTube) + Grafana Loki / OTel Docs
 
 ### Must-Know Concepts
-- **Three Pillars & Golden Signals:** **Metrics** (Prometheus), **Logs** (Loki/EFK/OpenSearch), **Traces** (Jaeger/Tempo/OTel); **Four Golden Signals** (Latency, Traffic, Errors, Saturation); **RED** (Rate, Errors, Duration) & **USE** (Utilization, Saturation, Errors); **SLI → SLO → Error Budget → SLA**.
-- **Prometheus Architecture:** **Pull-based scraping** (service discovery on K8s), TSDB storage & retention, metric types (**Counter** [only increases!], **Gauge** [up/down], **Histogram** [buckets `_bucket`, `_sum`, `_count` — server-side quantiles!], **Summary**); **Exporters** (`node_exporter`, `cAdvisor`, `kube-state-metrics`, `blackbox_exporter`, custom app `/metrics`).
-- **PromQL Mastery (Must Write Cold!):** `rate(http_requests_total[5m])` (**never `irate` for alerts!**), `sum by (status, service) (...)`, error ratio `sum(rate(...{code=~"5.."}[5m])) / sum(rate(...[5m]))`, **`histogram_quantile(0.99, sum by (le) (rate(latency_bucket[5m])))`**, `increase()`, `absent()`, `up == 0`, recording rules (precompute heavy queries!).
-- **Alertmanager & Anti-Fatigue:** Alert rule **`for:` duration** (kills flapping!), labels (`severity`, `team`), annotations (`summary`, `runbook_url`), **routing tree, grouping, inhibition** (suppress pod alerts if node is down!), **silences**; alert on **symptoms (burn rate)**, not just noisy causes!
-- **Grafana & CI/CD Dashboards:** Data sources, **Dashboard Variables** (`$namespace`, `$service`), panels (Time Series, Stat, Gauge, Heatmap, Table), thresholds, **Dashboards-as-Code** (JSON provisioning / ConfigMap!), **CI/CD metrics** (Jenkins Prometheus plugin / GitLab / ArgoCD build time, queue wait, failure rate!).
+- **Metrics — Prometheus & Grafana:** Pull-based TSDB, **Counter / Gauge / Histogram / Summary**, Exporters (`node_exporter`, `cAdvisor`, `kube-state-metrics`); **PromQL cold:** `rate(...[5m])` (never `irate` for alerts!), `sum by (...)`, **`histogram_quantile(0.99, sum by (le) (rate(latency_bucket[5m])))`**, recording rules; **Alertmanager** (`for:`, grouping, inhibition, silences, `runbook_url`); **Grafana** variables, Dashboards-as-Code JSON provisioning, CI/CD pipeline dashboard!
+- **Logs — Loki / Fluent Bit (Added 5-YOE!):** Why **Grafana Loki** labels *only low-cardinality metadata* (namespace/app/env — **NOT log body!**) vs Elasticsearch/OpenSearch full-text indexing (cost vs query power!); **Fluent Bit / Promtail / Alloy** DaemonSet collection; **LogQL** basics (`{app="api"} |= "error" | json`).
+- **Traces — OpenTelemetry & Tempo / Jaeger (Added 5-YOE!):** Vendor-neutral **OTel Collector** (receivers → processors → exporters — batching, tail-based sampling!), Trace Context propagation (`traceparent` W3C header), Spans & latency waterfalls in **Jaeger / Tempo**; correlating **Metric → Trace Exemplar → Log (`trace_id`)**!
+- **SRE & DORA Metrics:** **Four Golden Signals** (Latency, Traffic, Errors, Saturation); **SLI → SLO → Error Budget → Multi-Window Burn-Rate Alerts** (fast 2%/1h + slow 5%/6h!); **Blameless Post-Mortems**; **DORA 4 Metrics** (**Deployment Frequency, Lead Time for Changes, Change Failure Rate, MTTR**).
+- **FinOps at Scale:** **Karpenter / Spot Instances + PDBs + termination handler**, **OpenCost / Kubecost** namespace cost visibility, right-sizing `requests`, **cross-AZ & NAT Gateway egress traps**, S3/Blob lifecycle math.
 
 ### 5-YOE Production Gotchas
-- **High-cardinality labels (putting `user_id` or `request_id` in a Prometheus metric!)** blows up TSDB RAM & crashes Prometheus!
-- **Using `rate()` on a Gauge** or averaging pre-computed `p99` Summary quantiles across pods produces garbage math — always use **Histograms + `sum by (le)`**!
-- **Alert fatigue:** Every un-actionable alert trains engineers to ignore PagerDuty!
+- **High-cardinality labels (`user_id`, `request_id`) in Prometheus or Loki** OOM-kills your observability stack!
+- **Averaging pre-computed `p99` quantiles across pods** is mathematically wrong — always aggregate **Histogram `_bucket`s**!
 
 ### Can You Do This Cold?
-- [ ] Deploy **`kube-prometheus-stack`**, scrape custom Flask `/metrics`, build a CI/CD + app Grafana dashboard, and fire a sustained `>90% CPU` alert routed via Alertmanager with a runbook link.
-- [ ] **Sun May 9:** Complete **CKA `killer.sh` #1** + send **15–20 tailored job applications**!
+- [ ] Deploy **`kube-prometheus-stack` + Loki + OTel/Tempo (or Jaeger)** → correlate a slow Flask request from **Grafana metric → trace → error log** + fire sustained Alertmanager alert!
 
 ---
 
-## W20 · May 10 – May 16, 2027 — Generative AI, RAG & AIOps Capstone + 🎯 CKA Exam Target
-**Study:** Ed Donner AI Engineer Core Track (Udemy — selected RAG/agent modules)
+# 🚀 MONTH 6 — GenAI Capstone, CKA Exam, Mocks, System Design & Offer Pipeline
+
+## W22 · May 24 – May 30, 2027 — GenAI, RAG & Streamlit AIOps Capstone + 🚀 Full Applications Live!
+**Study:** Ed Donner AI Engineer Core Track (Udemy — RAG/agents modules)
 
 ### Must-Know Concepts
-- **LLM Fundamentals:** Tokens & context window limits, `temperature`/`top_p`, structured JSON output (function/tool calling), latency & token cost optimization, prompt caching; comparing **ChatGPT, Claude, Gemini** & local models (Ollama/vLLM) for privacy-sensitive SRE tasks.
-- **Prompt Engineering for DevOps:** System instructions, few-shot examples, Chain-of-Thought, grounding with exact tool output (`kubectl describe` / `terraform plan`), constraining output to safe read-only commands first!
-- **Embeddings & RAG Architecture:** Document ingestion → **chunking (size + overlap!)** → embedding vectors → **vector DB** (Chroma/FAISS/pgvector) → semantic/hybrid search (BM25 + vector!) → prompt augmentation + **citations** → **evaluating hallucinations** (faithfulness, recall, golden test set!).
-- **AI Agents & MCP Basics:** Tool/function calling loop, human-in-the-loop approval for destructive actions (`delete`, `apply`, `restart`!), **Model Context Protocol (MCP)** overview.
-- **AI Security (Critical 5-YOE Bar!):** **Prompt Injection** (direct & indirect inside log lines/PRs!), **PII/Secret Redaction** *before* sending logs/configs to external LLM APIs, RBAC scoping for RAG docs (don't leak secrets across teams!), **never auto-apply AI-generated IAM/Terraform/K8s YAML without policy scans (`checkov`/`trivy`/OPA)!**
-- **Streamlit Deployment:** Caching (`@st.cache_resource`), session state, file upload, streaming responses, Dockerfile + `/health` check.
+- **LLMs & Prompting:** Tokens/context limits, `temperature`, structured JSON/tool calling, cost/latency trade-offs, prompt caching, cloud APIs vs local models (Ollama/vLLM).
+- **RAG & Agents:** Chunking (size + overlap!), embeddings, vector DB (Chroma/FAISS/pgvector), hybrid search (BM25 + vector), citations & hallucination evals; agent tool-calling loop w/ human-in-the-loop for destructive actions; **MCP** basics.
+- **AI Security (5-YOE Critical!):** **Prompt injection** (inside log lines/PRs!), **secret/PII redaction before calling external APIs**, RBAC-scoped RAG retrieval, never auto-applying AI IaC/YAML without `checkov`/`trivy`/OPA scans!
+- **Streamlit UI:** `@st.cache_resource`, session state, file upload, streaming output, Dockerized + `/health`.
 
 ### Can You Do This Cold?
-- [ ] Ship **CAP-1:** Dockerized **Streamlit AIOps Runbook & Log Analyzer (RAG)** with secret redaction + unified End-to-End Multi-Cloud + DevOps + AI Capstone README/diagram!
-- [ ] **Sun May 16, 2027:** Sit **CKA** *(after `killer.sh` ≥85–90%)* + **Application Sprint #2 (15–20 roles)**!
+- [ ] Ship **CAP-1:** Dockerized **Streamlit AIOps Runbook & Log Analyzer (RAG)** w/ secret redaction + unified End-to-End diagram!
+- [ ] **🚀 Full Job Applications Live (May 24):** **15–20 tailored roles/week**!
 
 ---
 
-## W21 · May 17 – May 23, 2027 — Mock Interviews, System Design & Portfolio Audit
-**Focus:** Active Speaking, Architecture Trade-offs & Proof-of-Work Freeze
+## W23 · May 31 – Jun 06, 2027 — CKA Final Sprint & 🎯 CKA Exam Day!
+**Focus:** Speed, Documentation Bookmarking & Zero-Panic Troubleshooting
 
-### Must-Know Concepts & Drills
-- **4 Recorded 60-Min Technical Mocks:**
-  1. Linux Internals, Networking/CIDR, Git/GitLab & Maven
-  2. AWS + Azure Multi-Cloud Architecture & Trade-offs (Cost vs HA vs Security vs Compliance)
-  3. Terraform State/Scale, Jenkins/GitLab Security (OIDC), Docker Hardening & Ansible
-  4. Kubernetes Troubleshooting, PromQL/SLO Design, Python Automation & AIOps Security
-- **3 Whiteboard System Designs (Draw + Defend!):**
-  1. **99.99% HA 3-Tier Multi-AZ App + Multi-Region DR** (`RPO < 15m`, `RTO < 1h`, Active-Passive vs Active-Active, DNS failover TTL math, DB replication!)
-  2. **Zero-Downtime Multi-Cluster CI/CD + GitOps Release Pipeline** (SAST/SCA/SBOM/Trivy, signed images, Canary/Blue-Green, automated SLO-based rollback!)
-  3. **3rd-Party API Outage Resilience** (Circuit Breaker, Redis stale-while-revalidate cache, SQS/Service Bus async decoupling, graceful degradation, secondary fallback, synthetic probes!)
-- **6 Locked STAR Stories:** Outage · Automation ROI · Security Hardening · Cost Optimization · Cross-Team Conflict · Tight Deadline.
-
-### Can You Do This Cold?
-- [ ] Deliver a crisp **60-sec "Tell me about yourself"** pitched squarely at 5-YOE Senior DevOps/Multi-Cloud roles.
-- [ ] Audit every pinned GitHub repo (zero secrets, clear diagrams, exact reproduce + destroy commands) + **Application Sprint #3 (15–20 roles)**.
+### Must-Know Drills
+- [ ] Configure `~/.bashrc` alias/autocomplete (`alias k=kubectl`, `export do="--dry-run=client -o yaml"`, `export now="--force --grace-period=0"`).
+- [ ] Complete **KodeKloud Lightning Labs + Mock Exams #1–#3** (score ≥85%).
+- [ ] Complete **`killer.sh` Session #1 & #2** (score ≥85–90% — harder than the real exam!).
+- [ ] Practice `etcd` snapshot/restore, `kubeadm` cluster upgrade, NetworkPolicy, RBAC, PV/PVC & broken-node troubleshooting **under timer**.
+- [ ] **Sun Jun 6, 2027:** Sit **CKA** *(+7d buffer if `killer.sh` <80%)* + **Application Sprint #2 (15–20 roles)**!
 
 ---
 
-## W22 · May 24 – May 30, 2027 — Blank-File Speed Drills, Negotiation & Job Transition
-**Focus:** Zero-AI Execution Confidence & Offer Pipeline
+## W24 · Jun 07 – Jun 13, 2027 — 4 Full Technical Mocks & 6 STAR Stories
+**Focus:** Spoken Clarity, Trade-Off Reasoning & Interview Muscle Memory
 
-### Must-Know Blank-File Drills (15 Min Each — Zero AI, Docs Only!)
-- [ ] Multi-stage, non-root Python **Dockerfile** + `.dockerignore`
-- [ ] Kubernetes **Deployment + Service + Ingress + HPA + ConfigMap + Probes + PDB** YAML
-- [ ] Reusable **Terraform VPC/VNet + Remote Backend + Security Group/NSG** module
-- [ ] Declarative **Jenkinsfile** or **`.gitlab-ci.yml`** (lint → test → build → Trivy scan → manual prod deploy)
-- [ ] Defensive **Bash** (`set -euo pipefail`, `trap`) disk/log alert script + **Python** `requests`/Boto3 CLI script (`--dry-run`)
+- [ ] **Mock #1 (Mon):** Linux internals, Networking/CIDR, Nginx, Git/GitLab & Maven
+- [ ] **Mock #2 (Tue):** AWS + Azure multi-cloud architecture & DB Ops for SREs
+- [ ] **Mock #3 (Wed):** Terraform, Jenkins/GitHub Actions/OIDC, Docker/Supply Chain, Ansible, Vault/ESO
+- [ ] **Mock #4 (Thu):** Kubernetes, Helm/Kustomize/Argo CD, 3-Pillar Obs/SLO/DORA, FinOps, Python & AIOps
+- [ ] **Fri:** Lock **6 crisp STAR stories** (Outage · Automation ROI · Security Hardening · Cost Win · Conflict · Tight Deadline)
+- [ ] **Sat–Sun:** Patch weakest mock areas + **Application Sprint #3 (15–20 roles)**
 
-### Negotiation & Close-Out
-- [ ] Research market compensation bands (target: Senior DevOps / Cloud / Platform / SRE / Multi-Cloud Engineer).
-- [ ] Prepare calm counter-offer & notice-period negotiation scripts.
-- [ ] **Application Sprint #4 (15–20 roles + Hiring Manager DMs)** → Transition into **10 hrs/wk Maintenance Mode** until offer signed!
+---
+
+## W25 · Jun 14 – Jun 20, 2027 — System Design, Service Mesh/eBPF Concepts & Portfolio Freeze
+**Focus:** Senior Architecture Thinking & Public Proof
+
+- [ ] **Whiteboard Design 1:** 99.99% HA 3-Tier Multi-AZ + Multi-Region DR (`RPO < 15m`, `RTO < 1h`, DNS TTL math, DB failover)
+- [ ] **Whiteboard Design 2:** Zero-Downtime Multi-Cluster CI/CD + GitOps Canary (`SAST → Gitleaks → Trivy → SBOM/cosign → Argo CD Rollouts → SLO rollback`)
+- [ ] **Whiteboard Design 3:** 3rd-Party API Outage Resilience (Circuit Breaker, Redis stale-while-revalidate, SQS/Service Bus async queue, fallback, synthetic monitors)
+- [ ] **2-Hr Conceptual Edge:** **Service Mesh** (Istio/Linkerd sidecar vs ambient mTLS, retries, timeouts, traffic split — *when it's overkill!*) + **Cilium / eBPF** (replaces `kube-proxy` iptables at scale, L3–L7 observability w/ Hubble)
+- [ ] **Final GitHub Audit:** Zero secrets, diagrams, reproduce + destroy steps on every pinned repo + **Application Sprint #4 (15–20 roles)**
+
+---
+
+## W26 · Jun 21 – Jun 27, 2027 — Blank-File Speed Drills, Negotiation & Pipeline Transition
+**Focus:** Zero-AI Execution Confidence & Offer Close
+
+- [ ] **15-Min Blank-File Drills (Zero AI, Docs Only!):** Multi-stage non-root **Dockerfile** · K8s **Deployment + Service + Ingress + HPA + Probes + PDB** · **Helm/Kustomize** overlay · **Argo CD `Application`** · **Terraform VPC/VNet + Remote Backend** · **GitHub Actions OIDC** workflow · **Bash (`set -euo pipefail`)** & **Python Boto3 (`--dry-run`)** scripts
+- [ ] **Live 60-Min Peer/Mentor Mock** + 30-min feedback
+- [ ] **Compensation & Negotiation Prep:** Market bands (Senior DevOps / Cloud / Platform / SRE), counter-offer & notice-period scripts
+- [ ] **🏁 Graduation (Sun Jun 27, 2027):** Move to **10 hrs/wk Maintenance Mode** (interviewing + targeted apps) until offer signed!

@@ -93,6 +93,7 @@
     .tag.m3 { background: rgba(96,165,250,0.16); color: #60a5fa; }
     .tag.m4 { background: rgba(129,140,248,0.18); color: #a5b4fc; }
     .tag.m5 { background: rgba(52,211,153,0.15); color: var(--ok); }
+    .tag.m6 { background: rgba(244,114,182,0.16); color: #f472b6; }
     .title { font-weight: 600; font-size: 0.93rem; margin-top: 4px; }
     .meta { color: var(--muted); font-size: 0.8rem; margin-top: 3px; }
     h2 { font-size: 1.15rem; margin: 26px 0 12px; }
@@ -147,8 +148,8 @@
 <body>
   <div class="wrap">
     <header>
-      <h1>🚀 Multi-Cloud (AWS + Azure) & DevOps — 2027 Command Center</h1>
-      <p class="sub">Dec 28, 2026 → May 30, 2027 · Mon–Fri <b>08–10 AM</b> · Sat–Sun <b>08–10 AM &amp; 08–11 PM</b> (20 hrs/wk · 440 hrs)</p>
+      <h1>🚀 Multi-Cloud (AWS + Azure) &amp; 5-YOE DevOps — 6-Month Command Center</h1>
+      <p class="sub">Dec 28, 2026 → Jun 27, 2027 (26 Wks · 520 hrs) · Mon–Fri <b>08–10 AM</b> · Sat–Sun <b>08–10 AM &amp; 08–11 PM</b></p>
       <div class="links">
         <a href="viewer.html?file=01-Roadmap/5-month-master-plan.md">📅 22-Week Master Plan</a>
         <a href="viewer.html?file=01-Roadmap/weekly-must-know-concepts.md">🧠 Weekly Must-Knows (5-YOE)</a>
@@ -165,7 +166,7 @@
     <section class="kpis">
       <div class="card">
         <div class="kpi-label">Weekly Progress</div>
-        <div class="kpi-val" id="wkStat">0 / 22</div>
+        <div class="kpi-val" id="wkStat">0 / 26</div>
         <div class="bar-bg"><div class="bar-fill" id="wkBar"></div></div>
       </div>
       <div class="card">
@@ -176,25 +177,26 @@
       <div class="card">
         <div class="kpi-label">Launch / Finish</div>
         <div class="kpi-val" id="countdown">—</div>
-        <div class="kpi-note" id="countdownNote">Dec 28, 2026 → May 30, 2027</div>
+        <div class="kpi-note" id="countdownNote">Dec 28, 2026 → Jun 27, 2027</div>
       </div>
       <div class="card">
         <div class="kpi-label">Target Dates</div>
         <div class="kpi-val" style="font-size:1.05rem;color:var(--ok);margin-top:8px">AZ-104 · Apr 4</div>
-        <div class="kpi-note">CKA: May 16 · Full Apps: May 3</div>
+        <div class="kpi-note">CKA: Jun 6 · Full Apps: May 24</div>
       </div>
     </section>
 
-    <h2>🛠️ All Topics &amp; Tools You Will Master (20+ Skills)</h2>
+    <h2>🛠️ All Topics &amp; Tools You Will Master (34 Skills)</h2>
     <div id="stackContainer"></div>
 
     <div class="toolbar">
-      <button class="btn active" data-filter="all">All 22 Weeks</button>
-      <button class="btn" data-filter="m1">Month 1 · Foundations</button>
-      <button class="btn" data-filter="m2">Month 2 · AWS</button>
-      <button class="btn" data-filter="m3">Month 3 · Azure</button>
-      <button class="btn" data-filter="m4">Month 4 · DevOps</button>
-      <button class="btn" data-filter="m5">Month 5 · Python/AI/Launch</button>
+      <button class="btn active" data-filter="all">All 26 Weeks</button>
+      <button class="btn" data-filter="m1">M1 · Foundations</button>
+      <button class="btn" data-filter="m2">M2 · AWS + DB</button>
+      <button class="btn" data-filter="m3">M3 · Azure</button>
+      <button class="btn" data-filter="m4">M4 · IaC/CI/Sec</button>
+      <button class="btn" data-filter="m5">M5 · K8s/GitOps/Obs</button>
+      <button class="btn" data-filter="m6">M6 · AI/CKA/Launch</button>
       <div class="spacer"></div>
       <button class="btn" id="resetBtn" title="Reset local checkboxes">Reset Progress</button>
     </div>
@@ -210,27 +212,31 @@
   <script>
     const WEEKS = [
       ["W01","m1","Dec 28 – Jan 3","Hardware, Networking/CIDR & Linux M01–M06","Soft Skills #1 pitch"],
-      ["W02","m1","Jan 4 – Jan 10","Linux Admin, Storage, Packages & Disk/Logrotate (M07–M14)","Resume Prep #1"],
+      ["W02","m1","Jan 4 – Jan 10","Linux Admin/LVM/Logrotate (M07–M14) + Nginx Basics","Resume Prep #1"],
       ["W03","m1","Jan 11 – Jan 17","Linux Scripting/Debug (M15–M21) & Git/GitHub (M01–M09)","RCA post-mortem"],
       ["W04","m1","Jan 18 – Jan 24","GitLab CI/CD (M01–M12) & Maven (M01–M06)","🔥 Mock #1 (≥80%)"],
-      ["W05","m2","Jan 25 – Jan 31","AWS Core, IAM, EC2, S3, CLI, AMI/EBS/EFS (M01–M11)","Project AWS-1"],
-      ["W06","m2","Feb 1 – Feb 7","VPC, Peering/TGW/NAT/NACL, ELB, ASG, Route53, SNS/SQS (M12–M18)","Projects AWS-2 & 3"],
-      ["W07","m2","Feb 8 – Feb 14","Lambda, CloudWatch, CloudTrail, CloudFront, RDS, DynamoDB, EB (M19–M25)","Project AWS-4"],
-      ["W08","m2","Feb 15 – Feb 21","Inspector, WAF/Shield, KMS, Billing, Org/SCP, ECS, EKS (M26–M32)","🔥 Mock #2 SAA (≥75%)"],
-      ["W09","m3","Feb 22 – Feb 28","Azure Core, MG/Sub/RG, Budgets, RBAC, Entra/MI, MFA, KV (M01–M08)","Project AZ-4"],
-      ["W10","m3","Mar 1 – Mar 7","Azure VMs, Storage, Disks, Pricing, DNS, Watcher, VMSS, AppSvc (M09–M16)","Projects AZ-1 & 2 · SAA?"],
-      ["W11","m3","Mar 8 – Mar 14","VNet, Peering, NSG/ASG, NAT GW, Firewall, LB, AppGW+WAF (M17–M23)","Project AZ-3"],
-      ["W12","m3","Mar 15 – Mar 21","Traffic Mgr, CDN, Images, MySQL, Monitor/KQL, Storage Sec, Files (M24–M30)","🔥 Mock #3 AZ-104 (≥78%)"],
-      ["W13","m4","Mar 22 – Mar 28","Terraform IaC (M01–M18): State, Locking, Workspaces, Modules","Projects AWS-8 & AZ-8"],
-      ["W14","m4","Mar 29 – Apr 4","Jenkins CI/CD (M01–M14) + GitLab+TF","AWS-5 & AZ-6 · 🎯 AZ-104"],
-      ["W15","m4","Apr 5 – Apr 11","Docker (M01–M18): Multi-stage, Trivy, Compose, ECR/ACR","Projects AWS-6 & AZ-5"],
-      ["W16","m4","Apr 12 – Apr 18","Ansible (M01–M18): Roles, Vault, Jinja2, Galaxy, Dyn Inventory","LinkedIn Overhaul"],
-      ["W17","m4","Apr 19 – Apr 25","Kubernetes (M01–M22): EKS/AKS + HPA/Ingress/CKA sweep","🔥 Mock #4 · Warm DMs"],
-      ["W18","m5","Apr 26 – May 2","Python for DevOps (M01–M20): OOP, argparse, Boto3, Flask/pytest","Resume vFINAL"],
-      ["W19","m5","May 3 – May 9","Prometheus & Grafana (M01–M08): PromQL, Alertmanager, CI/CD dash","🚀 Full Apps Live (15–20)"],
-      ["W20","m5","May 10 – May 16","GenAI, RAG, Prompting & Streamlit AIOps Capstone","🎯 CKA Target · Sprint #2"],
-      ["W21","m5","May 17 – May 23","4 Live Technical Mocks, 6 STAR Stories & 3 System Designs","Portfolio Audit · Sprint #3"],
-      ["W22","m5","May 24 – May 30","Blank-file Speed Drills, Negotiation & Pipeline Transition","🏁 Graduation · Sprint #4"]
+      ["W05","m2","Jan 25 – Jan 31","AWS Core, IAM/IMDSv2, EC2, S3, AMI/EBS/EFS (M01–M11)","Project AWS-1"],
+      ["W06","m2","Feb 1 – Feb 7","VPC, Peering/TGW/NAT/NACL, ELB, ASG, Route53, SNS/SQS","Projects AWS-2 & 3"],
+      ["W07","m2","Feb 8 – Feb 14","Lambda, CW, CT, CF, RDS/DynamoDB, EB + DB Ops for SREs","Project AWS-4"],
+      ["W08","m2","Feb 15 – Feb 21","Inspector, WAF/Shield, KMS, Billing, Org/SCP, ECS, EKS","🔥 Mock #2 SAA (≥75%)"],
+      ["W09","m3","Feb 22 – Feb 28","Azure Core, MG/Sub/RG, Budgets, RBAC, Entra/MI, MFA, KV","Project AZ-4"],
+      ["W10","m3","Mar 1 – Mar 7","Azure VMs, Storage, Disks, Pricing, DNS, Watcher, VMSS, AppSvc","Projects AZ-1 & 2 · SAA?"],
+      ["W11","m3","Mar 8 – Mar 14","VNet, Peering, NSG/ASG, NAT GW, Firewall, LB, AppGW+WAF","Project AZ-3"],
+      ["W12","m3","Mar 15 – Mar 21","Traffic Mgr, CDN, Images, MySQL, Monitor/KQL, Storage Sec","🔥 Mock #3 AZ-104 (≥78%)"],
+      ["W13","m4","Mar 22 – Mar 28","Terraform IaC (M01–M18): State, Locking, for_each, Modules","Projects AWS-8 & AZ-8"],
+      ["W14","m4","Mar 29 – Apr 4","Jenkins (Declarative) + GitHub Actions & OIDC Keyless Auth","AWS-5/AZ-6 · 🎯 AZ-104"],
+      ["W15","m4","Apr 5 – Apr 11","Docker (M01–M18) + Trivy, SBOM (syft) & cosign Signing","Projects AWS-6 & AZ-5"],
+      ["W16","m4","Apr 12 – Apr 18","Ansible (M01–M18): Roles, Vault, Jinja2, Dyn Inventory","LinkedIn Overhaul"],
+      ["W17","m4","Apr 19 – Apr 25","DevSecOps: SonarQube, Gitleaks, HashiCorp Vault & ESO","🔥 Mock #4 (≥80%)"],
+      ["W18","m5","Apr 26 – May 2","Kubernetes Core (M01–M22): Probes, RBAC, NetPol, etcd","KodeKloud CKA Sweep"],
+      ["W19","m5","May 3 – May 9","Helm, Kustomize & Argo CD GitOps + EKS/AKS","AWS-7/AZ-7 · Warm DMs"],
+      ["W20","m5","May 10 – May 16","Python for DevOps (M01–M20): Boto3, Azure SDK, Flask/pytest","Resume vFINAL"],
+      ["W21","m5","May 17 – May 23","3-Pillar Obs (Prom+Loki+OTel/Tempo) + SRE/DORA + FinOps","Alert & Trace Lab"],
+      ["W22","m6","May 24 – May 30","GenAI, RAG & Streamlit AIOps Capstone (CAP-1)","🚀 Full Apps Live (May 24)"],
+      ["W23","m6","May 31 – Jun 6","CKA Lightning Labs, Mocks #1–3 & killer.sh #1/#2","🎯 CKA Exam (Jun 6)"],
+      ["W24","m6","Jun 7 – Jun 13","4 Full Recorded 60-Min Tech Mocks & 6 STAR Stories","Application Sprint #3"],
+      ["W25","m6","Jun 14 – Jun 20","3 System Designs + Service Mesh/eBPF + Portfolio Audit","Application Sprint #4"],
+      ["W26","m6","Jun 21 – Jun 27","15-Min Blank-File Drills, Negotiation & Offer Pipeline","🏁 Graduation!"]
     ];
 
     const PROJECTS = [
@@ -238,19 +244,19 @@
       ["AWS-2","m2","Secure Multi-AZ VPC","W06"],
       ["AWS-3","m2","Scalable EC2+ELB+ASG","W06"],
       ["AWS-4","m2","3-Tier Multi-AZ + RDS + WAF","W07"],
-      ["AWS-5","m4","AWS Infra w/ Jenkins CI/CD","W14"],
-      ["AWS-6","m4","Python Docker CI/CD (ECR/ECS)","W15"],
-      ["AWS-7","m4","EKS + Terraform + Jenkins","W17"],
+      ["AWS-5","m4","AWS Infra w/ Jenkins + GH Actions","W14"],
+      ["AWS-6","m4","Python Docker + SBOM/cosign (ECR)","W15"],
+      ["AWS-7","m5","EKS + Terraform + Argo CD","W19"],
       ["AWS-8","m4","Reusable AWS TF Modules","W13"],
       ["AZ-1","m3","Azure VMs + AvSet + Advisor","W10"],
       ["AZ-2","m3","HA Web App (VMSS + LB)","W10"],
       ["AZ-3","m3","Secure VNet + Global Peering","W11"],
       ["AZ-4","m3","Entra IAM, RBAC, MFA & KV","W09"],
-      ["AZ-5","m4","Python Docker CI/CD (ACR)","W15"],
-      ["AZ-6","m4","Azure Infra w/ Jenkins CI/CD","W14"],
-      ["AZ-7","m4","AKS + Terraform + Jenkins","W17"],
+      ["AZ-5","m4","Python Docker + SBOM/cosign (ACR)","W15"],
+      ["AZ-6","m4","Azure Infra w/ Jenkins + GH Actions","W14"],
+      ["AZ-7","m5","AKS + Terraform + Argo CD","W19"],
       ["AZ-8","m4","Reusable Azure TF Modules","W13"],
-      ["CAP-1","m5","Multi-Cloud + AI Runbook RAG","W20"]
+      ["CAP-1","m6","Multi-Cloud + AI Runbook RAG","W22"]
     ];
 
     const KEY = "multicloud_devops_2027_state_v1";
@@ -269,7 +275,7 @@
     function updateCountdown() {
       const now = new Date();
       const start = new Date("2026-12-28T00:00:00");
-      const end = new Date("2027-05-30T23:59:59");
+      const end = new Date("2027-06-27T23:59:59");
       const dayMs = 86400000;
       const el = document.getElementById("countdown");
       const note = document.getElementById("countdownNote");
@@ -280,7 +286,7 @@
       } else if (now <= end) {
         const d = Math.ceil((end - now) / dayMs);
         el.textContent = `${d} days left`;
-        note.textContent = "Until May 30, 2027 finish line";
+        note.textContent = "Until June 27, 2027 finish line";
       } else {
         el.textContent = "Complete 🎉";
         note.textContent = "Maintenance & offer pipeline mode";
@@ -352,39 +358,47 @@
         ["AWS (30+ Services)", "W05–W08", "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg", "☁️", "viewer.html?file=03-AWS/README.md"],
         ["Microsoft Azure", "W09–W12", "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg", "🔷", "viewer.html?file=04-Azure/README.md"]
       ]},
-      { cat: "🧱 Foundations & Source Control", items: [
+      { cat: "🧱 Foundations, Web & Databases", items: [
         ["Hardware & RAID", "W01", "https://cdn.simpleicons.org/intel/38BDF8", "🖥️", "viewer.html?file=01-Roadmap/weekly-must-know-concepts.md"],
         ["Networking & CIDR", "W01", "https://cdn.simpleicons.org/cloudflare/F38020", "🌐", "viewer.html?file=01-Roadmap/weekly-must-know-concepts.md"],
         ["Linux (70+ Cmds)", "W01–W03", "https://cdn.simpleicons.org/linux/FCC624", "🐧", "viewer.html?file=02-Foundations/README.md"],
+        ["Nginx Reverse Proxy", "W02", "https://cdn.simpleicons.org/nginx/009639", "🔀", "viewer.html?file=01-Roadmap/weekly-must-know-concepts.md"],
         ["Bash Scripting", "W03", "https://cdn.simpleicons.org/gnubash/4EAA25", "💲", "viewer.html?file=02-Foundations/README.md"],
-        ["Git", "W03", "https://cdn.simpleicons.org/git/F05032", "🌿", "viewer.html?file=02-Foundations/README.md"],
-        ["GitHub", "W03", "https://cdn.simpleicons.org/github/FFFFFF", "🐙", "viewer.html?file=02-Foundations/README.md"]
+        ["DB Ops (RDS/PG)", "W07", "https://cdn.simpleicons.org/postgresql/4169E1", "🗄️", "viewer.html?file=01-Roadmap/weekly-must-know-concepts.md"]
       ]},
-      { cat: "🔁 CI/CD & Build Automation", items: [
+      { cat: "🔁 SCM, CI/CD & GitOps", items: [
+        ["Git", "W03", "https://cdn.simpleicons.org/git/F05032", "🌿", "viewer.html?file=02-Foundations/README.md"],
+        ["GitHub", "W03", "https://cdn.simpleicons.org/github/FFFFFF", "🐙", "viewer.html?file=02-Foundations/README.md"],
         ["GitLab CI/CD", "W04", "https://cdn.simpleicons.org/gitlab/FC6D26", "🦊", "viewer.html?file=02-Foundations/README.md"],
         ["Apache Maven", "W04", "https://cdn.simpleicons.org/apachemaven/C71A36", "📦", "viewer.html?file=02-Foundations/README.md"],
-        ["Jenkins", "W14", "https://cdn.simpleicons.org/jenkins/D24939", "⚙️", "viewer.html?file=05-DevOps-Tools/README.md"]
+        ["Jenkins", "W14", "https://cdn.simpleicons.org/jenkins/D24939", "⚙️", "viewer.html?file=05-DevOps-Tools/README.md"],
+        ["GitHub Actions + OIDC", "W14", "https://cdn.simpleicons.org/githubactions/2088FF", "⚡", "viewer.html?file=05-DevOps-Tools/README.md"],
+        ["Argo CD (GitOps)", "W19", "https://cdn.simpleicons.org/argo/EF7B4D", "🐙", "viewer.html?file=05-DevOps-Tools/README.md"]
       ]},
       { cat: "🏗️ IaC, Config & Automation", items: [
         ["Terraform", "W13", "https://cdn.simpleicons.org/terraform/844FBA", "🏗️", "viewer.html?file=05-DevOps-Tools/README.md"],
         ["Ansible", "W16", "https://cdn.simpleicons.org/ansible/EE0000", "🔧", "viewer.html?file=05-DevOps-Tools/README.md"],
-        ["Python & Boto3", "W18", "https://cdn.simpleicons.org/python/3776AB", "🐍", "viewer.html?file=05-DevOps-Tools/README.md"],
-        ["Flask REST APIs", "W18", "https://cdn.simpleicons.org/flask/FFFFFF", "🧪", "viewer.html?file=05-DevOps-Tools/README.md"]
+        ["Python & Boto3", "W20", "https://cdn.simpleicons.org/python/3776AB", "🐍", "viewer.html?file=05-DevOps-Tools/README.md"],
+        ["Flask REST APIs", "W20", "https://cdn.simpleicons.org/flask/FFFFFF", "🧪", "viewer.html?file=05-DevOps-Tools/README.md"]
       ]},
-      { cat: "🐳 Containers, Orchestration & Security", items: [
+      { cat: "🐳 Containers, K8s & DevSecOps", items: [
         ["Docker", "W15", "https://cdn.simpleicons.org/docker/2496ED", "🐳", "viewer.html?file=05-DevOps-Tools/README.md"],
-        ["Kubernetes (CKA)", "W17", "https://cdn.simpleicons.org/kubernetes/326CE5", "☸️", "viewer.html?file=05-DevOps-Tools/README.md"],
-        ["Helm", "W19", "https://cdn.simpleicons.org/helm/38BDF8", "⎈", "viewer.html?file=05-DevOps-Tools/README.md"],
-        ["Trivy Security", "W15", "https://cdn.simpleicons.org/trivy/38BDF8", "🛡️", "viewer.html?file=05-DevOps-Tools/README.md"]
+        ["Trivy + SBOM/cosign", "W15", "https://cdn.simpleicons.org/trivy/38BDF8", "🛡️", "viewer.html?file=05-DevOps-Tools/README.md"],
+        ["SonarQube (SAST)", "W17", "https://cdn.simpleicons.org/sonar/4E9BCD", "🔍", "viewer.html?file=01-Roadmap/weekly-must-know-concepts.md"],
+        ["Vault & ESO Secrets", "W17", "https://cdn.simpleicons.org/vault/FFEC6E", "🔐", "viewer.html?file=01-Roadmap/weekly-must-know-concepts.md"],
+        ["Kubernetes (CKA)", "W18", "https://cdn.simpleicons.org/kubernetes/326CE5", "☸️", "viewer.html?file=05-DevOps-Tools/README.md"],
+        ["Helm & Kustomize", "W19", "https://cdn.simpleicons.org/helm/38BDF8", "⎈", "viewer.html?file=05-DevOps-Tools/README.md"]
       ]},
-      { cat: "📈 Observability & Generative AI", items: [
-        ["Prometheus", "W19", "https://cdn.simpleicons.org/prometheus/E6522C", "🔥", "viewer.html?file=05-DevOps-Tools/README.md"],
-        ["Grafana", "W19", "https://cdn.simpleicons.org/grafana/F46800", "📊", "viewer.html?file=05-DevOps-Tools/README.md"],
-        ["LLMs & RAG", "W20", "https://cdn.simpleicons.org/langchain/FFFFFF", "🧠", "viewer.html?file=06-GenAI-AIOps/README.md"],
-        ["Hugging Face", "W20", "https://cdn.simpleicons.org/huggingface/FFD21E", "🤗", "viewer.html?file=06-GenAI-AIOps/README.md"],
-        ["Claude AI", "W20", "https://cdn.simpleicons.org/anthropic/D97757", "🤖", "viewer.html?file=06-GenAI-AIOps/README.md"],
-        ["Google Gemini", "W20", "https://cdn.simpleicons.org/googlegemini/8E75B2", "✨", "viewer.html?file=06-GenAI-AIOps/README.md"],
-        ["Streamlit", "W20", "https://cdn.simpleicons.org/streamlit/FF4B4B", "🎈", "viewer.html?file=06-GenAI-AIOps/README.md"]
+      { cat: "📈 3-Pillar Observability & GenAI", items: [
+        ["Prometheus", "W21", "https://cdn.simpleicons.org/prometheus/E6522C", "🔥", "viewer.html?file=05-DevOps-Tools/README.md"],
+        ["Grafana & Loki", "W21", "https://cdn.simpleicons.org/grafana/F46800", "📊", "viewer.html?file=05-DevOps-Tools/README.md"],
+        ["OpenTelemetry", "W21", "https://cdn.simpleicons.org/opentelemetry/F5A800", "📡", "viewer.html?file=01-Roadmap/weekly-must-know-concepts.md"],
+        ["Jaeger / Tempo", "W21", "https://cdn.simpleicons.org/jaeger/60D0E4", "🧵", "viewer.html?file=01-Roadmap/weekly-must-know-concepts.md"],
+        ["LLMs & RAG", "W22", "https://cdn.simpleicons.org/langchain/FFFFFF", "🧠", "viewer.html?file=06-GenAI-AIOps/README.md"],
+        ["Hugging Face", "W22", "https://cdn.simpleicons.org/huggingface/FFD21E", "🤗", "viewer.html?file=06-GenAI-AIOps/README.md"],
+        ["Claude AI", "W22", "https://cdn.simpleicons.org/anthropic/D97757", "🤖", "viewer.html?file=06-GenAI-AIOps/README.md"],
+        ["Google Gemini", "W22", "https://cdn.simpleicons.org/googlegemini/8E75B2", "✨", "viewer.html?file=06-GenAI-AIOps/README.md"],
+        ["Streamlit", "W22", "https://cdn.simpleicons.org/streamlit/FF4B4B", "🎈", "viewer.html?file=06-GenAI-AIOps/README.md"]
       ]}
     ];
 

@@ -1,11 +1,11 @@
-# 🚀 Multi-Cloud (AWS + Azure) & DevOps — 5-Month Rigorous Plan (2027)
+# 🚀 Multi-Cloud (AWS + Azure) & 5-YOE DevOps — 6-Month Realistic Plan (2027)
 
 [![Start](https://img.shields.io/badge/Start-Dec%2028%2C%202026-2563eb?style=flat-square)](#timeline)
-[![Finish](https://img.shields.io/badge/Finish-May%2030%2C%202027-059669?style=flat-square)](#timeline)
-[![Effort](https://img.shields.io/badge/Effort-20%20hrs%2Fwk%20%C2%B7%20440%20hrs-7c3aed?style=flat-square)](#daily-commitment)
+[![Finish](https://img.shields.io/badge/Finish-Jun%2027%2C%202027-059669?style=flat-square)](#timeline)
+[![Effort](https://img.shields.io/badge/Effort-26%20wks%20%C2%B7%20520%20hrs-7c3aed?style=flat-square)](#daily-commitment)
 [![Projects](https://img.shields.io/badge/Projects-16%20Cloud%20%2B%201%20AI%20Capstone-ea580c?style=flat-square)](07-Projects-Portfolio/README.md)
 
-> **Fresh-start, zero-clutter Command Center** for mastering **AWS (30+ services), Microsoft Azure (30+ services), DevOps (11 tools), Linux (70+ commands), Hardware & Networking, Python, Prometheus & Grafana, and Generative AI / AIOps** — built for a rigorous **5-month job-switch sprint**.
+> **Upgraded from 5 → 6 Months (`26 weeks · 520 hrs`)** to realistically master **all attached PDFs + Senior 5-YOE essentials** (**Argo CD GitOps, Helm/Kustomize, GitHub Actions + OIDC, DevSecOps/SonarQube/Vault/ESO, Loki + OpenTelemetry Tracing, Nginx, DB Ops for SREs, SRE/DORA & FinOps**)!
 
 ---
 
@@ -31,15 +31,23 @@
 ![GitLab CI](https://img.shields.io/badge/GitLab_CI-FC6D26?style=for-the-badge&logo=gitlab&logoColor=white)
 ![Maven](https://img.shields.io/badge/Maven-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white)
 ![Jenkins](https://img.shields.io/badge/Jenkins-D24939?style=for-the-badge&logo=jenkins&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
 ![Terraform](https://img.shields.io/badge/Terraform-844FBA?style=for-the-badge&logo=terraform&logoColor=white)
 ![Ansible](https://img.shields.io/badge/Ansible-EE0000?style=for-the-badge&logo=ansible&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 ![Kubernetes](https://img.shields.io/badge/Kubernetes-CKA-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white)
 ![Helm](https://img.shields.io/badge/Helm-0F1689?style=for-the-badge&logo=helm&logoColor=white)
+![Argo CD](https://img.shields.io/badge/Argo_CD-GitOps-EF7B4D?style=for-the-badge&logo=argo&logoColor=white)
+![SonarQube](https://img.shields.io/badge/SonarQube-SAST-4E9BCD?style=for-the-badge&logo=sonar&logoColor=white)
+![Vault](https://img.shields.io/badge/Vault-Secrets-FFEC6E?style=for-the-badge&logo=vault&logoColor=black)
 ![Trivy](https://img.shields.io/badge/Trivy-Security-1904DA?style=for-the-badge&logo=trivy&logoColor=white)
+![Nginx](https://img.shields.io/badge/Nginx-009639?style=for-the-badge&logo=nginx&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/DB_Ops-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-Boto3_%26_Flask-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Prometheus](https://img.shields.io/badge/Prometheus-E6522C?style=for-the-badge&logo=prometheus&logoColor=white)
-![Grafana](https://img.shields.io/badge/Grafana-F46800?style=for-the-badge&logo=grafana&logoColor=white)
+![Grafana](https://img.shields.io/badge/Grafana-Loki-F46800?style=for-the-badge&logo=grafana&logoColor=white)
+![OpenTelemetry](https://img.shields.io/badge/OpenTelemetry-F5A800?style=for-the-badge&logo=opentelemetry&logoColor=white)
+![Jaeger](https://img.shields.io/badge/Jaeger-Tracing-60D0E4?style=for-the-badge&logo=jaeger&logoColor=black)
 ![LLMs & RAG](https://img.shields.io/badge/LLMs_%26_RAG-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white)
 ![Claude](https://img.shields.io/badge/Claude_AI-D97757?style=for-the-badge&logo=anthropic&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)
@@ -49,23 +57,24 @@
 
 ---
 
-## <a id="timeline"></a>📅 5-Month Timeline (Dec 28, 2026 – May 30, 2027)
+## <a id="timeline"></a>📅 6-Month Timeline (Dec 28, 2026 – Jun 27, 2027 · 26 Weeks)
 
 | Month | Weeks | Dates | Focus Area | Hours | Exit Gate |
 |-------|-------|-------|------------|-------|-----------|
-| **Month 1** | W01–W04 | Dec 28, 2026 – Jan 24, 2027 | Hardware, Networking, Linux (70+ cmds), Git/GitHub, **GitLab**, **Maven** | 80 h | Mock #1 (≥80%) + GitLab/Maven Capstone |
-| **Month 2** | W05–W08 | Jan 25 – Feb 21, 2027 | **AWS Solutions Architect** (32 modules, Projects AWS-1 to AWS-4) | 80 h | Mock #2 SAA-style (≥75%) + $0 idle bill |
-| **Month 3** | W09–W12 | Feb 22 – Mar 21, 2027 | **Microsoft Azure** (30 modules, Projects AZ-1 to AZ-4) + AZ-104 Prep | 80 h | Mock #3 AZ-104 (≥78%) + AWS↔Azure Matrix |
-| **Month 4** | W13–W17 | Mar 22 – Apr 25, 2027 | **Terraform, Jenkins, Docker, Ansible, Kubernetes** + Projects #5–#8 | 100 h | Mock #4 (≥80%) + **Warm Outreach (Apr 19)** |
-| **Month 5** | W18–W22 | Apr 26 – May 30, 2027 | **Python, Prometheus/Grafana, GenAI/RAG Capstone, Certs & Job Launch** | 100 h | **Full Apps May 3** + 4 Live Tech Mocks |
+| **Month 1** | W01–W04 | Dec 28, 2026 – Jan 24, 2027 | Hardware, Networking, Linux (70+ cmds), **Nginx**, Git/GitHub, GitLab, Maven | 80 h | Mock #1 (≥80%) + GitLab/Maven Capstone |
+| **Month 2** | W05–W08 | Jan 25 – Feb 21, 2027 | **AWS** (32 mods, AWS-1→4) + **DB Ops for SREs** | 80 h | Mock #2 SAA (≥75%) + $0 idle bill |
+| **Month 3** | W09–W12 | Feb 22 – Mar 21, 2027 | **Azure** (30 mods, AZ-1→4) + AWS↔Azure Matrix | 80 h | Mock #3 AZ-104 (≥78%) |
+| **Month 4** | W13–W17 | Mar 22 – Apr 25, 2027 | **Terraform, Jenkins + GH Actions/OIDC, Docker/SBOM/cosign, Ansible, DevSecOps (SonarQube, Gitleaks, Vault/ESO)** | 100 h | 🎯 **AZ-104 (Apr 4)** + Mock #4 |
+| **Month 5** | W18–W21 | Apr 26 – May 23, 2027 | **K8s, Helm/Kustomize + Argo CD GitOps, Python/Boto3, 3-Pillar Obs (Prom+Loki+OTel) + SRE/FinOps** | 80 h | EKS/AKS GitOps · **Warm DMs (May 3)** |
+| **Month 6** | W22–W26 | May 24 – Jun 27, 2027 | **GenAI/RAG Capstone, CKA Final Sprint & Exam, 4 Mocks, System Design/Mesh & Offer Pipeline** | 100 h | **Full Apps (May 24)** · 🎯 **CKA (Jun 6)** |
 
-### 🎯 Certification Targets
+### 🎯 Certification Targets (Zero Rush!)
 | Certification | Target Date | Status |
 |---------------|-------------|--------|
 | AWS SAA-C03 *(optional)* | **Mar 7, 2027** (End of W10) | ⬜ Not Started |
 | Microsoft AZ-104 | **Apr 4, 2027** (End of W14) | ⬜ Not Started |
-| CKA (Kubernetes) | **May 16, 2027** (End of W20) | ⬜ Not Started |
-| CCDV-F *(bonus / post-offer)* | **May 30, 2027+** | ⬜ Optional |
+| CKA (Kubernetes) | **Jun 6, 2027** (End of W23) | ⬜ Not Started |
+| CCDV-F *(bonus / post-offer)* | **Post-Offer** | ⬜ Optional |
 
 ---
 
