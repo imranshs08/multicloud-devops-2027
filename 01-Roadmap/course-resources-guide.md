@@ -51,9 +51,9 @@
 
 ---
 
-## ⏱️ Daily Udemy Pacing Rule (2h Weekday / 5h Weekend)
-- **Mon–Fri (2 h):** Watch **`45–60 min`** (at `1.25×` max, pausing to note!) → Rebuild the exact demo **`45 min`** → Recall 3 questions **`15 min`**.
-- **Sat (5 h):** Build the week's portfolio project from [07-Projects-Portfolio/](../07-Projects-Portfolio/README.md) *without* re-watching the video step-by-step.
-- **Sun (5 h):** Break-fix practice, quiz/mock test, and Sunday Scorecard.
+## ⏱️ Daily Udemy Pacing Rule (Your Exact Locked Schedule)
+- **Mon–Fri (`08:00 AM – 10:00 AM`):** `08:00–09:00` Udemy module (`1.25×` max, pause to note!) → `09:00–09:45` rebuild the exact demo → `09:45–10:00` recall 3 questions.
+- **Sat (`08:00–10:00 AM` + `08:00–11:00 PM`):** Morning sprint builds core project · Night sprint hardens, documents, pushes to Git & **tears down cloud by `10:30 PM`**.
+- **Sun (`08:00–10:00 AM` + `08:00–11:00 PM`):** Morning fresh-brain mock test / break-fix · Night error patch, Q&A drill, soft skills/career & Weekly Scorecard.
 
 > **Anti-Overwhelm Rule:** Some courses (Angela Yu Python, Jason Dion A+/Net+, Imran Afzal Linux) are 30–60+ hours long. **Only watch the modules listed in the "Focus Scope" column** above so you never miss your 5-month finish date (**May 30, 2027**).

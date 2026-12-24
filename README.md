@@ -39,12 +39,12 @@
 
 ---
 
-## <a id="daily-commitment"></a>⏱️ Daily Commitment (20 Hours / Week)
+## <a id="daily-commitment"></a>⏱️ Daily Commitment (20 Hours / Week — Locked!)
 
-| Days | Hours/Day | Split |
-|------|-----------|-------|
-| **Mon – Fri** | **2 hrs/day** (10 h/wk) | `60m` Concept/Notes → `45m` Hands-on CLI/Lab → `15m` Active Recall |
-| **Sat – Sun** | **5 hrs/day** (10 h/wk) | Sat: Deep Project Build + Git Push + Teardown · Sun: Break-Fix + Mock + Soft Skills/Career |
+| Days | Exact Time Slots | Daily Hours | Split |
+|------|------------------|-------------|-------|
+| **Mon – Fri** | **`08:00 AM – 10:00 AM`** | **2 hrs/day** (10 h/wk) | `08:00–09:00` Udemy · `09:00–09:45` Lab · `09:45–10:00` Recall |
+| **Sat & Sun** | **`08:00 AM – 10:00 AM`** + **`08:00 PM – 11:00 PM`** | **5 hrs/day** (10 h/wk) | Sat: Build + Push + Tear Down · Sun: Mock/Break-Fix + Career + Scorecard |
 
 > **Core Discipline Rules:** Zero copy-paste · Never miss 2 consecutive days · Destroy idle cloud resources every Sunday · Minimum 3 meaningful Git commits/week.
 

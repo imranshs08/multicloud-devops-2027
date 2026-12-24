@@ -1,34 +1,41 @@
 # ⏱️ Daily Execution Blueprint — 20 Hours / Week
 
-> **Mon–Fri:** `2 hrs/day` (10 h/wk) · **Sat–Sun:** `5 hrs/day` (10 h/wk) · **Total:** `20 hrs/wk × 22 wks = 440 hrs`
+> **Exact Locked Schedule (7-Day 8–10 AM Anchor!):**
+> - **Mon – Fri:** `08:00 AM – 10:00 AM` *(2 hrs/day = 10 h/wk)*
+> - **Sat & Sun:** `08:00 AM – 10:00 AM` *(2 hrs)* **+** `08:00 PM – 11:00 PM` *(3 hrs)* *(5 hrs/day = 10 h/wk)*
+> - **Total:** `20 hrs/wk × 22 wks = 440 hrs`
 
 ---
 
-## 1. Weekday Split (Mon–Fri · 2 Hours / Day)
+## 1. Weekday Slot — Mon to Fri (`08:00 AM – 10:00 AM` · 2 hrs)
 
-| Block | Time | Focus | Mandatory Output |
-|-------|------|-------|------------------|
-| **A — Concept** | `60 min` | Video / Docs / PDF (max 1.25× speed, pause to summarize) | 5–10 bullet SRE note ([template](../templates/sre-note-template.md)) |
-| **B — Build** | `45 min` | Type every CLI / YAML / TF / Python command — **no copy-paste** | Working output or Git commit |
-| **C — Recall** | `15 min` | Close notes → answer 3 interview questions aloud | Check off module in [syllabus-tracker.md](syllabus-tracker.md) |
-
-**Pick 1 fixed daily slot:** `06:00–08:00 AM` · Split (`06:30–07:30` + `20:30–21:30`) · `19:30–21:30 PM`.
+| Clock Time | Duration | Focus | Mandatory Output |
+|------------|----------|-------|------------------|
+| `08:00 – 09:00 AM` | `60 min` | **Udemy Course Module** (`1.25×` max, pause & summarize!) | 5–10 bullet SRE note ([template](../templates/sre-note-template.md)) |
+| `09:00 – 09:45 AM` | `45 min` | **Hands-On Lab** — type every CLI / YAML / TF / Python command (**no copy-paste**) | Working output or Git commit |
+| `09:45 – 10:00 AM` | `15 min` | **Active Recall** — close notes, answer 3 interview questions aloud | Check off module in [syllabus-tracker.md](syllabus-tracker.md) |
 
 ---
 
-## 2. Weekend Split (Sat & Sun · 5 Hours / Day)
+## 2. Weekend Slots — Saturday & Sunday (`5 hrs / day`)
 
-**Saturday — Deep Build Day (5 h)**
-1. `15m` Review Mon–Fri notes & define exit criteria
-2. `120m` Build sprint 1 (core infra / pipeline / container / code)
-3. `15m` Walk-away break
-4. `105m` Build sprint 2 (security hardening, verification, diagram & `README.md`)
-5. `45m` Git push + **destroy idle billable cloud resources!**
+### Saturday — Deep Build Day (`08:00–10:00 AM` + `08:00–11:00 PM`)
+| Clock Time | Duration | Focus |
+|------------|----------|-------|
+| `08:00 – 08:15 AM` | `15 min` | Review Mon–Fri notes & define Saturday project exit criteria |
+| `08:15 – 10:00 AM` | `105 min` | **Project Build Sprint 1** — core infra, pipeline, container, or code |
+| `08:00 – 09:45 PM` | `105 min` | **Project Build Sprint 2** — security hardening, verification, diagram & `README.md` |
+| `09:45 – 10:00 PM` | `15 min` | Short screen break |
+| `10:00 – 10:30 PM` | `30 min` | Clean Git commit & push + verify repo hygiene (no secrets!) |
+| `10:30 – 11:00 PM` | `30 min` | **Cloud Tear-Down & Billing Check** — destroy idle resources before sleep! |
 
-**Sunday — Break-Fix, Recall & Career Day (5 h)**
-1. `180m` Break-fix labs / re-build from blank file / monthly mock exam
-2. `60m` Certification / Interview Q&A drill
-3. `60m` Soft skills, resume/LinkedIn, outreach + **Weekly Scorecard**
+### Sunday — Break-Fix, Mock & Career Day (`08:00–10:00 AM` + `08:00–11:00 PM`)
+| Clock Time | Duration | Focus |
+|------------|----------|-------|
+| `08:00 – 10:00 AM` | `120 min` | **Fresh-Mind Morning Block:** Break-fix lab, blank-file rebuild, OR timed **Monthly Mock Test / Cert Sim** |
+| `08:00 – 09:15 PM` | `75 min` | Deep review of errors/weak topics & close catch-up gaps |
+| `09:15 – 10:15 PM` | `60 min` | **Interview / Cert Q&A Drill** (AWS/Azure/CKA/Udemy practice questions) |
+| `10:15 – 11:00 PM` | `45 min` | **Soft Skills / Resume / LinkedIn / Outreach** + fill [Weekly Scorecard](../templates/weekly-scorecard-template.md) & lock Monday's `08:00 AM` goal |
 
 ---
 
