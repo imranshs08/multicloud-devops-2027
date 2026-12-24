@@ -17,7 +17,7 @@ Build a Dockerized **Streamlit AIOps Log Analyzer & SRE Runbook Assistant**:
 4. Expose `/health` + link from your final Multi-Cloud + DevOps capstone README
 
 ## Recommended Udemy Course
-- **#1 Pick:** **AI Engineer Core Track: LLM Engineering, RAG, QLoRA, Agents** — *Ed Donner* (Udemy)
+- **#1 Pick:** **[AI Engineer Core Track: LLM Engineering, RAG, QLoRA, Agents](https://www.udemy.com/course/ai-engineer-core-track-llm-engineering-rag-qlora-agents/)** — *Ed Donner* (Udemy)
 - **Alternative:** *Complete Generative AI Course With Langchain and Huggingface* — *Krish Naik* (Udemy)
 
 Full Udemy stack: [course-resources-guide.md](../01-Roadmap/course-resources-guide.md)

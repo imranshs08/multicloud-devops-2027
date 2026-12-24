@@ -18,11 +18,11 @@
 ## Recommended Udemy Courses (1 Pick Per Topic)
 | Subject | #1 Udemy Course | Instructor | Focus Scope |
 |---------|-----------------|------------|-------------|
-| **Hardware** | CompTIA A+ (Core 1 & Core 2) | Jason Dion | CPU, RAM, NVMe, RAID, BIOS/UEFI, NICs only |
-| **Networking & CIDR** | CompTIA Network+ (N10-009) | Jason Dion | OSI, TCP/IP, CIDR subnetting, DNS, DHCP, NAT, TLS |
-| **Linux (70+ cmds)** | Complete Linux Training Course to Get Your Dream IT Job | Imran Afzal | Core cmds, users, permissions, packages, fstab, disks, scripting |
-| **Git & GitHub** | The Git & GitHub Bootcamp | Colt Steele | Full core workflow, rebase, stash, reset/revert, cherry-pick, PRs |
-| **GitLab CI/CD** | GitLab CI/CD: Pipelines, CI/CD and DevOps for Beginners | Valentin Despa | Runners, `.gitlab-ci.yml`, stages, artifacts, cache, rules |
+| **Hardware** | [CompTIA A+ Core 1 (220-1201)](https://www.udemy.com/course/comptia-a-core-1-220-1201-jason-dion/) | Jason Dion | CPU, RAM, NVMe, RAID, BIOS/UEFI, NICs only |
+| **Networking & CIDR** | [CompTIA Network+ (N10-009)](https://www.udemy.com/course/comptia-network-n10-009-jason-dion/) | Jason Dion | OSI, TCP/IP, CIDR subnetting, DNS, DHCP, NAT, TLS |
+| **Linux (70+ cmds)** | [Complete Linux Training Course to Get Your Dream IT Job](https://www.udemy.com/course/complete-linux-training-course-to-get-your-dream-it-job/) | Imran Afzal | Core cmds, users, permissions, packages, fstab, disks, scripting |
+| **Git & GitHub** | [The Git & GitHub Bootcamp](https://www.udemy.com/course/git-and-github-bootcamp/) | Colt Steele | Full core workflow, rebase, stash, reset/revert, cherry-pick, PRs |
+| **GitLab CI/CD** | [GitLab CI/CD: Pipelines, CI/CD and DevOps for Beginners](https://www.udemy.com/course/gitlab-ci-pipelines-ci-cd-and-devops-for-beginners/) | Valentin Despa | Runners, `.gitlab-ci.yml`, stages, artifacts, cache, rules |
 | **Maven** | [Maven Crash Course](https://www.udemy.com/course/maven-crash-course/) | Bharath Thippireddy | `pom.xml`, lifecycle, `.m2`, deps/scopes, plugins |
 
 Full Udemy stack & pacing guide: [course-resources-guide.md](../01-Roadmap/course-resources-guide.md)

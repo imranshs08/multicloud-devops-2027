@@ -24,7 +24,7 @@
 - **Month 4:** `AZ-8` Reusable TF Modules (W13) · `AZ-6` Infra w/ Jenkins (W14) · `AZ-5` Python Docker CI/CD (W15) · `AZ-7` AKS+TF+Jenkins (W17)
 
 ## Recommended Udemy Course
-- **#1 Pick:** **AZ-104 Microsoft Azure Administrator - Complete Exam Prep** — *Scott Duffy* (Udemy)
+- **#1 Pick:** **[AZ-104 Microsoft Azure Administrator - Complete Exam Prep](https://www.udemy.com/course/az-104-microsoft-azure-administrator/)** — *Scott Duffy* (Udemy)
 - **Alternative (deeper pace):** *Microsoft Azure: From Zero to Hero - The Complete Guide* — *Alan Rodrigues* (Udemy)
 - **Practice Exams Add-On (W12–W14):** *AZ-104 Practice Tests* — Scott Duffy (Udemy)
 
