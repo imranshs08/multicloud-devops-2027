@@ -26,6 +26,7 @@
 | **W18** | Python for DevOps | **[100 Days of Code™: The Complete Python Pro Bootcamp](https://www.udemy.com/course/100-days-of-code/)** | Dr. Angela Yu | **Targeted sprint only:** Data types, loops, dicts/sets, functions, OOP/Classes, file/JSON, exceptions, `requests` APIs & Flask REST *(skip games/GUI!)* |
 | **W19** | Prometheus & Grafana | **[Observability with Grafana, Prometheus, Loki, Alloy and Tempo](https://www.udemy.com/course/observability-with-grafana-prometheus-loki-alloy-and-tempo/)** | Udemy | Prometheus server, exporters, **PromQL**, Alertmanager, Grafana dashboards, thresholds, alerts & CI/CD pipeline monitoring |
 | **W20** | Generative AI & RAG | **[AI Engineer Core Track: LLM Engineering, RAG, QLoRA, Agents](https://www.udemy.com/course/ai-engineer-core-track-llm-engineering-rag-qlora-agents/)** | Ed Donner | **Targeted:** LLM basics, Prompting, Embeddings, **RAG**, tool calling & Streamlit/UI demo *(Alt: Krish Naik — Complete Generative AI Course With Langchain and Huggingface)* |
+| **W27–W30** | **Red Hat OpenShift (OCP 4)** | **[OpenShift for the Absolute Beginners](https://www.udemy.com/course/openshift-for-the-absolute-beginners/)** | Mumshad Mannambeth (KodeKloud) | **Month 7 Dedicated:** Architecture, RHCOS, `oc` CLI, Operators/OLM, **SCCs (`restricted-v2`)**, Routes, OVN-K8s, Tekton/GitOps, Upgrades & EX280 drills *(+ free Red Hat Developer Sandbox!)* |
 
 ---
 

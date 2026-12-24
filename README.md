@@ -1,9 +1,9 @@
-# 🚀 Multi-Cloud (AWS + Azure) & 5-YOE DevOps — 6-Month Realistic Plan (2027)
+# 🚀 Multi-Cloud (AWS + Azure), 5-YOE DevOps & OpenShift — 7-Month Plan (2027)
 
 [![Start](https://img.shields.io/badge/Start-Dec%2028%2C%202026-2563eb?style=flat-square)](#timeline)
-[![Finish](https://img.shields.io/badge/Finish-Jun%2027%2C%202027-059669?style=flat-square)](#timeline)
-[![Effort](https://img.shields.io/badge/Effort-26%20wks%20%C2%B7%20520%20hrs-7c3aed?style=flat-square)](#daily-commitment)
-[![Projects](https://img.shields.io/badge/Projects-16%20Cloud%20%2B%201%20AI%20Capstone-ea580c?style=flat-square)](07-Projects-Portfolio/README.md)
+[![Finish](https://img.shields.io/badge/Finish-Jul%2025%2C%202027-059669?style=flat-square)](#timeline)
+[![Effort](https://img.shields.io/badge/Effort-30%20wks%20%C2%B7%20600%20hrs-7c3aed?style=flat-square)](#daily-commitment)
+[![Projects](https://img.shields.io/badge/Projects-16%20Cloud%20%2B%20AI%20%2B%20OCP-ea580c?style=flat-square)](07-Projects-Portfolio/README.md)
 
 > **Upgraded from 5 → 6 Months (`26 weeks · 520 hrs`)** to realistically master **all attached PDFs + Senior 5-YOE essentials** (**Argo CD GitOps, Helm/Kustomize, GitHub Actions + OIDC, DevSecOps/SonarQube/Vault/ESO, Loki + OpenTelemetry Tracing, Nginx, DB Ops for SREs, SRE/DORA & FinOps**)!
 
@@ -36,6 +36,7 @@
 ![Ansible](https://img.shields.io/badge/Ansible-EE0000?style=for-the-badge&logo=ansible&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 ![Kubernetes](https://img.shields.io/badge/Kubernetes-CKA-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white)
+![OpenShift](https://img.shields.io/badge/Red_Hat_OpenShift-OCP_4-EE0000?style=for-the-badge&logo=redhatopenshift&logoColor=white)
 ![Helm](https://img.shields.io/badge/Helm-0F1689?style=for-the-badge&logo=helm&logoColor=white)
 ![Argo CD](https://img.shields.io/badge/Argo_CD-GitOps-EF7B4D?style=for-the-badge&logo=argo&logoColor=white)
 ![SonarQube](https://img.shields.io/badge/SonarQube-SAST-4E9BCD?style=for-the-badge&logo=sonar&logoColor=white)
@@ -57,7 +58,7 @@
 
 ---
 
-## <a id="timeline"></a>📅 6-Month Timeline (Dec 28, 2026 – Jun 27, 2027 · 26 Weeks)
+## <a id="timeline"></a>📅 7-Month Timeline (Dec 28, 2026 – Jul 25, 2027 · 30 Weeks)
 
 | Month | Weeks | Dates | Focus Area | Hours | Exit Gate |
 |-------|-------|-------|------------|-------|-----------|
@@ -67,6 +68,7 @@
 | **Month 4** | W13–W17 | Mar 22 – Apr 25, 2027 | **Terraform, Jenkins + GH Actions/OIDC, Docker/SBOM/cosign, Ansible, DevSecOps (SonarQube, Gitleaks, Vault/ESO)** | 100 h | 🎯 **AZ-104 (Apr 4)** + Mock #4 |
 | **Month 5** | W18–W21 | Apr 26 – May 23, 2027 | **K8s, Helm/Kustomize + Argo CD GitOps, Python/Boto3, 3-Pillar Obs (Prom+Loki+OTel) + SRE/FinOps** | 80 h | EKS/AKS GitOps · **Warm DMs (May 3)** |
 | **Month 6** | W22–W26 | May 24 – Jun 27, 2027 | **GenAI/RAG Capstone, CKA Final Sprint & Exam, 4 Mocks, System Design/Mesh & Offer Pipeline** | 100 h | **Full Apps (May 24)** · 🎯 **CKA (Jun 6)** |
+| **Month 7** | W27–W30 | Jun 28 – Jul 25, 2027 | **🔴 Red Hat OpenShift 4 (OCP/ROSA/ARO, SCCs, Routes, Operators, OVN-K8s, Tekton/GitOps, Upgrades, EX280 Drills)** | 80 h | **🏆 OCP-1 Capstone** · Optional **EX280** |
 
 ### 🎯 Certification Targets (Zero Rush!)
 | Certification | Target Date | Status |
@@ -103,6 +105,7 @@
 | [08-Certifications/](08-Certifications/README.md) | AWS SAA-C03, AZ-104, CKA & CCDV-F readiness gates |
 | [09-Interview-Prep/](09-Interview-Prep/README.md) | Technical Q&A banks, System Design scenarios, STAR behavioral stories |
 | [10-Career-and-SoftSkills/](10-Career-and-SoftSkills/README.md) | Soft skills, ATS resume milestones, LinkedIn overhaul, Job Application Tracker |
+| [11-OpenShift/](11-OpenShift/README.md) | **Month 7 dedicated Red Hat OpenShift 4 (OCP/ROSA/ARO/SCCs/Routes/EX280) hub** |
 | [templates/](templates/) | Reusable SRE Note template & Weekly Scorecard template |
 
 ---

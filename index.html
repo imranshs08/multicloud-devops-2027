@@ -98,6 +98,7 @@
     .tag.m4 { background: rgba(129,140,248,0.18); color: #a5b4fc; }
     .tag.m5 { background: rgba(52,211,153,0.15); color: var(--ok); }
     .tag.m6 { background: rgba(244,114,182,0.16); color: #f472b6; }
+    .tag.m7 { background: rgba(238,0,0,0.18); color: #f87171; }
     .title { font-weight: 600; font-size: 0.93rem; margin-top: 4px; }
     .meta { color: var(--muted); font-size: 0.8rem; margin-top: 3px; }
     h2 { font-size: 1.15rem; margin: 26px 0 12px; }
@@ -184,8 +185,8 @@
 <body>
   <div class="wrap">
     <header>
-      <h1>🚀 Multi-Cloud (AWS + Azure) &amp; 5-YOE DevOps — 6-Month Command Center</h1>
-      <p class="sub">Dec 28, 2026 → Jun 27, 2027 (26 Wks · 520 hrs) · Mon–Fri <b>08–10 AM</b> · Sat–Sun <b>08–10 AM &amp; 08–11 PM</b></p>
+      <h1>🚀 Multi-Cloud, 5-YOE DevOps &amp; OpenShift — 7-Month Command Center</h1>
+      <p class="sub">Dec 28, 2026 → Jul 25, 2027 (30 Wks · 600 hrs) · Mon–Fri <b>08–10 AM</b> · Sat–Sun <b>08–10 AM &amp; 08–11 PM</b></p>
       <div class="links">
         <a href="viewer.html?file=01-Roadmap/5-month-master-plan.md">📅 22-Week Master Plan</a>
         <a href="viewer.html?file=01-Roadmap/weekly-must-know-concepts.md">🧠 Weekly Must-Knows (5-YOE)</a>
@@ -202,18 +203,18 @@
     <section class="kpis">
       <div class="card">
         <div class="kpi-label">Weekly Progress</div>
-        <div class="kpi-val" id="wkStat">0 / 26</div>
+        <div class="kpi-val" id="wkStat">0 / 30</div>
         <div class="bar-bg"><div class="bar-fill" id="wkBar"></div></div>
       </div>
       <div class="card">
         <div class="kpi-label">Portfolio Projects</div>
-        <div class="kpi-val" id="pjStat">0 / 17</div>
+        <div class="kpi-val" id="pjStat">0 / 18</div>
         <div class="bar-bg"><div class="bar-fill" id="pjBar"></div></div>
       </div>
       <div class="card">
         <div class="kpi-label">Launch / Finish</div>
         <div class="kpi-val" id="countdown">—</div>
-        <div class="kpi-note" id="countdownNote">Dec 28, 2026 → Jun 27, 2027</div>
+        <div class="kpi-note" id="countdownNote">Dec 28, 2026 → Jul 25, 2027</div>
       </div>
       <div class="card">
         <div class="kpi-label">Target Dates</div>
@@ -224,24 +225,25 @@
 
     <section class="this-week" id="thisWeekBox"></section>
 
-    <h2>🛠️ All Topics &amp; Tools You Will Master (34 Skills)</h2>
+    <h2>🛠️ All Topics &amp; Tools You Will Master (35 Skills)</h2>
     <div id="stackContainer"></div>
 
     <div class="toolbar">
-      <button class="btn active" data-filter="all">All 26 Weeks</button>
+      <button class="btn active" data-filter="all">All 30 Weeks</button>
       <button class="btn" data-filter="m1">M1 · Foundations</button>
       <button class="btn" data-filter="m2">M2 · AWS + DB</button>
       <button class="btn" data-filter="m3">M3 · Azure</button>
       <button class="btn" data-filter="m4">M4 · IaC/CI/Sec</button>
       <button class="btn" data-filter="m5">M5 · K8s/GitOps/Obs</button>
       <button class="btn" data-filter="m6">M6 · AI/CKA/Launch</button>
+      <button class="btn" data-filter="m7">M7 · OpenShift 🔴</button>
       <div class="spacer"></div>
       <button class="btn" id="resetBtn" title="Reset local checkboxes">Reset Progress</button>
     </div>
 
     <div class="grid" id="weeksGrid"></div>
 
-    <h2>🏆 Portfolio Projects (8 AWS + 8 Azure + 1 AI Capstone)</h2>
+    <h2>🏆 Portfolio Projects (8 AWS + 8 Azure + AI + OpenShift Capstones)</h2>
     <div class="proj-grid" id="projGrid"></div>
 
     <footer>Progress is saved locally in your browser (`localStorage`). Mirror milestones in Git weekly.</footer>
@@ -274,7 +276,11 @@
       ["W23","m6","Mon May 31 – Sun Jun 06, 2027","CKA Lightning Labs, Mocks #1–3 & killer.sh #1/#2","🎯 CKA Exam (Jun 6)"],
       ["W24","m6","Mon Jun 07 – Sun Jun 13, 2027","4 Full Recorded 60-Min Tech Mocks & 6 STAR Stories","Application Sprint #3"],
       ["W25","m6","Mon Jun 14 – Sun Jun 20, 2027","3 System Designs + Service Mesh/eBPF + Portfolio Audit","Application Sprint #4"],
-      ["W26","m6","Mon Jun 21 – Sun Jun 27, 2027","15-Min Blank-File Drills, Negotiation & Offer Pipeline","🏁 Graduation!"]
+      ["W26","m6","Mon Jun 21 – Sun Jun 27, 2027","15-Min Blank-File Drills, Negotiation & Offer Pipeline","Mocks & Offer Prep"],
+      ["W27","m7","Mon Jun 28 – Sun Jul 04, 2027","OpenShift 4 Arch, RHCOS, CRI-O, Operators/OLM, MCP & oc CLI","CRC / Sandbox Ready"],
+      ["W28","m7","Mon Jul 05 – Sun Jul 11, 2027","OCP Auth/IdP, RBAC, SCCs (restricted-v2), Routes & OVN-K8s","Re-encrypt Route Lab"],
+      ["W29","m7","Mon Jul 12 – Sun Jul 18, 2027","Builds/S2I, Tekton/GitOps, ODF, Upgrades, CSRs & must-gather","Backup & Debug Drills"],
+      ["W30","m7","Mon Jul 19 – Sun Jul 25, 2027","OCP-1 Enterprise Capstone & 2 Timed EX280-Style Mocks","🏁 7-Mo Graduation!"]
     ];
 
     const PROJECTS = [
@@ -294,7 +300,8 @@
       ["AZ-6","m4","Azure Infra w/ Jenkins + GH Actions","W14"],
       ["AZ-7","m5","AKS + Terraform + Argo CD","W19"],
       ["AZ-8","m4","Reusable Azure TF Modules","W13"],
-      ["CAP-1","m6","Multi-Cloud + AI Runbook RAG","W22"]
+      ["CAP-1","m6","Multi-Cloud + AI Runbook RAG","W22"],
+      ["OCP-1","m7","Enterprise OCP 4 (SCC + GitOps + Route)","W30"]
     ];
 
     const KEY = "multicloud_devops_2027_state_v1";
@@ -313,7 +320,7 @@
     function updateCountdown() {
       const now = new Date();
       const start = new Date("2026-12-28T00:00:00");
-      const end = new Date("2027-06-27T23:59:59");
+      const end = new Date("2027-07-25T23:59:59");
       const dayMs = 86400000;
       const el = document.getElementById("countdown");
       const note = document.getElementById("countdownNote");
@@ -324,7 +331,7 @@
       } else if (now <= end) {
         const d = Math.ceil((end - now) / dayMs);
         el.textContent = `${d} days left`;
-        note.textContent = "Until June 27, 2027 finish line";
+        note.textContent = "Until July 25, 2027 finish line";
       } else {
         el.textContent = "Complete 🎉";
         note.textContent = "Maintenance & offer pipeline mode";
@@ -427,6 +434,7 @@
         ["SonarQube (SAST)", "W17", "https://cdn.simpleicons.org/sonar/4E9BCD", "🔍", "detail.html?topic=sonarqube"],
         ["Vault & ESO Secrets", "W17", "https://cdn.simpleicons.org/vault/FFEC6E", "🔐", "detail.html?topic=vault"],
         ["Kubernetes (CKA)", "W18", "https://cdn.simpleicons.org/kubernetes/326CE5", "☸️", "detail.html?topic=kubernetes"],
+        ["Red Hat OpenShift", "W27–W30", "https://cdn.simpleicons.org/redhatopenshift/EE0000", "🔴", "detail.html?topic=openshift"],
         ["Helm & Kustomize", "W19", "https://cdn.simpleicons.org/helm/38BDF8", "⎈", "detail.html?topic=helm"]
       ]},
       { cat: "📈 3-Pillar Observability & GenAI", items: [
@@ -480,7 +488,9 @@
       ["2027-04-12","2027-04-18"],["2027-04-19","2027-04-25"],["2027-04-26","2027-05-02"],
       ["2027-05-03","2027-05-09"],["2027-05-10","2027-05-16"],["2027-05-17","2027-05-23"],
       ["2027-05-24","2027-05-30"],["2027-05-31","2027-06-06"],["2027-06-07","2027-06-13"],
-      ["2027-06-14","2027-06-20"],["2027-06-21","2027-06-27"]
+      ["2027-06-14","2027-06-20"],["2027-06-21","2027-06-27"],
+      ["2027-06-28","2027-07-04"],["2027-07-05","2027-07-11"],
+      ["2027-07-12","2027-07-18"],["2027-07-19","2027-07-25"]
     ];
 
     function weekMatches(wkRange, targetId) {

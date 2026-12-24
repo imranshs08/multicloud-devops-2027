@@ -1,4 +1,4 @@
-# ✅ Complete 6-Month (26-Week) Syllabus Checkbox Tracker
+# ✅ Complete 7-Month (30-Week) Syllabus Checkbox Tracker
 
 > Check off each module **only after**: (1) SRE note written, (2) hands-on lab/CLI tested, and (3) recall quiz passed.
 
@@ -19,6 +19,8 @@
 | **W11** | Mar 08, 2027 | Mar 14, 2027 | Azure M17–23 + AZ-3 | **W24** | Jun 07, 2027 | Jun 13, 2027 | 4 Tech Mocks & 6 STAR Stories |
 | **W12** | Mar 15, 2027 | Mar 21, 2027 | Azure M24–30 + Mock #3 | **W25** | Jun 14, 2027 | Jun 20, 2027 | System Design & Mesh/eBPF |
 | **W13** | Mar 22, 2027 | Mar 28, 2027 | Terraform + AWS-8 & AZ-8 | **W26** | Jun 21, 2027 | Jun 27, 2027 | Blank-File Drills & Offer Pipeline |
+| **W27** | Jun 28, 2027 | Jul 04, 2027 | **OCP 4 Arch, RHCOS, OLM & `oc`** | **W29** | Jul 12, 2027 | Jul 18, 2027 | **Builds/Tekton/ODF/Upgrades/Debug** |
+| **W28** | Jul 05, 2027 | Jul 11, 2027 | **OCP Auth, SCCs, Routes & OVN** | **W30** | Jul 19, 2027 | Jul 25, 2027 | **🏆 OCP-1 Capstone & EX280 Mocks** |
 
 ---
 
@@ -85,3 +87,10 @@
 - [ ] AWS-5 Infra w/ Jenkins · [ ] AWS-6 Python Docker CI/CD · [ ] AWS-7 EKS+TF+Jenkins · [ ] AWS-8 Reusable TF Modules
 - [ ] AZ-1 VM Mgmt · [ ] AZ-2 HA VMSS+LB · [ ] AZ-3 Secure VNet+Peering · [ ] AZ-4 IAM/Entra/MFA/KV
 - [ ] AZ-5 Python Docker CI/CD · [ ] AZ-6 Infra w/ Jenkins · [ ] AZ-7 AKS+TF+Jenkins · [ ] AZ-8 Reusable TF Modules
+- [ ] **OCP-1** Enterprise 3-Tier OpenShift App (SCC + GitOps + Re-encrypt Route + Monitoring) · **W30**
+
+## 9. Red Hat OpenShift 4 (Month 7 · W27–W30 · Jun 28 – Jul 25, 2027)
+- [ ] **W27:** RHCOS, CRI-O, CVO, `oc get co`, OLM/Operators, MCP, IPI vs UPI, ROSA vs ARO, `oc` CLI, Projects & ImageStreams
+- [ ] **W28:** OAuth/HTPasswd/LDAP/OIDC, RBAC, **SCCs (`restricted-v2` random UID!)**, **Routes** (Edge/Re-encrypt/Passthrough), OVN-K8s, EgressIP/EgressFirewall
+- [ ] **W29:** BuildConfigs/S2I, Tekton/OpenShift GitOps, Quotas/LimitRanges, MachineSets, ODF/Ceph, `oc adm upgrade`, `cluster-backup.sh`, CSRs, `oc debug node`, `must-gather`
+- [ ] **W30:** **🏆 OCP-1 Enterprise Capstone** + **2 Timed EX280-Style Mocks** + Resume/LinkedIn OpenShift update

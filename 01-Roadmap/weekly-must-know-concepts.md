@@ -506,3 +506,81 @@
 - [ ] **Live 60-Min Peer/Mentor Mock** + 30-min feedback
 - [ ] **Compensation & Negotiation Prep:** Market bands (Senior DevOps / Cloud / Platform / SRE), counter-offer & notice-period scripts
 - [ ] **🏁 Graduation (Sun Jun 27, 2027):** Move to **10 hrs/wk Maintenance Mode** (interviewing + targeted apps) until offer signed!
+
+
+---
+
+# 🔴 MONTH 7 — Red Hat OpenShift Container Platform Deep Dive (W27–W30 · 80 h)
+
+## W27 · Mon Jun 28 – Sun Jul 04, 2027 — OpenShift 4 Architecture, Operators, RHCOS & `oc` CLI
+**Study:** Mumshad Mannambeth OpenShift (Udemy) + Red Hat Docs + Developer Sandbox / CRC
+
+### Must-Know Concepts
+- **What OpenShift Adds Over Vanilla K8s:** Opinionated enterprise platform — **RHCOS** (immutable Ignition-booted OS, atomic upgrades!), **CRI-O** runtime, built-in OAuth, HAProxy Router, Integrated Registry, Monitoring stack & **Operators everywhere**!
+- **Control Plane & Operators:** **`ClusterVersionOperator (CVO)`**, **`ClusterOperators`** (`oc get co` — check `AVAILABLE/PROGRESSING/DEGRADED`), **Operator Lifecycle Manager (OLM)** (`CatalogSource`, `OperatorGroup`, `Subscription`, `InstallPlan`, `CSV`).
+- **Machine Management:** **Machine API** (`Machine`, `MachineSet`, `MachineHealthCheck`, `ClusterAutoscaler`), **`MachineConfig` & `MachineConfigPool (mcp)`** (immutable node config changes — rolling cordon, drain, apply, reboot!).
+- **Install & Managed Offerings:** **IPI** (Installer-Provisioned Infrastructure) vs **UPI** (User-Provisioned Infrastructure) vs **Agent-based**; **ROSA (AWS)** & **ARO (Azure)** (managed OCP w/ shared SRE support!).
+- **`oc` CLI Mastery:** `oc login`, `oc whoami`, `oc new-project` (vs `kubectl create ns`), `oc new-app`, `oc expose`, `oc status`, `oc explain`, `oc adm top`, `oc project <name>`, **`ImageStreams` & `ImageStreamTags`**.
+
+### 5-YOE Production Gotchas
+- **SSHing into RHCOS nodes to edit `/etc/` manually breaks immutability** — next `MachineConfig` sync overwrites it or degrades the MCP! Always change nodes via **`MachineConfig` YAML**.
+- **Check `oc get co` & `oc get mcp` BEFORE any maintenance or upgrade** — never start an upgrade with a `Degraded` ClusterOperator!
+- **Projects ≠ plain Namespaces** — `oc new-project` automatically applies default `LimitRange`/`ResourceQuota` templates if configured.
+
+### Can You Do This Cold?
+- [ ] Spin up **Red Hat Developer Sandbox** (or local CRC), inspect `oc get co`, `oc get mcp`, `oc get nodes`, and deploy an app using `oc new-app` + `ImageStream`.
+- [ ] Compare **OCP vs EKS vs AKS** & **ROSA vs ARO** cleanly in 2 minutes.
+
+---
+
+## W28 · Mon Jul 05 – Sun Jul 11, 2027 — OCP Auth, RBAC, SCCs, Routes & OVN-Kubernetes
+**Study:** Red Hat OCP Docs (Auth/Security/Networking) + Hands-On Sandbox
+
+### Must-Know Concepts
+- **Authentication & Identity Providers:** Built-in **OAuth Server** (`oauth-openshift`), **HTPasswd**, **LDAP / Active Directory**, **OIDC / Microsoft Entra ID**; Secrets in `openshift-config`, **remove `kubeadmin` after configuring admin IdP!**
+- **Authorization & RBAC:** `Users`, `Groups`, ClusterRoles (`cluster-admin`, `admin`, `edit`, `view`, `self-provisioner`), `oc adm policy add-role-to-user/group`, `oc adm policy who-can`, restricting project self-provisioning.
+- **SCCs (Security Context Constraints — #1 OCP Interview Topic!):** Pre-Pod admission control (before PSA!); key SCCs: **`restricted-v2`** (default — assigns a **random non-root UID** from project range + group `0`!), **`nonroot-v2`**, **`anyuid`**, **`privileged`**; `oc adm policy add-scc-to-user anyuid -z <sa>` (**avoid unless truly forced!**).
+- **Making Images OCP-Compliant:** Design containers to run as **arbitrary UID belonging to root group `0`** (`chgrp -R 0 /app && chmod -R g=u /app`) instead of weakening SCCs!
+- **Routes (HAProxy Router):** External exposure object; **3 TLS Termination Modes:** **Edge** (TLS stops at router → HTTP to pod), **Passthrough** (encrypted end-to-end straight to pod — no HTTP path routing!), **Re-encrypt** (TLS router decrypts, inspects/routes, **re-encrypts** to pod cert!); IngressControllers & Router sharding.
+- **OVN-Kubernetes & Advanced Networking:** Replaced legacy OpenShift SDN; **Geneve** overlay, `NetworkPolicy`, **EgressIP** (static outbound IPs for external DB firewalls!), **EgressFirewall** (DNS/CIDR outbound egress allowlist), **Multus** (multiple NICs for telco/legacy).
+
+### 5-YOE Production Gotchas
+- **"Permission denied" running an official Nginx/Postgres Docker Hub image on OpenShift?** Default **`restricted-v2` SCC assigns a random high UID** (e.g., `1000670000`) & forbids binding port `80`/`443`! Fix the image (listen `8080` + group-`0` perms) — **don't blindly grant `anyuid`/`privileged`!**
+- **Using Passthrough Route breaks path-based routing & HTTP header injection** because the router never decrypts the payload!
+
+### Can You Do This Cold?
+- [ ] Configure HTPasswd IdP + custom Group RBAC (`edit`/`view` across 2 projects).
+- [ ] Fix a failing root-only container image so it runs cleanly under **`restricted-v2` SCC**, then expose it via a **Re-encrypt TLS Route**!
+
+---
+
+## W29 · Mon Jul 12 – Sun Jul 18, 2027 — Builds, Pipelines/GitOps, Storage, Scaling, Upgrades & Day-2 Ops
+**Study:** Red Hat OCP Docs (Builds, Storage, Updating, Troubleshooting)
+
+### Must-Know Concepts
+- **Builds & CI/CD on OCP:** **BuildConfigs** (**S2I Source-to-Image**, Docker strategy, Pipeline), **DeploymentConfigs (legacy — triggers/hooks)** vs standard K8s **Deployments**, **OpenShift Pipelines (Tekton)** (Tasks, Pipelines, Workspaces, PipelineRuns), **OpenShift GitOps (Argo CD)** operator.
+- **Multi-Tenancy & Governance:** **Project Request Template**, `ResourceQuota`, `LimitRange`, **Taints/Tolerations**, Infra Nodes (dedicated router/monitoring/registry nodes — **don't pay Red Hat worker subscriptions for infra workloads where eligible!**).
+- **Storage & ODF:** **OpenShift Data Foundation (ODF / Ceph)**, StorageClasses (`RWO`/`RWX`/`Object`), CSI Volume Snapshots, PV reclaim policies & troubleshooting `Pending` PVCs.
+- **Scaling & Node Ops:** Scaling `MachineSet` replicas, `ClusterAutoscaler` + `MachineAutoscaler`, `oc adm cordon` / `drain --ignore-daemonsets --delete-emptydir-data` / `uncordon`, **MCP paused upgrades** (`maxUnavailable`).
+- **Upgrades, Backup & Troubleshooting (EX280 Core!):** **`oc adm upgrade`** (channels: `stable-4.x`, `eus-4.x`), Control plane → workers rolling update; **OCP `etcd` backup** via **`/usr/local/bin/cluster-backup.sh`** & restore (`cluster-restore.sh`!); **`oc adm must-gather`** (support bundle!); **`oc debug node/<node>` + `chroot /host`** + `crictl ps/logs` + `journalctl -u kubelet -u crio` + **CSR approval** (`oc get csr` → `oc adm certificate approve`!).
+
+### 5-YOE Production Gotchas
+- **Worker node stuck `NotReady` / won't join cluster?** Check **Pending CSRs (`oc get csr`)**! Nodes cannot rotate/register certs until kubelet/serving CSRs are approved.
+- **Forgetting `etcd` encryption or `cluster-backup.sh` static pod backup** before an OCP minor upgrade = unrecoverable risk!
+- **Paused MachineConfigPool (`paused: true`)** leaves cluster upgrades stalled indefinitely after nodes reboot out of order!
+
+### Can You Do This Cold?
+- [ ] Run `oc debug node/<node>` → inspect `crio`/`kubelet` logs via `chroot /host`.
+- [ ] Write a `ResourceQuota` + `LimitRange` + `MachineSet` scale-up + dry-run `cluster-backup.sh` runbook + simulate `oc adm must-gather` triage.
+
+---
+
+## W30 · Mon Jul 19 – Sun Jul 25, 2027 — OCP-1 Enterprise Capstone, EX280 Mock Drills & Career Close-Out
+**Focus:** Proof-of-Work & Enterprise Job Interviews
+
+### Must-Know Deliverables & Drills
+- [ ] **🏆 OCP-1 Enterprise Capstone:** Deploy a 3-tier app on OpenShift (non-root **`restricted-v2` SCC** compliant, group `0` perms, listening `8080`) → built via **Tekton/BuildConfig** → synced by **OpenShift GitOps (Argo CD)** → exposed via **Re-encrypt TLS Route** → protected by **NetworkPolicy + ResourceQuota + HPA** → scraped by **User-Workload Monitoring (Prometheus + Grafana)**!
+- [ ] **EX280-Style Timed Mock #1 (2 h):** Projects/RBAC/HTPasswd, SCC fix, Routes (Edge/Re-encrypt), NetworkPolicy, Quota/LimitRange, PV/PVC, HPA.
+- [ ] **EX280-Style Timed Mock #2 (2 h):** Broken image/UID, pending CSR, degraded `co`, `oc debug node`, `etcd` backup runbook, `must-gather` diagnostics.
+- [ ] **Enterprise Positioning:** Update Resume, LinkedIn & 60-sec pitch with **`OpenShift 4 · ROSA · ARO · SCCs · Operators/OLM · OVN-K8s · Routes · Tekton · OpenShift GitOps`**!
+- [ ] **🏁 7-MONTH GRADUATION (Sun Jul 25, 2027):** Full Multi-Cloud (AWS + Azure) + DevOps + DevSecOps + GitOps + 3-Pillar Observability + GenAI + **Red Hat OpenShift** mastery complete!

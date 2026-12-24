@@ -7,4 +7,5 @@
 | **AWS SAA-C03** *(optional)* | **Mar 7, 2027** | W05–W10 | TutorialsDojo ≥80% × 2 timed mocks | ☐ |
 | **Microsoft AZ-104** | **Apr 4, 2027** | W09–W14 | TutorialsDojo / MS Learn ≥85% timed | ☐ |
 | **CKA (Kubernetes)** | **Jun 6, 2027** | W18–W23 | KodeKloud Mocks ≥85% + `killer.sh` #1 & #2 ≥85–90% | ☐ |
+| **Red Hat EX280 (OpenShift)** *(optional)* | **Jul 25, 2027+** | W27–W30 | 2 timed EX280-style hands-on mocks (SCCs, Routes, Auth, Debug) | ☐ |
 | **CCDV-F (Claude AI)** *(bonus)* | **Post-Offer** | Post-offer | Do not let AI cert cannibalize core job switch | ☐ |

@@ -223,7 +223,7 @@
     <a href="index.html">← Dashboard</a>
     <div id="navBtns" style="display:flex;gap:8px;flex-wrap:wrap"></div>
     <div class="spacer"></div>
-    <a href="viewer.html?file=01-Roadmap/weekly-must-know-concepts.md">All W01–W26 ↗</a>
+    <a href="viewer.html?file=01-Roadmap/weekly-must-know-concepts.md">All W01–W30 ↗</a>
   </div>
   <div class="wrap" id="app"><div class="box"><p class="muted">Loading interactive lesson…</p></div></div>
 
@@ -242,7 +242,9 @@
       W19:"Mon May 03 – Sun May 09, 2027", W20:"Mon May 10 – Sun May 16, 2027",
       W21:"Mon May 17 – Sun May 23, 2027", W22:"Mon May 24 – Sun May 30, 2027",
       W23:"Mon May 31 – Sun Jun 06, 2027", W24:"Mon Jun 07 – Sun Jun 13, 2027",
-      W25:"Mon Jun 14 – Sun Jun 20, 2027", W26:"Mon Jun 21 – Sun Jun 27, 2027"
+      W25:"Mon Jun 14 – Sun Jun 20, 2027", W26:"Mon Jun 21 – Sun Jun 27, 2027",
+      W27:"Mon Jun 28 – Sun Jul 04, 2027", W28:"Mon Jul 05 – Sun Jul 11, 2027",
+      W29:"Mon Jul 12 – Sun Jul 18, 2027", W30:"Mon Jul 19 – Sun Jul 25, 2027"
     };
 
     const TOPICS = {
@@ -394,6 +396,14 @@
         snap:[["etcd Quorum","Always odd: 3 or 5 nodes"],["Exit 137","OOMKilled (memory limit)"],["CPU Limit","Throttled, not killed"],["NetPol","Default-allow until 1 rule"]],
         quiz:["What's the difference between a readinessProbe and a livenessProbe — and why can a bad livenessProbe cause an outage?", "readinessProbe controls whether a pod receives Service traffic; livenessProbe restarts the container. If liveness checks an external DB, a brief DB blip restarts EVERY pod simultaneously (cascading failure)!"],
         udemy:["Certified Kubernetes Administrator (CKA) — Mumshad Mannambeth","https://www.udemy.com/course/certified-kubernetes-administrator-with-practice-tests/"] },
+
+      "openshift": { name:"Red Hat OpenShift (OCP 4)", cat:"Enterprise Kubernetes · Month 7", weeks:["W27","W28","W29","W30"], logo:"https://cdn.simpleicons.org/redhatopenshift/EE0000", emoji:"🔴",
+        analogy:"If vanilla Kubernetes is a high-performance engine, Red Hat OpenShift is the armored enterprise car wrapped around it — immutable RHCOS, built-in OAuth, HAProxy Routes, strict random-UID SCC security, and Operators running the whole cluster.",
+        snap:[["Default SCC","restricted-v2 (random UID!)"],["Node OS","RHCOS immutable + CRI-O"],["TLS Routes","Edge · Re-encrypt · Pass"],["Health Check","oc get co & oc get mcp"]],
+        quiz:["Why does an official Nginx Docker Hub image immediately crash with Permission Denied on OpenShift, and what is the RIGHT senior fix?", "OpenShift's default 'restricted-v2' SCC runs containers as a random high non-root UID belonging to group 0, blocking port 80 & root-owned write paths. The RIGHT fix is updating the image (listen 8080 + chgrp -R 0 && chmod -R g=u) — NOT weakening security with anyuid/privileged!"],
+        udemy:["OpenShift for the Absolute Beginners — Mumshad Mannambeth","https://www.udemy.com/course/openshift-for-the-absolute-beginners/"],
+        projects:["OCP-1 Enterprise 3-Tier App (SCC + Tekton/GitOps + Re-encrypt Route + Quota + HPA + User-Workload Monitoring)"],
+        doc:"11-OpenShift/README.md" },
 
       "helm": { name:"Helm & Kustomize", cat:"K8s Packaging", weeks:["W19"], logo:"https://cdn.simpleicons.org/helm/38BDF8", emoji:"⎈",
         analogy:"Helm is `apt/dnf` for Kubernetes (templated versioned releases); Kustomize is clean surgical overlays (`base/` + `dev`/`prod`) without template syntax sprawl.",
@@ -572,7 +582,7 @@
       const n = parseInt(wk.slice(1), 10);
       const btns = [];
       if (n > 1) btns.push(`<a href="detail.html?week=W${String(n-1).padStart(2,"0")}">← W${String(n-1).padStart(2,"0")}</a>`);
-      if (n < 26) btns.push(`<a href="detail.html?week=W${String(n+1).padStart(2,"0")}">W${String(n+1).padStart(2,"0")} →</a>`);
+      if (n < 30) btns.push(`<a href="detail.html?week=W${String(n+1).padStart(2,"0")}">W${String(n+1).padStart(2,"0")} →</a>`);
       return btns.join("");
     }
 

@@ -1,7 +1,7 @@
-# 📅 6-Month (26-Week) Realistic Master Plan — Multi-Cloud (AWS + Azure) & 5-YOE DevOps
+# 📅 7-Month (30-Week) Realistic Master Plan — Multi-Cloud, 5-YOE DevOps & Red Hat OpenShift
 
-> **Upgraded from 5 → 6 Months for Honest, Deep 5-YOE Learning!**
-> **Start:** Mon **Dec 28, 2026** | **End:** Sun **Jun 27, 2027** | **Duration:** **26 Weeks (520 Core Hours)**
+> **Upgraded to 7 Months (`30 Weeks · 600 Core Hours`)** — adds a **dedicated Month 7 (`W27–W30`) for Red Hat OpenShift 4 (EX280-grade deep dive!)**
+> **Start:** Mon **Dec 28, 2026** | **End:** Sun **Jul 25, 2027** | **Duration:** **30 Weeks (600 Core Hours)**
 > **Locked Clock Schedule:** Mon–Fri **`08:00–10:00 AM`** (10 h/wk) · Sat–Sun **`08:00–10:00 AM` & `08:00–11:00 PM`** (10 h/wk)
 > **Companions:** [weekly-must-know-concepts.md](weekly-must-know-concepts.md) · [course-resources-guide.md](course-resources-guide.md) · [syllabus-tracker.md](syllabus-tracker.md)
 
@@ -18,6 +18,7 @@ Adding **GitOps (Argo CD), Helm & Kustomize, GitHub Actions + OIDC, DevSecOps (S
 | **Month 4** | W13–W17 | Mar 22 – Apr 25, 2027 | **Terraform**, **Jenkins + GitHub Actions + OIDC**, **Docker + Trivy + SBOM/cosign**, **Ansible**, **DevSecOps (SonarQube, Gitleaks, Vault/ESO)** | 100 h | 🎯 **AZ-104 (Apr 4)** + Projects #5, #6, #8 |
 | **Month 5** | W18–W21 | Apr 26 – May 23, 2027 | **Kubernetes (CKA)**, **Helm + Kustomize + Argo CD (GitOps)**, **Python + Boto3 + Flask**, **3-Pillar Observability (Prom + Grafana + Loki + OTel) + SRE/DORA + FinOps** | 80 h | Projects #7 (EKS/AKS) · **Warm Outreach (May 3)** |
 | **Month 6** | W22–W26 | May 24 – Jun 27, 2027 | **GenAI/RAG/Streamlit Capstone**, **CKA Final Sprint & Exam**, **4 Tech Mocks + System Design + Service Mesh/eBPF**, **Blank-File Drills & Offer Pipeline** | 100 h | **Full Apps (May 24)** · 🎯 **CKA (Jun 6)** |
+| **Month 7** | W27–W30 | Jun 28 – Jul 25, 2027 | **🔴 Red Hat OpenShift Container Platform (OCP 4) Deep Dive:** RHCOS, Operators/OLM, `oc`, SCCs, Routes, OVN-K8s, Tekton/GitOps, ODF, Upgrades, `must-gather`, ROSA/ARO & **EX280 Drills** | 80 h | **🏆 OCP-1 Capstone** · Optional **EX280** |
 
 ---
 
@@ -57,7 +58,13 @@ Adding **GitOps (Argo CD), Helm & Kustomize, GitHub Actions + OIDC, DevSecOps (S
 - **W23 (`Mon May 31 – Sun Jun 06, 2027`):** **CKA Final Sprint & Exam:** KodeKloud Lightning Labs + Mocks #1–#3 + **`killer.sh` #1 & #2** (≥85–90%) · **🎯 CKA EXAM (Sun Jun 6, 2027)** · Application Sprint #2
 - **W24 (`Mon Jun 07 – Sun Jun 13, 2027`):** **4 Full Recorded 60-Min Technical Mocks** (Linux/Net/Git · AWS+Azure · TF/CI-CD/DevSecOps/Ansible · K8s/GitOps/Obs/Python/AI) + **6 Locked STAR Stories** · Application Sprint #3
 - **W25 (`Mon Jun 14 – Sun Jun 20, 2027`):** **System Design & Conceptual Edge:** 3 Whiteboard Designs (99.99% HA/DR, Zero-Downtime GitOps Canary, 3rd-Party API Resilience) + **2-hr Conceptual Briefing: Service Mesh (Istio/Linkerd mTLS) & Cilium/eBPF** + Final GitHub Audit · Application Sprint #4
-- **W26 (`Mon Jun 21 – Sun Jun 27, 2027`):** **Blank-File 15-Min Speed Drills (Zero AI!)** + Live Peer/Mentor Mock + Compensation/Negotiation Prep + Patch Top 3 Interview Gaps · **🏁 Graduation → 10 h/wk Offer Pipeline Maintenance Mode**
+- **W26 (`Mon Jun 21 – Sun Jun 27, 2027`):** **Blank-File 15-Min Speed Drills (Zero AI!)** + Live Peer/Mentor Mock + Compensation/Negotiation Prep + Patch Top 3 Interview Gaps · **Ready for Offer Pipeline!**
+
+## 🔴 MONTH 7 — Red Hat OpenShift 4 Deep Dive (W27–W30 · Jun 28 – Jul 25, 2027 · 80 h)
+- **W27 (`Mon Jun 28 – Sun Jul 04, 2027`):** OCP 4 Architecture, **RHCOS**, **CRI-O**, **Operators/OLM**, `ClusterOperators`, `MachineConfigPool`, IPI/UPI, **ROSA (AWS) vs ARO (Azure)**, `oc` CLI, Projects & ImageStreams
+- **W28 (`Mon Jul 05 – Sun Jul 11, 2027`):** OAuth/IdP (HTPasswd/LDAP/OIDC), RBAC, **SCCs (`restricted-v2` random UID!)**, **Routes** (Edge/Re-encrypt/Passthrough), **OVN-Kubernetes**, NetworkPolicies, EgressIP & EgressFirewall
+- **W29 (`Mon Jul 12 – Sun Jul 18, 2027`):** BuildConfigs/S2I, **Tekton & OpenShift GitOps**, Quotas/LimitRanges, MachineSets, **ODF/Ceph Storage**, Upgrades (`oc adm upgrade`), **`cluster-backup.sh` etcd backup**, `oc debug node`, CSRs & **`oc adm must-gather`**
+- **W30 (`Mon Jul 19 – Sun Jul 25, 2027`):** **🏆 OCP-1 Enterprise Capstone** (3-tier non-root random-UID app + GitOps + Re-encrypt Route + User-Workload Monitoring) + **2 Timed EX280-Style Mocks** + Resume/LinkedIn update · **🏁 7-Month Graduation!**
 
 ---
 
