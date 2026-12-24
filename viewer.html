@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doc Viewer — Multi-Cloud & DevOps 2027</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: rgba(17, 25, 42, 0.88);
+      --surface: #0f172a;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #34d399;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(56,189,248,0.12), transparent 34%),
+        radial-gradient(circle at 88% 12%, rgba(129,140,248,0.12), transparent 36%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      background: rgba(7, 11, 20, 0.92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+    .topbar a, .topbar button {
+      text-decoration: none;
+      color: var(--text);
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .topbar a:hover, .topbar button:hover { border-color: var(--accent); color: var(--accent); }
+    .crumb {
+      color: var(--muted);
+      font-size: 0.84rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      min-width: 140px;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 24px auto 64px;
+      padding: 0 16px;
+    }
+    article {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: clamp(20px, 4vw, 38px);
+      overflow-wrap: break-word;
+    }
+    article h1 { font-size: 1.85rem; margin: 0 0 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    article h2 { font-size: 1.32rem; margin: 28px 0 10px; color: #f8fafc; border-bottom: 1px solid rgba(148,163,184,0.12); padding-bottom: 6px; }
+    article h3 { font-size: 1.08rem; margin: 20px 0 8px; color: var(--accent); }
+    article p, article ul, article ol { margin: 10px 0; }
+    article li { margin: 4px 0; }
+    article a { color: var(--accent); text-decoration: none; }
+    article a:hover { text-decoration: underline; }
+    article blockquote {
+      margin: 14px 0;
+      padding: 10px 16px;
+      border-left: 3px solid var(--accent);
+      background: rgba(56,189,248,0.07);
+      border-radius: 0 8px 8px 0;
+      color: #cbd5e1;
+    }
+    article code {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148,163,184,0.16);
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 0.88em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #bae6fd;
+    }
+    article pre {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      overflow-x: auto;
+    }
+    article pre code { background: none; border: none; padding: 0; color: #e2e8f0; }
+    .table-wrap { overflow-x: auto; margin: 14px 0; }
+    article table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    article th, article td {
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+    article th { background: rgba(30, 41, 59, 0.85); color: #f8fafc; font-weight: 600; }
+    article tr:nth-child(even) td { background: rgba(15, 23, 42, 0.45); }
+    article input[type="checkbox"] { accent-color: var(--ok); margin-right: 6px; transform: scale(1.05); }
+    article hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+    .status { color: var(--muted); padding: 28px 0; text-align: center; }
+    .err { color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="index.html">← Dashboard</a>
+    <div class="crumb" id="crumb">Loading...</div>
+    <a id="ghLink" href="https://github.com/imranshs08/multicloud-devops-2027" target="_blank" rel="noopener">View on GitHub ↗</a>
+  </div>
+  <div class="wrap">
+    <article id="content"><div class="status">Loading document…</div></article>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script>
+    const REPO = "imranshs08/multicloud-devops-2027";
+    const BRANCH = "main";
+    const params = new URLSearchParams(location.search);
+    const rawFile = (params.get("file") || "01-Roadmap/course-resources-guide.md").replace(/^\/+/, "");
+    // Prevent path traversal outside repo
+    const safeParts = [];
+    rawFile.split("/").forEach(seg => {
+      if (!seg || seg === ".") return;
+      if (seg === "..") safeParts.pop();
+      else safeParts.push(seg);
+    });
+    const filePath = safeParts.join("/");
+    const baseDir = filePath.includes("/") ? filePath.slice(0, filePath.lastIndexOf("/") + 1) : "";
+
+    document.getElementById("crumb").textContent = filePath;
+    document.title = filePath.split("/").pop() + " — Multi-Cloud & DevOps 2027";
+    document.getElementById("ghLink").href = `https://github.com/${REPO}/blob/${BRANCH}/${filePath}`;
+
+    function resolveRel(rel) {
+      const joined = (baseDir + rel).split("/");
+      const out = [];
+      joined.forEach(p => {
+        if (!p || p === ".") return;
+        if (p === "..") out.pop();
+        else out.push(p);
+      });
+      return out.join("/");
+    }
+
+    async function load() {
+      const el = document.getElementById("content");
+      try {
+        const res = await fetch(`./${filePath}?t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status} loading ${filePath}`);
+        const md = await res.text();
+        if (window.marked) {
+          marked.setOptions({ gfm: true, breaks: false });
+          el.innerHTML = marked.parse(md);
+        } else {
+          const pre = document.createElement("pre");
+          pre.textContent = md;
+          el.innerHTML = "";
+          el.appendChild(pre);
+        }
+        // Wrap tables for mobile horizontal scroll
+        el.querySelectorAll("table").forEach(t => {
+          const w = document.createElement("div");
+          w.className = "table-wrap";
+          t.parentNode.insertBefore(w, t);
+          w.appendChild(t);
+        });
+        // Route internal .md links back through viewer.html & open external links in new tab
+        el.querySelectorAll("a[href]").forEach(a => {
+          const href = a.getAttribute("href") || "";
+          if (/^javascript:/i.test(href)) { a.removeAttribute("href"); return; }
+          if (/^https?:\/\//i.test(href)) {
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+          } else if (href.startsWith("#")) {
+            return;
+          } else if (href.split("#")[0].endsWith(".md")) {
+            const [pathPart, hashPart] = href.split("#");
+            const resolved = resolveRel(pathPart);
+            a.href = `viewer.html?file=${encodeURIComponent(resolved)}${hashPart ? "#" + hashPart : ""}`;
+          } else {
+            const resolved = resolveRel(href);
+            a.href = `https://github.com/${REPO}/tree/${BRANCH}/${resolved}`;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+          }
+        });
+      } catch (err) {
+        el.innerHTML = `<div class="status err">Could not load <code>${filePath}</code> (${err.message}).<br><br><a href="https://github.com/${REPO}/blob/${BRANCH}/${filePath}" target="_blank" rel="noopener">Open directly on GitHub ↗</a></div>`;
+      }
+    }
+    load();
+  </script>
+</body>
+</html>
