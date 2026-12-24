@@ -22,3 +22,11 @@
 ## Azure Projects (8 Total)
 - **Month 3:** `AZ-4` IAM/Entra/MFA/KV (W09) · `AZ-1` VM Mgmt (W10) · `AZ-2` HA VMSS+LB (W10) · `AZ-3` Secure VNet+Peering (W11)
 - **Month 4:** `AZ-8` Reusable TF Modules (W13) · `AZ-6` Infra w/ Jenkins (W14) · `AZ-5` Python Docker CI/CD (W15) · `AZ-7` AKS+TF+Jenkins (W17)
+
+## Recommended Resources
+- **Primary (Free):** [Microsoft Learn — AZ-104 Path](https://learn.microsoft.com/en-us/credentials/certifications/azure-administrator/) (includes free sandboxes!)
+- **Best Video (Free):** John Savill's Technical Training (YouTube — *Azure Master Class* + *AZ-104 Study Cram*)
+- **DevOps Focus (Free):** [Abhishek Veeramalla — Azure Zero to Hero](https://www.youtube.com/playlist?list=PLdpzxOOAlwvIcxgCUyBHVOcWs0Krjx9xR) + [GitHub Repo](https://github.com/iam-veeramalla/Azure-zero-to-hero)
+- **Best Practice Exams:** [TutorialsDojo — AZ-104](https://tutorialsdojo.com)
+
+Full guide: [course-resources-guide.md](../01-Roadmap/course-resources-guide.md)

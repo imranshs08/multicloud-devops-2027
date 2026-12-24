@@ -14,3 +14,15 @@
 - `05-Maven/` — W04 (6 modules + `pom.xml` + `.m2` + Nexus/Artifactory + lifecycle)
 
 > **Exit Gate (Sun Jan 24, 2027):** ≥80% Mock Test #1 + Java Maven app built & tested via `.gitlab-ci.yml`!
+
+## Recommended Resources (Free-First)
+| Subject | Best Resource | Sandbox / Practice |
+|---------|---------------|--------------------|
+| **Hardware** | Professor Messer — CompTIA A+ (Hardware modules, YouTube) | Map specs → AWS/Azure VM SKUs |
+| **Networking & CIDR** | Professor Messer — CompTIA Network+ (YouTube) · Cloudflare Learning Center | SubnetIPv4.com / SubnettingPractice.com |
+| **Linux (70+ cmds)** | Linux Foundation LFS101 · Veeramalla Linux/Shell days | [OverTheWire Bandit](https://overthewire.org/wargames/bandit/) · [SadServers](https://sadservers.com) |
+| **Git & GitHub** | Pro Git Book (`git-scm.com/book`) · [GitHub Actions Docs](https://docs.github.com/actions) | [Learn Git Branching](https://learngitbranching.js.org/) |
+| **GitLab CI/CD** | TechWorld with Nana — GitLab CI/CD Full Course (YouTube) | [GitLab CI/CD Docs](https://docs.gitlab.com/ee/ci/) + GitLab.com free tier |
+| **Maven** | Telusko / Durgesh Tiwari Maven Crash Course (YouTube) | [Apache Maven Guides](https://maven.apache.org/guides/index.html) + local CLI |
+
+Full cross-program guide: [course-resources-guide.md](../01-Roadmap/course-resources-guide.md)
