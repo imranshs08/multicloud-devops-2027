@@ -16,10 +16,8 @@ Build a Dockerized **Streamlit AIOps Log Analyzer & SRE Runbook Assistant**:
 3. Generate root-cause hypothesis + safe read-only verification commands (with secret-redaction check!)
 4. Expose `/health` + link from your final Multi-Cloud + DevOps capstone README
 
-## Recommended Resources (100% Free!)
-- **Core GenAI + RAG:** [Microsoft — Generative AI for Beginners](https://github.com/microsoft/generative-ai-for-beginners)
-- **Short Hands-On Courses:** [DeepLearning.AI Short Courses](https://www.deeplearning.ai/short-courses/) (Prompting, API Systems, RAG)
-- **AI Agents & Open Models:** [Hugging Face Agents Course](https://huggingface.co/learn/agents-course/) (free certificate!)
-- **UI & Deployment:** [Streamlit Docs](https://docs.streamlit.io/) + freeCodeCamp Streamlit course (YouTube)
+## Recommended Udemy Course
+- **#1 Pick:** **AI Engineer Core Track: LLM Engineering, RAG, QLoRA, Agents** — *Ed Donner* (Udemy)
+- **Alternative:** *Complete Generative AI Course With Langchain and Huggingface* — *Krish Naik* (Udemy)
 
-Full guide: [course-resources-guide.md](../01-Roadmap/course-resources-guide.md)
+Full Udemy stack: [course-resources-guide.md](../01-Roadmap/course-resources-guide.md)

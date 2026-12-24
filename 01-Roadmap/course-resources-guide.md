@@ -1,216 +1,59 @@
-# 📚 Master Course Study Order & Best Resources Guide
+# 🎓 Best Udemy Course Stack — 1 Course Per Topic (No Clutter)
 
-> **Rule of One Primary Resource:** Pick **1 primary video/course + 1 official doc + 1 hands-on sandbox** per subject. Do *not* jump across 5 playlists for the same topic — finish, build the lab, take the recall check, and move on!
+> **Rule:** **Strictly ONE primary Udemy course per topic.** Do not buy duplicates. Watch at `1.25×`, pause to type every lab yourself, and use the **"Focus Scope"** column so you finish the entire syllabus inside **5 months (`Dec 28, 2026 – May 30, 2027` · 440 hrs)**.
 >
-> **Aligned to:** [5-month-master-plan.md](5-month-master-plan.md) (`Dec 28, 2026 – May 30, 2027`) · **20 hrs/wk**
+> 💡 **Pro Cost Tip:** Consider **Udemy Personal Plan / Udemy Business** for 5 months instead of buying 15 individual courses — or buy individually **only during Udemy sales**. Check whether each course is included in Personal Plan before paying separately.
 
 ---
 
-## 🧭 Study Sequence at a Glance (Zero-Confusion Order)
+## 📊 Master Udemy Stack (Aligned to Your 22-Week Plan)
 
-```text
-Month 1: Hardware → Networking/CIDR → Linux (70+ cmds) → Git/GitHub → GitLab CI → Maven
-Month 2: AWS Solution Architect (32 modules, Projects AWS-1 → AWS-4)
-Month 3: Microsoft Azure (30 modules, Projects AZ-1 → AZ-4) + AWS↔Azure Mapping
-Month 4: Terraform → Jenkins → Docker → Ansible → Kubernetes (Projects #5 → #8)
-Month 5: Python for DevOps → Prometheus & Grafana → GenAI/RAG/Streamlit → Mocks & Job Launch
-```
-
----
-
-## 1. Hardware & Networking Foundations (`W01`)
-
-| Type | Best Resource | Why Pick It | Cost |
-|------|---------------|-------------|------|
-| **Primary (Hardware)** | Professor Messer — **CompTIA A+** (YouTube, Hardware modules only) | Crisp, exam-grade explanation of CPU, RAM, NVMe, RAID, BIOS/UEFI | Free |
-| **Primary (Networking)** | Professor Messer — **CompTIA Network+** (YouTube) | Gold standard for OSI, TCP/IP, DNS, DHCP, NAT, Routing, TLS | Free |
-| **Hands-On Lab** | **SubnetIPv4.com** / **SubnettingPractice.com** | Daily CIDR muscle-memory drills (`/16`, `/20`, `/24`, `/26`, `/28`) | Free |
-| **Reference** | Cloudflare Learning Center (DNS / TLS / HTTP / BGP basics) | Best visual mental models for modern cloud networking | Free |
-
-**How to study (8 hrs in W01):** Skip hardware cabling/printer trivia. Focus 100% on compute/storage specs (map to AWS/Azure VM SKUs) + CIDR subnetting until you can compute usable IPs in <30 seconds.
+| Week | PDF Topic | #1 Recommended Udemy Course | Instructor | Focus Scope (Avoid Tutorial Hell!) |
+|------|-----------|-----------------------------|------------|-------------------------------------|
+| **W01** | Hardware Foundations | **CompTIA A+ (Core 1 & Core 2)** | Jason Dion | **Only** CPU, RAM, Storage/NVMe, RAID, BIOS/UEFI & NICs *(skip printers/cabling/mobile!)* |
+| **W01** | Networking & CIDR | **CompTIA Network+ (N10-009)** | Jason Dion | **Only** OSI, TCP/IP, IPv4/CIDR subnetting, DNS, DHCP, NAT, Routing, HTTP/HTTPS/TLS & Firewalls |
+| **W01–W03** | Linux (70+ cmds) | **Complete Linux Training Course to Get Your Dream IT Job** | Imran Afzal | FHS, core cmds, users, permissions, packages, mounting/fstab, disk/inodes, processes, SSH, shell scripting & troubleshooting |
+| **W03** | Git & GitHub | **The Git & GitHub Bootcamp** | Colt Steele | All core modules: branching, merging, **rebasing**, stash, reset vs revert, cherry-pick, PRs & GitHub workflows |
+| **W04** | GitLab CI/CD | **GitLab CI/CD: Pipelines, CI/CD and DevOps for Beginners** | Valentin Despa | Groups/vars, Runners, `.gitlab-ci.yml`, stages, artifacts, cache, rules & deployment pipelines *(+ TF/Ansible tie-in in M4)* |
+| **W04** | Maven | **[Maven Crash Course](https://www.udemy.com/course/maven-crash-course/)** | Bharath Thippireddy | **Fast watch (4–5 h):** `pom.xml`, lifecycle, `.m2`, dependencies/scopes, plugins & multi-module builds |
+| **W05–W08** | **AWS** (32 mods) | **Ultimate AWS Certified Solutions Architect Associate (SAA-C03)** | Stéphane Maarek | Complete full course + hands-on labs for IAM, EC2, S3, VPC, ELB, ASG, Route 53, SNS/SQS, Lambda, CloudWatch, CloudTrail, CloudFront, RDS, DynamoDB, WAF/KMS, Org/SCP, ECS/EKS |
+| **W09–W12** | **Azure** (30 mods) | **AZ-104 Microsoft Azure Administrator - Complete Exam Prep** | Scott Duffy | All 5 AZ-104 domains + VNet/Peering/NSG/Firewall/LB/AppGW/DNS/Watcher/Storage/VMs/VMSS/Monitor *(Alt deeper pace: Alan Rodrigues — Azure Zero to Hero)* |
+| **W13** | Terraform (IaC) | **HashiCorp Certified Terraform Associate (004) Exam Prep Course** | Bryan Krausen | Providers, lifecycle, remote state/locking, vars/outputs, `for_each`, workspaces & reusable AWS/Azure modules *(Alt: Zeal Vora)* |
+| **W14** | Jenkins CI/CD | **Jenkins, From Zero To Hero: Become a DevOps Jenkins Master** | Ricardo Andre Gonzalez Gomez | Plugins, scheduling/Poll SCM/webhooks, Freestyle/Multibranch, Declarative `Jenkinsfile`, Master-Agent, RBAC & Docker/Maven integration |
+| **W15** | Docker | **Docker Mastery: with Kubernetes +Swarm from a Docker Captain** | Bret Fisher | Containers vs VMs, Dockerfile, **multi-stage builds**, networking, volumes, Compose, registries & security *(skip Swarm deep-dive)* |
+| **W16** | Ansible | **[Ansible for the Absolute Beginner - Hands-On](https://www.udemy.com/course/ansible-for-the-absolute-beginner/)** | Mumshad Mannambeth (KodeKloud) | SSH/inventory, YAML, ad-hoc cmds, playbooks, vars, conditionals/loops, handlers, **Jinja2**, **Vault**, **Roles** & Galaxy |
+| **W17** | Kubernetes (CKA) | **Certified Kubernetes Administrator (CKA) with Practice Tests** | Mumshad Mannambeth (KodeKloud) | **Complete 100% + all interactive labs, Lightning Labs & Mock Exams!** Start resuming right after W16 |
+| **W18** | Python for DevOps | **100 Days of Code™: The Complete Python Pro Bootcamp** | Dr. Angela Yu | **Targeted sprint only:** Data types, loops, dicts/sets, functions, OOP/Classes, file/JSON, exceptions, `requests` APIs & Flask REST *(skip games/GUI!)* |
+| **W19** | Prometheus & Grafana | **Observability with Grafana, Prometheus, Loki, Alloy and Tempo** | *(Search exact title on Udemy)* | Prometheus server, exporters, **PromQL**, Alertmanager, Grafana dashboards, thresholds, alerts & CI/CD pipeline monitoring |
+| **W20** | Generative AI & RAG | **AI Engineer Core Track: LLM Engineering, RAG, QLoRA, Agents** | Ed Donner | **Targeted:** LLM basics, Prompting, Embeddings, **RAG**, tool calling & Streamlit/UI demo *(Alt: Krish Naik — Complete Generative AI Course With Langchain and Huggingface)* |
 
 ---
 
-## 2. Linux — 21 Modules / 70+ Commands (`W01–W03`)
+## 🎯 Optional Udemy Practice Exam Add-Ons (Buy ONLY Before Sitting Exam!)
 
-| Type | Best Resource | Why Pick It | Cost |
-|------|---------------|-------------|------|
-| **Primary** | **Linux Foundation LFS101** (Introduction to Linux) | Official structured coverage of FHS, systemd, users, packages, permissions | Free |
-| **Hands-On (Basics)** | **OverTheWire: Bandit** (`overthewire.org/wargames/bandit/`) | Gamified SSH terminal puzzle — kills tutorial hell fast! | Free |
-| **Hands-On (SRE Debug)** | **SadServers** (`sadservers.com`) | Real broken Linux servers (full disk, dead service, permissions, DNS) | Free |
-| **Video Supplement** | **Abhishek Veeramalla — DevOps Zero to Hero** (Linux & Shell days) | DevOps-focused (`shell`, `systemctl`, AWS CLI tie-in) | Free |
-| **Reference** | Arch Wiki / Linux `man` pages / `tldr` CLI tool | Fastest accurate flag lookup during live labs | Free |
-
-**How to study:** Complete Bandit levels 0–20 during W01–W02; solve 5+ SadServers scenarios during W02–W03. Practice `set -euo pipefail` in every Bash script!
+| Exam | Best Udemy Add-On | Target Week | Pass Gate |
+|------|-------------------|-------------|-----------|
+| **AWS SAA-C03** *(optional)* | **Stephane Maarek / Neal Davis** — AWS SAA-C03 Practice Exams *(6 timed mocks)* | W08–W10 | ≥80% × 2 |
+| **Microsoft AZ-104** | **Scott Duffy / TutorialsDojo** — AZ-104 Practice Tests | W12–W14 | ≥85% timed |
+| **CKA** | Built right into **Mumshad Mannambeth's CKA course** (+ `killer.sh` included w/ exam voucher!) | W18–W20 | ≥85–90% |
+| **Terraform Associate** *(optional)* | **Bryan Krausen** — HashiCorp Certified Terraform Associate Practice Exams | W13 | ≥85% |
 
 ---
 
-## 3. Git & GitHub — 9 Modules (`W03`)
+## 🧭 Exact Execution Order Inside Udemy
 
-| Type | Best Resource | Why Pick It | Cost |
-|------|---------------|-------------|------|
-| **Primary (Interactive)** | **Learn Git Branching** (`learngitbranching.js.org`) | Visualizes `commit`, `branch`, `merge`, `rebase`, `cherry-pick`, `reset` live | Free |
-| **Official Reference** | **Pro Git Book** (git-scm.com/book — Ch. 1, 2, 3, 6, 7) | Definitive free guide for internals & workflows | Free |
-| **Video** | **Abhishek Veeramalla — DevOps Zero to Hero** (Git days) | Real-world branching strategies & interview Q&A | Free |
-| **CI/CD Intro** | **GitHub Actions Docs** (`docs.github.com/actions`) | Quickstart for workflows, secrets, OIDC & PR checks | Free |
-
-**How to study:** Finish *all* Learn Git Branching "Main" levels in 1 sitting before touching complex rebase conflicts.
+1. **Do NOT buy all 16 courses at once.** Buy/start only the **current month's courses** to eliminate overwhelm.
+2. **Month 1 Cart (Dec 28):** Jason Dion A+ & Network+ *(Personal Plan)* · Imran Afzal Linux · Colt Steele Git · Valentin Despa GitLab CI · Bharath Thippireddy Maven.
+3. **Month 2 Cart (Jan 25):** Stéphane Maarek AWS SAA-C03.
+4. **Month 3 Cart (Feb 22):** Scott Duffy AZ-104 *(+ AZ-104 Practice Exams)*.
+5. **Month 4 Cart (Mar 22):** Bryan Krausen Terraform · Jenkins Zero to Hero · Bret Fisher Docker · Mumshad Ansible · Mumshad CKA.
+6. **Month 5 Cart (Apr 26):** Angela Yu Python *(selected modules)* · Prometheus/Grafana Observability · Ed Donner GenAI Core Track.
 
 ---
 
-## 4. GitLab CI/CD — 12 Modules (`W04`, `W14`, `W16`)
+## ⏱️ Daily Udemy Pacing Rule (2h Weekday / 5h Weekend)
+- **Mon–Fri (2 h):** Watch **`45–60 min`** (at `1.25×` max, pausing to note!) → Rebuild the exact demo **`45 min`** → Recall 3 questions **`15 min`**.
+- **Sat (5 h):** Build the week's portfolio project from [07-Projects-Portfolio/](../07-Projects-Portfolio/README.md) *without* re-watching the video step-by-step.
+- **Sun (5 h):** Break-fix practice, quiz/mock test, and Sunday Scorecard.
 
-| Type | Best Resource | Why Pick It | Cost |
-|------|---------------|-------------|------|
-| **Primary** | **TechWorld with Nana — GitLab CI/CD Full Course** (YouTube) | Clear end-to-end walkthrough: runners, `.gitlab-ci.yml`, stages, Docker deploy | Free |
-| **Official Docs** | **GitLab CI/CD Docs** (`docs.gitlab.com/ee/ci/`) | Best YAML keyword reference (`rules`, `artifacts`, `cache`, `include`, `extends`) | Free |
-| **Hands-On** | Free GitLab.com account + local Docker Runner | Execute real multi-stage Maven/TF/Ansible pipelines | Free |
-
-**How to study:** Keep a working `.gitlab-ci.yml` template for (1) Maven build/test, (2) Terraform plan/apply, and (3) Ansible deploy.
-
----
-
-## 5. Maven — 6 Modules (`W04`)
-
-| Type | Best Resource | Why Pick It | Cost |
-|------|---------------|-------------|------|
-| **Primary** | **Apache Maven Official Guides** (`maven.apache.org/guides/`) | Authoritative guide for `pom.xml`, lifecycle, scopes & plugins | Free |
-| **Video Crash Course** | **Telusko / Durgesh Tiwari — Maven Crash Course** (YouTube) | Fast, clear visual walkthrough of `.m2`, `groupId/artifactId`, SNAPSHOT vs Release | Free |
-| **Hands-On** | Local JDK + Maven CLI (`mvn archetype:generate`, `mvn clean test package`) | Real build muscle memory — inspect `~/.m2/repository` | Free |
-
-**How to study:** Spend only **4–5 hrs total** — you need solid DevOps fluency (lifecycle, `settings.xml`, artifact repos, Docker/CI caching), not deep Java developer mastery.
-
----
-
-## 6. AWS Solutions Architect — 32 Modules / 30+ Services (`W05–W08`)
-
-| Type | Best Resource | Why Pick It | Cost |
-|------|---------------|-------------|------|
-| **Primary (Free)** | **[Abhishek Veeramalla — AWS Zero to Hero Playlist](https://www.youtube.com/playlist?list=PLdpzxOOAlwvLNOxX0RfndiYSt1Le9azze)** + [GitHub Repo](https://github.com/iam-veeramalla/aws-devops-zero-to-hero) | Practical DevOps-first walkthrough with notes & projects | Free |
-| **Official Training** | **[AWS Skill Builder](https://skillbuilder.aws)** + **[AWS Builder Center](https://builder.aws)** | 1,000+ free digital courses & official workshops | Free |
-| **Best Paid (Deep)** | **Adrian Cantrill** (`learn.cantrill.io`) — SAA-C03 | Gold standard for real architecture & diagrams (best for long-term career) | Paid |
-| **Best Paid (Fast)** | **Stephane Maarek** (Udemy) — AWS SAA-C03 | Concise, high-energy exam-focused delivery | Paid (wait for sale) |
-| **Practice Exams (Gold)** | **[TutorialsDojo](https://tutorialsdojo.com)** — AWS SAA-C03 | Closest simulation + best explanations of why wrong choices fail | Paid (~$15) |
-
-**How to study:** Always use Abhishek's playlist + AWS docs/workshops first. Enable **$5/$10 AWS Budget Alert** on Day 1 and tear down NAT GW/ALB/RDS/EC2 every Sunday!
-
----
-
-## 7. Microsoft Azure — 30 Modules / 30+ Services (`W09–W12`)
-
-| Type | Best Resource | Why Pick It | Cost |
-|------|---------------|-------------|------|
-| **Primary (Free)** | **[Microsoft Learn — AZ-104 Path](https://learn.microsoft.com/en-us/credentials/certifications/azure-administrator/)** | Official free curriculum, architecture docs & integrated sandboxes | Free |
-| **Best Video (Free)** | **John Savill's Technical Training** (YouTube — *Azure Master Class* + *AZ-104 Study Cram*) | Legendary whiteboard-level clarity for Entra ID, VNets, Storage, AppGW & HA | Free |
-| **DevOps-Azure View** | **[Abhishek Veeramalla — Azure Zero to Hero](https://www.youtube.com/playlist?list=PLdpzxOOAlwvIcxgCUyBHVOcWs0Krjx9xR)** + [GitHub Repo](https://github.com/iam-veeramalla/Azure-zero-to-hero) | Practical AKS, Key Vault, Azure CLI & Terraform-on-Azure demos | Free |
-| **Practice Exams (Gold)** | **[TutorialsDojo](https://tutorialsdojo.com)** — AZ-104 | Essential timed mock readiness before sitting the exam | Paid (~$15) |
-
-**How to study:** Build your **AWS ↔ Azure 30-Service Comparison Matrix** as you learn each Azure module — it doubles retention AND wins multi-cloud interviews.
-
----
-
-## 8. Terraform (IaC) — 18 Modules (`W13`)
-
-| Type | Best Resource | Why Pick It | Cost |
-|------|---------------|-------------|------|
-| **Primary (Free)** | **[Abhishek Veeramalla — Terraform Zero to Hero](https://www.youtube.com/playlist?list=PLdpzxOOAlwvI0O4PeKVV1-yJoX2AqIWuf)** + GitHub Repo | Multi-cloud, remote backend, state locking, workspaces, modules & interviews | Free |
-| **Official Tutorials** | **[HashiCorp Developer — Terraform Tutorials](https://developer.hashicorp.com/terraform/tutorials)** | Best hands-on CLI guides for AWS, Azure, state, drift & modules | Free |
-| **Hands-On Sandbox** | **[KodeKloud Free Labs](https://kodekloud.com/pages/free-labs)** | Browser practice without cloud cost | Free |
-| **Quality Tools** | `tflint`, `checkov` / `trivy config` | Real-world IaC linting & security scanning | Free |
-
----
-
-## 9. Jenkins — 14 Modules (`W14`)
-
-| Type | Best Resource | Why Pick It | Cost |
-|------|---------------|-------------|------|
-| **Primary (Official)** | **[Jenkins Official Documentation & Tutorials](https://www.jenkins.io/doc/tutorials/)** | Clean step-by-step Declarative `Jenkinsfile`, agents & credentials guides | Free |
-| **Video** | **Abhishek Veeramalla — DevOps Zero to Hero** (Jenkins CI/CD day) | End-to-end Docker agent + real pipeline interview Q&A | Free |
-| **Hands-On** | Run Jenkins locally via **Docker Compose** + ngrok/webhook test | Safe zero-cost sandbox for Master-Agent & Multibranch pipelines | Free |
-
----
-
-## 10. Docker — 18 Modules (`W15`)
-
-| Type | Best Resource | Why Pick It | Cost |
-|------|---------------|-------------|------|
-| **Primary (Official)** | **[Docker Documentation](https://docs.docker.com/)** (Get Started + Build/Multi-stage + Compose) | Best reference for `Dockerfile`, networking, volumes & security | Free |
-| **Video** | **Abhishek Veeramalla — DevOps Zero to Hero** (Docker series) + **freeCodeCamp Docker** | Covers multi-stage distroless builds, networking & volumes cleanly | Free |
-| **Hands-On Sandbox** | **[Play with Docker](https://labs.play-with-docker.com/)** & **[KodeKloud Free Labs](https://kodekloud.com/pages/free-labs)** | Instant browser-based Docker environments | Free |
-| **Security Scanner** | **Trivy** (`aquasecurity.github.io/trivy`) | Industry-standard container CVE scanner for CI/CD gates | Free |
-
----
-
-## 11. Ansible — 18 Modules (`W16`)
-
-| Type | Best Resource | Why Pick It | Cost |
-|------|---------------|-------------|------|
-| **Primary (Official)** | **[Ansible Documentation](https://docs.ansible.com/)** (Playbooks, Roles, Vault, Jinja2) | Authoritative syntax & variable precedence reference | Free |
-| **Video** | **NetworkChuck — Ansible for Beginners** + **Abhishek Veeramalla Ansible days** | Fast, energetic onboarding + DevOps project context | Free |
-| **Hands-On** | **Red Hat Developer Learning** + local Docker SSH targets (3 containers) | Safe idempotency & role testing without spinning up paid VMs | Free |
-| **Quality Tools** | `ansible-lint` & `yamllint` | Enforces production-grade YAML & role standards | Free |
-
----
-
-## 12. Kubernetes & CKA — 22 Modules (`W17` + `W18–W20`)
-
-| Type | Best Resource | Why Pick It | Cost |
-|------|---------------|-------------|------|
-| **Primary (Official)** | **[Kubernetes Documentation & Interactive Tutorials](https://kubernetes.io/docs/home/)** | Allowed *during* the CKA exam — master bookmarking & search early! | Free |
-| **Hands-On (Free)** | **[Killercoda](https://killercoda.com)** & **[Play with Kubernetes](https://labs.play-with-k8s.com/)** | Real browser clusters + free CKA troubleshooting scenarios | Free |
-| **Video (Free)** | **Abhishek Veeramalla — DevOps Zero to Hero** (K8s days) | Architecture, Services, Ingress, RBAC, ConfigMaps/Secrets, Monitoring | Free |
-| **Best Paid (CKA Gold)** | **KodeKloud — CKA Course** (Mumshad Mannambeth) | Unmatched hands-on browser labs, Lightning Labs & Mock Exams | Paid |
-| **Exam Simulator** | **[killer.sh](https://killer.sh)** (2 sessions included with CKA voucher!) | Harder than the real exam — pass ≥85–90% before sitting! | Included w/ exam |
-
----
-
-## 13. Python for DevOps — 20 Modules (`W18`)
-
-| Type | Best Resource | Why Pick It | Cost |
-|------|---------------|-------------|------|
-| **Primary (DevOps)** | **[Abhishek Veeramalla — Python for DevOps Playlist](https://www.youtube.com/playlist?list=PLdpzxOOAlwvKwTyYNJCUwGPvql0TrsPgv)** | Directly covers DevOps use cases, file ops, `Boto3`, Flask + GitHub-Jira | Free |
-| **Core Foundations** | **Python for Everybody** (Dr. Charles Severance / freeCodeCamp) | Rock-solid fundamentals (data structures, OOP, exceptions) | Free |
-| **Web/API Deep Dive** | **Miguel Grinberg — Flask Mega-Tutorial** (`blog.miguelgrinberg.com`) | Gold standard for REST APIs, webhooks & app structure | Free |
-| **AWS SDK Docs** | **AWS Boto3 Official Documentation** | Exact method signatures for EC2/EBS/S3/IAM automation scripts | Free |
-
----
-
-## 14. Prometheus & Grafana — 8 Modules (`W19`)
-
-| Type | Best Resource | Why Pick It | Cost |
-|------|---------------|-------------|------|
-| **Primary (Official)** | **[Prometheus Docs](https://prometheus.io/docs/introduction/overview/)** & **[Grafana Docs](https://grafana.com/docs/)** | Authoritative PromQL, Exporters, Alertmanager & dashboard reference | Free |
-| **Video** | **Anton Putra** (YouTube — Prometheus/Grafana/K8s production setups) + **Abhishek Veeramalla Observability series** | Real production metrics, alerting & microservice dashboards | Free |
-| **Hands-On** | Deploy **`kube-prometheus-stack`** Helm chart locally on `kind`/Minikube | Full realistic Prometheus + Alertmanager + Grafana lab for $0 | Free |
-
----
-
-## 15. Generative AI, RAG & AIOps Capstone (`W20`)
-
-| Type | Best Resource | Why Pick It | Cost |
-|------|---------------|-------------|------|
-| **Primary (Code-First)** | **[Microsoft — Generative AI for Beginners](https://github.com/microsoft/generative-ai-for-beginners)** | Complete open-source Python curriculum: LLMs, Prompting, Vector DBs & **RAG** | Free |
-| **Short Courses** | **[DeepLearning.AI Short Courses](https://www.deeplearning.ai/short-courses/)** | *Prompt Engineering for Developers*, *Building Systems w/ API*, *RAG w/ Chroma/LangChain* | Free |
-| **Agents & Open Models** | **[Hugging Face Agents Course](https://huggingface.co/learn/agents-course/)** + NLP Course | Practical tool-calling AI agents & free certificate of completion | Free |
-| **UI Framework** | **Streamlit Official Docs & Gallery** (`docs.streamlit.io`) + freeCodeCamp Streamlit | Build & Dockerize your AIOps Runbook RAG Assistant UI in hours | Free |
-
----
-
-## 16. Interview Prep, Soft Skills & Career (`W16–W22`)
-
-| Pillar | Best Resource | Cost |
-|--------|---------------|------|
-| **DevOps Interview Bank** | **[iam-veeramalla/devops-interview-preparation-guide](https://github.com/iam-veeramalla/devops-interview-preparation-guide)** | Free |
-| **System Design** | ByteByteGo (free blog/diagrams) + **AWS / Azure Architecture Centers** | Free |
-| **ATS Resume** | **Jake's Resume** / clean single-column Overleaf or Google Docs template | Free |
-| **Architecture Diagrams** | **Excalidraw** / **Draw.io** (`app.diagrams.net`) / Mermaid in Markdown | Free |
-
----
-
-## 💰 Smart Budget Strategy (Choose Your Track)
-
-| Track | Approx. Cost | What You Use |
-|-------|--------------|--------------|
-| **100% Free Core Track** | **₹0 / $0** *(only tiny cloud lab spend w/ budget alerts)* | Official Docs + Abhishek Veeramalla + John Savill + Professor Messer + MS Learn + AWS Skill Builder + Killercoda + Microsoft GenAI + DeepLearning.AI |
-| **Smart-Spend Job-Switch Track** | **~₹4,000–₹6,000** *(excluding exam fees)* | Free Track **+** TutorialsDojo (AZ-104 & optional SAA-C03 mocks) **+** optional 1 month of KodeKloud before CKA |
-| **Exam Fees (Optional Priority Order)** | **AZ-104 (~$165)** → **CKA (~$395, buy on promo!)** → **SAA-C03 (~$150)** | Always check KubeCon / Cyber Monday / employer vouchers before paying full price! |
+> **Anti-Overwhelm Rule:** Some courses (Angela Yu Python, Jason Dion A+/Net+, Imran Afzal Linux) are 30–60+ hours long. **Only watch the modules listed in the "Focus Scope" column** above so you never miss your 5-month finish date (**May 30, 2027**).

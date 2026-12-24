@@ -16,10 +16,8 @@
 - **Month 2:** `AWS-1` Static Website (S3+CloudFront+R53+ACM) · `AWS-2` Secure Multi-AZ VPC · `AWS-3` Scalable EC2+ELB+ASG · `AWS-4` 3-Tier Multi-AZ App (+RDS+WAF)
 - **Month 4:** `AWS-8` Reusable TF Modules (W13) · `AWS-5` Infra w/ Jenkins (W14) · `AWS-6` Python Docker CI/CD (W15) · `AWS-7` EKS+TF+Jenkins (W17)
 
-## Recommended Resources
-- **Primary (Free):** [Abhishek Veeramalla — AWS Zero to Hero Playlist](https://www.youtube.com/playlist?list=PLdpzxOOAlwvLNOxX0RfndiYSt1Le9azze) + [GitHub Repo](https://github.com/iam-veeramalla/aws-devops-zero-to-hero)
-- **Official Labs (Free):** [AWS Skill Builder](https://skillbuilder.aws) · [AWS Builder Center Workshops](https://builder.aws)
-- **Optional Paid Deep/Fast:** Adrian Cantrill (`learn.cantrill.io`) for deep architecture · Stephane Maarek (Udemy) for fast exam prep
-- **Best Practice Exams:** [TutorialsDojo — AWS SAA-C03](https://tutorialsdojo.com)
+## Recommended Udemy Course
+- **#1 Pick:** **Ultimate AWS Certified Solutions Architect Associate (SAA-C03)** — *Stéphane Maarek* (Udemy)
+- **Practice Exams Add-On (W08–W10, optional):** *AWS SAA-C03 Practice Exams* — Stéphane Maarek / Neal Davis (Udemy)
 
-Full guide: [course-resources-guide.md](../01-Roadmap/course-resources-guide.md)
+Full Udemy stack: [course-resources-guide.md](../01-Roadmap/course-resources-guide.md)

@@ -15,14 +15,14 @@
 
 > **Exit Gate (Sun Jan 24, 2027):** ≥80% Mock Test #1 + Java Maven app built & tested via `.gitlab-ci.yml`!
 
-## Recommended Resources (Free-First)
-| Subject | Best Resource | Sandbox / Practice |
-|---------|---------------|--------------------|
-| **Hardware** | Professor Messer — CompTIA A+ (Hardware modules, YouTube) | Map specs → AWS/Azure VM SKUs |
-| **Networking & CIDR** | Professor Messer — CompTIA Network+ (YouTube) · Cloudflare Learning Center | SubnetIPv4.com / SubnettingPractice.com |
-| **Linux (70+ cmds)** | Linux Foundation LFS101 · Veeramalla Linux/Shell days | [OverTheWire Bandit](https://overthewire.org/wargames/bandit/) · [SadServers](https://sadservers.com) |
-| **Git & GitHub** | Pro Git Book (`git-scm.com/book`) · [GitHub Actions Docs](https://docs.github.com/actions) | [Learn Git Branching](https://learngitbranching.js.org/) |
-| **GitLab CI/CD** | TechWorld with Nana — GitLab CI/CD Full Course (YouTube) | [GitLab CI/CD Docs](https://docs.gitlab.com/ee/ci/) + GitLab.com free tier |
-| **Maven** | Telusko / Durgesh Tiwari Maven Crash Course (YouTube) | [Apache Maven Guides](https://maven.apache.org/guides/index.html) + local CLI |
+## Recommended Udemy Courses (1 Pick Per Topic)
+| Subject | #1 Udemy Course | Instructor | Focus Scope |
+|---------|-----------------|------------|-------------|
+| **Hardware** | CompTIA A+ (Core 1 & Core 2) | Jason Dion | CPU, RAM, NVMe, RAID, BIOS/UEFI, NICs only |
+| **Networking & CIDR** | CompTIA Network+ (N10-009) | Jason Dion | OSI, TCP/IP, CIDR subnetting, DNS, DHCP, NAT, TLS |
+| **Linux (70+ cmds)** | Complete Linux Training Course to Get Your Dream IT Job | Imran Afzal | Core cmds, users, permissions, packages, fstab, disks, scripting |
+| **Git & GitHub** | The Git & GitHub Bootcamp | Colt Steele | Full core workflow, rebase, stash, reset/revert, cherry-pick, PRs |
+| **GitLab CI/CD** | GitLab CI/CD: Pipelines, CI/CD and DevOps for Beginners | Valentin Despa | Runners, `.gitlab-ci.yml`, stages, artifacts, cache, rules |
+| **Maven** | [Maven Crash Course](https://www.udemy.com/course/maven-crash-course/) | Bharath Thippireddy | `pom.xml`, lifecycle, `.m2`, deps/scopes, plugins |
 
-Full cross-program guide: [course-resources-guide.md](../01-Roadmap/course-resources-guide.md)
+Full Udemy stack & pacing guide: [course-resources-guide.md](../01-Roadmap/course-resources-guide.md)
