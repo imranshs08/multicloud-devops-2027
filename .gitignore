@@ -1,0 +1,52 @@
+# Secrets & credentials
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+*.jks
+credentials.json
+service-account*.json
+aws_credentials*
+id_rsa*
+id_ed25519*
+*.ldif
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+.terraform.lock.hcl
+crash.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Java / Maven
+target/
+.m2/
+
+# Logs & scratch outputs
+*.log
+*.tmp
+*.bak
+*_dump.txt
+active_directory_*.txt
+failed*.txt
+clean_log.txt
+grep.txt
+push_error.txt
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
