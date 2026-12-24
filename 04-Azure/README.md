@@ -27,5 +27,6 @@
 - **#1 Pick:** **[AZ-104 Microsoft Azure Administrator - Complete Exam Prep](https://www.udemy.com/course/az-104-microsoft-azure-administrator/)** — *Scott Duffy* (Udemy)
 - **Alternative (deeper pace):** *Microsoft Azure: From Zero to Hero - The Complete Guide* — *Alan Rodrigues* (Udemy)
 - **Practice Exams Add-On (W12–W14):** *AZ-104 Practice Tests* — Scott Duffy (Udemy)
+- **5-YOE YouTube (Even Better Than Most Paid Courses!):** [John Savill — Azure Master Class v3](https://www.youtube.com/playlist?list=PLlVtbbG169nGccbp8VSpAozu3w9xSQJoY) · [AZ-104 Study List](https://www.youtube.com/playlist?list=PLlVtbbG169nGlGPWs9xaLKT1KfwqREHbs) · [Veeramalla Azure Zero to Hero](https://www.youtube.com/playlist?list=PLdpzxOOAlwvIcxgCUyBHVOcWs0Krjx9xR)
 
 Full Udemy stack: [course-resources-guide.md](../01-Roadmap/course-resources-guide.md)

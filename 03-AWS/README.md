@@ -19,5 +19,6 @@
 ## Recommended Udemy Course
 - **#1 Pick:** **[Ultimate AWS Certified Solutions Architect Associate (SAA-C03)](https://www.udemy.com/course/ultimate-aws-certified-solutions-architect-associate/)** — *Stéphane Maarek* (Udemy)
 - **Practice Exams Add-On (W08–W10, optional):** *AWS SAA-C03 Practice Exams* — Stéphane Maarek / Neal Davis (Udemy)
+- **5-YOE YouTube Companion:** [Abhishek Veeramalla — AWS Zero to Hero](https://www.youtube.com/playlist?list=PLdpzxOOAlwvLNOxX0RfndiYSt1Le9azze) *(great DevOps-first depth alongside Maarek)*
 
 Full Udemy stack: [course-resources-guide.md](../01-Roadmap/course-resources-guide.md)

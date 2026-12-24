@@ -26,3 +26,7 @@
 | **Maven** | [Maven Crash Course](https://www.udemy.com/course/maven-crash-course/) | Bharath Thippireddy | `pom.xml`, lifecycle, `.m2`, deps/scopes, plugins |
 
 Full Udemy stack & pacing guide: [course-resources-guide.md](../01-Roadmap/course-resources-guide.md)
+
+## 5-YOE YouTube Alternatives
+- **Git & GitHub (Sufficient):** [freeCodeCamp — Git & GitHub Playlist](https://www.youtube.com/playlist?list=PLWKjhJtqVAbkFiqHnNaxpOPhh9tSWMXIF)
+- **GitLab CI/CD (Good Basics→Mid):** [TechWorld with Nana — GitLab CI/CD Crash Course](https://www.youtube.com/watch?v=qbkztv_glDQ)
