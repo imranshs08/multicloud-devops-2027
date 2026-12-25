@@ -313,8 +313,7 @@
       "linux": { name:"Linux (70+ Commands)", cat:"Foundations", weeks:["W01","W02","W03"], logo:"https://cdn.simpleicons.org/linux/FCC624", emoji:"🐧",
         analogy:"Containers, Kubernetes nodes, and cloud servers all run on Linux. Master the filesystem, signals, logs, and `lsof` — and you'll debug outages in 5 minutes while others guess for 2 hours.",
         snap:[["Deleted Open File","lsof +L1 (disk stuck 100%)"],["Inode Exhaustion","df -i (GBs free, can't write)"],["Zombie Process","Kill PARENT, not zombie"],["XFS Rule","Grow OK · Cannot shrink"]],
-        quiz:["df -h reports /var is 100% full, but du -sh /var/* sums to only 2 GB. What happened and how do you fix it safely?", "A running process still holds an open file descriptor to a deleted file. Run 'lsof +L1 /var', find the PID & FD, and truncate (> /proc/<pid>/fd/<fd>) or gracefully reload the service — no reboot needed."],
-        udemy:["Complete Linux Training Course — Imran Afzal","https://www.udemy.com/courses/search/?q=Complete+Linux+Training+Course+Imran+Afzal"], doc:"02-Foundations/README.md" },
+        quiz:["df -h reports /var is 100% full, but du -sh /var/* sums to only 2 GB. What happened and how do you fix it safely?", "A running process still holds an open file descriptor to a deleted file. Run 'lsof +L1 /var', find the PID & FD, and truncate (> /proc/<pid>/fd/<fd>) or gracefully reload the service — no reboot needed."], doc:"02-Foundations/README.md" },
 
       "nginx": { name:"Nginx Reverse Proxy", cat:"Web & Proxy", weeks:["W02"], logo:"https://cdn.simpleicons.org/nginx/009639", emoji:"🔀",
         analogy:"Nginx is the sharp concierge at the front desk of your app — terminating TLS, blocking abusive traffic bursts, preserving real client IPs, and swapping backends without dropping a single guest.",

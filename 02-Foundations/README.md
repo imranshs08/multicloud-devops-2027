@@ -30,5 +30,6 @@ Full Udemy stack & pacing guide: [course-resources-guide.md](../01-Roadmap/cours
 ## 5-YOE YouTube Alternatives
 - **Hardware & RAID (Trimmed to 11 Must-Watch Videos):** [Professor Messer — A+ 220-1201 (Watch ONLY 11 of 63 vids: #31–34, #39–42, #54–55, #59)](https://www.youtube.com/playlist?list=PLG49S3nxzAnnes8ZGI-OBlKEukHCX46N8) · [Exact Watch/Skip List](../detail.html?topic=hardware)
 - **Networking & CIDR (18/18 Validated Videos):** [Professor Messer — N10-009 (Watch ONLY 20 of 87 vids)](https://www.youtube.com/playlist?list=PLG49S3nxzAnl_tQe3kvnmeMid0mjF8Le8) · [NetworkChuck Subnetting (9 Lessons)](https://www.youtube.com/playlist?list=PLIhvC56v63IKrRHh3gvZZBAGvsvOhwrRF) · [All 18 Topic Videos](../detail.html?topic=networking)
+- **Linux (22/22 Validated Videos · W01–W03):** [Learn Linux TV — Crash Course Playlist](https://www.youtube.com/playlist?list=PLT98CRl2KxKHKd_tH3ssq0HPrThx2hESW) · [freeCodeCamp Intro to Linux (6h)](https://www.youtube.com/watch?v=sWbUDq4S6Y8) · [All 22 Topic Videos](../detail.html?topic=linux)
 - **Git & GitHub (Sufficient):** [freeCodeCamp — Git & GitHub Playlist](https://www.youtube.com/playlist?list=PLWKjhJtqVAbkFiqHnNaxpOPhh9tSWMXIF)
 - **GitLab CI/CD (Good Basics→Mid):** [TechWorld with Nana — GitLab CI/CD Crash Course](https://www.youtube.com/watch?v=qP8kir2GUgo)

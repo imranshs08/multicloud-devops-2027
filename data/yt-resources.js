@@ -184,19 +184,114 @@ window.YT_PICKS = {
   ],
   "linux": [
     [
-      "Full Course",
-      "freeCodeCamp — Introduction to Linux (Full Course)",
-      "https://www.youtube.com/watch?v=sWbUDq4S6Y8"
-    ],
-    [
-      "SysAdmin Series",
-      "Learn Linux TV — Linux Crash Course (systemd, LVM, fstab)",
+      "Full Series · Core Ops Playlist",
+      "Learn Linux TV — Linux Crash Course (Watch core ops only)",
       "https://www.youtube.com/playlist?list=PLT98CRl2KxKHKd_tH3ssq0HPrThx2hESW"
     ],
     [
-      "Troubleshooting",
-      "Linux Troubleshooting (lsof, strace, inodes, zombies)",
-      "https://www.youtube.com/watch?v=b_-UcvoA0Cg"
+      "W01 · Full Foundations (6h)",
+      "freeCodeCamp — Introduction to Linux Full Course",
+      "https://www.youtube.com/watch?v=sWbUDq4S6Y8"
+    ],
+    [
+      "W01 · Data Streams & Pipes",
+      "Learn Linux TV — stdin, stdout & stderr",
+      "https://www.youtube.com/watch?v=zMKacHGuIHI"
+    ],
+    [
+      "W01 · systemd & systemctl",
+      "Learn Linux TV — systemd & systemctl",
+      "https://www.youtube.com/watch?v=5JVBpXiYMKo"
+    ],
+    [
+      "W02 · Linux Boot Process",
+      "ByteByteGo — How Does Linux Boot Process Work? (4m)",
+      "https://www.youtube.com/watch?v=XpFsMB6FoOs"
+    ],
+    [
+      "W02 · Users, Groups & sudo",
+      "Learn Linux TV — sudo & Privilege Escalation",
+      "https://www.youtube.com/watch?v=07JOqKOBRnU"
+    ],
+    [
+      "W02 · Package Mgmt (RHEL dnf)",
+      "Learn Linux TV — dnf Package Manager",
+      "https://www.youtube.com/watch?v=mL1hMBYP1bQ"
+    ],
+    [
+      "W02 · LVM (PV / VG / LV)",
+      "Learn Linux TV — LVM Storage Tutorial",
+      "https://www.youtube.com/watch?v=MeltFN-bXrQ"
+    ],
+    [
+      "W02 · Disk Mounting & /etc/fstab",
+      "Learn Linux TV — /etc/fstab Explained",
+      "https://www.youtube.com/watch?v=A7xH74o6kY0"
+    ],
+    [
+      "W02 · Disk Usage (df & du)",
+      "Learn Linux TV — df and du Commands",
+      "https://www.youtube.com/watch?v=ZRs5zVv_1UU"
+    ],
+    [
+      "W02 · Inodes (df -i Exhaustion)",
+      "Igor Shapkin — Fix 'No Space Left On Device' & Inodes (3m)",
+      "https://www.youtube.com/watch?v=J88tEW1LScs"
+    ],
+    [
+      "W02 · Deleted Open Files (lsof +L1)",
+      "Everything Linux — Disk Full but df Free: lsof +L1 (8m)",
+      "https://www.youtube.com/watch?v=paN8JGEfgoU"
+    ],
+    [
+      "W02 · Log Rotation (logrotate)",
+      "Better Stack — Logrotate on Linux Servers (27m)",
+      "https://www.youtube.com/watch?v=-tM6DsYam0c"
+    ],
+    [
+      "W02 · Logs (journalctl)",
+      "Learn Linux TV — journalctl Basics",
+      "https://www.youtube.com/watch?v=0dG3vUYt7Uk"
+    ],
+    [
+      "W03 · Permissions (rwx / chmod)",
+      "Learn Linux TV — File & Directory Permissions",
+      "https://www.youtube.com/watch?v=4e669hSjaX8"
+    ],
+    [
+      "W03 · Signals & kill",
+      "Learn Linux TV — kill Command & Signals",
+      "https://www.youtube.com/watch?v=5ER65GtElmo"
+    ],
+    [
+      "W03 · Zombie & Orphan Processes",
+      "You Suck at Programming — Zombie Processes Explained (4m)",
+      "https://www.youtube.com/watch?v=E-vAUhE29rk"
+    ],
+    [
+      "W03 · SSH Public Key Auth",
+      "Learn Linux TV — SSH Public Key Authentication",
+      "https://www.youtube.com/watch?v=bfwfRCCFTVI"
+    ],
+    [
+      "W03 · rsync File Transfers",
+      "Learn Linux TV — rsync Made Easy",
+      "https://www.youtube.com/watch?v=KG78O53u8rY"
+    ],
+    [
+      "W03 · Text Processing (awk)",
+      "Learn Linux TV — awk Command",
+      "https://www.youtube.com/watch?v=oPEnvuj9QrI"
+    ],
+    [
+      "W03 · Deep Debug (strace)",
+      "TechTooniya — strace Syscalls & Debugging (5m)",
+      "https://www.youtube.com/watch?v=UIk5TDdmzg0"
+    ],
+    [
+      "W03 · Perf (vmstat/iostat/steal)",
+      "OpsMind — Linux Perf: top, vmstat, iostat & CPU Steal (12m)",
+      "https://www.youtube.com/watch?v=eCeLsYTE8BU"
     ]
   ],
   "nginx": [
@@ -621,8 +716,8 @@ window.YT_GUIDE = {
     "skip": "SKIP 67 N10-009 videos: Fiber/Copper cabling & connectors (#12–17), Wireless/RF (#11, #39–42, #83), Power/HVAC (#44–45), Physical tools (#86), Social Engineering/Malware/Compliance (#65, #72–73)."
   },
   "linux": {
-    "watch": "Focus freeCodeCamp Intro to Linux on: FHS, navigation, users/groups, permissions, systemd, pipes/redirection & package mgmt. Pair with Learn Linux TV Crash Course episodes for LVM, fstab, logrotate, cron, SSH & journalctl.",
-    "skip": "SKIP desktop GUI tours, dual-booting, printing, and gaming/media setup chapters."
+    "watch": "Follow the 22 direct cards below (mapped cleanly across W01, W02, and W03 — covering all 21 syllabus modules, LVM, inodes, lsof +L1, logrotate, zombies, strace & vmstat/iostat!). Use the full Learn Linux TV Crash Course playlist only to fill any missing CLI command (ss, ip, dig, find, sed, tar, cron, usermod, sar).",
+    "skip": "SKIP non-server Crash Course videos: Fedora desktop spins, Desktop Environments, Flatpak, AppImage, Arch/AUR/pacman/zypper, 'fortune', 'cal', 'yes', dual-booting & printing."
   },
   "nginx": {
     "watch": "server/location/upstream blocks, proxy_pass, X-Forwarded-For/Proto, TLS termination, rate limiting & zero-downtime reload.",
