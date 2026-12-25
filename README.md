@@ -21,7 +21,7 @@
 - ⏱️ **Daily Time Blocks (2h Weekday / 5h Weekend):** [01-Roadmap/daily-time-blocks.md](01-Roadmap/daily-time-blocks.md)
 - ⏳ **Tools & Hours Zero-Gap Audit (`960h`):** [hours-audit.html](hours-audit.html)
 - 🔁 **Spaced Recap Plan (`D+1/D+7/D+30/D+90`):** [recap-plan.html](recap-plan.html) · [01-Roadmap/spaced-recap-plan.md](01-Roadmap/spaced-recap-plan.md)
-- 🖨️ **Printable B&W Pen Workbook PDF (103 Single-Sided A4 Pages):** [print/MultiCloud-DevOps-OpenShift-2027-Master-Workbook-BW.pdf](print/MultiCloud-DevOps-OpenShift-2027-Master-Workbook-BW.pdf)
+- 🖨️ **Printable B&W Pen Workbook PDF (142 Single-Sided A4 Pages — 48 Weeks + Appendices A–E w/ 35 Standalone Skill Cheat Sheets):** [print/MultiCloud-DevOps-OpenShift-2027-Master-Workbook-BW.pdf](print/MultiCloud-DevOps-OpenShift-2027-Master-Workbook-BW.pdf)
 
 ---
 
