@@ -24,7 +24,7 @@
 | **R1 — Foundations + AZ-104 + CKA** | After `W15` *(Mid Apr)* | **20 h** | CIDR, Linux, Bash, Git, **AZ-104, Docker, CKA** | Re-drill CIDR, `lsof +L1`, Entra RBAC, `etcd` restore & `crictl` static pod fix! |
 | **R2 — AWS + DB Ops + Pre-June Lock** | After `W22` *(Late May)* | **20 h** | **AWS + DB Ops** + all 3 certs | Multi-AZ VPC + ALB + RDS restore drill + **confirm AZ-104/CKA/AWS < June 1!** |
 | **R3 — TF + OIDC + Vault + GitOps + Obs** | After `W38` *(Mid Sep)* | **20 h** | TF, GHA OIDC, Ansible, Vault/ESO, Argo CD, Python, Prom/Loki/OTel | Full GitOps stack w/ dynamic DB creds, 3-pillar trace & Boto3 `--dry-run` cleaner! |
-| **R4 — Grand All-Stack Simulation** | After `W48` *(Early Dec)* | **20 h** | **ALL 35 Skills** incl. **OpenShift 4** | Timed 4-hr drill: broken K8s + `restricted-v2` OpenShift Route + 60m mock! | After `W48` *(Nov 29–Dec 05)* | **20 h** | **ALL 35 Skills** (Linux → AWS/Azure → TF/CI/CD → K8s/CKA → Obs/AI → **OpenShift 4**) | Timed 4-hr exam simulation: fix broken K8s static pod + `etcd` restore + deploy non-root **`restricted-v2` OpenShift** app w/ Re-encrypt Route + 60-min senior mock + 15-min blank-file drills! |
+| **R4 — Grand All-Stack Simulation** | After `W48` *(Nov 29–Dec 05)* | **20 h** | **ALL 35 Skills** *(Linux → AWS/Azure → TF/CI/CD → K8s/CKA → Obs/AI → OpenShift 4)* | Timed 4-hr drill: broken K8s + `etcd` restore + non-root `restricted-v2` OpenShift Re-encrypt Route + 60m mock! |
 
 ---
 
