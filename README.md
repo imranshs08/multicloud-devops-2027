@@ -17,6 +17,7 @@
 - 🎥 **Best Free YouTube Video Guide (All 35 Topics):** [01-Roadmap/course-resources-guide.md](01-Roadmap/course-resources-guide.md)
 - ✅ **Full Syllabus Checkbox Tracker:** [01-Roadmap/syllabus-tracker.md](01-Roadmap/syllabus-tracker.md)
 - ⏱️ **Daily Time Blocks (2h Weekday / 5h Weekend):** [01-Roadmap/daily-time-blocks.md](01-Roadmap/daily-time-blocks.md)
+- 🖨️ **Printable B&W Master Workbook PDF (35 A4 Pages):** [print/MultiCloud-DevOps-OpenShift-2027-Master-Workbook-BW.pdf](print/MultiCloud-DevOps-OpenShift-2027-Master-Workbook-BW.pdf)
 
 ---
 
