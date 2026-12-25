@@ -1,8 +1,8 @@
-# ✅ Complete 7-Month (30-Week) Syllabus Checkbox Tracker
+# ✅ Complete 8-Month (33-Week) Syllabus Checkbox Tracker
 
 > Check off each module **only after**: (1) SRE note written, (2) hands-on lab/CLI tested, and (3) recall quiz passed.
 
-## 📆 Exact Start & End Dates (All 30 Weeks)
+## 📆 Exact Start & End Dates (All 33 Weeks)
 
 | Week | Start (Mon) | End (Sun) | Primary Focus | Week | Start (Mon) | End (Sun) | Primary Focus |
 |------|-------------|-----------|---------------|------|-------------|-----------|---------------|
@@ -15,12 +15,14 @@
 | **W07** | Feb 08, 2027 | Feb 14, 2027 | AWS M19–25 + DB Ops + AWS-4 | **W20** | May 10, 2027 | May 16, 2027 | Python, Boto3, Flask + Resume Final |
 | **W08** | Feb 15, 2027 | Feb 21, 2027 | AWS M26–32 + Mock #2 | **W21** | May 17, 2027 | May 23, 2027 | Prom/Grafana/Loki/OTel + SRE/FinOps |
 | **W09** | Feb 22, 2027 | Feb 28, 2027 | Azure M01–08 + AZ-4 | **W22** | May 24, 2027 | May 30, 2027 | GenAI/RAG Capstone · Full Apps Live |
-| **W10** | Mar 01, 2027 | Mar 07, 2027 | Azure M09–16 + AZ-1 & 2 | **W23** | May 31, 2027 | Jun 06, 2027 | CKA Final Sprint & 🎯 CKA Exam |
-| **W11** | Mar 08, 2027 | Mar 14, 2027 | Azure M17–23 + AZ-3 | **W24** | Jun 07, 2027 | Jun 13, 2027 | 4 Tech Mocks & 6 STAR Stories |
-| **W12** | Mar 15, 2027 | Mar 21, 2027 | Azure M24–30 + Mock #3 | **W25** | Jun 14, 2027 | Jun 20, 2027 | System Design & Mesh/eBPF |
-| **W13** | Mar 22, 2027 | Mar 28, 2027 | Terraform + AWS-8 & AZ-8 | **W26** | Jun 21, 2027 | Jun 27, 2027 | Blank-File Drills & Offer Pipeline |
-| **W27** | Jun 28, 2027 | Jul 04, 2027 | **OCP 4 Arch, RHCOS, OLM & `oc`** | **W29** | Jul 12, 2027 | Jul 18, 2027 | **Builds/Tekton/ODF/Upgrades/Debug** |
-| **W28** | Jul 05, 2027 | Jul 11, 2027 | **OCP Auth, SCCs, Routes & OVN** | **W30** | Jul 19, 2027 | Jul 25, 2027 | **🏆 OCP-1 Capstone & EX280 Mocks** |
+| **W10** | Mar 01, 2027 | Mar 07, 2027 | Azure M09–16 + AZ-1 & 2 | **W23** | May 31, 2027 | Jun 06, 2027 | **☸️ CKA 1/4: Arch, `etcd`, RBAC** |
+| **W11** | Mar 08, 2027 | Mar 14, 2027 | Azure M17–23 + AZ-3 | **W24** | Jun 07, 2027 | Jun 13, 2027 | **☸️ CKA 2/4: Sched & Storage** |
+| **W12** | Mar 15, 2027 | Mar 21, 2027 | Azure M24–30 + Mock #3 | **W25** | Jun 14, 2027 | Jun 20, 2027 | **☸️ CKA 3/4: Net & Troubleshoot** |
+| **W13** | Mar 22, 2027 | Mar 28, 2027 | Terraform + AWS-8 & AZ-8 | **W26** | Jun 21, 2027 | Jun 27, 2027 | **☸️ CKA 4/4: `killer.sh` & Exam!** |
+| **W27** | Jun 28, 2027 | Jul 04, 2027 | 4 Tech Mocks & 6 STAR Stories | **W30** | Jul 19, 2027 | Jul 25, 2027 | **🔴 OCP 4 Arch, RHCOS, OLM & `oc`** |
+| **W28** | Jul 05, 2027 | Jul 11, 2027 | System Design & Mesh/eBPF | **W31** | Jul 26, 2027 | Aug 01, 2027 | **🔴 OCP Auth, SCCs, Routes & OVN** |
+| **W29** | Jul 12, 2027 | Jul 18, 2027 | Blank-File Drills & Offer Pipe | **W32** | Aug 02, 2027 | Aug 08, 2027 | **🔴 Builds/Tekton/ODF/Upgrades** |
+| — | — | — | — | **W33** | Aug 09, 2027 | Aug 15, 2027 | **🏆 OCP-1 Capstone & EX280 Mocks** |
 
 ---
 
@@ -76,21 +78,21 @@
 ## 6b. Extra 5-YOE Essentials Integrated
 - [ ] **Nginx / Reverse Proxy Basics (W02):** TLS, `keepalive`, rate limiting, `X-Forwarded-For`, zero-downtime reload
 - [ ] **DB Ops for SREs (W07):** RDS Proxy/PgBouncer pooling, slow queries, **tested restore drill**, expand-and-contract migrations
-- [ ] **Service Mesh & eBPF Concepts (W25 · 2 h max):** Istio/Linkerd mTLS & retries vs Gateway API / Cilium eBPF
+- [ ] **Service Mesh & eBPF Concepts (W28 · 2 h max):** Istio/Linkerd mTLS & retries vs Gateway API / Cilium eBPF
 
-## 7. Generative AI, Certs & Career (W22–W26)
+## 7. Generative AI, CKA (4 Wks), Certs & Career (W22–W29)
 - [ ] **GenAI/AIOps (W22):** Fundamentals, LLMs, Prompting, Embeddings, RAG, SRE Chatbot, Security/PII redaction, Streamlit Deployment, End-to-End Capstone (`CAP-1`)
-- [ ] **Soft Skills & Career:** Comm pitches · RCA post-mortems · 6 STAR stories · ATS Resume Final (W20) · LinkedIn Overhaul (W16) · Warm Outreach (May 3) · 4 Monthly Mocks · 4 Live Tech Mocks · **CKA Exam (Jun 6)** · 60–80 Applications (May 24–Jun 27)
+- [ ] **Soft Skills & Career:** Comm pitches · RCA post-mortems · 6 STAR stories · ATS Resume Final (W20) · LinkedIn Overhaul (W16) · Warm Outreach (May 3) · 4 Monthly Mocks · 4 Live Tech Mocks · **CKA Exam (Jun 27)** · 60–80 Applications (May 24–Jul 18)
 
 ## 8. All 18 Portfolio Projects (16 Cloud + AI + OpenShift)
 - [ ] AWS-1 Static Site · [ ] AWS-2 Secure VPC · [ ] AWS-3 EC2+ELB+ASG · [ ] AWS-4 3-Tier Multi-AZ
 - [ ] AWS-5 Infra w/ Jenkins · [ ] AWS-6 Python Docker CI/CD · [ ] AWS-7 EKS+TF+Jenkins · [ ] AWS-8 Reusable TF Modules
 - [ ] AZ-1 VM Mgmt · [ ] AZ-2 HA VMSS+LB · [ ] AZ-3 Secure VNet+Peering · [ ] AZ-4 IAM/Entra/MFA/KV
 - [ ] AZ-5 Python Docker CI/CD · [ ] AZ-6 Infra w/ Jenkins · [ ] AZ-7 AKS+TF+Jenkins · [ ] AZ-8 Reusable TF Modules
-- [ ] **OCP-1** Enterprise 3-Tier OpenShift App (SCC + GitOps + Re-encrypt Route + Monitoring) · **W30**
+- [ ] **OCP-1** Enterprise 3-Tier OpenShift App (SCC + GitOps + Re-encrypt Route + Monitoring) · **W33**
 
-## 9. Red Hat OpenShift 4 (Month 7 · W27–W30 · Jun 28 – Jul 25, 2027)
-- [ ] **W27:** RHCOS, CRI-O, CVO, `oc get co`, OLM/Operators, MCP, IPI vs UPI, ROSA vs ARO, `oc` CLI, Projects & ImageStreams
-- [ ] **W28:** OAuth/HTPasswd/LDAP/OIDC, RBAC, **SCCs (`restricted-v2` random UID!)**, **Routes** (Edge/Re-encrypt/Passthrough), OVN-K8s, EgressIP/EgressFirewall
-- [ ] **W29:** BuildConfigs/S2I, Tekton/OpenShift GitOps, Quotas/LimitRanges, MachineSets, ODF/Ceph, `oc adm upgrade`, `cluster-backup.sh`, CSRs, `oc debug node`, `must-gather`
-- [ ] **W30:** **🏆 OCP-1 Enterprise Capstone** + **2 Timed EX280-Style Mocks** + Resume/LinkedIn OpenShift update
+## 9. Red Hat OpenShift 4 (Month 8 · W30–W33 · Jul 19 – Aug 15, 2027)
+- [ ] **W33:** RHCOS, CRI-O, CVO, `oc get co`, OLM/Operators, MCP, IPI vs UPI, ROSA vs ARO, `oc` CLI, Projects & ImageStreams
+- [ ] **W31:** OAuth/HTPasswd/LDAP/OIDC, RBAC, **SCCs (`restricted-v2` random UID!)**, **Routes** (Edge/Re-encrypt/Passthrough), OVN-K8s, EgressIP/EgressFirewall
+- [ ] **W32:** BuildConfigs/S2I, Tekton/OpenShift GitOps, Quotas/LimitRanges, MachineSets, ODF/Ceph, `oc adm upgrade`, `cluster-backup.sh`, CSRs, `oc debug node`, `must-gather`
+- [ ] **W33:** **🏆 OCP-1 Enterprise Capstone** + **2 Timed EX280-Style Mocks** + Resume/LinkedIn OpenShift update

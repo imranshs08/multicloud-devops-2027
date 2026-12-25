@@ -253,7 +253,7 @@
     <a href="index.html">← Dashboard</a>
     <div id="navBtns" style="display:flex;gap:8px;flex-wrap:wrap"></div>
     <div class="spacer"></div>
-    <a href="viewer.html?file=01-Roadmap/weekly-must-know-concepts.md">All W01–W30 ↗</a>
+    <a href="viewer.html?file=01-Roadmap/weekly-must-know-concepts.md">All W01–W33 ↗</a>
   </div>
   <div class="wrap" id="app"><div class="box"><p class="muted">Loading interactive lesson…</p></div></div>
 
@@ -279,7 +279,9 @@
       W23:"Mon May 31 – Sun Jun 06, 2027", W24:"Mon Jun 07 – Sun Jun 13, 2027",
       W25:"Mon Jun 14 – Sun Jun 20, 2027", W26:"Mon Jun 21 – Sun Jun 27, 2027",
       W27:"Mon Jun 28 – Sun Jul 04, 2027", W28:"Mon Jul 05 – Sun Jul 11, 2027",
-      W29:"Mon Jul 12 – Sun Jul 18, 2027", W30:"Mon Jul 19 – Sun Jul 25, 2027"
+      W29:"Mon Jul 12 – Sun Jul 18, 2027", W30:"Mon Jul 19 – Sun Jul 25, 2027",
+      W31:"Mon Jul 26 – Sun Aug 01, 2027", W32:"Mon Aug 02 – Sun Aug 08, 2027",
+      W33:"Mon Aug 09 – Sun Aug 15, 2027"
     };
 
     const TOPICS = {
@@ -410,12 +412,12 @@
         snap:[["Storage","Raft consensus + KMS unseal"],["Best Feature","Dynamic TTL DB/AWS creds"],["K8s Sync","External Secrets Operator"],["Never Do","Plain base64 Secret in Git"]],
         quiz:["Why is a base64-encoded Kubernetes Secret committed to Git still plaintext?", "Base64 is trivial encoding, not encryption — anyone with repo read access decodes it in 1 second. Use ESO / Secrets Store CSI backed by Vault, AWS Secrets Manager, or Azure Key Vault."], },
 
-      "kubernetes": { name:"Kubernetes Core (CKA)", cat:"Orchestration", weeks:["W18","W23"], logo:"https://cdn.simpleicons.org/kubernetes/326CE5", emoji:"☸️",
+      "kubernetes": { name:"Kubernetes Core (CKA)", cat:"Orchestration · 5 Weeks Total", weeks:["W18","W23","W24","W25","W26"], logo:"https://cdn.simpleicons.org/kubernetes/326CE5", emoji:"☸️",
         analogy:"Kubernetes is a tireless thermostat for distributed apps — you declare *what* healthy looks like, and control loops fight reality 24/7 to keep it there.",
         snap:[["etcd Quorum","Always odd: 3 or 5 nodes"],["Exit 137","OOMKilled (memory limit)"],["CPU Limit","Throttled, not killed"],["NetPol","Default-allow until 1 rule"]],
         quiz:["What's the difference between a readinessProbe and a livenessProbe — and why can a bad livenessProbe cause an outage?", "readinessProbe controls whether a pod receives Service traffic; livenessProbe restarts the container. If liveness checks an external DB, a brief DB blip restarts EVERY pod simultaneously (cascading failure)!"] },
 
-      "openshift": { name:"Red Hat OpenShift (OCP 4)", cat:"Enterprise Kubernetes · Month 7", weeks:["W27","W28","W29","W30"], logo:"https://cdn.simpleicons.org/redhatopenshift/EE0000", emoji:"🔴",
+      "openshift": { name:"Red Hat OpenShift (OCP 4)", cat:"Enterprise Kubernetes · Month 8", weeks:["W30","W31","W32","W33"], logo:"https://cdn.simpleicons.org/redhatopenshift/EE0000", emoji:"🔴",
         analogy:"If vanilla Kubernetes is a high-performance engine, Red Hat OpenShift is the armored enterprise car wrapped around it — immutable RHCOS, built-in OAuth, HAProxy Routes, strict random-UID SCC security, and Operators running the whole cluster.",
         snap:[["Default SCC","restricted-v2 (random UID!)"],["Node OS","RHCOS immutable + CRI-O"],["TLS Routes","Edge · Re-encrypt · Pass"],["Health Check","oc get co & oc get mcp"]],
         quiz:["Why does an official Nginx Docker Hub image immediately crash with Permission Denied on OpenShift, and what is the RIGHT senior fix?", "OpenShift's default 'restricted-v2' SCC runs containers as a random high non-root UID belonging to group 0, blocking port 80 & root-owned write paths. The RIGHT fix is updating the image (listen 8080 + chgrp -R 0 && chmod -R g=u) — NOT weakening security with anyuid/privileged!"],
@@ -596,7 +598,7 @@
       const n = parseInt(wk.slice(1), 10);
       const btns = [];
       if (n > 1) btns.push(`<a href="detail.html?week=W${String(n-1).padStart(2,"0")}">← W${String(n-1).padStart(2,"0")}</a>`);
-      if (n < 30) btns.push(`<a href="detail.html?week=W${String(n+1).padStart(2,"0")}">W${String(n+1).padStart(2,"0")} →</a>`);
+      if (n < 33) btns.push(`<a href="detail.html?week=W${String(n+1).padStart(2,"0")}">W${String(n+1).padStart(2,"0")} →</a>`);
       return btns.join("");
     }
 
@@ -635,7 +637,8 @@
       W13:4,W14:4,W15:4,W16:4,W17:4,
       W18:5,W19:5,W20:5,W21:5,
       W22:6,W23:6,W24:6,W25:6,W26:6,
-      W27:7,W28:7,W29:7,W30:7
+      W27:7,W28:7,W29:7,
+      W30:8,W31:8,W32:8,W33:8
     };
 
     function splitWeekDates(wk) {
@@ -668,7 +671,7 @@
           : "";
         return `<div style="background:rgba(15,23,42,0.68);border:1px solid rgba(56,189,248,0.22);border-radius:12px;padding:13px 15px;">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
-            <a href="detail.html?week=${w}" style="font-weight:700;font-size:0.96rem;color:var(--accent);text-decoration:none;">📅 ${w} (Month ${mo} of 7) — ${title} ↗</a>
+            <a href="detail.html?week=${w}" style="font-weight:700;font-size:0.96rem;color:var(--accent);text-decoration:none;">📅 ${w} (Month ${mo} of 8) — ${title} ↗</a>
             <span class="badge ok">20 hrs</span>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:7px;font-size:0.84rem;color:#cbd5e1;">
@@ -684,7 +687,7 @@
       const lastD = splitWeekDates(wkList[wkList.length - 1]);
       return `<div class="box" id="schedule">
         <h2>📆 Week Schedule &amp; Details (${wkList.length > 1 ? `${wkList[0]}–${wkList[wkList.length - 1]} · ${totalHrs} hrs` : `${wkList[0]} · 20 hrs`})</h2>
-        <p class="muted" style="margin:-4px 0 12px;">Window: <strong style="color:#e2e8f0">${firstD.start}</strong> → <strong style="color:#e2e8f0">${lastD.end}</strong> · Plan span: Dec 28, 2026 – Jul 25, 2027 (30 Weeks · 600 Core Hrs)</p>
+        <p class="muted" style="margin:-4px 0 12px;">Window: <strong style="color:#e2e8f0">${firstD.start}</strong> → <strong style="color:#e2e8f0">${lastD.end}</strong> · Plan span: Dec 28, 2026 – Aug 15, 2027 (33 Weeks · 660 Core Hrs)</p>
         <div style="display:grid;gap:10px;">${rows}</div>
       </div>`;
     }
@@ -704,7 +707,7 @@
               <div>
                 <h1>${weekParam} — ${wkTitle}</h1>
                 <div class="badges">
-                  <span class="badge">Month ${mo} of 7</span>
+                  <span class="badge">Month ${mo} of 8</span>
                   <span class="badge ok">Starts: ${d.start}</span>
                   <span class="badge warn">Ends: ${d.end}</span>
                   <span class="badge">20 hrs · Mon–Fri 08–10 AM · Sat–Sun 08–10 AM &amp; 08–11 PM</span>
@@ -778,7 +781,7 @@
       const firstWk = splitWeekDates(t.weeks[0]);
       const lastWk = splitWeekDates(t.weeks[t.weeks.length - 1]);
       const moNums = [...new Set(t.weeks.map(w => WEEK_MONTH[w]).filter(Boolean))];
-      const moLabel = moNums.length > 1 ? `Months ${moNums[0]}–${moNums[moNums.length - 1]} of 7` : `Month ${moNums[0]} of 7`;
+      const moLabel = moNums.length > 1 ? `Months ${moNums[0]}–${moNums[moNums.length - 1]} of 8` : `Month ${moNums[0]} of 8`;
 
       app.innerHTML = `
         <div class="hero">

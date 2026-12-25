@@ -21,7 +21,7 @@
 | AZ-7 | Azure | AKS with Terraform + Jenkins/Argo CD GitOps | W19 | `az-07-aks-tf-jenkins/` | ☐ |
 | AZ-8 | Azure | Reusable Terraform Modules (15+ Azure Services) | W13 | `az-08-terraform-modules/` | ☐ |
 | CAP-1 | Multi | End-to-End Multi-Cloud + DevOps + AI Runbook Capstone | W22 | `capstone-multicloud-aiops/` | ☐ |
-| OCP-1 | OpenShift | Enterprise 3-Tier App on OCP 4 (SCC + GitOps + Re-encrypt Route + Monitoring) | W30 | `ocp-01-enterprise-app/` | ☐ |
+| OCP-1 | OpenShift | Enterprise 3-Tier App on OCP 4 (SCC + GitOps + Re-encrypt Route + Monitoring) | W33 | `ocp-01-enterprise-app/` | ☐ |
 
 ## Project README Checklist
 - [ ] Problem statement & Architecture diagram (Excalidraw / Draw.io / Mermaid)

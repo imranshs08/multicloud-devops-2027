@@ -5,7 +5,7 @@
 - **W16 (Apr 12–18):** LinkedIn overhaul (Headline, About, 30+ Skills, Top 3 Featured Repos)
 - **W19 (May 3):** Turn on **"Open to Work"** (recruiters only) + send first **10 warm DMs**
 - **W20 (May 10–16):** Lock **Resume vFINAL** (single-column ATS PDF)
-- **W22–W26 (May 24–Jun 27):** **60–80 tailored job applications** (15–20/week + referrals + follow-ups!)
+- **W22–W29 (May 24–Jul 18):** **60–80 tailored job applications** (15–20/week + referrals + follow-ups!)
 
 ## Target Roles
 DevOps Engineer · Cloud Engineer (AWS/Azure) · Multi-Cloud Engineer · Platform Engineer · Site Reliability Engineer (SRE) · Kubernetes Engineer · Terraform/IaC Engineer

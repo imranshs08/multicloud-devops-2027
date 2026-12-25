@@ -1,6 +1,6 @@
-# 🧠 Weekly Must-Know Concepts — 7-Month (30-Week) 5-YOE DevOps, Multi-Cloud & OpenShift Mastery (W01–W30)
+# 🧠 Weekly Must-Know Concepts — 8-Month (33-Week) 5-YOE DevOps, CKA, Multi-Cloud & OpenShift Mastery (W01–W33)
 
-> **Purpose:** Your **exact knowledge contract** for every week (`Dec 28, 2026 – Jul 25, 2027` · **600 Core Hours**). Do not mark a week complete until you can **explain the concepts without notes** and pass the **"Can You Do This Cold?"** exit checks.
+> **Purpose:** Your **exact knowledge contract** for every week (`Dec 28, 2026 – Aug 15, 2027` · **660 Core Hours** — including **4 dedicated CKA weeks `W23–W26`** + **4 dedicated OpenShift 4 weeks `W30–W33`**!). Do not mark a week complete until you can **explain the concepts without notes** and pass the **"Can You Do This Cold?"** exit checks.
 >
 > **Time Slots:** Mon–Fri `08:00–10:00 AM` · Sat–Sun `08:00–10:00 AM` & `08:00–11:00 PM` (20 hrs/wk)
 > **Companions:** [5-month-master-plan.md](5-month-master-plan.md) · [course-resources-guide.md](course-resources-guide.md)
@@ -464,31 +464,94 @@
 
 ---
 
-## W23 · May 31 – Jun 06, 2027 — CKA Final Sprint & 🎯 CKA Exam Day!
-**Focus:** Speed, Documentation Bookmarking & Zero-Panic Troubleshooting
+## W23 · May 31 – Jun 06, 2027 — CKA Week 1/4: Cluster Architecture, `kubeadm`, `etcd` & RBAC (25%)
+**Study:** TechWorld with Nana K8s + CKA `etcd` Lab + Killercoda CKA Scenarios + `kubernetes.io/docs`
+
+### Must-Know Concepts
+- **Cluster Install & Upgrade (`kubeadm`):** Pre-flight (`swapoff`, `br_netfilter`, `containerd`), `kubeadm init` / `kubeadm join --token`, **safe minor version upgrade order** (`drain` → upgrade `kubeadm` → `kubeadm upgrade plan` / `apply` → upgrade `kubelet` & `kubectl` → `systemctl daemon-reload && restart kubelet` → `uncordon`) — control plane FIRST, then workers!
+- **`etcd` Backup & Restore (Guaranteed Exam Q!):** Check flags on `/etc/kubernetes/manifests/etcd.yaml` (`--cert-file`, `--key-file`, `--trusted-ca-file`), `ETCDCTL_API=3 etcdctl snapshot save`, **restore to a NEW `--data-dir`**, then update `hostPath` volume in static pod manifest `/etc/kubernetes/manifests/etcd.yaml` and wait for API server recovery!
+- **RBAC & Authentication:** `CertificateSigningRequest` (`openssl` key + CSR → base64 → `kubectl certificate approve`), `ServiceAccount`, **`Role` vs `ClusterRole`**, **`RoleBinding` vs `ClusterRoleBinding`**, testing with `kubectl auth can-i <verb> <resource> --as=system:serviceaccount:<ns>:<sa>`.
+- **Kubeconfig & Multi-Context:** `~/.kube/config` (`clusters`, `users`, `contexts`), `kubectl config use-context <ctx>`, `--kubeconfig=`, switching cluster context at the START of every CKA exam question!
+
+### 5-YOE Production Gotchas
+- **Forgetting `kubectl config use-context`** at the start of a question modifies the wrong cluster = automatic 0 points!
+- **Restoring `etcd` over the live directory** corrupts running state — always restore to a fresh path (e.g. `/var/lib/etcd-from-backup`) and repoint `etcd.yaml`!
+- **`RoleBinding` referencing a `ClusterRole`** grants those cluster-wide permissions *only inside that single namespace* — common interview trap!
+
+### Can You Do This Cold?
+- [ ] Perform a full **`etcd` snapshot save & restore** to a new directory under 6 minutes with zero errors.
+- [ ] Upgrade a control-plane + worker node using `kubeadm` cleanly without leaving nodes cordoned.
+- [ ] Create a user/SA with least-privilege RBAC and verify allow + deny via `kubectl auth can-i`.
+
+---
+
+## W24 · Jun 07 – Jun 13, 2027 — CKA Week 2/4: Workloads, Scheduling, Autoscaling & Storage (30%)
+**Study:** Killercoda CKA Labs + `kubernetes.io/docs` (Workloads, Scheduling, Storage)
+
+### Must-Know Concepts
+- **Controllers & Rollouts:** `Deployment` (rolling/recreate, `rollout status/history/undo`), `StatefulSet` (ordered DNS + stable PVC), `DaemonSet` (log/monitoring agents), `Job`/`CronJob`, `initContainers` & native `sidecar` containers (`restartPolicy: Always`).
+- **Config & Security:** `ConfigMap`/`Secret` (env vs volume mount, `subPath` doesn't auto-update!), `securityContext` (`runAsNonRoot`, `readOnlyRootFilesystem`, `capabilities.drop: ["ALL"]`), `requests`/`limits`, **QoS classes** (`Guaranteed`, `Burstable`, `BestEffort`).
+- **Advanced Scheduling:** `nodeName` (bypasses scheduler!), `nodeSelector`, **`taints` & `tolerations`** (`NoSchedule`, `PreferNoSchedule`, `NoExecute` — *repels, doesn't attract!*), **`nodeAffinity`** (`required` vs `preferred`), **`podAntiAffinity`** (`topologyKey: kubernetes.io/hostname`), `HPA` + `PDB` (`minAvailable` / `maxUnavailable`).
+- **Storage Internals:** `StorageClass` (`volumeBindingMode: WaitForFirstConsumer`, `allowVolumeExpansion: true`), `PersistentVolume` (`ReadWriteOnce`/`ReadOnlyMany`/`ReadWriteMany`), `PersistentVolumeClaim`, reclaim policies (`Retain` vs `Delete`), `emptyDir` vs `hostPath`.
+
+### 5-YOE Production Gotchas
+- **Taints & Tolerations do NOT force a pod onto that node** — combine with `nodeAffinity` if you want exclusive placement!
+- **Editing a `ConfigMap` mounted via `subPath`** never updates inside running pods — omit `subPath` or roll the Deployment!
+- **`PVC` stuck `Pending`?** Often `WaitForFirstConsumer` (needs a scheduled pod!), missing StorageClass, or mismatched `accessModes`/`size`!
+
+### Can You Do This Cold?
+- [ ] Schedule pods cleanly using `taint`/`toleration` + `nodeAffinity` + `podAntiAffinity` from scratch.
+- [ ] Provision a `StorageClass`, bind a `PVC` to a pod, verify persistence across pod deletion, and expand a volume.
+
+---
+
+## W25 · Jun 14 – Jun 20, 2027 — CKA Week 3/4: Networking, Gateway API & Deep Troubleshooting (45%)
+**Study:** Killercoda Networking & Troubleshooting Scenarios + `kubernetes.io/docs`
+
+### Must-Know Concepts
+- **Services & Exposure:** `ClusterIP` (`None` headless for STS), `NodePort` (`30000–32767`), `LoadBalancer`, `Endpoints`/`EndpointSlice` debugging (`selector` mismatch!), `Ingress` (pathType `Prefix`/`Exact`, TLS secret) + **Gateway API** (`GatewayClass`, `Gateway`, `HTTPRoute` — *new CKA 2025+ domain!*).
+- **NetworkPolicy (Default-Allow Trap!):** Zero-trust pod firewall — once ANY `NetworkPolicy` selects a pod for `Ingress`/`Egress`, all unselected traffic is **denied**! Always remember **UDP/TCP `53` egress for CoreDNS** when restricting egress!
+- **CoreDNS & CNI Debugging:** `kube-dns` Service IP, `nslookup` from a temp `busybox`/`dnsutils` pod, checking `/etc/resolv.conf`, `coredns` ConfigMap & logs; CNI configs in `/etc/cni/net.d/` (Calico/Flannel/Cilium).
+- **Node & Control-Plane Troubleshooting (High Exam Weight!):** `NotReady` node → `systemctl status kubelet containerd` + `journalctl -u kubelet -f` + `/var/lib/kubelet/config.yaml` (wrong CA/port/cgroup driver!); broken **static pods** in `/etc/kubernetes/manifests/` (`kube-apiserver`, `kube-scheduler`, `kube-controller-manager`) → inspect via `crictl ps -a` & `crictl logs` (since `kubectl` is dead when API server is down!).
+
+### 5-YOE Production Gotchas
+- **NetworkPolicy with `egress` rule blocking port `53` breaks ALL DNS resolution** — always allow `kube-system` DNS egress!
+- **When `kube-apiserver` is down, `kubectl logs` won't work** — SSH to control plane and use `crictl ps -a` / `crictl logs <id>` or `/var/log/pods/`!
+- **Typo in a Service `selector`** produces empty `EndpointSlice` — pod is `Running`, Service returns `connection refused`!
+
+### Can You Do This Cold?
+- [ ] Write a default-deny-all + allow-specific-namespace + allow-DNS `NetworkPolicy` without copying templates.
+- [ ] Fix a broken `NotReady` worker (`kubelet` stopped / wrong config) AND a broken `kube-apiserver`/`kube-scheduler` static pod manifest using `crictl`!
+
+---
+
+## W26 · Jun 21 – Jun 27, 2027 — CKA Week 4/4: Speed Drills, `killer.sh` & 🎯 CKA Exam Day!
+**Focus:** Imperative Muscle Memory, Documentation Bookmarking & Zero-Panic Execution
 
 ### Must-Know Drills
 - [ ] Configure `~/.bashrc` alias/autocomplete (`alias k=kubectl`, `export do="--dry-run=client -o yaml"`, `export now="--force --grace-period=0"`).
 - [ ] Complete **KodeKloud Lightning Labs + Mock Exams #1–#3** (score ≥85%).
 - [ ] Complete **`killer.sh` Session #1 & #2** (score ≥85–90% — harder than the real exam!).
-- [ ] Practice `etcd` snapshot/restore, `kubeadm` cluster upgrade, NetworkPolicy, RBAC, PV/PVC & broken-node troubleshooting **under timer**.
-- [ ] **Sun Jun 6, 2027:** Sit **CKA** *(+7d buffer if `killer.sh` <80%)* + **Application Sprint #2 (15–20 roles)**!
+- [ ] Timed 15-min drills: `etcd` restore, `kubeadm` upgrade, `NetworkPolicy`, `Gateway API`, `RBAC`, `PV/PVC` & broken static pod fix.
+- [ ] **Sun Jun 27, 2027:** Sit **🎯 CKA EXAM** *(+7d buffer if `killer.sh` <80%)* + **Application Sprint #2 (15–20 roles)**!
 
 ---
 
-## W24 · Jun 07 – Jun 13, 2027 — 4 Full Technical Mocks & 6 STAR Stories
+# 🎤 MONTH 7 — Mocks, System Design, Drills & Offer Pipeline (W27–W29 · 60 h)
+
+## W27 · Jun 28 – Jul 04, 2027 — 4 Full Technical Mocks & 6 STAR Stories
 **Focus:** Spoken Clarity, Trade-Off Reasoning & Interview Muscle Memory
 
 - [ ] **Mock #1 (Mon):** Linux internals, Networking/CIDR, Nginx, Git/GitLab & Maven
 - [ ] **Mock #2 (Tue):** AWS + Azure multi-cloud architecture & DB Ops for SREs
 - [ ] **Mock #3 (Wed):** Terraform, Jenkins/GitHub Actions/OIDC, Docker/Supply Chain, Ansible, Vault/ESO
-- [ ] **Mock #4 (Thu):** Kubernetes, Helm/Kustomize/Argo CD, 3-Pillar Obs/SLO/DORA, FinOps, Python & AIOps
+- [ ] **Mock #4 (Thu):** Kubernetes/CKA, Helm/Kustomize/Argo CD, 3-Pillar Obs/SLO/DORA, FinOps, Python & AIOps
 - [ ] **Fri:** Lock **6 crisp STAR stories** (Outage · Automation ROI · Security Hardening · Cost Win · Conflict · Tight Deadline)
 - [ ] **Sat–Sun:** Patch weakest mock areas + **Application Sprint #3 (15–20 roles)**
 
 ---
 
-## W25 · Jun 14 – Jun 20, 2027 — System Design, Service Mesh/eBPF Concepts & Portfolio Freeze
+## W28 · Jul 05 – Jul 11, 2027 — System Design, Service Mesh/eBPF Concepts & Portfolio Freeze
 **Focus:** Senior Architecture Thinking & Public Proof
 
 - [ ] **Whiteboard Design 1:** 99.99% HA 3-Tier Multi-AZ + Multi-Region DR (`RPO < 15m`, `RTO < 1h`, DNS TTL math, DB failover)
@@ -499,20 +562,20 @@
 
 ---
 
-## W26 · Jun 21 – Jun 27, 2027 — Blank-File Speed Drills, Negotiation & Pipeline Transition
+## W29 · Jul 12 – Jul 18, 2027 — Blank-File Speed Drills, Negotiation & Pipeline Transition
 **Focus:** Zero-AI Execution Confidence & Offer Close
 
 - [ ] **15-Min Blank-File Drills (Zero AI, Docs Only!):** Multi-stage non-root **Dockerfile** · K8s **Deployment + Service + Ingress + HPA + Probes + PDB** · **Helm/Kustomize** overlay · **Argo CD `Application`** · **Terraform VPC/VNet + Remote Backend** · **GitHub Actions OIDC** workflow · **Bash (`set -euo pipefail`)** & **Python Boto3 (`--dry-run`)** scripts
 - [ ] **Live 60-Min Peer/Mentor Mock** + 30-min feedback
 - [ ] **Compensation & Negotiation Prep:** Market bands (Senior DevOps / Cloud / Platform / SRE), counter-offer & notice-period scripts
-- [ ] **🏁 Graduation (Sun Jun 27, 2027):** Move to **10 hrs/wk Maintenance Mode** (interviewing + targeted apps) until offer signed!
+- [ ] **Ready for Offer Pipeline!** Move job-search mode to targeted interviewing alongside Month 8 OpenShift.
 
 
 ---
 
-# 🔴 MONTH 7 — Red Hat OpenShift Container Platform Deep Dive (W27–W30 · 80 h)
+# 🔴 MONTH 8 — Red Hat OpenShift Container Platform Deep Dive (W30–W33 · 80 h)
 
-## W27 · Mon Jun 28 – Sun Jul 04, 2027 — OpenShift 4 Architecture, Operators, RHCOS & `oc` CLI
+## W30 · Mon Jul 19 – Sun Jul 25, 2027 — OpenShift 4 Architecture, Operators, RHCOS & `oc` CLI
 **Study:** TekNeed OpenShift 4 Full Course (DO280/EX280) + Red Hat Docs + Developer Sandbox / CRC
 
 ### Must-Know Concepts
@@ -533,7 +596,7 @@
 
 ---
 
-## W28 · Mon Jul 05 – Sun Jul 11, 2027 — OCP Auth, RBAC, SCCs, Routes & OVN-Kubernetes
+## W31 · Mon Jul 26 – Sun Aug 01, 2027 — OCP Auth, RBAC, SCCs, Routes & OVN-Kubernetes
 **Study:** Red Hat OCP Docs (Auth/Security/Networking) + Hands-On Sandbox
 
 ### Must-Know Concepts
@@ -554,7 +617,7 @@
 
 ---
 
-## W29 · Mon Jul 12 – Sun Jul 18, 2027 — Builds, Pipelines/GitOps, Storage, Scaling, Upgrades & Day-2 Ops
+## W32 · Mon Aug 02 – Sun Aug 08, 2027 — Builds, Pipelines/GitOps, Storage, Scaling, Upgrades & Day-2 Ops
 **Study:** Red Hat OCP Docs (Builds, Storage, Updating, Troubleshooting)
 
 ### Must-Know Concepts
@@ -575,7 +638,7 @@
 
 ---
 
-## W30 · Mon Jul 19 – Sun Jul 25, 2027 — OCP-1 Enterprise Capstone, EX280 Mock Drills & Career Close-Out
+## W33 · Mon Aug 09 – Sun Aug 15, 2027 — OCP-1 Enterprise Capstone, EX280 Mock Drills & Career Close-Out
 **Focus:** Proof-of-Work & Enterprise Job Interviews
 
 ### Must-Know Deliverables & Drills
@@ -583,4 +646,4 @@
 - [ ] **EX280-Style Timed Mock #1 (2 h):** Projects/RBAC/HTPasswd, SCC fix, Routes (Edge/Re-encrypt), NetworkPolicy, Quota/LimitRange, PV/PVC, HPA.
 - [ ] **EX280-Style Timed Mock #2 (2 h):** Broken image/UID, pending CSR, degraded `co`, `oc debug node`, `etcd` backup runbook, `must-gather` diagnostics.
 - [ ] **Enterprise Positioning:** Update Resume, LinkedIn & 60-sec pitch with **`OpenShift 4 · ROSA · ARO · SCCs · Operators/OLM · OVN-K8s · Routes · Tekton · OpenShift GitOps`**!
-- [ ] **🏁 7-MONTH GRADUATION (Sun Jul 25, 2027):** Full Multi-Cloud (AWS + Azure) + DevOps + DevSecOps + GitOps + 3-Pillar Observability + GenAI + **Red Hat OpenShift** mastery complete!
+- [ ] **🏁 8-MONTH GRADUATION (Sun Aug 15, 2027):** Full Multi-Cloud (AWS + Azure) + CKA + DevOps + DevSecOps + GitOps + 3-Pillar Observability + GenAI + **Red Hat OpenShift** mastery complete!

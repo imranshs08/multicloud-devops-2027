@@ -3,7 +3,7 @@
 > **Exact Locked Schedule (7-Day 8–10 AM Anchor!):**
 > - **Mon – Fri:** `08:00 AM – 10:00 AM` *(2 hrs/day = 10 h/wk)*
 > - **Sat & Sun:** `08:00 AM – 10:00 AM` *(2 hrs)* **+** `08:00 PM – 11:00 PM` *(3 hrs)* *(5 hrs/day = 10 h/wk)*
-> - **Total:** `20 hrs/wk × 30 wks = 600 core hrs` (`Dec 28, 2026 – Jul 25, 2027`)
+> - **Total:** `20 hrs/wk × 33 wks = 660 core hrs` (`Dec 28, 2026 – Aug 15, 2027`)
 
 ---
 
@@ -57,5 +57,6 @@
 | **Month 3** | Sun Mar 21, 2027 | ≥78% AZ-104 Mock + AZ-1→4 live + AWS↔Azure matrix |
 | **Month 4** | Sun Apr 25, 2027 | 🎯 **AZ-104 (Apr 4)** + TF/Jenkins/GH Actions OIDC/Docker/Ansible/DevSecOps + Mock #4 |
 | **Month 5** | Sun May 23, 2027 | K8s/Helm/Argo CD GitOps + Python/Boto3 + 3-Pillar Obs + SRE/FinOps · **Warm DMs (May 3)** |
-| **Month 6** | Sun Jun 27, 2027 | GenAI/RAG Capstone + 🎯 **CKA (Jun 6)** + 4 Mocks + **Full Apps (May 24)** |
-| **Month 7** | Sun Jul 25, 2027 | **🔴 OpenShift 4 (`OCP-1` Capstone)** + 2 EX280 Mocks + optional **EX280** |
+| **Month 6** | Sun Jun 27, 2027 | GenAI/RAG Capstone (`W22`) + **4 Dedicated CKA Weeks (`W23–W26`)** + 🎯 **CKA (Jun 27)** + **Full Apps (May 24)** |
+| **Month 7** | Sun Jul 18, 2027 | 4 Recorded Tech Mocks + 6 STAR Stories + System Design + Blank-File Drills |
+| **Month 8** | Sun Aug 15, 2027 | **🔴 OpenShift 4 (`OCP-1` Capstone)** + 2 EX280 Mocks + optional **EX280** |

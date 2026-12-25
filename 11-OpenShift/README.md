@@ -1,16 +1,16 @@
-# 🔴 11 — Red Hat OpenShift Container Platform (Month 7: Jun 28 – Jul 25, 2027)
+# 🔴 11 — Red Hat OpenShift Container Platform (Month 8: Jul 19 – Aug 15, 2027)
 
-> **Dedicated 4-Week Deep Dive (`W27–W30` · 80 Core Hours)** — Enterprise Kubernetes mastery covering **OCP 4.x internals, RHCOS, Operators/OLM, SCCs, Routes, OVN-Kubernetes, Tekton/GitOps, ROSA (AWS), ARO (Azure), Day-2 Ops & EX280-grade troubleshooting!**
+> **Dedicated 4-Week Deep Dive (`W30–W33` · 80 Core Hours)** — Enterprise Kubernetes mastery covering **OCP 4.x internals, RHCOS, Operators/OLM, SCCs, Routes, OVN-Kubernetes, Tekton/GitOps, ROSA (AWS), ARO (Azure), Day-2 Ops & EX280-grade troubleshooting!**
 
 ---
 
 ## 📅 Weekly Breakdown
 | Week | Dates (Mon – Sun) | Focus | Key Deliverable |
 |------|-------------------|-------|-----------------|
-| **W27** | Jun 28 – Jul 04, 2027 | OCP 4 Architecture, RHCOS, CRI-O, Operators/OLM, MCP, `oc` CLI, ROSA vs ARO | Local CRC / Red Hat Sandbox cluster + `oc` drills |
-| **W28** | Jul 05 – Jul 11, 2027 | OAuth/IdP, RBAC, **SCCs (`restricted-v2`!)**, Routes (Edge/Re-encrypt/Passthrough), OVN-K8s & EgressIP | Fix non-root random-UID app + Re-encrypt Route |
-| **W29** | Jul 12 – Jul 18, 2027 | BuildConfigs/S2I, Tekton/OpenShift GitOps, Quotas/LimitRanges, MachineSets, ODF/Storage, Upgrades & `must-gather` | `cluster-backup.sh` etcd backup + upgrade & debug lab |
-| **W30** | Jul 19 – Jul 25, 2027 | **OCP-1 Enterprise Capstone** + **2 Timed EX280-Grade Hands-On Mocks** + Resume/LinkedIn update | Full 3-tier OCP app + GitOps + User-Workload Monitoring |
+| **W33** | Aug 09 – Aug 15, 2027 | OCP 4 Architecture, RHCOS, CRI-O, Operators/OLM, MCP, `oc` CLI, ROSA vs ARO | Local CRC / Red Hat Sandbox cluster + `oc` drills |
+| **W31** | Jul 26 – Aug 01, 2027 | OAuth/IdP, RBAC, **SCCs (`restricted-v2`!)**, Routes (Edge/Re-encrypt/Passthrough), OVN-K8s & EgressIP | Fix non-root random-UID app + Re-encrypt Route |
+| **W32** | Aug 02 – Aug 08, 2027 | BuildConfigs/S2I, Tekton/OpenShift GitOps, Quotas/LimitRanges, MachineSets, ODF/Storage, Upgrades & `must-gather` | `cluster-backup.sh` etcd backup + upgrade & debug lab |
+| **W33** | Aug 09 – Aug 15, 2027 | **OCP-1 Enterprise Capstone** + **2 Timed EX280-Grade Hands-On Mocks** + Resume/LinkedIn update | Full 3-tier OCP app + GitOps + User-Workload Monitoring |
 
 ## 🎥 Free Direct YouTube Course & Live Sandbox
 - **Full Course (4h+):** [TekNeed — OpenShift Container Platform Course (DO280/EX280)](https://www.youtube.com/watch?v=7prd-nSw-IU)

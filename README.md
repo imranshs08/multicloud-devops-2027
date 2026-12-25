@@ -1,22 +1,23 @@
-# 🚀 Multi-Cloud (AWS + Azure), 5-YOE DevOps & OpenShift — 7-Month Plan (2027)
+# 🚀 Multi-Cloud (AWS + Azure), 5-YOE DevOps & OpenShift — 8-Month Plan (2027)
 
 [![Start](https://img.shields.io/badge/Start-Dec%2028%2C%202026-2563eb?style=flat-square)](#timeline)
-[![Finish](https://img.shields.io/badge/Finish-Jul%2025%2C%202027-059669?style=flat-square)](#timeline)
-[![Effort](https://img.shields.io/badge/Effort-30%20wks%20%C2%B7%20600%20hrs-7c3aed?style=flat-square)](#daily-commitment)
+[![Finish](https://img.shields.io/badge/Finish-Aug%2015%2C%202027-059669?style=flat-square)](#timeline)
+[![Effort](https://img.shields.io/badge/Effort-33%20wks%20%C2%B7%20660%20hrs-7c3aed?style=flat-square)](#daily-commitment)
 [![Projects](https://img.shields.io/badge/Projects-18%20(8%20AWS%20%2B%208%20AZ%20%2B%20AI%20%2B%20OCP)-ea580c?style=flat-square)](07-Projects-Portfolio/README.md)
 
-> **7-Month Mastery Plan (`30 weeks · 600 core hrs · Dec 28, 2026 – Jul 25, 2027`)** covering **all attached PDFs + Senior 5-YOE essentials** (**Argo CD GitOps, Helm/Kustomize, GitHub Actions + OIDC, DevSecOps/SonarQube/Vault/ESO, Loki + OpenTelemetry Tracing, Nginx, DB Ops for SREs, SRE/DORA & FinOps**) **+ dedicated Month 7 Red Hat OpenShift 4**!
+> **8-Month Mastery Plan (`33 weeks · 660 core hrs · Dec 28, 2026 – Aug 15, 2027`)** covering **all attached PDFs + Senior 5-YOE essentials** (**Argo CD GitOps, Helm/Kustomize, GitHub Actions + OIDC, DevSecOps/SonarQube/Vault/ESO, Loki + OpenTelemetry Tracing, Nginx, DB Ops for SREs, SRE/DORA & FinOps**) **+ 4 dedicated CKA weeks (`W23–W26`) + dedicated Month 8 Red Hat OpenShift 4 (`W30–W33`)**!
 
 ---
 
 ## 📊 Quick Links
 
 - 🌐 **Interactive Dashboard:** [index.html](index.html) *(enable GitHub Pages on `main` → root)*
-- 📅 **7-Month Master Plan (30 Weeks):** [01-Roadmap/5-month-master-plan.md](01-Roadmap/5-month-master-plan.md) *(legacy filename kept for link stability)*
+- 📅 **8-Month Master Plan (33 Weeks):** [01-Roadmap/5-month-master-plan.md](01-Roadmap/5-month-master-plan.md) *(legacy filename kept for link stability)*
 - 🧠 **Weekly Must-Know Concepts (5-YOE Deep Checklist):** [01-Roadmap/weekly-must-know-concepts.md](01-Roadmap/weekly-must-know-concepts.md)
 - 🎥 **Best Free YouTube Video Guide (All 35 Topics):** [01-Roadmap/course-resources-guide.md](01-Roadmap/course-resources-guide.md)
 - ✅ **Full Syllabus Checkbox Tracker:** [01-Roadmap/syllabus-tracker.md](01-Roadmap/syllabus-tracker.md)
 - ⏱️ **Daily Time Blocks (2h Weekday / 5h Weekend):** [01-Roadmap/daily-time-blocks.md](01-Roadmap/daily-time-blocks.md)
+- ⏳ **Tools & Hours Realism Audit (Where Time Is Tight!):** [hours-audit.html](hours-audit.html)
 - 🖨️ **Printable B&W Pen Workbook PDF (66 Single-Sided A4 Pages):** [print/MultiCloud-DevOps-OpenShift-2027-Master-Workbook-BW.pdf](print/MultiCloud-DevOps-OpenShift-2027-Master-Workbook-BW.pdf)
 
 ---
@@ -59,7 +60,7 @@
 
 ---
 
-## <a id="timeline"></a>📅 7-Month Timeline (Dec 28, 2026 – Jul 25, 2027 · 30 Weeks)
+## <a id="timeline"></a>📅 8-Month Timeline (Dec 28, 2026 – Aug 15, 2027 · 33 Weeks · 660 hrs)
 
 | Month | Weeks | Dates | Focus Area | Hours | Exit Gate |
 |-------|-------|-------|------------|-------|-----------|
@@ -68,15 +69,16 @@
 | **Month 3** | W09–W12 | Feb 22 – Mar 21, 2027 | **Azure** (30 mods, AZ-1→4) + AWS↔Azure Matrix | 80 h | Mock #3 AZ-104 (≥78%) |
 | **Month 4** | W13–W17 | Mar 22 – Apr 25, 2027 | **Terraform, Jenkins + GH Actions/OIDC, Docker/SBOM/cosign, Ansible, DevSecOps (SonarQube, Gitleaks, Vault/ESO)** | 100 h | 🎯 **AZ-104 (Apr 4)** + Mock #4 |
 | **Month 5** | W18–W21 | Apr 26 – May 23, 2027 | **K8s, Helm/Kustomize + Argo CD GitOps, Python/Boto3, 3-Pillar Obs (Prom+Loki+OTel) + SRE/FinOps** | 80 h | EKS/AKS GitOps · **Warm DMs (May 3)** |
-| **Month 6** | W22–W26 | May 24 – Jun 27, 2027 | **GenAI/RAG Capstone, CKA Final Sprint & Exam, 4 Mocks, System Design/Mesh & Offer Pipeline** | 100 h | **Full Apps (May 24)** · 🎯 **CKA (Jun 6)** |
-| **Month 7** | W27–W30 | Jun 28 – Jul 25, 2027 | **🔴 Red Hat OpenShift 4 (OCP/ROSA/ARO, SCCs, Routes, Operators, OVN-K8s, Tekton/GitOps, Upgrades, EX280 Drills)** | 80 h | **🏆 OCP-1 Capstone** · Optional **EX280** |
+| **Month 6** | W22–W26 | May 24 – Jun 27, 2027 | **GenAI/RAG Capstone (`W22`) + ☸️ 4 Dedicated CKA Weeks (`W23–W26`: `kubeadm`/`etcd`, Scheduling/Storage, Net/Troubleshoot, `killer.sh`)** | 100 h | **Full Apps (May 24)** · 🎯 **CKA (Jun 27)** |
+| **Month 7** | W27–W29 | Jun 28 – Jul 18, 2027 | **4 Recorded 60-Min Tech Mocks, 6 STAR Stories, System Design + Mesh/eBPF, Blank-File Drills & Offer Pipeline** | 60 h | Mocks 4/4 + Offer Pipeline |
+| **Month 8** | W30–W33 | Jul 19 – Aug 15, 2027 | **🔴 Red Hat OpenShift 4 (OCP/ROSA/ARO, SCCs, Routes, Operators, OVN-K8s, Tekton/GitOps, Upgrades, EX280 Drills)** | 80 h | **🏆 OCP-1 Capstone** · Optional **EX280** |
 
 ### 🎯 Certification Targets (Zero Rush!)
 | Certification | Target Date | Status |
 |---------------|-------------|--------|
 | AWS SAA-C03 *(optional)* | **Mar 7, 2027** (End of W10) | ⬜ Not Started |
 | Microsoft AZ-104 | **Apr 4, 2027** (End of W14) | ⬜ Not Started |
-| CKA (Kubernetes) | **Jun 6, 2027** (End of W23) | ⬜ Not Started |
+| CKA (Kubernetes) | **Jun 27, 2027** (End of W26 · 4 Dedicated CKA Weeks!) | ⬜ Not Started |
 | CCDV-F *(bonus / post-offer)* | **Post-Offer** | ⬜ Optional |
 
 ---
@@ -96,7 +98,7 @@
 
 | Folder | Contents |
 |--------|----------|
-| [01-Roadmap/](01-Roadmap/) | 30-week master plan, daily 2h/5h blueprint, YouTube watch/skip guide, syllabus tracker |
+| [01-Roadmap/](01-Roadmap/) | 33-week master plan, daily 2h/5h blueprint, YouTube watch/skip guide, syllabus tracker |
 | [02-Foundations/](02-Foundations/README.md) | Day-0 setup, Hardware, Networking/CIDR, Linux (21 mods), Git (9), GitLab (12), Maven (6) |
 | [03-AWS/](03-AWS/README.md) | AWS 32-module map, cost safety guardrails, AWS-1 → AWS-8 projects |
 | [04-Azure/](04-Azure/README.md) | Azure 30-module map, AWS↔Azure equivalence table, AZ-1 → AZ-8 projects |
@@ -106,7 +108,7 @@
 | [08-Certifications/](08-Certifications/README.md) | AWS SAA-C03, AZ-104, CKA, Red Hat EX280 & CCDV-F readiness gates |
 | [09-Interview-Prep/](09-Interview-Prep/README.md) | Technical Q&A banks, System Design scenarios, STAR behavioral stories |
 | [10-Career-and-SoftSkills/](10-Career-and-SoftSkills/README.md) | Soft skills, ATS resume milestones, LinkedIn overhaul, Job Application Tracker |
-| [11-OpenShift/](11-OpenShift/README.md) | **Month 7 dedicated Red Hat OpenShift 4 (OCP/ROSA/ARO/SCCs/Routes/EX280) hub** |
+| [11-OpenShift/](11-OpenShift/README.md) | **Month 8 dedicated Red Hat OpenShift 4 (OCP/ROSA/ARO/SCCs/Routes/EX280) hub** |
 | [templates/](templates/) | Reusable SRE Note template & Weekly Scorecard template |
 
 ---

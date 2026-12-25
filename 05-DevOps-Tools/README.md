@@ -17,5 +17,5 @@
 ## 💡 Daily Free YouTube Study Flow (Months 4–5)
 1. **Watch 45–60 min** (at `1.25×` max) — follow only the **Watch Only** scope and log concise notes using [sre-note-template.md](../templates/sre-note-template.md).
 2. **Type the lab yourself** (45 min) — zero copy-paste; run `tflint`, `ansible-lint`, `trivy`, `pytest`, or `kubectl explain`.
-3. **Skip non-DevOps extras** (Docker Swarm deep-dive, Python data-science/GUI) so you finish the entire 7-month plan on **Sun Jul 25, 2027**!
+3. **Skip non-DevOps extras** (Docker Swarm deep-dive, Python data-science/GUI) so you finish the entire 8-month (33-week) plan on **Sun Aug 15, 2027**!
 
