@@ -353,7 +353,7 @@
         snap:[["Artifacts","Pass built JARs/plans"],["Cache","Speed up .m2 / deps only"],["Parallel DAG","needs: skips stage wait"],["Manual Gate","rules: when: manual"]],
         quiz:["Why should you NEVER use GitLab 'cache' to pass a compiled JAR from build to deploy?", "Cache is best-effort for speeding up repeated dependencies (it can be cold or stale). Use 'artifacts' to reliably pass build outputs between stages."],
         udemy:["GitLab CI/CD for Beginners — Valentin Despa","https://www.udemy.com/courses/search/?q=GitLab+CI+CD+Pipelines+Valentin+Despa"],
-        yt:["TechWorld with Nana — GitLab CI/CD","https://www.youtube.com/watch?v=qbkztv_glDQ"] },
+        yt:["TechWorld with Nana — GitLab CI/CD","https://www.youtube.com/watch?v=qP8kir2GUgo"] },
 
       "maven": { name:"Apache Maven (6 Modules)", cat:"Build Tool", weeks:["W04"], logo:"https://cdn.simpleicons.org/apachemaven/C71A36", emoji:"📦",
         analogy:"Maven is the recipe card (`pom.xml`) and pantry (`.m2`) for Java apps. You don't need to write Java like a backend lead — just know how builds resolve, cache, and package cleanly in CI.",
@@ -389,7 +389,7 @@
         snap:[["Agentless","Push over SSH / WinRM"],["Golden Metric","2nd run: changed=0"],["Top Priority","-e extra_vars wins all"],["Secrets","Ansible Vault + CI var"]],
         quiz:["A handler was notified by task #2, but task #5 failed. Will the handler run?", "By default, NO — Ansible aborts before flushing handlers, leaving services un-reloaded. Pass --force-handlers or trigger 'meta: flush_handlers' when needed."],
         udemy:["Ansible for the Absolute Beginner — Mumshad Mannambeth","https://www.udemy.com/courses/search/?q=Ansible+for+the+Absolute+Beginner+Mumshad+Mannambeth"],
-        yt:["Jeff Geerling — Ansible 101","https://www.youtube.com/playlist?list=PL2-_lO4BmzCCuXtF2ccCAkPBzqqbpyCYN"] },
+        yt:["Jeff Geerling — Ansible 101","https://www.youtube.com/playlist?list=PL2_OBreMn7FqZkvMYt6ATmgC0KAGGJNAN"] },
 
       "python": { name:"Python & Boto3 (20 Modules)", cat:"Automation", weeks:["W20"], logo:"https://cdn.simpleicons.org/python/3776AB", emoji:"🐍",
         analogy:"When Bash starts turning into regex soup, switch to Python. Clean paginators, mandatory timeouts, structured logs, and `--dry-run` safety flags separate senior automation from scary scripts.",
@@ -449,14 +449,14 @@
         snap:[["Alert Math","rate()[5m], never irate"],["Percentiles","Histogram + sum by (le)"],["Danger","High-cardinality user_id"],["Noise Killer","for: + inhibition + runbook"]],
         quiz:["Why should you NEVER put user_id or request_id as a label on a Prometheus metric?", "Every unique label combination creates a brand-new time series in TSDB memory. High cardinality explodes RAM and crashes Prometheus."],
         udemy:["Observability: Grafana, Prometheus, Loki, Alloy & Tempo","https://www.udemy.com/courses/search/?q=Observability+Grafana+Prometheus+Loki+Alloy+Tempo"],
-        yt:["Anton Putra — Prometheus & Grafana","https://www.youtube.com/watch?v=hN7m0hdqNAo"] },
+        yt:["Anton Putra — Prometheus & Grafana","https://www.youtube.com/watch?v=Z7GxBf6us8Y"] },
 
       "grafana": { name:"Grafana & Loki (Logs)", cat:"Observability", weeks:["W21"], logo:"https://cdn.simpleicons.org/grafana/F46800", emoji:"📊",
         analogy:"Grafana is your mission-control glass cockpit; Loki is 'Prometheus for logs' — indexing cheap metadata labels instead of huge full-text inverted indexes.",
         snap:[["Provisioning","Dashboards-as-Code JSON"],["Loki Win","Labels only low-card meta"],["Collector","Fluent Bit / Grafana Alloy"],["LogQL","{app=\"api\"} |= \"error\""]],
         quiz:["Why is Grafana Loki dramatically cheaper to operate than Elasticsearch for Kubernetes logs?", "Loki only indexes small stream labels (app, env, namespace) and compresses raw log chunks in object storage — instead of indexing every single word in every log line."],
         udemy:["Observability: Grafana, Prometheus, Loki, Alloy & Tempo","https://www.udemy.com/courses/search/?q=Observability+Grafana+Prometheus+Loki+Alloy+Tempo"],
-        yt:["Anton Putra — Prometheus & Grafana","https://www.youtube.com/watch?v=hN7m0hdqNAo"] },
+        yt:["Anton Putra — Prometheus & Grafana","https://www.youtube.com/watch?v=Z7GxBf6us8Y"] },
 
       "opentelemetry": { name:"OpenTelemetry (OTel)", cat:"Observability (Traces)", weeks:["W21"], logo:"https://cdn.simpleicons.org/opentelemetry/F5A800", emoji:"📡",
         analogy:"OTel is the universal USB-C cable for observability — instrument your code once, and swap backends (Grafana, Datadog, Dynatrace, Jaeger) without rewriting apps.",

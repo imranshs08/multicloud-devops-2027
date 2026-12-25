@@ -30,4 +30,4 @@ Full Udemy stack & pacing guide: [course-resources-guide.md](../01-Roadmap/cours
 ## 5-YOE YouTube Alternatives
 - **Hardware & RAID (18/18 Validated Videos + Full Free Course):** [Professor Messer — CompTIA A+ 220-1201 Training Course (63 vids)](https://www.youtube.com/playlist?list=PLG49S3nxzAnnes8ZGI-OBlKEukHCX46N8) · [freeCodeCamp — IT Fundamentals Full Course](https://www.youtube.com/watch?v=4m9j6hlbf4g) · [All 18 Topic Videos](../detail.html?topic=hardware)
 - **Git & GitHub (Sufficient):** [freeCodeCamp — Git & GitHub Playlist](https://www.youtube.com/playlist?list=PLWKjhJtqVAbkFiqHnNaxpOPhh9tSWMXIF)
-- **GitLab CI/CD (Good Basics→Mid):** [TechWorld with Nana — GitLab CI/CD Crash Course](https://www.youtube.com/watch?v=qbkztv_glDQ)
+- **GitLab CI/CD (Good Basics→Mid):** [TechWorld with Nana — GitLab CI/CD Crash Course](https://www.youtube.com/watch?v=qP8kir2GUgo)

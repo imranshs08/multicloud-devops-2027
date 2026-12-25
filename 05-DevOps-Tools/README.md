@@ -16,9 +16,9 @@
 
 ## 🎥 5-YOE YouTube Shortcuts (Save Time & Money!)
 - **Terraform (Sufficient):** [Veeramalla — Terraform Zero to Hero](https://www.youtube.com/playlist?list=PLdpzxOOAlwvI0O4PeKVV1-yJoX2AqIWuf)
-- **Ansible (Gold Standard):** [Jeff Geerling — Ansible 101](https://www.youtube.com/playlist?list=PL2-_lO4BmzCCuXtF2ccCAkPBzqqbpyCYN)
+- **Ansible (Gold Standard):** [Jeff Geerling — Ansible 101](https://www.youtube.com/playlist?list=PL2_OBreMn7FqZkvMYt6ATmgC0KAGGJNAN)
 - **Python for DevOps (Better ROI than 100 Days!):** [Veeramalla — Python for DevOps](https://www.youtube.com/playlist?list=PLdpzxOOAlwvKwTyYNJCUwGPvql0TrsPgv)
-- **Prometheus & Grafana (Production):** [Anton Putra — Prometheus & Grafana Tutorial](https://www.youtube.com/watch?v=hN7m0hdqNAo)
+- **Prometheus & Grafana (Production):** [Anton Putra — Prometheus & Grafana Tutorial](https://www.youtube.com/watch?v=Z7GxBf6us8Y)
 - **General DevOps Review:** [Veeramalla — DevOps Zero to Hero](https://www.youtube.com/playlist?list=PLdpzxOOAlwvIKMhk8WhzN1pYoJ1YU8Csa) *(Keep Udemy for **Docker** & **CKA** labs!)*
 
 ## 💡 Daily Udemy Study Flow (Month 4–5)
