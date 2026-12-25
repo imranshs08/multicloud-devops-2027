@@ -17,7 +17,8 @@
 - 🎥 **Best Free YouTube Video Guide (All 35 Topics):** [01-Roadmap/course-resources-guide.md](01-Roadmap/course-resources-guide.md)
 - ✅ **Full Syllabus Checkbox Tracker:** [01-Roadmap/syllabus-tracker.md](01-Roadmap/syllabus-tracker.md)
 - ⏱️ **Daily Time Blocks (2h Weekday / 5h Weekend):** [01-Roadmap/daily-time-blocks.md](01-Roadmap/daily-time-blocks.md)
-- ⏳ **Tools & Hours Realism Audit (Where Time Is Tight!):** [hours-audit.html](hours-audit.html)
+- ⏳ **Tools & Hours Realism Audit (Zero-Gap `960h`!):** [hours-audit.html](hours-audit.html)
+- 🔁 **Spaced Recap & Retention Plan (`D+1/D+7/D+30/D+90` + 4 Sprints):** [recap-plan.html](recap-plan.html) · [01-Roadmap/spaced-recap-plan.md](01-Roadmap/spaced-recap-plan.md)
 - 🖨️ **Printable B&W Pen Workbook PDF (103 Single-Sided A4 Pages):** [print/MultiCloud-DevOps-OpenShift-2027-Master-Workbook-BW.pdf](print/MultiCloud-DevOps-OpenShift-2027-Master-Workbook-BW.pdf)
 
 ---

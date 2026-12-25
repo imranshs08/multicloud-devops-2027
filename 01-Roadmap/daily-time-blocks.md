@@ -13,7 +13,7 @@
 |------------|----------|-------|------------------|
 | `08:00 – 09:00 AM` | `60 min` | **Free YouTube Course Module** ([course-resources-guide.md](course-resources-guide.md) — `1.25×` max, watch ONLY listed topics!) | 5–10 bullet SRE note ([template](../templates/sre-note-template.md)) |
 | `09:00 – 09:45 AM` | `45 min` | **Hands-On Lab** — type every CLI / YAML / TF / Python command (**no copy-paste**) | Working output or Git commit |
-| `09:45 – 10:00 AM` | `15 min` | **Active Recall** — close notes, answer 3 interview questions aloud | Check off module in [syllabus-tracker.md](syllabus-tracker.md) |
+| `09:45 – 10:00 AM` | `15 min` | **`D+1` Active Recall** — close notes, answer 3 interview questions aloud ([recap-plan.html](../recap-plan.html)) | Check off module in [syllabus-tracker.md](syllabus-tracker.md) |
 
 ---
 
