@@ -14,7 +14,7 @@
 - 🌐 **Interactive Dashboard:** [index.html](index.html) *(enable GitHub Pages on `main` → root)*
 - 📅 **5-Month Master Plan (22 Weeks):** [01-Roadmap/5-month-master-plan.md](01-Roadmap/5-month-master-plan.md)
 - 🧠 **Weekly Must-Know Concepts (5-YOE Deep Checklist):** [01-Roadmap/weekly-must-know-concepts.md](01-Roadmap/weekly-must-know-concepts.md)
-- 📚 **Best Udemy + 5-YOE YouTube Guide:** [01-Roadmap/course-resources-guide.md](01-Roadmap/course-resources-guide.md)
+- 🎥 **Best Free YouTube Video Guide (All 35 Topics):** [01-Roadmap/course-resources-guide.md](01-Roadmap/course-resources-guide.md)
 - ✅ **Full Syllabus Checkbox Tracker:** [01-Roadmap/syllabus-tracker.md](01-Roadmap/syllabus-tracker.md)
 - ⏱️ **Daily Time Blocks (2h Weekday / 5h Weekend):** [01-Roadmap/daily-time-blocks.md](01-Roadmap/daily-time-blocks.md)
 

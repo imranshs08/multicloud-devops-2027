@@ -262,6 +262,7 @@
   <script src="data/q-cicd-iac.js"></script>
   <script src="data/q-containers-sec.js"></script>
   <script src="data/q-obs-ai.js"></script>
+  <script src="data/yt-resources.js"></script>
   <script>
     const WEEK_DATES = {
       W01:"Mon Dec 28, 2026 – Sun Jan 03, 2027", W02:"Mon Jan 04 – Sun Jan 10, 2027",
@@ -693,10 +694,9 @@
 
       document.title = `${t.name} — Interactive Guide`;
       document.getElementById("navBtns").innerHTML = prevNextTopic(topicSlug);
+      const ytList = (window.YT_PICKS && window.YT_PICKS[topicSlug]) || [];
       const resources = [
-        t.udemy ? resCard("🎓 Udemy #1 Pick", t.udemy) : "",
-        t.yt ? resCard("🎥 YouTube (5-YOE)", t.yt) : "",
-        t.yt2 ? resCard("🎥 YouTube Study List", t.yt2) : "",
+        ...ytList.map(([label, title, url]) => resCard(`🎥 ${label}`, [title, url])),
         t.doc ? resCard("📂 Module Hub Doc", [`Open ${t.doc}`, `viewer.html?file=${t.doc}`]) : ""
       ].filter(Boolean).join("");
 
@@ -742,7 +742,7 @@
           <div class="jump-bar">
             <a href="#story">💡 Mental Model</a>
             <a href="#quiz">🎤 Interview Q</a>
-            <a href="#courses">🎓 Courses</a>
+            <a href="#courses">🎥 YouTube Videos</a>
             <a href="#concepts">🧠 Concepts</a>
             <a href="#gotchas">⚠️ Gotchas</a>
             <a href="#checks">✅ Exit Checks</a>
@@ -752,9 +752,9 @@
         ${snapHtml}
         ${quizHtml}
         <div class="box" id="courses">
-          <h2>📅 Schedule &amp; Best Courses</h2>
+          <h2>🎥 Best Free YouTube Videos &amp; Playlists</h2>
           <div style="margin-bottom:12px">${t.weeks.map(w => `<a class="week-chip" href="detail.html?week=${w}">📅 ${w} · ${WEEK_DATES[w]}</a>`).join("")}</div>
-          ${resources ? `<div class="res-grid">${resources}</div>` : "<p class='muted'>Covered via hands-on official docs &amp; lab drills during the week above.</p>"}
+          ${resources ? `<div class="res-grid">${resources}</div>` : "<p class='muted'>Explore official docs &amp; labs during the scheduled week above.</p>"}
         </div>
         ${projectsHtml}
         ${weekBody}
