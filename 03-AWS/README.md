@@ -16,9 +16,8 @@
 - **Month 2:** `AWS-1` Static Website (S3+CloudFront+R53+ACM) · `AWS-2` Secure Multi-AZ VPC · `AWS-3` Scalable EC2+ELB+ASG · `AWS-4` 3-Tier Multi-AZ App (+RDS+WAF)
 - **Month 4:** `AWS-8` Reusable TF Modules (W13) · `AWS-5` Infra w/ Jenkins (W14) · `AWS-6` Python Docker CI/CD (W15) · `AWS-7` EKS+TF+Jenkins (W17)
 
-## Recommended Udemy Course
-- **#1 Pick:** **[Ultimate AWS Certified Solutions Architect Associate (SAA-C03)](https://www.udemy.com/courses/search/?q=Ultimate+AWS+Certified+Solutions+Architect+Associate+Stephane+Maarek)** — *Stéphane Maarek* (Udemy)
-- **Practice Exams Add-On (W08–W10, optional):** *AWS SAA-C03 Practice Exams* — Stéphane Maarek / Neal Davis (Udemy)
-- **5-YOE YouTube Companion:** [Abhishek Veeramalla — AWS Zero to Hero](https://www.youtube.com/playlist?list=PLdpzxOOAlwvLNOxX0RfndiYSt1Le9azze) *(great DevOps-first depth alongside Maarek)*
-
-Full Udemy stack: [course-resources-guide.md](../01-Roadmap/course-resources-guide.md)
+## 🎥 Free Direct YouTube Courses (Validated)
+- **Primary DevOps Track:** [Abhishek Veeramalla — AWS Zero to Hero Playlist](https://www.youtube.com/playlist?list=PLdpzxOOAlwvLNOxX0RfndiYSt1Le9azze)
+- **SAA-C03 Reference (Chapters Only):** [freeCodeCamp — AWS SAA-C03 Full Course](https://www.youtube.com/watch?v=c3Cn4xYfxJY)
+- **VPC / TGW / PrivateLink:** [Cloud with Vin — 50 VPCs: Transit Gateway & PrivateLink](https://www.youtube.com/watch?v=hLKYlZOK4J0)
+- **Interactive Watch/Skip + 22 Q&As:** [AWS Topic Page](../detail.html?topic=aws) · [Full Guide](../01-Roadmap/course-resources-guide.md)

@@ -1,4 +1,4 @@
-# 🎤 09 — Interview Prep Bank (W21–W22 Focus)
+# 🎤 09 — Interview Prep Bank (W24–W26 & W30 Focus)
 
 ## Target Technical Domains
 1. **Linux & Networking:** Boot process, inodes, zombies, `lsof +L1`, `systemd`, CIDR subnetting, DNS, TCP/TLS
@@ -7,8 +7,11 @@
 4. **Terraform, Jenkins, Docker, Ansible:** Remote state locking, drift, `for_each`, Declarative Jenkinsfile, OIDC, multi-stage builds, `CMD` vs `ENTRYPOINT`, Ansible roles/Vault/idempotency
 5. **Kubernetes & Observability:** Control plane, Pods/STS/DS, Services/Ingress/Gateway API, RBAC, NetworkPolicy, `CrashLoopBackOff`/`OOMKilled`/CoreDNS, PromQL, Golden Signals, Alertmanager
 6. **Python & GenAI:** `argparse`, `requests`, Boto3/Azure SDK, Flask webhooks, RAG security/prompt injection
+7. **Red Hat OpenShift 4 (Month 7):** RHCOS/CRI-O, `oc` CLI, Projects vs Namespaces, SCCs (`restricted-v2`), Routes (Edge/Re-encrypt/Passthrough), Operators/OLM, `mcp`, Tekton/GitOps, upgrades & `must-gather`
 
-## 6 Required STAR Stories (Lock in W21!)
+> **Interactive Practice:** Every topic page on the live site includes **22 Senior 5-YOE Q&As (`770` total)** with search, shuffle & mastery tracking!
+
+## 6 Required STAR Stories (Lock by W24!)
 1. **Production outage** — how you triaged, communicated, mitigated, and wrote the RCA
 2. **Automation win** — manual toil reduced with quantified hours/errors saved
 3. **Security hardening** — least privilege, secrets rotation, CVE remediation, or zero-trust

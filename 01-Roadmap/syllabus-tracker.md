@@ -2,7 +2,7 @@
 
 > Check off each module **only after**: (1) SRE note written, (2) hands-on lab/CLI tested, and (3) recall quiz passed.
 
-## 📆 Exact Start & End Dates (All 26 Weeks)
+## 📆 Exact Start & End Dates (All 30 Weeks)
 
 | Week | Start (Mon) | End (Sun) | Primary Focus | Week | Start (Mon) | End (Sun) | Primary Focus |
 |------|-------------|-----------|---------------|------|-------------|-----------|---------------|

@@ -3,16 +3,16 @@
 [![Start](https://img.shields.io/badge/Start-Dec%2028%2C%202026-2563eb?style=flat-square)](#timeline)
 [![Finish](https://img.shields.io/badge/Finish-Jul%2025%2C%202027-059669?style=flat-square)](#timeline)
 [![Effort](https://img.shields.io/badge/Effort-30%20wks%20%C2%B7%20600%20hrs-7c3aed?style=flat-square)](#daily-commitment)
-[![Projects](https://img.shields.io/badge/Projects-16%20Cloud%20%2B%20AI%20%2B%20OCP-ea580c?style=flat-square)](07-Projects-Portfolio/README.md)
+[![Projects](https://img.shields.io/badge/Projects-18%20(8%20AWS%20%2B%208%20AZ%20%2B%20AI%20%2B%20OCP)-ea580c?style=flat-square)](07-Projects-Portfolio/README.md)
 
-> **Upgraded from 5 → 6 Months (`26 weeks · 520 hrs`)** to realistically master **all attached PDFs + Senior 5-YOE essentials** (**Argo CD GitOps, Helm/Kustomize, GitHub Actions + OIDC, DevSecOps/SonarQube/Vault/ESO, Loki + OpenTelemetry Tracing, Nginx, DB Ops for SREs, SRE/DORA & FinOps**)!
+> **7-Month Mastery Plan (`30 weeks · 600 core hrs · Dec 28, 2026 – Jul 25, 2027`)** covering **all attached PDFs + Senior 5-YOE essentials** (**Argo CD GitOps, Helm/Kustomize, GitHub Actions + OIDC, DevSecOps/SonarQube/Vault/ESO, Loki + OpenTelemetry Tracing, Nginx, DB Ops for SREs, SRE/DORA & FinOps**) **+ dedicated Month 7 Red Hat OpenShift 4**!
 
 ---
 
 ## 📊 Quick Links
 
 - 🌐 **Interactive Dashboard:** [index.html](index.html) *(enable GitHub Pages on `main` → root)*
-- 📅 **5-Month Master Plan (22 Weeks):** [01-Roadmap/5-month-master-plan.md](01-Roadmap/5-month-master-plan.md)
+- 📅 **7-Month Master Plan (30 Weeks):** [01-Roadmap/5-month-master-plan.md](01-Roadmap/5-month-master-plan.md) *(legacy filename kept for link stability)*
 - 🧠 **Weekly Must-Know Concepts (5-YOE Deep Checklist):** [01-Roadmap/weekly-must-know-concepts.md](01-Roadmap/weekly-must-know-concepts.md)
 - 🎥 **Best Free YouTube Video Guide (All 35 Topics):** [01-Roadmap/course-resources-guide.md](01-Roadmap/course-resources-guide.md)
 - ✅ **Full Syllabus Checkbox Tracker:** [01-Roadmap/syllabus-tracker.md](01-Roadmap/syllabus-tracker.md)
@@ -84,7 +84,7 @@
 
 | Days | Exact Time Slots | Daily Hours | Split |
 |------|------------------|-------------|-------|
-| **Mon – Fri** | **`08:00 AM – 10:00 AM`** | **2 hrs/day** (10 h/wk) | `08:00–09:00` Udemy · `09:00–09:45` Lab · `09:45–10:00` Recall |
+| **Mon – Fri** | **`08:00 AM – 10:00 AM`** | **2 hrs/day** (10 h/wk) | `08:00–09:00` Free YouTube · `09:00–09:45` Lab · `09:45–10:00` Recall |
 | **Sat & Sun** | **`08:00 AM – 10:00 AM`** + **`08:00 PM – 11:00 PM`** | **5 hrs/day** (10 h/wk) | Sat: Build + Push + Tear Down · Sun: Mock/Break-Fix + Career + Scorecard |
 
 > **Core Discipline Rules:** Zero copy-paste · Never miss 2 consecutive days · Destroy idle cloud resources every Sunday · Minimum 3 meaningful Git commits/week.
@@ -95,7 +95,7 @@
 
 | Folder | Contents |
 |--------|----------|
-| [01-Roadmap/](01-Roadmap/) | 22-week master plan, daily 2h/5h blueprint, complete syllabus checkbox tracker |
+| [01-Roadmap/](01-Roadmap/) | 30-week master plan, daily 2h/5h blueprint, YouTube watch/skip guide, syllabus tracker |
 | [02-Foundations/](02-Foundations/README.md) | Day-0 setup, Hardware, Networking/CIDR, Linux (21 mods), Git (9), GitLab (12), Maven (6) |
 | [03-AWS/](03-AWS/README.md) | AWS 32-module map, cost safety guardrails, AWS-1 → AWS-8 projects |
 | [04-Azure/](04-Azure/README.md) | Azure 30-module map, AWS↔Azure equivalence table, AZ-1 → AZ-8 projects |

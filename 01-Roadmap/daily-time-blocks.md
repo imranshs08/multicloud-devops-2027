@@ -3,7 +3,7 @@
 > **Exact Locked Schedule (7-Day 8–10 AM Anchor!):**
 > - **Mon – Fri:** `08:00 AM – 10:00 AM` *(2 hrs/day = 10 h/wk)*
 > - **Sat & Sun:** `08:00 AM – 10:00 AM` *(2 hrs)* **+** `08:00 PM – 11:00 PM` *(3 hrs)* *(5 hrs/day = 10 h/wk)*
-> - **Total:** `20 hrs/wk × 22 wks = 440 hrs`
+> - **Total:** `20 hrs/wk × 30 wks = 600 core hrs` (`Dec 28, 2026 – Jul 25, 2027`)
 
 ---
 
@@ -11,7 +11,7 @@
 
 | Clock Time | Duration | Focus | Mandatory Output |
 |------------|----------|-------|------------------|
-| `08:00 – 09:00 AM` | `60 min` | **Udemy Course Module** (`1.25×` max, pause & summarize!) | 5–10 bullet SRE note ([template](../templates/sre-note-template.md)) |
+| `08:00 – 09:00 AM` | `60 min` | **Free YouTube Course Module** ([course-resources-guide.md](course-resources-guide.md) — `1.25×` max, watch ONLY listed topics!) | 5–10 bullet SRE note ([template](../templates/sre-note-template.md)) |
 | `09:00 – 09:45 AM` | `45 min` | **Hands-On Lab** — type every CLI / YAML / TF / Python command (**no copy-paste**) | Working output or Git commit |
 | `09:45 – 10:00 AM` | `15 min` | **Active Recall** — close notes, answer 3 interview questions aloud | Check off module in [syllabus-tracker.md](syllabus-tracker.md) |
 
@@ -34,7 +34,7 @@
 |------------|----------|-------|
 | `08:00 – 10:00 AM` | `120 min` | **Fresh-Mind Morning Block:** Break-fix lab, blank-file rebuild, OR timed **Monthly Mock Test / Cert Sim** |
 | `08:00 – 09:15 PM` | `75 min` | Deep review of errors/weak topics & close catch-up gaps |
-| `09:15 – 10:15 PM` | `60 min` | **Interview / Cert Q&A Drill** (AWS/Azure/CKA/Udemy practice questions) |
+| `09:15 – 10:15 PM` | `60 min` | **Interview / Cert Q&A Drill** (770 Senior Q&As on topic pages + AWS/Azure/CKA/EX280 practice) |
 | `10:15 – 11:00 PM` | `45 min` | **Soft Skills / Resume / LinkedIn / Outreach** + fill [Weekly Scorecard](../templates/weekly-scorecard-template.md) & lock Monday's `08:00 AM` goal |
 
 ---
@@ -52,8 +52,10 @@
 
 | Gate | Date | Required Pass Criteria |
 |------|------|------------------------|
-| **Month 1** | Sun Jan 24, 2027 | ≥80% Mock #1 + GitLab/Maven/Bash Capstone pushed |
-| **Month 2** | Sun Feb 21, 2027 | ≥75% AWS SAA-style Mock + AWS-1→4 live + $0 idle bill |
+| **Month 1** | Sun Jan 24, 2027 | ≥80% Mock #1 + GitLab/Maven/Bash/Nginx Capstone pushed |
+| **Month 2** | Sun Feb 21, 2027 | ≥75% AWS SAA-style Mock + AWS-1→4 live + DB Ops + $0 idle bill |
 | **Month 3** | Sun Mar 21, 2027 | ≥78% AZ-104 Mock + AZ-1→4 live + AWS↔Azure matrix |
-| **Month 4** | Sun Apr 25, 2027 | ≥80% DevOps/K8s Mock + Projects #5–#8 + 10 warm DMs |
-| **Month 5** | Sun May 30, 2027 | Python + Prom/Grafana + AI Capstone + CKA `killer.sh` ≥85–90% + 60–80 apps |
+| **Month 4** | Sun Apr 25, 2027 | 🎯 **AZ-104 (Apr 4)** + TF/Jenkins/GH Actions OIDC/Docker/Ansible/DevSecOps + Mock #4 |
+| **Month 5** | Sun May 23, 2027 | K8s/Helm/Argo CD GitOps + Python/Boto3 + 3-Pillar Obs + SRE/FinOps · **Warm DMs (May 3)** |
+| **Month 6** | Sun Jun 27, 2027 | GenAI/RAG Capstone + 🎯 **CKA (Jun 6)** + 4 Mocks + **Full Apps (May 24)** |
+| **Month 7** | Sun Jul 25, 2027 | **🔴 OpenShift 4 (`OCP-1` Capstone)** + 2 EX280 Mocks + optional **EX280** |

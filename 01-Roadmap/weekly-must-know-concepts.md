@@ -1,6 +1,6 @@
-# 🧠 Weekly Must-Know Concepts — 6-Month (26-Week) 5-YOE DevOps & Multi-Cloud Mastery (W01–W26)
+# 🧠 Weekly Must-Know Concepts — 7-Month (30-Week) 5-YOE DevOps, Multi-Cloud & OpenShift Mastery (W01–W30)
 
-> **Purpose:** Your **exact knowledge contract** for every week (`Dec 28, 2026 – Jun 27, 2027` · **520 Core Hours**). Do not mark a week complete until you can **explain the concepts without notes** and pass the **"Can You Do This Cold?"** exit checks.
+> **Purpose:** Your **exact knowledge contract** for every week (`Dec 28, 2026 – Jul 25, 2027` · **600 Core Hours**). Do not mark a week complete until you can **explain the concepts without notes** and pass the **"Can You Do This Cold?"** exit checks.
 >
 > **Time Slots:** Mon–Fri `08:00–10:00 AM` · Sat–Sun `08:00–10:00 AM` & `08:00–11:00 PM` (20 hrs/wk)
 > **Companions:** [5-month-master-plan.md](5-month-master-plan.md) · [course-resources-guide.md](course-resources-guide.md)
@@ -276,7 +276,7 @@
 # ⚙️ MONTH 4 — DevOps Automation, Containers & Kubernetes (Terraform, Jenkins, Docker, Ansible, K8s)
 
 ## W13 · Mar 22 – Mar 28, 2027 — Terraform IaC Mastery (M01–M18)
-**Study:** Veeramalla Terraform Zero to Hero *(or Bryan Krausen Udemy)*
+**Study:** Veeramalla Terraform Zero to Hero + `count` vs `for_each` *(see [YouTube Guide](course-resources-guide.md))*
 
 ### Must-Know Concepts
 - **HCL Core & Lifecycle:** Declarative DAG dependency graph (implicit vs `depends_on`), `provider` blocks + version pinning (`required_providers`, `.terraform.lock.hcl`!), `resource`, `data` sources, `variable` (types, validation, `sensitive = true`), `output`, `locals`; **`terraform init` → `fmt -check` → `validate` → `plan -out=tfplan` → `apply tfplan` → `destroy`**.
@@ -316,7 +316,7 @@
 ---
 
 ## W15 · Apr 05 – Apr 11, 2027 — Docker Mastery + Supply Chain Security (Trivy · SBOM · cosign)
-**Study:** Bret Fisher — Docker Mastery (Udemy) + Trivy / Sigstore Docs
+**Study:** TechWorld with Nana Docker 3h + Veeramalla Multi-Stage/Distroless + Trivy/Sigstore Docs
 
 ### Must-Know Concepts
 - **Kernel Mechanics:** Shared host kernel; **Namespaces** (`pid/net/mnt/uts/ipc/user`) + **cgroups v2** + OverlayFS; `dockerd → containerd → runc`.
@@ -335,7 +335,7 @@
 ---
 
 ## W16 · Apr 12 – Apr 18, 2027 — Ansible Configuration Management (M01–M18)
-**Study:** Jeff Geerling — Ansible 101 (YouTube) *(or Mumshad Ansible Udemy)*
+**Study:** Jeff Geerling — Ansible 101 Playlist + Veeramalla Ansible Zero to Hero
 
 ### Must-Know Concepts
 - **Agentless Architecture:** Push over SSH/WinRM + Python on target; `ansible.cfg`, `forks`, SSH `ControlMaster`, `--check`/`--diff`.
@@ -376,7 +376,7 @@
 # ☸️ MONTH 5 — Kubernetes, GitOps, Python, 3-Pillar Observability, SRE & FinOps
 
 ## W18 · Apr 26 – May 02, 2027 — Kubernetes Core & CKA Foundations (M01–M22)
-**Study:** Mumshad Mannambeth — CKA (Udemy) + `kubernetes.io/docs`
+**Study:** TechWorld with Nana K8s 4h + Veeramalla K8s Days + CKA etcd Lab + Killercoda + `kubernetes.io/docs`
 
 ### Must-Know Concepts
 - **Architecture:** Control Plane (`kube-apiserver`, **`etcd`** [odd quorum 3/5!], `scheduler`, `controller-manager`) vs Worker (`kubelet`, `kube-proxy` [iptables/IPVS/eBPF], `containerd`); reconciliation loops; API groups/versions.
@@ -450,7 +450,7 @@
 # 🚀 MONTH 6 — GenAI Capstone, CKA Exam, Mocks, System Design & Offer Pipeline
 
 ## W22 · May 24 – May 30, 2027 — GenAI, RAG & Streamlit AIOps Capstone + 🚀 Full Applications Live!
-**Study:** Ed Donner AI Engineer Core Track (Udemy — RAG/agents modules)
+**Study:** freeCodeCamp Production RAG 7.5h + OWASP LLM Top 10 + MCP + Streamlit *(see [YouTube Guide](course-resources-guide.md))*
 
 ### Must-Know Concepts
 - **LLMs & Prompting:** Tokens/context limits, `temperature`, structured JSON/tool calling, cost/latency trade-offs, prompt caching, cloud APIs vs local models (Ollama/vLLM).
@@ -513,7 +513,7 @@
 # 🔴 MONTH 7 — Red Hat OpenShift Container Platform Deep Dive (W27–W30 · 80 h)
 
 ## W27 · Mon Jun 28 – Sun Jul 04, 2027 — OpenShift 4 Architecture, Operators, RHCOS & `oc` CLI
-**Study:** Mumshad Mannambeth OpenShift (Udemy) + Red Hat Docs + Developer Sandbox / CRC
+**Study:** TekNeed OpenShift 4 Full Course (DO280/EX280) + Red Hat Docs + Developer Sandbox / CRC
 
 ### Must-Know Concepts
 - **What OpenShift Adds Over Vanilla K8s:** Opinionated enterprise platform — **RHCOS** (immutable Ignition-booted OS, atomic upgrades!), **CRI-O** runtime, built-in OAuth, HAProxy Router, Integrated Registry, Monitoring stack & **Operators everywhere**!

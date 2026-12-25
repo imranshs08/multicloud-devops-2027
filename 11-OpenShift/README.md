@@ -12,9 +12,10 @@
 | **W29** | Jul 12 – Jul 18, 2027 | BuildConfigs/S2I, Tekton/OpenShift GitOps, Quotas/LimitRanges, MachineSets, ODF/Storage, Upgrades & `must-gather` | `cluster-backup.sh` etcd backup + upgrade & debug lab |
 | **W30** | Jul 19 – Jul 25, 2027 | **OCP-1 Enterprise Capstone** + **2 Timed EX280-Grade Hands-On Mocks** + Resume/LinkedIn update | Full 3-tier OCP app + GitOps + User-Workload Monitoring |
 
-## 🎓 Recommended Course & Free Lab
-- **Udemy #1 Pick:** [OpenShift for the Absolute Beginners — Mumshad Mannambeth (KodeKloud)](https://www.udemy.com/courses/search/?q=OpenShift+for+the+Absolute+Beginners+Mumshad+Mannambeth)
-- **Free Live Cluster:** Red Hat Developer Sandbox (`developers.redhat.com/developer-sandbox`) · Local: **OpenShift Local (CRC)**
+## 🎥 Free Direct YouTube Course & Live Sandbox
+- **Full Course (4h+):** [TekNeed — OpenShift Container Platform Course (DO280/EX280)](https://www.youtube.com/watch?v=7prd-nSw-IU)
+- **EX280 Labs:** [Secure Route Lab](https://www.youtube.com/watch?v=DHKIgK_9Wmw) · [EX280 StorageClass Lab](https://www.youtube.com/watch?v=dt7DrIEP7QQ) · [All OpenShift Q&As](../detail.html?topic=openshift)
+- **Free Live Cluster:** [Red Hat Developer Sandbox](https://developers.redhat.com/developer-sandbox) · Local: **OpenShift Local (CRC)**
 - **Official Docs:** Red Hat OpenShift Container Platform Docs (`docs.redhat.com` — *allowed during EX280!*)
 
 ## 🔥 Vanilla Kubernetes vs. Red Hat OpenShift (Know Cold!)
