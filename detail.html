@@ -303,8 +303,7 @@
       "hardware": { name:"Hardware & RAID", cat:"Foundations", weeks:["W01"], logo:"https://cdn.simpleicons.org/intel/38BDF8", emoji:"🖥️",
         analogy:"Every cloud VM SKU is still a physical box in someone's rack. Once you feel IOPS, RAM pressure, and RAID trade-offs in your bones, right-sizing EC2/Azure VMs becomes instant instinct.",
         snap:[["RAID 0","Fastest · 0 fault tolerance"],["RAID 1","Mirror · 50% usable"],["RAID 5","Min 3 disks · write penalty"],["RAID 10","Best for prod DBs"]],
-        quiz:["Why does a cloud database suffer massive latency spikes even when disk throughput (MB/s) looks low?", "Random small reads/writes exhaust IOPS (not bandwidth). Throughput measures pipe width; IOPS measures how many trips per second the storage subsystem can complete."],
-        udemy:["CompTIA A+ Core 1 (220-1201) — Jason Dion (hardware only)","https://www.udemy.com/courses/search/?q=CompTIA+A%2B+Core+1+Jason+Dion"] },
+        quiz:["Why does a cloud database suffer massive latency spikes even when disk throughput (MB/s) looks low?", "Random small reads/writes exhaust IOPS (not bandwidth). Throughput measures pipe width; IOPS measures how many trips per second the storage subsystem can complete."] },
 
       "networking": { name:"Networking & CIDR", cat:"Foundations", weeks:["W01"], logo:"https://cdn.simpleicons.org/cloudflare/F38020", emoji:"🌐",
         analogy:"Networking is the postal system of the cloud — nearly every scary production outage comes down to a wrong address (DNS/CIDR), a locked gate (SG/NACL/NSG), or a backed-up highway (timeout/TLS/NAT).",

@@ -10,9 +10,24 @@ window.YT_PICKS = {
     ["Playlist · DevOps Focus", "Abhishek Veeramalla — Azure Zero to Hero", "https://www.youtube.com/playlist?list=PLdpzxOOAlwvIcxgCUyBHVOcWs0Krjx9xR"]
   ],
   "hardware": [
-    ["Hardware Core", "Professor Messer — CompTIA A+ Core 1 Hardware", "https://www.youtube.com/results?search_query=Professor+Messer+CompTIA+A%2B+Core+1+CPU+RAM+RAID+storage"],
-    ["RAID Visual", "PowerCert — RAID 0, 1, 5, 10 Explained", "https://www.youtube.com/results?search_query=PowerCert+RAID+0+1+5+10+explained"],
-    ["Cloud Sizing", "IOPS vs Throughput vs Latency Explained", "https://www.youtube.com/results?search_query=IOPS+vs+throughput+vs+latency+cloud+storage+explained"]
+    ["Full Course · 63 Videos", "Professor Messer — CompTIA A+ 220-1201 Training Course", "https://www.youtube.com/playlist?list=PLG49S3nxzAnnes8ZGI-OBlKEukHCX46N8"],
+    ["Full Course · All-in-One", "freeCodeCamp — IT Fundamentals (Hardware, Cloud, Net, Linux)", "https://www.youtube.com/watch?v=4m9j6hlbf4g"],
+    ["CPU · Hyper-Threading", "Techquickie — What is Hyper-Threading Technology?", "https://www.youtube.com/watch?v=wnS50lJicXc"],
+    ["CPU · Physical vs Logical", "CodeLucky — Logical vs Physical CPU Cores Explained", "https://www.youtube.com/watch?v=ItbivgYdftA"],
+    ["Cloud · vCPU & EC2 Sizing", "knowledgeindia — AWS Optimize vCPUs & Hyper-Threading", "https://www.youtube.com/watch?v=Ap-P6eyvOlM"],
+    ["CPU · L1/L2/L3 Cache", "Technical Deepak — L1 L2 L3 CPU Cache Architecture", "https://www.youtube.com/watch?v=I2E0VW3uG78"],
+    ["RAM · ECC Server Memory", "Techquickie — ECC Memory As Fast As Possible", "https://www.youtube.com/watch?v=ldhQ0a9-oKs"],
+    ["RAM · Swap & OOM Killer", "Kernel Kafe — Swap & OOM Killer: Why Linux Kills Processes", "https://www.youtube.com/watch?v=BEsZ7eHZMFE"],
+    ["Arch · NUMA vs UMA", "CodeLucky — Multi-Processor NUMA vs UMA Architecture", "https://www.youtube.com/watch?v=lx9Peh5Vbu8"],
+    ["Cloud · NUMA in K8s/Docker", "Krish Dinesh — NUMA Performance for Docker & Kubernetes", "https://www.youtube.com/watch?v=OXDjFqi6haQ"],
+    ["Boot · BIOS vs UEFI", "Techquickie — BIOS and UEFI As Fast As Possible", "https://www.youtube.com/watch?v=zIYkol851dU"],
+    ["Boot · MBR vs GPT Disks", "Chris Titus Tech — UEFI vs Legacy BIOS & GPT vs MBR", "https://www.youtube.com/watch?v=4Byg1MReCKI"],
+    ["Storage · HDD vs SATA vs NVMe", "TechSpot — Real-World Performance: NVMe vs SATA vs HDD", "https://www.youtube.com/watch?v=S4zdft1HDbY"],
+    ["Storage · M.2 & NVMe", "Newegg Studios — M.2 and NVMe SSDs Explained", "https://www.youtube.com/watch?v=ylb26loADms"],
+    ["Cloud · IOPS/Throughput/Latency", "John Savill — IOPS, Throughput & Latency Explained", "https://www.youtube.com/watch?v=HovW_gov6Qc"],
+    ["Storage · IOPS + fio Lab", "Drawn Out Tech — IOPS vs Throughput vs Latency Deep Dive", "https://www.youtube.com/watch?v=tUuN6OUJkAA"],
+    ["RAID · 0, 1, 5, 10 Visual", "PowerCert — What is RAID 0, 1, 5, & 10?", "https://www.youtube.com/watch?v=U-OCdTeZLac"],
+    ["RAID · 0, 1, 5, 6 & 10", "Gagan Singh — RAID 0, 1, 5, 6 & 10 Explained", "https://www.youtube.com/watch?v=auM38-4pMDo"]
   ],
   "networking": [
     ["CIDR & Subnetting", "NetworkChuck — You Suck at Subnetting (Best Intuition!)", "https://www.youtube.com/results?search_query=NetworkChuck+You+Suck+at+Subnetting"],
