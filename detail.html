@@ -628,8 +628,72 @@
       } catch (e) {}
       marked.setOptions({ gfm: true, breaks: false });
 
-      if (weekParam && WEEK_DATES[weekParam]) {
-        document.title = `${weekParam} — Multi-Cloud & DevOps 2027`;
+    const WEEK_MONTH = {
+      W01:1,W02:1,W03:1,W04:1,
+      W05:2,W06:2,W07:2,W08:2,
+      W09:3,W10:3,W11:3,W12:3,
+      W13:4,W14:4,W15:4,W16:4,W17:4,
+      W18:5,W19:5,W20:5,W21:5,
+      W22:6,W23:6,W24:6,W25:6,W26:6,
+      W27:7,W28:7,W29:7,W30:7
+    };
+
+    function splitWeekDates(wk) {
+      const raw = WEEK_DATES[wk] || "";
+      const parts = raw.split(/\s+–\s+/);
+      const end = parts[1] || "";
+      let start = parts[0] || "";
+      if (start && !/\d{4}/.test(start) && /\d{4}/.test(end)) {
+        start += ", " + end.match(/\d{4}/)[0];
+      }
+      return { start, end, full: raw };
+    }
+
+    function getWeekTitle(md, wk) {
+      const sec = extractWeekSection(md, wk);
+      if (!sec) return wk;
+      const first = (sec.split(/\r?\n/)[0] || "").replace(/^##\s+/, "");
+      const m = first.split(/\s+[—–-]\s+/);
+      return m.length > 1 ? m.slice(1).join(" — ").trim() : first;
+    }
+
+    function renderWeekScheduleCard(wkList, md, currentTopicSlug = "") {
+      const rows = wkList.map(w => {
+        const d = splitWeekDates(w);
+        const mo = WEEK_MONTH[w] || 1;
+        const title = getWeekTitle(md, w);
+        const siblings = Object.entries(TOPICS).filter(([s, tp]) => tp.weeks.includes(w) && s !== currentTopicSlug);
+        const sibHtml = siblings.length
+          ? `<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;"><span style="font-size:0.75rem;color:var(--muted);margin-right:2px;">Also this week:</span>${siblings.map(([s, tp]) => `<a class="week-chip" style="margin:0;padding:3px 9px;font-size:0.75rem;" href="detail.html?topic=${s}">${tp.emoji} ${tp.name}</a>`).join("")}</div>`
+          : "";
+        return `<div style="background:rgba(15,23,42,0.68);border:1px solid rgba(56,189,248,0.22);border-radius:12px;padding:13px 15px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
+            <a href="detail.html?week=${w}" style="font-weight:700;font-size:0.96rem;color:var(--accent);text-decoration:none;">📅 ${w} (Month ${mo} of 7) — ${title} ↗</a>
+            <span class="badge ok">20 hrs</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:7px;font-size:0.84rem;color:#cbd5e1;">
+            <span>🟢 <strong>Starts:</strong> ${d.start}</span>
+            <span>🏁 <strong>Ends:</strong> ${d.end}</span>
+            <span style="color:var(--muted);">⏰ Mon–Fri 08–10 AM · Sat–Sun 08–10 AM &amp; 08–11 PM</span>
+          </div>
+          ${sibHtml}
+        </div>`;
+      }).join("");
+      const totalHrs = wkList.length * 20;
+      const firstD = splitWeekDates(wkList[0]);
+      const lastD = splitWeekDates(wkList[wkList.length - 1]);
+      return `<div class="box" id="schedule">
+        <h2>📆 Week Schedule &amp; Details (${wkList.length > 1 ? `${wkList[0]}–${wkList[wkList.length - 1]} · ${totalHrs} hrs` : `${wkList[0]} · 20 hrs`})</h2>
+        <p class="muted" style="margin:-4px 0 12px;">Window: <strong style="color:#e2e8f0">${firstD.start}</strong> → <strong style="color:#e2e8f0">${lastD.end}</strong> · Plan span: Dec 28, 2026 – Jul 25, 2027 (30 Weeks · 600 Core Hrs)</p>
+        <div style="display:grid;gap:10px;">${rows}</div>
+      </div>`;
+    }
+
+    if (weekParam && WEEK_DATES[weekParam]) {
+        const d = splitWeekDates(weekParam);
+        const mo = WEEK_MONTH[weekParam] || 1;
+        const wkTitle = getWeekTitle(conceptsMd, weekParam);
+        document.title = `${weekParam}: ${wkTitle} — Multi-Cloud & DevOps 2027`;
         document.getElementById("navBtns").innerHTML = prevNextWeek(weekParam);
         const sec = extractWeekSection(conceptsMd, weekParam);
         const matching = Object.entries(TOPICS).filter(([, t]) => t.weeks.includes(weekParam));
@@ -638,10 +702,12 @@
             <div class="hero-row">
               <div class="hero-logo">📅</div>
               <div>
-                <h1>${weekParam} — Weekly Deep Dive</h1>
+                <h1>${weekParam} — ${wkTitle}</h1>
                 <div class="badges">
-                  <span class="badge">${WEEK_DATES[weekParam]}</span>
-                  <span class="badge ok">20 hrs · Mon–Fri 08–10 AM · Sat–Sun 08–10 AM &amp; 08–11 PM</span>
+                  <span class="badge">Month ${mo} of 7</span>
+                  <span class="badge ok">Starts: ${d.start}</span>
+                  <span class="badge warn">Ends: ${d.end}</span>
+                  <span class="badge">20 hrs · Mon–Fri 08–10 AM · Sat–Sun 08–10 AM &amp; 08–11 PM</span>
                 </div>
               </div>
             </div>
@@ -650,13 +716,15 @@
               <div class="prog-bg"><div class="prog-fill" id="progFill"></div></div>
             </div>
             <div class="jump-bar">
+              <a href="#schedule">📆 Week Schedule</a>
               <a href="#concepts">🧠 Concepts</a>
               <a href="#gotchas">⚠️ Gotchas</a>
               <a href="#checks">✅ Exit Checks</a>
             </div>
           </div>
+          ${renderWeekScheduleCard([weekParam], conceptsMd)}
           <div class="box">
-            <h2>🛠️ Clickable Topics This Week</h2>
+            <h2>🛠️ Clickable Topics This Week (${matching.length})</h2>
             ${matching.map(([s, t]) => `<a class="week-chip" href="detail.html?topic=${s}">${t.emoji} ${t.name}</a>`).join("") || "<span class='muted'>Review &amp; Execution Week</span>"}
           </div>
           ${sec ? renderWeekRichHtml(weekParam, sec) : "<div class='box'><p class='muted'>Section not found.</p></div>"}
@@ -671,7 +739,7 @@
         return;
       }
 
-      document.title = `${t.name} — Interactive Guide`;
+      document.title = `${t.name} (${t.weeks.join("–")}) — Interactive Guide`;
       document.getElementById("navBtns").innerHTML = prevNextTopic(topicSlug);
       const ytList = (window.YT_PICKS && window.YT_PICKS[topicSlug]) || [];
       const ytGuide = window.YT_GUIDE && window.YT_GUIDE[topicSlug];
@@ -703,10 +771,14 @@
           <div class="qa-list" id="qaList"></div>
         </div>` : "";
       const projectsHtml = t.projects ? `<div class="box"><h2>🏆 Projects Using ${t.name}</h2><div class="concept-list">${t.projects.map(p => `<div class="concept-item">• ${p}</div>`).join("")}</div></div>` : "";
-      const weekBody = t.weeks.map((w, idx) => {
+      const weekBody = t.weeks.map((w) => {
         const s = extractWeekSection(conceptsMd, w);
-        return s ? renderWeekRichHtml(w, s, t.weeks.length > 1) : "";
+        return s ? renderWeekRichHtml(w, s, true) : "";
       }).join("");
+      const firstWk = splitWeekDates(t.weeks[0]);
+      const lastWk = splitWeekDates(t.weeks[t.weeks.length - 1]);
+      const moNums = [...new Set(t.weeks.map(w => WEEK_MONTH[w]).filter(Boolean))];
+      const moLabel = moNums.length > 1 ? `Months ${moNums[0]}–${moNums[moNums.length - 1]} of 7` : `Month ${moNums[0]} of 7`;
 
       app.innerHTML = `
         <div class="hero">
@@ -716,8 +788,8 @@
               <h1>${t.name}</h1>
               <div class="badges">
                 <span class="badge">${t.cat}</span>
-                <span class="badge ok">${t.weeks.map(w => `${w}`).join(" · ")}</span>
-                <span class="badge warn">5-YOE Deep Dive</span>
+                <span class="badge ok">${moLabel} · ${t.weeks.join(" · ")}</span>
+                <span class="badge warn">Starts: ${firstWk.start} → Ends: ${lastWk.end}</span>
               </div>
             </div>
           </div>
@@ -726,6 +798,7 @@
             <div class="prog-bg"><div class="prog-fill" id="progFill"></div></div>
           </div>
           <div class="jump-bar">
+            <a href="#schedule">📆 Week Dates</a>
             <a href="#story">💡 Mental Model</a>
             <a href="#quiz">🎤 Interview Q</a>
             <a href="#courses">🎥 YouTube Videos</a>
@@ -734,6 +807,7 @@
             <a href="#checks">✅ Exit Checks</a>
           </div>
         </div>
+        ${renderWeekScheduleCard(t.weeks, conceptsMd, topicSlug)}
         ${t.analogy ? `<div class="story" id="story"><div class="story-label">💡 The Mental Model — Why Senior Engineers Care</div><p class="story-text">${t.analogy}</p></div>` : ""}
         ${snapHtml}
         ${quizHtml}
