@@ -1,4 +1,4 @@
-# 🏆 07 — Portfolio Projects Master Index (16 Cloud + 1 AI Capstone)
+# 🏆 07 — Portfolio Projects Master Index (18 Total: 8 AWS + 8 Azure + AI + OpenShift)
 
 > **Rule:** Every project gets a **diagram**, **one-command reproduce/teardown**, **security notes**, **cost estimate**, and **zero secrets**.
 
@@ -10,7 +10,7 @@
 | AWS-4 | AWS | 3-Tier Multi-AZ App (EC2 + ALB + RDS + CF + WAF) | W07 | `aws-04-3tier-app/` | ☐ |
 | AWS-5 | AWS | AWS Infra Provisioning with Jenkins CI/CD | W14 | `aws-05-jenkins-infra/` | ☐ |
 | AWS-6 | AWS | Python Docker CI/CD (Jenkins + ECR + ECS/Beanstalk) | W15 | `aws-06-python-docker-cicd/` | ☐ |
-| AWS-7 | AWS | EKS with Terraform + Jenkins CI/CD | W17 | `aws-07-eks-tf-jenkins/` | ☐ |
+| AWS-7 | AWS | EKS with Terraform + Jenkins/Argo CD GitOps | W19 | `aws-07-eks-tf-jenkins/` | ☐ |
 | AWS-8 | AWS | Reusable Terraform Modules (15+ AWS Services) | W13 | `aws-08-terraform-modules/` | ☐ |
 | AZ-1 | Azure | Deploy & Manage Azure VMs (Win/Linux, AvSet, Advisor) | W10 | `az-01-vm-management/` | ☐ |
 | AZ-2 | Azure | HA Web App (VMSS + Azure Load Balancer) | W10 | `az-02-ha-vmss-lb/` | ☐ |
@@ -18,7 +18,7 @@
 | AZ-4 | Azure | IAM / Entra ID (RBAC, MFA, Conditional Access, KV) | W09 | `az-04-iam-entra-kv/` | ☐ |
 | AZ-5 | Azure | Python Docker Build & Deploy with Jenkins CI/CD | W15 | `az-05-python-docker-cicd/` | ☐ |
 | AZ-6 | Azure | Azure Infra (VMs/VNets/LB/VMSS) with Jenkins CI/CD | W14 | `az-06-jenkins-infra/` | ☐ |
-| AZ-7 | Azure | AKS with Terraform + Jenkins CI/CD | W17 | `az-07-aks-tf-jenkins/` | ☐ |
+| AZ-7 | Azure | AKS with Terraform + Jenkins/Argo CD GitOps | W19 | `az-07-aks-tf-jenkins/` | ☐ |
 | AZ-8 | Azure | Reusable Terraform Modules (15+ Azure Services) | W13 | `az-08-terraform-modules/` | ☐ |
 | CAP-1 | Multi | End-to-End Multi-Cloud + DevOps + AI Runbook Capstone | W22 | `capstone-multicloud-aiops/` | ☐ |
 | OCP-1 | OpenShift | Enterprise 3-Tier App on OCP 4 (SCC + GitOps + Re-encrypt Route + Monitoring) | W30 | `ocp-01-enterprise-app/` | ☐ |

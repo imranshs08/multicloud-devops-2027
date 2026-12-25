@@ -7,8 +7,8 @@
 
 ---
 
-## 🧭 Schedule Overview (Why 6 Months Beats Cramming!)
-Adding **GitOps (Argo CD), Helm & Kustomize, GitHub Actions + OIDC, DevSecOps (SonarQube, Gitleaks, SBOM/cosign, Vault/ESO), 3-Pillar Observability (Loki/Fluent Bit + OpenTelemetry/Tempo), Nginx, DB Ops for SREs, and SRE/DORA/FinOps** adds ~80 real lab hours. Extending **+4 weeks** keeps **20 hrs/wk sustainable** with zero burnout!
+## 🧭 Schedule Overview (Why 7 Months Beats Cramming!)
+Adding **GitOps (Argo CD), Helm & Kustomize, GitHub Actions + OIDC, DevSecOps (SonarQube, Gitleaks, SBOM/cosign, Vault/ESO), 3-Pillar Observability (Loki/Fluent Bit + OpenTelemetry/Tempo), Nginx, DB Ops for SREs, SRE/DORA/FinOps — plus a dedicated Month 7 for Red Hat OpenShift 4 (`W27–W30`)** — keeps **`20 hrs/wk` sustainable (`600 core hrs`)** with zero burnout!
 
 | Month | Weeks | Dates | Focus | Hours | Key Gate |
 |-------|-------|-------|-------|-------|----------|

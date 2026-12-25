@@ -82,7 +82,7 @@
 - [ ] **GenAI/AIOps (W22):** Fundamentals, LLMs, Prompting, Embeddings, RAG, SRE Chatbot, Security/PII redaction, Streamlit Deployment, End-to-End Capstone (`CAP-1`)
 - [ ] **Soft Skills & Career:** Comm pitches · RCA post-mortems · 6 STAR stories · ATS Resume Final (W20) · LinkedIn Overhaul (W16) · Warm Outreach (May 3) · 4 Monthly Mocks · 4 Live Tech Mocks · **CKA Exam (Jun 6)** · 60–80 Applications (May 24–Jun 27)
 
-## 8. All 16 Cloud Portfolio Projects
+## 8. All 18 Portfolio Projects (16 Cloud + AI + OpenShift)
 - [ ] AWS-1 Static Site · [ ] AWS-2 Secure VPC · [ ] AWS-3 EC2+ELB+ASG · [ ] AWS-4 3-Tier Multi-AZ
 - [ ] AWS-5 Infra w/ Jenkins · [ ] AWS-6 Python Docker CI/CD · [ ] AWS-7 EKS+TF+Jenkins · [ ] AWS-8 Reusable TF Modules
 - [ ] AZ-1 VM Mgmt · [ ] AZ-2 HA VMSS+LB · [ ] AZ-3 Secure VNet+Peering · [ ] AZ-4 IAM/Entra/MFA/KV

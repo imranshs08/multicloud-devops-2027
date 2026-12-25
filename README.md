@@ -99,10 +99,10 @@
 | [02-Foundations/](02-Foundations/README.md) | Day-0 setup, Hardware, Networking/CIDR, Linux (21 mods), Git (9), GitLab (12), Maven (6) |
 | [03-AWS/](03-AWS/README.md) | AWS 32-module map, cost safety guardrails, AWS-1 → AWS-8 projects |
 | [04-Azure/](04-Azure/README.md) | Azure 30-module map, AWS↔Azure equivalence table, AZ-1 → AZ-8 projects |
-| [05-DevOps-Tools/](05-DevOps-Tools/README.md) | Terraform, Jenkins, Docker, Ansible, Kubernetes, Python, Prometheus & Grafana |
+| [05-DevOps-Tools/](05-DevOps-Tools/README.md) | Terraform, Jenkins, GH Actions/OIDC, Docker/SBOM, Ansible, DevSecOps/Vault, K8s, Helm/Argo CD, Python, Prom/Loki/OTel |
 | [06-GenAI-AIOps/](06-GenAI-AIOps/README.md) | Generative AI, Prompting, Embeddings, RAG & Streamlit AIOps Capstone |
-| [07-Projects-Portfolio/](07-Projects-Portfolio/README.md) | Master index for all 16 AWS/Azure projects + showcase README template |
-| [08-Certifications/](08-Certifications/README.md) | AWS SAA-C03, AZ-104, CKA & CCDV-F readiness gates |
+| [07-Projects-Portfolio/](07-Projects-Portfolio/README.md) | Master index for all 18 projects (8 AWS + 8 Azure + AI + OpenShift) + showcase README template |
+| [08-Certifications/](08-Certifications/README.md) | AWS SAA-C03, AZ-104, CKA, Red Hat EX280 & CCDV-F readiness gates |
 | [09-Interview-Prep/](09-Interview-Prep/README.md) | Technical Q&A banks, System Design scenarios, STAR behavioral stories |
 | [10-Career-and-SoftSkills/](10-Career-and-SoftSkills/README.md) | Soft skills, ATS resume milestones, LinkedIn overhaul, Job Application Tracker |
 | [11-OpenShift/](11-OpenShift/README.md) | **Month 7 dedicated Red Hat OpenShift 4 (OCP/ROSA/ARO/SCCs/Routes/EX280) hub** |
