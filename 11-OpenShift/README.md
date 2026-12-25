@@ -13,7 +13,7 @@
 | **W30** | Jul 19 – Jul 25, 2027 | **OCP-1 Enterprise Capstone** + **2 Timed EX280-Grade Hands-On Mocks** + Resume/LinkedIn update | Full 3-tier OCP app + GitOps + User-Workload Monitoring |
 
 ## 🎓 Recommended Course & Free Lab
-- **Udemy #1 Pick:** [OpenShift for the Absolute Beginners — Mumshad Mannambeth (KodeKloud)](https://www.udemy.com/course/openshift-for-the-absolute-beginners/)
+- **Udemy #1 Pick:** [OpenShift for the Absolute Beginners — Mumshad Mannambeth (KodeKloud)](https://www.udemy.com/courses/search/?q=OpenShift+for+the+Absolute+Beginners+Mumshad+Mannambeth)
 - **Free Live Cluster:** Red Hat Developer Sandbox (`developers.redhat.com/developer-sandbox`) · Local: **OpenShift Local (CRC)**
 - **Official Docs:** Red Hat OpenShift Container Platform Docs (`docs.redhat.com` — *allowed during EX280!*)
 
