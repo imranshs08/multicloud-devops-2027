@@ -3,7 +3,7 @@
 > **Exact Locked Schedule (7-Day 8–10 AM Anchor!):**
 > - **Mon – Fri:** `08:00 AM – 10:00 AM` *(2 hrs/day = 10 h/wk)*
 > - **Sat & Sun:** `08:00 AM – 10:00 AM` *(2 hrs)* **+** `08:00 PM – 11:00 PM` *(3 hrs)* *(5 hrs/day = 10 h/wk)*
-> - **Total:** `20 hrs/wk × 33 wks = 660 core hrs` (`Dec 28, 2026 – Aug 15, 2027`)
+> - **Total:** `20 hrs/wk × 48 wks = 960 core hrs` (`Dec 28, 2026 – Nov 28, 2027` — 0 under-allocated tools!)
 
 ---
 

@@ -1,16 +1,17 @@
-# 🔴 11 — Red Hat OpenShift Container Platform (Month 8: Jul 19 – Aug 15, 2027)
+# 🔴 11 — Red Hat OpenShift Container Platform (Months 10–11: Oct 25 – Nov 28, 2027)
 
-> **Dedicated 4-Week Deep Dive (`W30–W33` · 80 Core Hours)** — Enterprise Kubernetes mastery covering **OCP 4.x internals, RHCOS, Operators/OLM, SCCs, Routes, OVN-Kubernetes, Tekton/GitOps, ROSA (AWS), ARO (Azure), Day-2 Ops & EX280-grade troubleshooting!**
+> **Dedicated 5-Week Deep Dive (`W44–W48` · 100 Core Hours · EX280-Ready!)** — Complete OCP 4.x mastery!
 
 ---
 
-## 📅 Weekly Breakdown
+## 📅 Weekly Breakdown (100 Hours)
 | Week | Dates (Mon – Sun) | Focus | Key Deliverable |
 |------|-------------------|-------|-----------------|
-| **W33** | Aug 09 – Aug 15, 2027 | OCP 4 Architecture, RHCOS, CRI-O, Operators/OLM, MCP, `oc` CLI, ROSA vs ARO | Local CRC / Red Hat Sandbox cluster + `oc` drills |
-| **W31** | Jul 26 – Aug 01, 2027 | OAuth/IdP, RBAC, **SCCs (`restricted-v2`!)**, Routes (Edge/Re-encrypt/Passthrough), OVN-K8s & EgressIP | Fix non-root random-UID app + Re-encrypt Route |
-| **W32** | Aug 02 – Aug 08, 2027 | BuildConfigs/S2I, Tekton/OpenShift GitOps, Quotas/LimitRanges, MachineSets, ODF/Storage, Upgrades & `must-gather` | `cluster-backup.sh` etcd backup + upgrade & debug lab |
-| **W33** | Aug 09 – Aug 15, 2027 | **OCP-1 Enterprise Capstone** + **2 Timed EX280-Grade Hands-On Mocks** + Resume/LinkedIn update | Full 3-tier OCP app + GitOps + User-Workload Monitoring |
+| **W44** | Oct 25 – Oct 31, 2027 | OCP 4 Arch, RHCOS, CRI-O, Operators/OLM, MCP, `oc` CLI, ROSA vs ARO | Sandbox / CRC cluster + `oc` drills |
+| **W45** | Nov 01 – Nov 07, 2027 | OAuth/IdP, RBAC, **SCCs (`restricted-v2`!)**, Routes (Edge/Re-encrypt), OVN-K8s | Non-root random-UID + Re-encrypt Route |
+| **W46** | Nov 08 – Nov 14, 2027 | BuildConfigs/S2I, Tekton Pipelines, OpenShift GitOps (Argo CD), Quotas/LimitRanges | Tekton → GitOps pipeline live |
+| **W47** | Nov 15 – Nov 21, 2027 | ODF/Ceph Storage, MachineSets, Upgrades, `cluster-backup.sh`, CSRs & `must-gather` | Storage + Day-2 debug lab |
+| **W48** | Nov 22 – Nov 28, 2027 | **OCP-1 Enterprise Capstone** + **2 Timed EX280 Mocks** + Final Career Update | Full 3-tier OCP app + optional EX280 |
 
 ## 🎥 Free Direct YouTube Course & Live Sandbox
 - **Full Course (4h+):** [TekNeed — OpenShift Container Platform Course (DO280/EX280)](https://www.youtube.com/watch?v=7prd-nSw-IU)
