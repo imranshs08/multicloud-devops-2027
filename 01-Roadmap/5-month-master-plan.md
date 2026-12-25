@@ -1,7 +1,7 @@
 # 📅 Cert-First 48-Week (960-Hour) Zero-Gap Master Plan
 
 > **Goal Hit:** **`AZ-104 (Sun Feb 21, 2027)` → `CKA (Sun Apr 11, 2027 — 7 full weeks BEFORE June!)` → `AWS SAA (Sun May 23, 2027)`** — then full 5-YOE DevOps, Terraform (40h), DevSecOps/Vault (24h), GitOps (40h), Python (48h), 3-Pillar Obs (52h), GenAI (40h) & **5-Wk OpenShift 4 (100h)**!
-> **Start:** `Mon Dec 28, 2026` | **Finish:** `Sun Dec 26, 2027` | **Total:** **`48 Weeks · 960 Core Hours · 0 Gaps`**
+> **Start:** `Mon Dec 28, 2026` | **Finish:** `Fri Dec 31, 2027` (`W48` ends `Dec 26` + `Dec 27–31` Celebration) | **Total:** **`48 Study Weeks (960h) + 4 Recharge Weeks`**
 > **Locked Clock Schedule:** Mon–Fri **`08:00–10:00 AM`** · Sat–Sun **`08:00–10:00 AM` & `08:00–11:00 PM`** (`20 hrs/wk`)
 
 ## 🧭 Phase Overview (All 12 Phases = 960 Core Hours)
@@ -14,11 +14,14 @@
 | **P5** | W16–W21 | Apr 12 – May 23, 2027 | **AWS (32 mods, `AWS-1→4`) + DB Ops for SREs (`20h`)** | **120 h** | 🎯 **AWS SAA (`May 23`?)** |
 | **P6** | W22 | May 24 – May 30, 2027 | **Pre-June Cert Buffer / Retake / Lock-In Week** | **20 h** | **ALL 3 CERTS < JUNE 1!** |
 | **P7** | W23–W24 | May 31 – Jun 13, 2027 | **Nginx (`8h`), Linux Polish, GitLab CI (`14h`) & Maven (`6h`)** | **40 h** | Mock #1 + GitLab Capstone |
-| **P8** | W25–W29 | Jun 14 – Dec 12, 2027 | **Terraform (`40h`), Jenkins, Trivy/SBOM, GHA+OIDC & Ansible** | **100 h** | AWS-5/6/8 · AZ-5/6/8 |
-| **P9** | W30–W33 | Jul 19 – Dec 05, 2027 | **Sonar+Gitleaks, Vault+ESO (`24h`), Helm & Argo CD GitOps** | **80 h** | Mock #4 · AWS-7 & AZ-7 |
-| **P10** | W34–W38 | Aug 16 – Dec 12, 2027 | **Python+Boto3 (`36h`), Flask (`12h`), Prom (`16h`), Loki (`14h`), OTel (`14h`)** | **100 h** | 3-Pillar Trace + Cleaner |
-| **P11** | W39–W43 | Sep 20 – Dec 12, 2027 | **GenAI/RAG (`40h`), 4 Tech Mocks, System Design & Drills** | **100 h** | CAP-1 · Apps Live (`Oct 4`) |
-| **P12** | W44–W48 | Oct 25 – Dec 26, 2027 | **🔴 Dedicated 5-Week Red Hat OpenShift 4 (EX280-Ready!)** | **100 h** | **🏆 OCP-1** · Optional **EX280** |
+| **P8** | W25–W29 | Jun 21 – Jul 25, 2027 | **Terraform (`40h`), Jenkins, Trivy/SBOM, GHA+OIDC & Ansible** | **100 h** | AWS-5/6/8 · AZ-5/6/8 |
+| **P9** | W30–W33 | Aug 02 – Aug 29, 2027 | **Sonar+Gitleaks, Vault+ESO (`24h`), Helm & Argo CD GitOps** | **80 h** | Mock #4 · AWS-7 & AZ-7 |
+| **P10** | W34–W38 | Aug 30 – Oct 03, 2027 | **Python+Boto3 (`36h`), Flask (`12h`), Prom (`16h`), Loki (`14h`), OTel (`14h`)** | **100 h** | 3-Pillar Trace + Cleaner |
+| **P11** | W39–W43 | Oct 11 – Nov 14, 2027 | **GenAI/RAG (`40h`), 4 Tech Mocks, System Design & Drills** | **100 h** | CAP-1 · Apps Live (`Nov 22+`) |
+| **P12** | W44–W48 | Nov 22 – Dec 26, 2027 | **🔴 Dedicated 5-Week Red Hat OpenShift 4 (EX280-Ready!) + Dec 27–31** | **100 h** | **🏆 OCP-1** · Optional **EX280** |
+
+> **4 Planned Guilt-Free Recharge Weeks:** `Jun 14–20` (after W24) · `Jul 26–Aug 1` (after W29) · `Oct 4–10` (after W38) · `Nov 15–21` (after W43) · `Dec 27–31` (Year-End Celebration!).
+> **4 Execution Safeguards:** (1) **60-Sec Daily Tracking** (Mon–Sat: Page B + Heatmaps only; Sunday: batch-check Page A/Wall/Recap), (2) **Finish Sun < 8:30 PM** when possible, (3) **Nightly `09:55 AM` Cloud Teardown**, (4) **July+ Calibration Interviews** (1–2/mo after `W26` TF).
 
 ## 📅 Complete Week-by-Week Schedule (`W01–W48`)
 - **W01 (`Mon Dec 28, 2026 – Sun Jan 03, 2027`):** Hardware & Deep Networking / CIDR Mastery — *Paper CIDR Split Drill*

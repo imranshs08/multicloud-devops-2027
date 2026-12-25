@@ -30,4 +30,10 @@
 | **P9 (`W30–W33`)** | Sun Dec 05, 2027 | Sonar/Gitleaks + Vault/ESO `24h` + Helm + Argo CD GitOps + Mock #4 |
 | **P10 (`W34–W38`)** | Sun Dec 12, 2027 | Python/Boto3 `36h` + Flask `12h` + 3-Pillar Obs `44h` + SRE/FinOps |
 | **P11 (`W39–W43`)** | Sun Dec 12, 2027 | `CAP-1` RAG + 4 Mocks + 6 STAR Stories + System Design + Apps Live |
-| **P12 (`W44–W48`)** | **Sun Dec 26, 2027** | **🔴 OpenShift 4 (`OCP-1` Capstone)** + 2 EX280 Mocks + optional **EX280** |
+| **P12 (`W44–W48`)** | **Sun Dec 26, 2027** | **🔴 OpenShift 4 (`OCP-1` Capstone)** + 2 EX280 Mocks + optional **EX280** (`Dec 27–31` Celebration!) |
+
+## 4. 4 Proven Execution Safeguards (Prevent Burnout, Drift & Surprise Bills!)
+1. **60-Second Daily Tracking Rule:** Mon–Sat, ONLY write 1 line on your Daily Log (`Page B`) + shade 2 squares on your Tech/Duolingo Heatmaps (`pp. 143–144`). Batch-check `Page A`, `Pages 3–4` Wall Index, and `p. 105/106` Recap **once every Sunday**.
+2. **Protect Sunday Night Sleep:** Keep `20 hrs/wk`, but whenever possible shift Sat/Sun's 3-hr block earlier (`03:00–06:00 PM` or `05:00–08:00 PM`) so Sunday finishes before `08:30 PM` ahead of Monday `08:00 AM`.
+3. **Nightly Teardown (Not Just Sunday):** Run `terraform destroy` or `az group delete -n rg-lab-wXX --yes --no-wait` at **`09:55 AM` every session** — use Sunday's Kill-Switch as a `$0` audit.
+4. **July+ Calibration Interviews:** Once `AZ-104`, `CKA`, `AWS`, and `Terraform (W26)` are done, take **1–2 low-pressure calibration interviews/month** starting July so you walk into `W41` battle-tested.
