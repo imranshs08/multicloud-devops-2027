@@ -40,19 +40,9 @@ window.YT_PICKS = {
       "https://www.youtube.com/playlist?list=PLG49S3nxzAnnes8ZGI-OBlKEukHCX46N8"
     ],
     [
-      "Full Course · All-in-One",
-      "freeCodeCamp — IT Fundamentals (Hardware, Cloud, Net, Linux)",
-      "https://www.youtube.com/watch?v=4m9j6hlbf4g"
-    ],
-    [
       "CPU · Hyper-Threading",
       "Techquickie — What is Hyper-Threading Technology?",
       "https://www.youtube.com/watch?v=wnS50lJicXc"
-    ],
-    [
-      "CPU · Physical vs Logical",
-      "CodeLucky — Logical vs Physical CPU Cores Explained",
-      "https://www.youtube.com/watch?v=ItbivgYdftA"
     ],
     [
       "Cloud · vCPU & EC2 Sizing",
@@ -75,19 +65,9 @@ window.YT_PICKS = {
       "https://www.youtube.com/watch?v=BEsZ7eHZMFE"
     ],
     [
-      "Arch · NUMA vs UMA",
-      "CodeLucky — Multi-Processor NUMA vs UMA Architecture",
-      "https://www.youtube.com/watch?v=lx9Peh5Vbu8"
-    ],
-    [
       "Cloud · NUMA in K8s/Docker",
       "Krish Dinesh — NUMA Performance for Docker & Kubernetes",
       "https://www.youtube.com/watch?v=OXDjFqi6haQ"
-    ],
-    [
-      "Boot · BIOS vs UEFI",
-      "Techquickie — BIOS and UEFI As Fast As Possible",
-      "https://www.youtube.com/watch?v=zIYkol851dU"
     ],
     [
       "Boot · MBR vs GPT Disks",
@@ -100,24 +80,9 @@ window.YT_PICKS = {
       "https://www.youtube.com/watch?v=S4zdft1HDbY"
     ],
     [
-      "Storage · M.2 & NVMe",
-      "Newegg Studios — M.2 and NVMe SSDs Explained",
-      "https://www.youtube.com/watch?v=ylb26loADms"
-    ],
-    [
       "Cloud · IOPS/Throughput/Latency",
       "John Savill — IOPS, Throughput & Latency Explained",
       "https://www.youtube.com/watch?v=HovW_gov6Qc"
-    ],
-    [
-      "Storage · IOPS + fio Lab",
-      "Drawn Out Tech — IOPS vs Throughput vs Latency Deep Dive",
-      "https://www.youtube.com/watch?v=tUuN6OUJkAA"
-    ],
-    [
-      "RAID · 0, 1, 5, 10 Visual",
-      "PowerCert — What is RAID 0, 1, 5, & 10?",
-      "https://www.youtube.com/watch?v=U-OCdTeZLac"
     ],
     [
       "RAID · 0, 1, 5, 6 & 10",
@@ -137,11 +102,6 @@ window.YT_PICKS = {
       "https://www.youtube.com/watch?v=qqRYkcta6IE"
     ],
     [
-      "Visual Overview",
-      "PowerCert — CompTIA Network+ Full Course (Animated)",
-      "https://www.youtube.com/watch?v=CY4hn70K3r8"
-    ],
-    [
       "Structured Course",
       "Professor Messer — CompTIA Network+ N10-009",
       "https://www.youtube.com/playlist?list=PLG49S3nxzAnl_tQe3kvnmeMid0mjF8Le8"
@@ -159,11 +119,6 @@ window.YT_PICKS = {
       "https://www.youtube.com/playlist?list=PLT98CRl2KxKHKd_tH3ssq0HPrThx2hESW"
     ],
     [
-      "DevOps Context",
-      "Abhishek Veeramalla — DevOps Zero to Hero (Linux Days)",
-      "https://www.youtube.com/playlist?list=PLdpzxOOAlwvIKMhk8WhzN1pYoJ1YU8Csa"
-    ],
-    [
       "Troubleshooting",
       "Linux Troubleshooting (lsof, strace, inodes, zombies)",
       "https://www.youtube.com/watch?v=b_-UcvoA0Cg"
@@ -176,11 +131,6 @@ window.YT_PICKS = {
       "https://www.youtube.com/watch?v=hcw-NjOh8r0"
     ],
     [
-      "Hands-On Config",
-      "freeCodeCamp — NGINX for Backend Developers",
-      "https://www.youtube.com/watch?v=9t9Mp0BGnyI"
-    ],
-    [
       "Reverse Proxy + TLS",
       "JasCloudTech — Nginx Reverse Proxy, LB, HTTPS & Rate Limiting",
       "https://www.youtube.com/watch?v=uFf-y7p9-Ok"
@@ -191,11 +141,6 @@ window.YT_PICKS = {
       "DevOps Scripting",
       "Abhishek Veeramalla — Shell Scripting Zero to Hero",
       "https://www.youtube.com/watch?v=-PMX5lQGsVw"
-    ],
-    [
-      "Full Tutorial",
-      "TechWorld with Nana — Linux & Bash Scripting",
-      "https://www.youtube.com/watch?v=PNhq_4d-5ek"
     ],
     [
       "Defensive Bash",
@@ -239,11 +184,6 @@ window.YT_PICKS = {
   ],
   "github": [
     [
-      "Playlist · Full",
-      "freeCodeCamp — Git & GitHub Playlist",
-      "https://www.youtube.com/playlist?list=PLWKjhJtqVAbkFiqHnNaxpOPhh9tSWMXIF"
-    ],
-    [
       "Security & PRs",
       "GitHub Branch Protection, CODEOWNERS & Rulesets",
       "https://www.youtube.com/watch?v=CNCE1gts2Yw"
@@ -283,11 +223,6 @@ window.YT_PICKS = {
       "Zero to Hero",
       "Abhishek Veeramalla — Jenkins Zero to Hero (3 Projects)",
       "https://www.youtube.com/watch?v=zZfhAXfBvVA"
-    ],
-    [
-      "Full Course",
-      "TechWorld with Nana — Jenkins Tutorial for Beginners",
-      "https://www.youtube.com/watch?v=7KCS70sCoK0"
     ],
     [
       "Shared Libraries",
@@ -339,11 +274,6 @@ window.YT_PICKS = {
       "Best Practices",
       "Ayush Builds Tech — Terraform count vs for_each Deep Dive",
       "https://www.youtube.com/watch?v=5-GB1w5Zm4c"
-    ],
-    [
-      "Full Course",
-      "freeCodeCamp — HashiCorp Terraform Associate Full Course",
-      "https://www.youtube.com/watch?v=SPcwo0Gq9T8"
     ]
   ],
   "ansible": [
@@ -351,11 +281,6 @@ window.YT_PICKS = {
       "Playlist · Gold Standard",
       "Jeff Geerling — Ansible 101 (Author of Ansible for DevOps)",
       "https://www.youtube.com/playlist?list=PL2_OBreMn7FqZkvMYt6ATmgC0KAGGJNAN"
-    ],
-    [
-      "Fast Onboarding",
-      "NetworkChuck — Ansible for Beginners",
-      "https://www.youtube.com/watch?v=5hycyr-8EKs"
     ],
     [
       "DevOps Focus",
@@ -373,19 +298,9 @@ window.YT_PICKS = {
       "Full Foundations",
       "Dr Pi — Python Testing: pytest Mock & Patch (10m)",
       "https://www.youtube.com/watch?v=WlY8xJt8XMU"
-    ],
-    [
-      "Boto3 & pytest",
-      "AWS Boto3 Pagination & pytest Mocking Tutorial",
-      "https://www.youtube.com/watch?v=WlY8xJt8XMU"
     ]
   ],
   "flask": [
-    [
-      "GitHub-Jira Webhook",
-      "Abhishek Veeramalla — Python Flask Automation Project",
-      "https://www.youtube.com/playlist?list=PLdpzxOOAlwvKwTyYNJCUwGPvql0TrsPgv"
-    ],
     [
       "REST API Full",
       "freeCodeCamp — Flask REST API Tutorial",
@@ -398,11 +313,6 @@ window.YT_PICKS = {
     ]
   ],
   "docker": [
-    [
-      "Full Course",
-      "freeCodeCamp — Docker Tutorial for Beginners (Full)",
-      "https://www.youtube.com/watch?v=rjjES5IsPdg"
-    ],
     [
       "Visual & Clear",
       "TechWorld with Nana — Docker Tutorial for Beginners",
@@ -448,23 +358,18 @@ window.YT_PICKS = {
       "ESO in K8s",
       "External Secrets Operator (ESO) with Vault / AWS SM / AKV",
       "https://www.youtube.com/watch?v=EonWeoFPpvM"
-    ],
-    [
-      "Official Channel",
-      "CookNCode — Vault Secrets Operator in Kubernetes (11m)",
-      "https://www.youtube.com/watch?v=ECa8sAqE7M4"
     ]
   ],
   "kubernetes": [
     [
-      "Playlist · DevOps",
-      "Abhishek Veeramalla — DevOps Zero to Hero (K8s Days)",
-      "https://www.youtube.com/playlist?list=PLdpzxOOAlwvIKMhk8WhzN1pYoJ1YU8Csa"
-    ],
-    [
       "Visual Complete",
       "TechWorld with Nana — Kubernetes Full Course",
       "https://www.youtube.com/watch?v=X48VuDVv0do"
+    ],
+    [
+      "Playlist · DevOps",
+      "Abhishek Veeramalla — DevOps Zero to Hero (K8s Days)",
+      "https://www.youtube.com/playlist?list=PLdpzxOOAlwvIKMhk8WhzN1pYoJ1YU8Csa"
     ],
     [
       "CKA Prep",
@@ -526,19 +431,9 @@ window.YT_PICKS = {
       "PromQL Mastery",
       "Tech On Cue — Prometheus, PromQL & Alertmanager Deep Dive",
       "https://www.youtube.com/watch?v=ubBeoFYIkPc"
-    ],
-    [
-      "K8s Stack",
-      "Lens — Kubernetes Monitoring: Prometheus, Grafana & Alertmanager",
-      "https://www.youtube.com/watch?v=oH_dbf_SQsY"
     ]
   ],
   "grafana": [
-    [
-      "Production Tutorial",
-      "Anton Putra — Prometheus & Grafana (Node Exporter & Alertmanager)",
-      "https://www.youtube.com/watch?v=Z7GxBf6us8Y"
-    ],
     [
       "Grafana Loki",
       "Grafana Loki + Alloy / Fluent Bit Log Aggregation",
@@ -564,14 +459,14 @@ window.YT_PICKS = {
   ],
   "jaeger": [
     [
-      "Distributed Tracing",
-      "Aref Karimi — Grafana Tempo & OpenTelemetry Traces",
-      "https://www.youtube.com/watch?v=ui6L3OUSa8E"
-    ],
-    [
       "Veeramalla Tracing",
       "Abhishek Veeramalla — Distributed Tracing with Jaeger",
       "https://www.youtube.com/watch?v=U9qInvWTe9w"
+    ],
+    [
+      "Distributed Tracing",
+      "Aref Karimi — Grafana Tempo & OpenTelemetry Traces",
+      "https://www.youtube.com/watch?v=ui6L3OUSa8E"
     ]
   ],
   "rag": [
@@ -639,4 +534,147 @@ window.YT_PICKS = {
       "https://www.youtube.com/watch?v=A3WKdt_MNZQ"
     ]
   ]
+};
+
+window.YT_GUIDE = {
+  "hardware": {
+    "watch": "In Professor Messer A+ 220-1201 (63 vids), watch ONLY 11 videos: #31–32 (3.3 Memory), #33–34 (3.4 Storage & RAID), #39–42 (3.5 BIOS, HSM/TPM, CPU), #54–55 (4.1 Virtualization), #59 (5.2 Storage Troubleshooting). Then watch the 10 focused DevOps/cloud videos below.",
+    "skip": "SKIP 52 A+ videos: Laptops (#2), Mobile (#3–6, #61), Displays (#20–21, #60), Cables/Connectors (#22–30), Printers (#46–53, #63), Power/Cooling/Mobo form factors (#35–38, #43–45)."
+  },
+  "networking": {
+    "watch": "Watch NetworkChuck Subnetting (9 lessons) + Hussein Nasser TCP/UDP. In Professor Messer N10-009 (87 vids), watch ONLY 20 videos: #2–4 (1.1–1.2 OSI/Devices), #7–8 (1.4 IP/Ports), #20–26 (1.7 Binary/Subnetting/CIDR), #32–36 (2.1–2.2 Routing/NAT/VLANs), #54–55, #57–60 (3.4–3.5 DHCP/DNS/NTP/VPN), #85 (5.5 CLI Tools).",
+    "skip": "SKIP 67 N10-009 videos: Fiber/Copper cabling & connectors (#12–17), Wireless/RF (#11, #39–42, #83), Power/HVAC (#44–45), Physical tools (#86), Social Engineering/Malware/Compliance (#65, #72–73)."
+  },
+  "linux": {
+    "watch": "Focus freeCodeCamp Intro to Linux on: FHS, navigation, users/groups, permissions, systemd, pipes/redirection & package mgmt. Pair with Learn Linux TV Crash Course episodes for LVM, fstab, logrotate, cron, SSH & journalctl.",
+    "skip": "SKIP desktop GUI tours, dual-booting, printing, and gaming/media setup chapters."
+  },
+  "nginx": {
+    "watch": "server/location/upstream blocks, proxy_pass, X-Forwarded-For/Proto, TLS termination, rate limiting & zero-downtime reload.",
+    "skip": "SKIP static HTML styling demos and WordPress/PHP-FPM deep dives."
+  },
+  "bash": {
+    "watch": "Variables, quoting, loops, functions, jq parsing, exit codes ($?), set -euo pipefail & trap cleanup.",
+    "skip": "SKIP interactive menu/game scripts and legacy backtick/eval patterns."
+  },
+  "db-ops": {
+    "watch": "Connection pooling, RDS Multi-AZ vs Read Replicas, RDS Proxy & Expand-and-Contract zero-downtime migrations.",
+    "skip": "SKIP complex SQL query tuning puzzles or front-end ORM tutorials."
+  },
+  "git": {
+    "watch": "Staging/commits, branching, merge vs rebase, conflict resolution, revert vs reset, stash, cherry-pick & reflog.",
+    "skip": "SKIP Git LFS, submodules (unless needed), and GUI-only clients."
+  },
+  "github": {
+    "watch": "Branch protection rulesets, CODEOWNERS, PR approvals, secret scanning & fine-grained PATs.",
+    "skip": "SKIP GitHub Pages/Profile README styling and basic Git commands (covered in Git)."
+  },
+  "gitlab": {
+    "watch": "Runners, .gitlab-ci.yml stages, artifacts vs cache, DAG (needs:), rules & Terraform HTTP state backend.",
+    "skip": "SKIP GitLab EE self-managed HA installation and Jira/Slack chatops extras."
+  },
+  "maven": {
+    "watch": "pom.xml structure, build lifecycle (clean/compile/test/package/install), SNAPSHOT vs RELEASE, .m2 caching & multi-module parent POM.",
+    "skip": "SKIP Java Spring coding internals, Swing/UI plugins, and custom Mojo plugin authoring."
+  },
+  "aws": {
+    "watch": "Veeramalla AWS Zero to Hero (all DevOps days) + VPC/TGW/PrivateLink video. Use freeCodeCamp SAA-C03 ONLY as chapter reference for weak services (IAM/SCP, VPC, EC2/ASG/ELB, S3, RDS, KMS, CloudWatch, EKS).",
+    "skip": "SKIP low-ROI SAA-C03 chapters: MediaConvert, WorkSpaces, AppStream, GameLift, Snowball trivia, Lex/Polly, Pinpoint."
+  },
+  "azure": {
+    "watch": "John Savill Master Class v3 ONLY for: Entra ID/RBAC, VNets/Peering/NSG, VMs/VMSS, Storage, Key Vault, Monitor, AKS & ARM/Bicep. Use AZ-104 Study List for exam revision.",
+    "skip": "SKIP duplicate beginner intros and Azure Synapse/IoT/Gaming/Media services."
+  },
+  "terraform": {
+    "watch": "Providers, variables/outputs, remote state & locking, modules, count vs for_each, dynamic blocks & CI plan/apply.",
+    "skip": "SKIP Terragrunt/CDKTF until core TF is cold, and Terraform Cloud billing tours."
+  },
+  "jenkins": {
+    "watch": "Declarative Jenkinsfile, ephemeral Docker/K8s agents (controller 0 executors!), credentials binding & Shared Libraries.",
+    "skip": "SKIP Freestyle UI-only jobs, Matrix jobs & legacy Scripted Groovy boilerplate."
+  },
+  "github-actions": {
+    "watch": "Workflow YAML, matrix builds, reusable workflows (workflow_call), environments & keyless OIDC to AWS/Azure.",
+    "skip": "SKIP static access-key auth demos and custom JS/Docker Action marketplace publishing."
+  },
+  "argocd": {
+    "watch": "Pull-based GitOps sync, self-heal/prune, App-of-Apps/ApplicationSets, multi-env Helm+Kustomize & Argo Rollouts canary.",
+    "skip": "SKIP manual kubectl apply CD pipelines and UI-only app creation."
+  },
+  "ansible": {
+    "watch": "Inventory, ad-hoc commands, idempotent playbooks, variables precedence, handlers, roles, templates (Jinja2) & Ansible Vault.",
+    "skip": "SKIP Ansible Tower/AWX commercial licensing demos and Windows-only WinRM deep dives (skim basics only)."
+  },
+  "python": {
+    "watch": "Veeramalla Python for DevOps playlist (files, JSON/YAML, HTTP timeouts, Boto3 paginators, Jira/GitHub project) + pytest mock/patch.",
+    "skip": "SKIP pandas, numpy, scikit-learn, Django, Selenium, PyAutoGUI & competitive coding DSA."
+  },
+  "flask": {
+    "watch": "REST endpoints, /healthz & /metrics, HMAC-SHA256 webhook verification & running under Gunicorn in Docker.",
+    "skip": "SKIP Jinja HTML templates, SQLAlchemy ORM blogs & user login form tutorials."
+  },
+  "docker": {
+    "watch": "Namespaces/cgroups, Dockerfile layers & caching, exec-form CMD (SIGTERM!), volumes/networks, multi-stage & non-root distroless builds.",
+    "skip": "SKIP Docker Swarm deeply (read 10-min overview only) and Docker Desktop GUI fluff."
+  },
+  "trivy": {
+    "watch": "Image/IaC CVE scanning (--exit-code 1 HIGH,CRIT), SBOM (CycloneDX) generation & keyless cosign signing in CI.",
+    "skip": "SKIP manual spreadsheet vulnerability tracking and commercial scanner sales demos."
+  },
+  "sonarqube": {
+    "watch": "SAST Quality Gates breaking PRs + Gitleaks pre-commit hooks & CI secret scanning.",
+    "skip": "SKIP custom Java/C# Sonar rule plugin authoring."
+  },
+  "vault": {
+    "watch": "KV v2, K8s auth method, dynamic DB secrets/leases & External Secrets Operator (ESO) syncing to K8s Secrets.",
+    "skip": "SKIP multi-region Vault Enterprise DR replication licensing labs."
+  },
+  "kubernetes": {
+    "watch": "Architecture/etcd, Pods/Deploy/STS/DS, Services/Ingress/NetworkPolicy, RBAC, probes/QoS, Helm/troubleshooting & CKA etcd backup/restore. Practice daily on Killercoda.",
+    "skip": "SKIP building clusters from scratch with raw certs (Kubernetes the Hard Way) until after CKA."
+  },
+  "helm": {
+    "watch": "Chart templates/values, release upgrade/rollback, Kustomize base/overlays/configMapGenerator & when to pick Helm vs Kustomize.",
+    "skip": "SKIP Helm v2 Tiller references (obsolete) and publishing public chart repos."
+  },
+  "openshift": {
+    "watch": "TekNeed DO280/EX280 full course (architecture, oc CLI, SCC restricted-v2, Routes/OAuth, Projects/RBAC, Operators, MachineConfigs) + EX280 lab videos + Red Hat Developer Sandbox.",
+    "skip": "SKIP bare-metal UPI disconnected installation on first pass (read architecture conceptually)."
+  },
+  "prometheus": {
+    "watch": "Scrape config, Node Exporter, Alertmanager & PromQL (rate(), histogram_quantile(), burn rates).",
+    "skip": "SKIP manual VM-by-VM agent installs beyond 1 lab — move straight to kube-prometheus-stack."
+  },
+  "grafana": {
+    "watch": "Loki + Fluent Bit log aggregation (LogQL), dashboard variables/provisioning & alerting rules.",
+    "skip": "SKIP pixel-art dashboard styling (note: PDF p.32 Module 9 'Control Flow' is a Python copy-paste typo — ignore it!)."
+  },
+  "opentelemetry": {
+    "watch": "OTel Collector pipeline (receivers → processors → exporters), sampling & Python auto/manual instrumentation.",
+    "skip": "SKIP vendor-specific proprietary APM SDKs."
+  },
+  "jaeger": {
+    "watch": "Spans, trace IDs, context propagation & Grafana Tempo + OTel trace correlation with logs/metrics.",
+    "skip": "SKIP legacy Zipkin setup or custom storage driver internals."
+  },
+  "rag": {
+    "watch": "Embeddings, chunking, vector DB retrieval, grounding/citations, OWASP LLM Top 10 prompt-injection defense & MCP basics.",
+    "skip": "SKIP model training from scratch, image/video generation, robotics & speech-to-text fluff."
+  },
+  "huggingface": {
+    "watch": "Sentence embeddings, open-weight model cards & deploying Ollama/vLLM on Kubernetes.",
+    "skip": "SKIP LoRA/RLHF fine-tuning math and computer-vision dataset pipelines."
+  },
+  "claude": {
+    "watch": "Using Claude Code for Terraform/K8s PR review, incident root-cause triage & generating tests with strict secret redaction.",
+    "skip": "SKIP generic 'make money with AI' prompt-pack videos."
+  },
+  "gemini": {
+    "watch": "Gemini CLI ops automation & long-context log/codebase analysis (never paste live credentials!).",
+    "skip": "SKIP consumer photo/marketing/slides demos."
+  },
+  "streamlit": {
+    "watch": "Widgets, session_state, caching, Dockerizing & wiring a clean internal RAG/SRE runbook chatbot UI.",
+    "skip": "SKIP complex CSS hacking or multi-page SaaS billing apps."
+  }
 };

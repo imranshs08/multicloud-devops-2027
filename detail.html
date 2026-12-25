@@ -694,6 +694,13 @@
       document.title = `${t.name} — Interactive Guide`;
       document.getElementById("navBtns").innerHTML = prevNextTopic(topicSlug);
       const ytList = (window.YT_PICKS && window.YT_PICKS[topicSlug]) || [];
+      const ytGuide = window.YT_GUIDE && window.YT_GUIDE[topicSlug];
+      const ytGuideHtml = ytGuide ? `
+        <div style="margin:0 0 14px;padding:13px 15px;border-radius:12px;background:rgba(15,23,42,0.72);border:1px solid rgba(56,189,248,0.28);border-left:4px solid var(--ok);font-size:0.88rem;line-height:1.55;">
+          <div style="color:var(--ok);font-weight:700;margin-bottom:4px;">🎯 Watch ONLY What You Need</div>
+          <div>${ytGuide.watch}</div>
+          <div style="margin-top:6px;color:#fca5a5;"><strong>⏭️ Skip:</strong> ${ytGuide.skip.replace(/^SKIP\s+/i, "")}</div>
+        </div>` : "";
       const resources = [
         ...ytList.map(([label, title, url]) => resCard(`🎥 ${label}`, [title, url])),
         t.doc ? resCard("📂 Module Hub Doc", [`Open ${t.doc}`, `viewer.html?file=${t.doc}`]) : ""
@@ -753,6 +760,7 @@
         <div class="box" id="courses">
           <h2>🎥 Best Free YouTube Videos &amp; Playlists</h2>
           <div style="margin-bottom:12px">${t.weeks.map(w => `<a class="week-chip" href="detail.html?week=${w}">📅 ${w} · ${WEEK_DATES[w]}</a>`).join("")}</div>
+          ${ytGuideHtml}
           ${resources ? `<div class="res-grid">${resources}</div>` : "<p class='muted'>Explore official docs &amp; labs during the scheduled week above.</p>"}
         </div>
         ${projectsHtml}
