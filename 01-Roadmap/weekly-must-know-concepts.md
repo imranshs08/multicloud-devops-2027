@@ -1,13 +1,13 @@
-# 🧠 Weekly Must-Know Concepts — 48-Week (960-Hour) Zero-Gap Mastery Plan (W01–W48)
+# 🧠 Weekly Must-Know Concepts — Cert-First 48-Week (960-Hr) Zero-Gap Plan (W01–W48)
 
-> **ZERO Under-Allocated Tools (`0 / 35`!)** · **Start:** `Mon Dec 28, 2026` · **Finish:** `Sun Nov 28, 2027` · **Total:** **`48 Weeks × 20 hrs/wk = 960 Core Hours`**
-> **Locked Daily Slots:** Mon–Fri `08:00–10:00 AM` (10 h/wk) · Sat–Sun `08:00–10:00 AM` & `08:00–11:00 PM` (10 h/wk)
-> **Companions:** [5-month-master-plan.md](5-month-master-plan.md) · [course-resources-guide.md](course-resources-guide.md) · [Hours Realism Audit](../hours-audit.html)
+> **Order:** **`AZ-104 (Feb 21)` → `CKA (Apr 11 — 7 wks BEFORE June!)` → `AWS SAA (May 23)` → `Full DevOps, GitOps, Python, Obs, GenAI & 5-Wk OpenShift 4 (May 31 – Nov 28, 2027)`**
+> **Total:** `48 Weeks × 20 hrs/wk = 960 Core Hours` · **Under-Allocated Tools: `0 / 34`** · **Locked Slots:** Mon–Fri `08–10 AM` · Sat–Sun `08–10 AM & 08–11 PM`
+> **Companions:** [5-month-master-plan.md](5-month-master-plan.md) · [Hours Audit](../hours-audit.html) · [Spaced Recap](../recap-plan.html) · [YouTube Guide](course-resources-guide.md)
 
-# 🧱 MONTH 1 — Foundations, Web & SCM (W01–W06 · 120 h)
+# 🧱 PHASE 1 — Fast Foundations (W01–W03 · 60 h · Dec 28, 2026 – Jan 17, 2027)
 
 ## W01 · Mon Dec 28, 2026 – Sun Jan 03, 2027 — Hardware & Deep Networking / CIDR Mastery
-**Study:** Professor Messer A+ 220-1201 (11 of 63) + N10-009 (20 of 87) + NetworkChuck Subnetting (9 lessons) + TLS 1.3 / mTLS / HTTP/3
+**Study:** Professor Messer A+ 220-1201 (11 of 63) + N10-009 (20 of 87) + NetworkChuck Subnetting + TLS 1.3 / mTLS
 
 ### Must-Know Concepts
 - **Compute & Hardware Internals:** Physical cores vs hyperthreading vs vCPU (cloud sizing!); L1/L2/L3 cache; RAM vs swap vs OOM Killer; ECC memory; NUMA basics; BIOS vs UEFI + GPT vs MBR.
@@ -27,8 +27,8 @@
 
 ---
 
-## W02 · Mon Jan 04, 2027 – Sun Jan 10, 2027 — Linux Core, FHS, systemd & Boot Internals (M01–M08)
-**Study:** freeCodeCamp Intro to Linux (6h) + Learn Linux TV (streams, systemd) + ByteByteGo Boot Process
+## W02 · Mon Jan 04, 2027 – Sun Jan 10, 2027 — Linux Core, FHS, systemd, Boot & Storage/LVM
+**Study:** freeCodeCamp Intro to Linux (6h) + Learn Linux TV (streams, systemd, LVM, fstab) + ByteByteGo Boot
 
 ### Must-Know Concepts
 - **Linux Distros & FHS:** RHEL/Rocky/Alma vs Ubuntu/Debian; `/bin`, `/sbin`, `/usr`, `/etc`, `/var` (logs/spool), `/tmp`, `/dev`, `/opt`, `/boot`, `/home`, **`/proc`** & **`/sys`**.
@@ -46,8 +46,412 @@
 
 ---
 
-## W03 · Mon Jan 11, 2027 – Sun Jan 17, 2027 — Linux Admin, LVM, Storage, Inodes, Logrotate & Nginx (M09–M14)
-**Study:** Learn Linux TV (sudo, dnf, LVM, fstab, df/du) + inodes/lsof +L1 + Better Stack Logrotate + Hussein Nasser/JasCloudTech Nginx
+## W03 · Mon Jan 11, 2027 – Sun Jan 17, 2027 — Linux Debug (lsof/inodes/strace), Bash & Git/GitHub
+**Study:** Learn Linux TV (perms, kill, SSH, rsync, awk) + lsof +L1 / logrotate / strace + freeCodeCamp Git
+
+### Must-Know Concepts
+- **Permissions & Special Bits:** `rwx` (`4/2/1`) for files vs **directories** (`x` = enter/traverse, `w` = create/delete inside!), `chmod` octal & symbolic, `chown`/`chgrp`, **`umask`** (files `666 - umask`, dirs `777 - umask`), **SUID (`4xxx`)**, **SGID (`2xxx`)**, **Sticky Bit (`1xxx` on `/tmp`!)**, `chattr +i` immutable flag.
+- **Process Management & Signals:** `ps aux`, `ps -ef --forest`, `top`/`htop` (**load average** = runnable + uninterruptible `D` state over 1/5/15m!), signals: `SIGTERM(15)` (graceful) vs `SIGKILL(9)` (un-catchable) vs `SIGHUP(1)` (reload); `nice`/`renice`; `nohup`, `bg`/`fg`; **Zombie (`Z`)** (dead child awaiting parent `wait()` — kill **parent**, not zombie!) vs **Orphan** (adopted by PID 1).
+- **Defensive Bash Scripting:** `#!/usr/bin/env bash`, **`set -euo pipefail`**, `IFS=$'\n\t'`, quoting `"$var"`, `$1`/`$@`/`$#`/`$?`, `[[ ... ]]` vs `[ ... ]`, `if/case/for/while`, functions & `local`, `trap cleanup EXIT`, `mktemp`, `jq` parsing.
+- **SSH & File Transfer:** `ssh-keygen -t ed25519`, `~/.ssh/authorized_keys` (`0600`, `~/.ssh` = `0700`), `~/.ssh/config`, **Jump Host (`ProxyJump -J`)**, local/remote/dynamic port forwarding (`-L`, `-R`, `-D`), `scp` vs `rsync -avz --delete --dry-run`.
+- **Search & Text Processing:** `find` (`-type`, `-name`, `-mtime`, `-size`, `-perm`, `-exec ... +`), `grep -rnEi`, regex basics, **`awk`** (`-F`, `$1`, `$NF`, `NR`, `END{}`), **`sed -i`** (substitution, delete lines), `cut`/`sort`/`uniq -c`/`tr`/`xargs`.
+- **Deep Debugging Stack:** `dmesg -T`, `journalctl -u svc -f --since`, `strace -p <pid> -e trace=openat,connect`, `tcpdump -ni any port 443`, `vmstat 1` (`r`, `si/so`, `wa`), `iostat -xz 1`, `free -h` (`available` vs `free`!), `sar`.
+- **Git Internals & Workflows:** Working tree → Staging (Index) → Local Repo (`.git/objects`: blob, tree, commit, SHA-1) → Remote; **`merge` vs `rebase`** (never rebase shared public branches!), **3-way conflict resolution**, `fetch` vs `pull`, `stash` (`push -u`, `pop`, `apply`), **`reset --soft / --mixed / --hard`** vs **`revert`** (safe for pushed history!), `cherry-pick`, `reflog` (save deleted commits!), **Git Flow vs Trunk-Based**, branch protection & PR reviews, `.gitignore`.
+
+### 5-YOE Production Gotchas
+- **High Load Average with low CPU%?** Check **`D` state (uninterruptible disk/NFS I/O wait)** via `vmstat` (`wa`) and `ps aux`!
+- **`kill -9` on a zombie does nothing** — it's already dead; inspect PPID (`ps -o ppid= -p <zpid>`).
+- **Accidentally ran `git reset --hard`?** Recover within 90 days via **`git reflog`**!
+- **Never commit a secret and "just delete it in the next commit"** — it stays in Git history forever; rotate the secret + scrub with `git filter-repo`!
+
+### Can You Do This Cold?
+- [ ] Write a Bash script (`set -euo pipefail`, `trap`) that checks disk/inode/`systemd` health, rotates logs >100 MB with `tar`, and exits non-zero on threshold breach.
+- [ ] Create a Git merge conflict on two branches, resolve it via **`git rebase`**, revert a pushed commit with `git revert`, and cherry-pick a hotfix cleanly.
+
+---
+
+---
+
+# 🔷 PHASE 2 — Microsoft Azure & AZ-104 Cert #1 (W04–W08 · 100 h · Jan 18 – Feb 21, 2027)
+
+## W04 · Mon Jan 18, 2027 – Sun Jan 24, 2027 — Azure M01–M08: MG/Sub/RG, Entra ID, RBAC, MFA & KV
+**Study:** John Savill Azure Master Class v3 (Entra, RBAC, MG/Sub/RG, Key Vault) + Veeramalla Azure
+
+### Must-Know Concepts
+- **Hierarchy & Resilience:** **Tenant (Entra ID) → Management Groups → Subscriptions → Resource Groups → Resources**; Regions, **Availability Zones** (3 AZs), **Paired Regions** (300+ mi, sequential updates, GRS replication), **Availability Sets** (**Fault Domains** = rack/power, **Update Domains** = planned reboot; max 3 FD / 20 UD).
+- **Governance & Cost:** **Azure Policy** (effect: `Deny`, `Audit`, `Append`, `DeployIfNotExists`, `Modify` — **blocks even Owners** for resource compliance!), Initiatives, **Resource Locks** (`CanNotDelete` vs `ReadOnly` — **blocks Delete even for Owner!**), Tags (not inherited by default — enforce via Policy!), **Cost Management Budgets & Alerts**.
+- **Azure RBAC vs Entra ID Roles:** **Entra ID** manages *directory objects* (Users, Groups, Apps, Global Admin); **Azure RBAC** manages *Azure resources* (Owner, Contributor [cannot assign RBAC!], Reader, User Access Admin). Scope inheritance: MG → Sub → RG → Resource. **RBAC Deny Assignments** override Allow.
+- **Service Principals vs Managed Identities:** App Registration → Enterprise App (Service Principal w/ client secret or cert — **rotation risk!**) vs **Managed Identity** (**zero secrets, Azure rotates creds!**): **System-Assigned** (lifecycle tied to 1 resource) vs **User-Assigned** (standalone, reusable across multiple VMs/AKS/Apps!).
+- **MFA & Conditional Access:** Entra MFA methods (Authenticator, FIDO2, OATH), **Conditional Access** (`If [user/location/risk/device] → Then [grant/MFA/compliant device/block]`), Break-glass emergency accounts!
+- **Azure Key Vault:** **Keys** (crypto ops/HSM), **Secrets** (passwords/conn strings), **Certificates** (TLS auto-renew); **Vault Access Policy vs Azure RBAC (recommended!)**; **Soft-delete** + **Purge Protection** (prevents permanent ransomware wipe!); Private Endpoint & Firewall restrictions.
+
+### 5-YOE Production Gotchas
+- **Contributor can create/delete VMs but CANNOT grant RBAC** (only Owner / User Access Admin can!).
+- **Resource Locks override Owner** — remove the lock *before* `az group delete` or Terraform destroy!
+- **Always prefer Managed Identity / Workload Identity** over static Service Principal secrets in CI/CD & AKS!
+
+### Can You Do This Cold?
+- [ ] Build **AZ-4**: Custom RBAC role JSON, Budget alert, Key Vault (RBAC mode + soft-delete), and read a secret from a VM/container using a **User-Assigned Managed Identity**.
+
+---
+
+## W05 · Mon Jan 25, 2027 – Sun Jan 31, 2027 — Azure M09–M16: VMs, Storage, Disks, DNS, VMSS & AppSvc
+**Study:** John Savill Master Class v3 & AZ-104 Study List (VMs, VMSS, Storage, Disks, DNS, App Service)
+
+### Must-Know Concepts
+- **Azure VMs:** Series (`B` burstable, `D` general, `E` memory, `F` compute, `L` storage, `N` GPU); OS vs Temp vs Data Disks; **Azure Bastion** (browser RDP/SSH over HTTPS 443 — **no public IP on VM!**), **Serial Console** (boot/kernel/firewall lockout rescue!), Run Command, Custom Script Extension, Azure Backup (Recovery Services Vault).
+- **Storage Accounts & Services:** Account types (`Standard General-purpose v2`, `Premium Block Blobs`); Services: **Blob** (Block/Append/Page; tiers: **Hot, Cool, Cold, Archive [rehydration takes hours!]**), **Azure Files** (SMB/NFS), **Table** (NoSQL KV), **Queue** (async messages).
+- **Storage Redundancy:** **LRS** (3 copies, 1 DC), **ZRS** (3 AZs), **GRS** (paired region, async), **RA-GRS** (read-only secondary), **GZRS / RA-GZRS** (3 AZs + paired region!). Failover implications.
+- **Managed Disks:** Standard HDD, Standard SSD, **Premium SSD / v2**, Ultra Disk; snapshots (incremental!), encryption (PMK vs CMK / Encryption at Host), Disk tiers & bursting.
+- **Pricing Calculator, DNS & Network Watcher:** Estimating multi-region egress/HA costs; **Azure DNS** (Public Zones — no domain purchase? delegate registrar NS! vs **Private DNS Zones** linked to VNets + auto-registration!); **Network Watcher** (**IP Flow Verify**, **Next Hop**, **Connection Troubleshoot**, **NSG Flow Logs**, Packet Capture, Topology).
+- **VMSS & App Service:** **VM Scale Sets** (**Flexible** vs Uniform orchestration, autoscale metrics/schedule, LB integration, upgrade policies); **App Service** (Plan tiers Free/Basic/Std/Premium, **Deployment Slots** for zero-downtime blue/green swaps, auto-scale, VNet integration, Easy Auth).
+
+### 5-YOE Production Gotchas
+- **Changing Blob from Archive → Hot fails immediately** until you trigger **Rehydrate** (Standard up to 15h / High priority <1h)!
+- **Deleting a VM does NOT delete its NIC, OS Disk, or Public IP by default** unless `deleteOption: Delete` is set — major orphan bill source!
+- **App Service Slot Swap** swaps *non-slot-sticky* app settings too — mark DB prod strings/flags as **Deployment Slot Settings**!
+
+### Can You Do This Cold?
+- [ ] Build **AZ-1 (VM + AvSet + Locks + Bastion)** and **AZ-2 (HA VMSS + Azure LB + autoscale rule)** + export a 3-tier Pricing Calculator estimate.
+
+---
+
+## W06 · Mon Feb 01, 2027 – Sun Feb 07, 2027 — Azure M17–M23: VNet, Peering, NSG/ASG, NAT, FW & AppGW
+**Study:** John Savill Master Class v3 (VNet, Peering, NSG/ASG, NAT GW, Firewall, LB, AppGW + WAF)
+
+### Must-Know Concepts
+- **VNet Architecture:** Non-overlapping CIDR planning, reserved subnets (`GatewaySubnet`, `AzureFirewallSubnet`, `AzureBastionSubnet`, `RouteServerSubnet`); **Service Endpoints** (traffic stays on MS backbone, still public IP!) vs **Private Endpoints / Private Link** (true private IP inside your subnet + Private DNS!).
+- **VNet Peering:** **Local** vs **Global** (cross-region), **non-transitive** (A↔B and B↔C does **NOT** let A talk to C — need NVA/Azure Firewall or Hub-Spoke!), `Allow Gateway Transit` / `Use Remote Gateways`, billing (ingress & egress charges!).
+- **NSGs & ASGs:** Rule priorities **`100–4096`** (lowest number wins!), 5-tuple, **stateful**; **evaluated TWICE** (inbound: **Subnet NSG → NIC NSG**; outbound: **NIC NSG → Subnet NSG** — **both must ALLOW!**); **Service Tags** (`AzureCloud`, `Storage`, `Internet`, `VirtualNetwork`); **ASGs** (group VMs logically inside NSG rules without brittle IPs!).
+- **User-Defined Routes (UDRs) & NAT Gateway:** System routes vs UDRs (**longest-prefix match wins!**; `0.0.0.0/0 → VirtualAppliance` forces egress through Firewall — watch out for **asymmetric routing**!); **Azure NAT Gateway** (zone-resilient outbound SNAT, **beats LB SNAT port exhaustion**, overrides default outbound access!).
+- **Azure Firewall:** Managed stateful L3–L7 NVA; **Rule Processing Order:** **DNAT → Network → Application**; Firewall Policies, **Threat Intelligence & IDPS** (Premium), TLS inspection, Central logging to Log Analytics.
+- **Load Balancer vs Application Gateway:** **Azure LB** (L4 TCP/UDP, Public/Internal, Health Probes, Zonal/Zone-redundant, HA Ports for NVAs) vs **Application Gateway v2** (L7 HTTP/HTTPS, **WAF [OWASP + custom rules]**, SSL termination, E2E TLS, **URL path & host routing**, cookie affinity, autoscaling) — plus awareness of **App Gateway for Containers (AGC / Gateway API)**.
+
+### 5-YOE Production Gotchas
+- **Double NSG Trap:** Allowing port 443 on the NIC NSG still fails if the **Subnet NSG** denies it! Always check **Effective Security Rules** / **IP Flow Verify**.
+- **SNAT Port Exhaustion** on high-concurrency outbound calls → attach **Azure NAT Gateway** (64,512 SNAT ports per Public IP!).
+- **Forced tunneling (`0.0.0.0/0` UDR)** breaks Azure management/KMS/AKS traffic unless required service routes/FW rules are allowed!
+
+### Can You Do This Cold?
+- [ ] Build **AZ-3**: 3-tier segmented VNet + NSGs + ASGs + NAT GW + Global VNet Peering + verify flows with `az network watcher test-ip-flow`.
+
+---
+
+## W07 · Mon Feb 08, 2027 – Sun Feb 14, 2027 — Azure M24–M30: Traffic Mgr, CDN, MySQL, Monitor/KQL
+**Study:** John Savill AZ-104 Study List (Monitor/KQL, MySQL Flex, Traffic Mgr, CDN, Storage Sec)
+
+### Must-Know Concepts
+- **Global Routing & Edge:** **Traffic Manager** (DNS-level L4, global failover — **Priority, Weighted, Performance, Geographic, Multivalue, Subnet**; note DNS TTL lag!) vs **Azure Front Door** (global L7 Anycast HTTP/TLS + WAF + CDN) vs **Azure CDN**.
+- **Custom Images & Snapshots:** Generalized (`waagent -deprovision` / Sysprep) vs Specialized images; **Azure Compute Gallery (SIG)** for versioning & cross-region/subscription replication.
+- **Azure Database for MySQL (Flexible Server):** Single Server retired → **Flexible Server**; Zone-redundant HA vs Same-zone HA, Private Access (VNet integration) vs Public, Automated backup/PITR, TLS 1.2+, read replicas, burstable vs general vs memory SKUs.
+- **Azure Monitor & KQL:** Platform Metrics vs Diagnostic Settings vs Activity Log; **Alerts & Action Groups** (Email/SMS/Webhook/Logic App/Runbook); **Application Insights** (APM/traces/dependencies); **Log Analytics Workspace + KQL essentials** (`| where`, `| summarize count() by`, `| project`, `| extend`, `| join`, `| bin(TimeGenerated, 5m)`, `| render timechart` on `Heartbeat`, `Perf`, `AzureActivity`, `ContainerLogV2`).
+- **Storage Security:** **Shared Access Signatures (SAS)** — **User Delegation SAS (Entra-backed, safest!)** vs Service SAS vs Account SAS; Stored Access Policies (revocable!); Account Keys (rotate via Key Vault!); Entra ID RBAC (`Storage Blob Data Contributor`); Storage Firewalls/VNet rules/Private Endpoints; CMK encryption; **Defender for Storage (ATP)**.
+- **Azure File Storage Mounts:** SMB 3.0 (`TCP 445` — often blocked by ISPs!) on Windows (`net use`) & Linux (`cifs-utils`, `/etc/smbcredentials`, persistent `/etc/fstab` w/ `_netdev`), AD/Entra Kerberos auth, Azure File Sync hybrid basics.
+
+### 5-YOE Production Gotchas
+- **Storage "Owner/Contributor" CANNOT read Blob data** via Entra ID — must assign **data-plane RBAC** (`Storage Blob Data Reader/Contributor`)!
+- **ISP blocks port 445** for SMB mounts from home laptops → use Azure VM inside VNet, VPN, or Private Endpoint!
+- **Pass Month 3 Mock Test #3 (Full 60-Q AZ-104 ≥78%)** + complete your **AWS ↔ Azure 30-Service Comparison Matrix**!
+
+---
+
+## W08 · Mon Feb 15, 2027 – Sun Feb 21, 2027 — AZ-104 Timed Mocks, Weak-Spot Review & Exam Day!
+**Study:** John Savill AZ-104 Exam Cram + MS Learn Labs + TutorialsDojo Timed Mocks (≥85%)
+
+### Must-Know Concepts
+- **AZ-104 Exam Domains:** Manage Azure Identities & Governance (20–25%), Storage (15–20%), Compute (20–25%), Virtual Networking (15–20%), Monitor & Maintain Resources (10–15%).
+- **Speed & Trap Review:** Control-plane `Owner/Contributor` vs data-plane `Storage Blob Data Reader`; non-transitive VNet peering; `CanNotDelete` locks block Owners; NIC + Subnet NSG double evaluation; AzCopy & SAS token expiry.
+
+### 5-YOE Production Gotchas
+- **Booking AZ-104 before clearing ≥85% on timed TutorialsDojo/MS Learn mocks** wastes exam fees — hit the gate first!
+
+### Can You Do This Cold?
+- [ ] Score **≥85%** on 2 timed AZ-104 mocks AND sit **🎯 Microsoft AZ-104 (Sun Feb 21, 2027)**!
+
+---
+
+---
+
+# 🐳 PHASE 3 — Docker & Kubernetes Core (W09–W11 · 60 h · Feb 22 – Mar 14, 2027)
+
+## W09 · Mon Feb 22, 2027 – Sun Feb 28, 2027 — Docker Deep Dive (M01–M18): Multi-Stage, Non-Root & Compose
+**Study:** TechWorld with Nana Docker 3h + Abhishek Veeramalla Multi-Stage & Distroless
+
+### Must-Know Concepts
+- **Kernel Mechanics:** Shared host kernel; **Namespaces** (`pid/net/mnt/uts/ipc/user`) + **cgroups v2** + OverlayFS; `dockerd → containerd → runc`.
+- **`Dockerfile` & Hardening:** Layer caching order, `COPY` vs `ADD`, `ARG` vs `ENV`, **`CMD` vs `ENTRYPOINT` (exec form!)**, `HEALTHCHECK`, **`.dockerignore`**, **Multi-stage builds** (`alpine`/`scratch`/`distroless` <50 MB), **non-root `USER`**, read-only rootfs, `--cap-drop=ALL`, digest pinning.
+- **Supply Chain Security (Added 5-YOE!):** **Trivy** CVE gate (`--severity HIGH,CRITICAL --exit-code 1`), **SBOM generation (`syft` / `trivy image --format cyclonedx`)** (inventory of every OS + app package for audit/zero-day response!), **Image Signing (`cosign sign` + keyless OIDC / `cosign verify`)** so clusters only run signed images!
+- **Networking, Volumes & Compose:** User-defined **bridge** (embedded DNS!) vs `host`/`none`/`overlay`; Named Volumes vs Bind Mounts vs `tmpfs`; `docker-compose.yml` (`service_healthy`), `exec` vs `attach`, `buildx` multi-arch, **ECR / ACR immutable Git-SHA tags**.
+
+### 5-YOE Production Gotchas
+- **Shell-form `CMD`** swallows `SIGTERM` → 10s hang + `SIGKILL`. Always use **exec form**.
+- **Deleting a secret in a later `RUN` layer** leaves it readable in earlier layers — use `.dockerignore` + BuildKit `--mount=type=secret`.
+- **Never deploy `:latest` in prod!**
+
+### Can You Do This Cold?
+- [ ] Build **AWS-6 & AZ-5**: Multi-stage Python image (<80 MB, non-root, Trivy clean) + generate **CycloneDX SBOM** + push immutable SHA tag to ECR/ACR.
+
+---
+
+## W10 · Mon Mar 01, 2027 – Sun Mar 07, 2027 — Kubernetes Core 1/2: etcd, Pods, Deploy/STS/DS, Probes & QoS
+**Study:** TechWorld with Nana K8s 4h + Veeramalla K8s Days + Killercoda Labs
+
+### Must-Know Concepts
+- **Architecture:** Control Plane (`kube-apiserver`, **`etcd`** [odd quorum 3/5!], `scheduler`, `controller-manager`) vs Worker (`kubelet`, `kube-proxy` [iptables/IPVS/eBPF], `containerd`); reconciliation loops; API groups/versions.
+- **Workloads:** Pods (sidecars, **Init Containers**), ReplicaSets, **Deployments** (`maxSurge`/`maxUnavailable`, rollback), **StatefulSets** (stable DNS, ordered rollout, per-pod PVC), **DaemonSets**, Jobs/CronJobs.
+- **Config, Secrets & Storage:** ConfigMaps (`subPath` breaks auto-reload!), Secrets (enable KMS encryption at rest!), **PV / PVC / StorageClass** (`RWO/ROX/RWX`, `Retain`/`Delete`, `WaitForFirstConsumer`).
+- **Probes, QoS & Scaling:** `startupProbe` / `readinessProbe` / `livenessProbe`; `requests` vs `limits` (**CPU throttled**, **Mem = `OOMKilled` 137**); **HPA / VPA / Cluster Autoscaler / Karpenter**; **PDB**, Taints/Tolerations, Affinity, `topologySpreadConstraints`.
+- **Networking, Security & Maintenance:** Services (`ClusterIP`/`NodePort`/`LB`/Headless), **CoreDNS**, Ingress & **Gateway API**, CNI, **NetworkPolicies** (default-allow until 1 policy matches!), **RBAC** (`auth can-i`), `securityContext` (`runAsNonRoot`, `readOnlyRootFilesystem`, drop `ALL`), **`etcd` backup/restore**, **`kubeadm` upgrade**.
+
+### 5-YOE Production Gotchas
+- **Shallow liveness probes** — never check external DB health or one blip restarts the whole fleet!
+- **`etcd` restore** requires updating the static pod manifest `/etc/kubernetes/manifests/etcd.yaml` data dir!
+
+### Can You Do This Cold?
+- [ ] Debug `CrashLoopBackOff`, `OOMKilled`, `Pending`, `ImagePullBackOff`, and CoreDNS failure purely via `kubectl`.
+
+---
+
+## W11 · Mon Mar 08, 2027 – Sun Mar 14, 2027 — Kubernetes Core 2/2: Services, Ingress, RBAC, NetPol & PV/PVC
+**Study:** TechWorld with Nana K8s 4h + Killercoda Labs + kubernetes.io/docs
+
+### Must-Know Concepts
+- **Architecture:** Control Plane (`kube-apiserver`, **`etcd`** [odd quorum 3/5!], `scheduler`, `controller-manager`) vs Worker (`kubelet`, `kube-proxy` [iptables/IPVS/eBPF], `containerd`); reconciliation loops; API groups/versions.
+- **Workloads:** Pods (sidecars, **Init Containers**), ReplicaSets, **Deployments** (`maxSurge`/`maxUnavailable`, rollback), **StatefulSets** (stable DNS, ordered rollout, per-pod PVC), **DaemonSets**, Jobs/CronJobs.
+- **Config, Secrets & Storage:** ConfigMaps (`subPath` breaks auto-reload!), Secrets (enable KMS encryption at rest!), **PV / PVC / StorageClass** (`RWO/ROX/RWX`, `Retain`/`Delete`, `WaitForFirstConsumer`).
+- **Probes, QoS & Scaling:** `startupProbe` / `readinessProbe` / `livenessProbe`; `requests` vs `limits` (**CPU throttled**, **Mem = `OOMKilled` 137**); **HPA / VPA / Cluster Autoscaler / Karpenter**; **PDB**, Taints/Tolerations, Affinity, `topologySpreadConstraints`.
+- **Networking, Security & Maintenance:** Services (`ClusterIP`/`NodePort`/`LB`/Headless), **CoreDNS**, Ingress & **Gateway API**, CNI, **NetworkPolicies** (default-allow until 1 policy matches!), **RBAC** (`auth can-i`), `securityContext` (`runAsNonRoot`, `readOnlyRootFilesystem`, drop `ALL`), **`etcd` backup/restore**, **`kubeadm` upgrade**.
+
+### 5-YOE Production Gotchas
+- **Shallow liveness probes** — never check external DB health or one blip restarts the whole fleet!
+- **`etcd` restore** requires updating the static pod manifest `/etc/kubernetes/manifests/etcd.yaml` data dir!
+
+### Can You Do This Cold?
+- [ ] Debug `CrashLoopBackOff`, `OOMKilled`, `Pending`, `ImagePullBackOff`, and CoreDNS failure purely via `kubectl`.
+
+---
+
+---
+
+# ☸️ PHASE 4 — Dedicated 4-Week CKA Cert #2 (W12–W15 · 80 h · Mar 15 – Apr 11, 2027 · BEFORE JUNE!)
+
+## W12 · Mon Mar 15, 2027 – Sun Mar 21, 2027 — CKA 1/4: kubeadm Init/Upgrade, etcd Backup/Restore & RBAC (25%)
+**Study:** CKA etcd Backup/Restore Lab + Killercoda CKA Scenarios + kubernetes.io/docs
+
+### Must-Know Concepts
+- **Cluster Install & Upgrade (`kubeadm`):** Pre-flight (`swapoff`, `br_netfilter`, `containerd`), `kubeadm init` / `kubeadm join --token`, **safe minor version upgrade order** (`drain` → upgrade `kubeadm` → `kubeadm upgrade plan` / `apply` → upgrade `kubelet` & `kubectl` → `systemctl daemon-reload && restart kubelet` → `uncordon`) — control plane FIRST, then workers!
+- **`etcd` Backup & Restore (Guaranteed Exam Q!):** Check flags on `/etc/kubernetes/manifests/etcd.yaml` (`--cert-file`, `--key-file`, `--trusted-ca-file`), `ETCDCTL_API=3 etcdctl snapshot save`, **restore to a NEW `--data-dir`**, then update `hostPath` volume in static pod manifest `/etc/kubernetes/manifests/etcd.yaml` and wait for API server recovery!
+- **RBAC & Authentication:** `CertificateSigningRequest` (`openssl` key + CSR → base64 → `kubectl certificate approve`), `ServiceAccount`, **`Role` vs `ClusterRole`**, **`RoleBinding` vs `ClusterRoleBinding`**, testing with `kubectl auth can-i <verb> <resource> --as=system:serviceaccount:<ns>:<sa>`.
+- **Kubeconfig & Multi-Context:** `~/.kube/config` (`clusters`, `users`, `contexts`), `kubectl config use-context <ctx>`, `--kubeconfig=`, switching cluster context at the START of every CKA exam question!
+
+### 5-YOE Production Gotchas
+- **Forgetting `kubectl config use-context`** at the start of a question modifies the wrong cluster = automatic 0 points!
+- **Restoring `etcd` over the live directory** corrupts running state — always restore to a fresh path (e.g. `/var/lib/etcd-from-backup`) and repoint `etcd.yaml`!
+- **`RoleBinding` referencing a `ClusterRole`** grants those cluster-wide permissions *only inside that single namespace* — common interview trap!
+
+### Can You Do This Cold?
+- [ ] Perform a full **`etcd` snapshot save & restore** to a new directory under 6 minutes with zero errors.
+- [ ] Upgrade a control-plane + worker node using `kubeadm` cleanly without leaving nodes cordoned.
+- [ ] Create a user/SA with least-privilege RBAC and verify allow + deny via `kubectl auth can-i`.
+
+---
+
+## W13 · Mon Mar 22, 2027 – Sun Mar 28, 2027 — CKA 2/4: Workloads, Scheduling, Affinity, QoS & Storage (30%)
+**Study:** Killercoda Scheduling/Storage Labs + kubernetes.io/docs (STS/DS/Taints/PV/PVC)
+
+### Must-Know Concepts
+- **Controllers & Rollouts:** `Deployment` (rolling/recreate, `rollout status/history/undo`), `StatefulSet` (ordered DNS + stable PVC), `DaemonSet` (log/monitoring agents), `Job`/`CronJob`, `initContainers` & native `sidecar` containers (`restartPolicy: Always`).
+- **Config & Security:** `ConfigMap`/`Secret` (env vs volume mount, `subPath` doesn't auto-update!), `securityContext` (`runAsNonRoot`, `readOnlyRootFilesystem`, `capabilities.drop: ["ALL"]`), `requests`/`limits`, **QoS classes** (`Guaranteed`, `Burstable`, `BestEffort`).
+- **Advanced Scheduling:** `nodeName` (bypasses scheduler!), `nodeSelector`, **`taints` & `tolerations`** (`NoSchedule`, `PreferNoSchedule`, `NoExecute` — *repels, doesn't attract!*), **`nodeAffinity`** (`required` vs `preferred`), **`podAntiAffinity`** (`topologyKey: kubernetes.io/hostname`), `HPA` + `PDB` (`minAvailable` / `maxUnavailable`).
+- **Storage Internals:** `StorageClass` (`volumeBindingMode: WaitForFirstConsumer`, `allowVolumeExpansion: true`), `PersistentVolume` (`ReadWriteOnce`/`ReadOnlyMany`/`ReadWriteMany`), `PersistentVolumeClaim`, reclaim policies (`Retain` vs `Delete`), `emptyDir` vs `hostPath`.
+
+### 5-YOE Production Gotchas
+- **Taints & Tolerations do NOT force a pod onto that node** — combine with `nodeAffinity` if you want exclusive placement!
+- **Editing a `ConfigMap` mounted via `subPath`** never updates inside running pods — omit `subPath` or roll the Deployment!
+- **`PVC` stuck `Pending`?** Often `WaitForFirstConsumer` (needs a scheduled pod!), missing StorageClass, or mismatched `accessModes`/`size`!
+
+### Can You Do This Cold?
+- [ ] Schedule pods cleanly using `taint`/`toleration` + `nodeAffinity` + `podAntiAffinity` from scratch.
+- [ ] Provision a `StorageClass`, bind a `PVC` to a pod, verify persistence across pod deletion, and expand a volume.
+
+---
+
+## W14 · Mon Mar 29, 2027 – Sun Apr 04, 2027 — CKA 3/4: Gateway API, NetworkPolicy (+DNS 53) & crictl Debug (45%)
+**Study:** Killercoda Networking & Troubleshooting + kubernetes.io/docs (Gateway API/NetPol)
+
+### Must-Know Concepts
+- **Services & Exposure:** `ClusterIP` (`None` headless for STS), `NodePort` (`30000–32767`), `LoadBalancer`, `Endpoints`/`EndpointSlice` debugging (`selector` mismatch!), `Ingress` (pathType `Prefix`/`Exact`, TLS secret) + **Gateway API** (`GatewayClass`, `Gateway`, `HTTPRoute` — *new CKA 2025+ domain!*).
+- **NetworkPolicy (Default-Allow Trap!):** Zero-trust pod firewall — once ANY `NetworkPolicy` selects a pod for `Ingress`/`Egress`, all unselected traffic is **denied**! Always remember **UDP/TCP `53` egress for CoreDNS** when restricting egress!
+- **CoreDNS & CNI Debugging:** `kube-dns` Service IP, `nslookup` from a temp `busybox`/`dnsutils` pod, checking `/etc/resolv.conf`, `coredns` ConfigMap & logs; CNI configs in `/etc/cni/net.d/` (Calico/Flannel/Cilium).
+- **Node & Control-Plane Troubleshooting (High Exam Weight!):** `NotReady` node → `systemctl status kubelet containerd` + `journalctl -u kubelet -f` + `/var/lib/kubelet/config.yaml` (wrong CA/port/cgroup driver!); broken **static pods** in `/etc/kubernetes/manifests/` (`kube-apiserver`, `kube-scheduler`, `kube-controller-manager`) → inspect via `crictl ps -a` & `crictl logs` (since `kubectl` is dead when API server is down!).
+
+### 5-YOE Production Gotchas
+- **NetworkPolicy with `egress` rule blocking port `53` breaks ALL DNS resolution** — always allow `kube-system` DNS egress!
+- **When `kube-apiserver` is down, `kubectl logs` won't work** — SSH to control plane and use `crictl ps -a` / `crictl logs <id>` or `/var/log/pods/`!
+- **Typo in a Service `selector`** produces empty `EndpointSlice` — pod is `Running`, Service returns `connection refused`!
+
+### Can You Do This Cold?
+- [ ] Write a default-deny-all + allow-specific-namespace + allow-DNS `NetworkPolicy` without copying templates.
+- [ ] Fix a broken `NotReady` worker (`kubelet` stopped / wrong config) AND a broken `kube-apiserver`/`kube-scheduler` static pod manifest using `crictl`!
+
+---
+
+## W15 · Mon Apr 05, 2027 – Sun Apr 11, 2027 — CKA 4/4: Lightning Labs, Mocks #1–3, killer.sh & 🎯 CKA Exam!
+**Study:** KodeKloud Lightning Labs + Mocks #1–#3 + killer.sh #1 & #2 (≥85–90%)
+
+### Must-Know Drills
+- [ ] Configure `~/.bashrc` alias/autocomplete (`alias k=kubectl`, `export do="--dry-run=client -o yaml"`, `export now="--force --grace-period=0"`).
+- [ ] Complete **KodeKloud Lightning Labs + Mock Exams #1–#3** (score ≥85%).
+- [ ] Complete **`killer.sh` Session #1 & #2** (score ≥85–90% — harder than the real exam!).
+- [ ] Timed 15-min drills: `etcd` restore, `kubeadm` upgrade, `NetworkPolicy`, `Gateway API`, `RBAC`, `PV/PVC` & broken static pod fix.
+- [ ] **Sun Apr 11, 2027:** Sit **🎯 CKA EXAM** *(+7d buffer if `killer.sh` <80%)* — **7 full weeks before June!**
+
+---
+
+---
+
+# ☁️ PHASE 5 — AWS 32 Modules & DB Ops Cert #3 (W16–W21 · 120 h · Apr 12 – May 23, 2027)
+
+## W16 · Mon Apr 12, 2027 – Sun Apr 18, 2027 — AWS M01–M11: IAM/IMDSv2, EC2, S3, CLI, AMI/EBS/EFS
+**Study:** Abhishek Veeramalla AWS Zero to Hero + freeCodeCamp SAA-C03 (IAM/EC2/S3/EBS/EFS)
+
+### Must-Know Concepts
+- **Global Infrastructure:** Regions, **Availability Zones** (isolated power/cooling/fiber, low-latency links), Local Zones, Wavelength, Edge Locations & Regional Edge Caches; Shared Responsibility Model (Security *of* vs *in* the Cloud).
+- **IAM Deep Mechanics:** Root account (lock down + MFA, zero access keys); Users, Groups, **IAM Policies** (JSON `Effect/Principal/Action/Resource/Condition`), **Evaluation Logic** (**Explicit DENY always overrides ALLOW** → Default Deny!); Identity-based vs Resource-based policies; **IAM Roles + STS `AssumeRole`** (temporary creds!), Instance Profiles (never put keys on EC2!), **Permissions Boundaries**, MFA enforcement, Access Analyzer.
+- **EC2 Compute:** Families (`T` burstable credits, `M` general, `C` compute, `R` memory, `I/D` storage, `G/P` GPU, Graviton ARM cost win!); Launch Types (**On-Demand, Savings Plans, Reserved [Std/Conv], Spot [interruptible, 2-min notice!], Dedicated Host/Instance**); **IMDSv2** (session token — blocks SSRF!); User Data (runs once at boot as root!), Key Pairs, Placement Groups (`Cluster`, `Spread`, `Partition`).
+- **S3 Mastery:** Object vs Block vs File; **Strong read-after-write consistency**; Bucket naming (global unique), Versioning, **Storage Classes** (`Standard`, `Intelligent-Tiering`, `Standard-IA`, `One Zone-IA`, `Glacier Instant/Flexible/Deep Archive`), Lifecycle rules, CRR/SRR replication, **Block Public Access** + **Bucket Policy vs ACL vs IAM**, Encryption (`SSE-S3`, `SSE-KMS`, `SSE-C`), Presigned URLs, S3 Event Notifications, Object Lock (WORM), VPC Gateway Endpoint (free!).
+- **EC2 Storage & Images:** **AMI** (baking golden images, region-scoped, copy cross-region) vs **EBS Snapshot** (incremental in S3!); **EBS** (`gp3` baseline 3k IOPS decoupled from size!, `io2`, `st1`, `sc1`, single-AZ attach, Multi-Attach io2 only, DeleteOnTermination) vs **EFS** (managed NFSv4, **Multi-AZ**, elastic, POSIX, bursting vs provisioned) vs **Instance Store** (ephemeral, ultra-fast).
+- **AWS CLI & Security Basics:** Named profiles (`~/.aws/credentials` & `config`), `--query` (JMESPath), `--output table/json/text`, pagination, `aws s3 sync`; **Security Groups** (stateful, allow-only, instance/ENI level) vs Elastic IP (billed when idle or attached!).
+
+### 5-YOE Production Gotchas
+- **IMDSv1 SSRF vulnerability:** Always enforce `HttpTokens=required` (**IMDSv2**) on every EC2 Launch Template!
+- **AWS charges for idle IPv4 addresses (including Elastic IPs)** since 2024 — audit & release!
+- **S3 Cross-Account access** requires **both** IAM policy in Account B *and* Bucket Policy in Account A (plus KMS key policy if SSE-KMS!).
+
+### Can You Do This Cold?
+- [ ] Build **AWS-1**: Private S3 static site served via CloudFront **OAC** (Block Public Access ON), ACM TLS, Route 53 Alias, versioning + lifecycle rule.
+- [ ] Create custom AMI, attach & format `gp3` EBS volume, and mount shared EFS across 2 AZs.
+
+---
+
+## W17 · Mon Apr 19, 2027 – Sun Apr 25, 2027 — AWS M12–M13: VPC, Subnets, Peering, TGW, NAT, NACL & SGs
+**Study:** Veeramalla AWS Zero to Hero + Cloud with Vin (50 VPCs: TGW, Route Tables & PrivateLink)
+
+### Must-Know Concepts
+- **VPC Design:** CIDR non-overlapping planning (think future peering/VPN!), Public vs Private App vs Private DB subnets across ≥2 AZs, **Route Tables** (longest-prefix match!), **IGW** (1/VPC, requires public IP or EIP), **Egress-only IGW** (IPv6).
+- **Private Connectivity & Security:** **NAT Gateway** (AZ-scoped — **1 per AZ for HA!**, managed, billed hourly + per GB; placed in *public* subnet!) vs NAT Instance; **VPC Peering** (**non-transitive!**, overlapping CIDRs forbidden) vs **Transit Gateway** (hub-and-spoke transitive routing, centralizes egress/inspection); **VPC Endpoints** (Gateway: S3/DynamoDB = **free**; Interface/PrivateLink: ENI-based private DNS); **NACLs** (subnet-level, **stateless**, rule numbers, ALLOW & DENY — must allow ephemeral return ports `1024–65535`!) vs **Security Groups** (stateful, allow-only, reference another SG ID!).
+- **Elastic Load Balancing (ELB):** **ALB** (L7 HTTP/HTTPS/gRPC, path/host/header routing, WAF, stickiness, WebSockets, TLS termination) vs **NLB** (L4 TCP/UDP/TLS, static IP/EIP, ultra-low latency, preserves client IP) vs **GWLB** (L3 bump-in-the-wire inspection appliances); Target Groups, Health Checks, **Cross-Zone LB**, Connection Draining (`deregistration_delay`).
+- **Auto Scaling Groups (ASG):** **Launch Templates** (not deprecated Launch Configs), Min/Desired/Max, Scaling policies (**Target Tracking**, Step, Simple, Scheduled), **ELB health check vs EC2 health check** (`health_check_grace_period`), Lifecycle hooks, Instance Refresh, Mixed Instances Policy (On-Demand + Spot).
+- **Route 53 & DNS:** Public vs Private Hosted Zones, **`Alias` vs `CNAME`** (Alias works at zone apex `example.com` + free queries to AWS resources!), GoDaddy NS delegation; **Routing Policies** (Simple, Weighted, Latency, Failover Active-Passive, Geolocation, Geoproximity, MultiValue Answer) + Health Checks.
+- **Decoupling (SNS & SQS):** **SNS** (pub/sub push, fan-out to SQS/Lambda/HTTP/Email, FIFO topics) vs **SQS** (pull queue: **Standard** [at-least-once, best-effort order] vs **FIFO** [exactly-once, strict order, 300/3k TPS]; **Visibility Timeout**, Long Polling `20s`, **Dead-Letter Queue (DLQ)** + `maxReceiveCount`).
+
+### 5-YOE Production Gotchas
+- **Single NAT Gateway in AZ-a** = single point of failure + cross-AZ data transfer charges for AZ-b!
+- **ALB 504 timeout?** Verify Target Group SG allows ALB SG, app listens on right interface (`0.0.0.0`, not `127.0.0.1`), and **keep-alive timeout > ALB idle timeout (60s)**.
+- **NACL blocks return traffic** when you only add inbound 443 and forget outbound ephemeral `1024–65535`!
+
+### Can You Do This Cold?
+- [ ] Build **AWS-2 (Secure Multi-AZ VPC)** + **AWS-3 (ALB + ASG + CloudWatch CPU alarm → SNS)** and destroy every NAT GW/ALB/EC2 before bed.
+- [ ] Implement **SNS → 2 SQS queues fan-out** with a DLQ triggered after 2 failed receives.
+
+---
+
+## W18 · Mon Apr 26, 2027 – Sun May 02, 2027 — AWS M14–M18: ALB/NLB, ASG, Route 53, SNS & SQS
+**Study:** Veeramalla AWS Zero to Hero + freeCodeCamp SAA-C03 (ELB/ASG/Route 53/SNS/SQS)
+
+### Must-Know Concepts
+- **Load Balancing & Scaling:** **ALB** (L7 path/host/TLS) vs **NLB** (L4 ultra-low latency/static IP) vs **GWLB**; Target Groups, health-check grace periods, Sticky Sessions, **Auto Scaling Groups** (Launch Templates, target tracking, warm pools, instance refresh).
+- **DNS & Messaging:** **Route 53** (routing policies: Simple/Weighted/Latency/Failover/Geolocation, `ALIAS` vs `CNAME`, private hosted zones, health checks), **SNS** (pub/sub fan-out) vs **SQS** (Standard vs FIFO, visibility timeout, **Dead-Letter Queues!**).
+
+### 5-YOE Production Gotchas
+- **Unset ASG health-check type = `ELB`:** EC2 stays marked healthy even when the app returns HTTP 500!
+- **SQS Visibility Timeout < Lambda timeout** causes duplicate message processing!
+
+### Can You Do This Cold?
+- [ ] Ship **AWS-3:** ALB + Target Group + Auto Scaling Group (Launch Template) + Route 53 + CloudWatch alarm stress test.
+
+---
+
+## W19 · Mon May 03, 2027 – Sun May 09, 2027 — AWS M19–M25: Lambda, CloudWatch, CloudTrail, CloudFront & EB
+**Study:** Veeramalla AWS Zero to Hero + freeCodeCamp SAA-C03 (Lambda/CW/CT/CF/Beanstalk)
+
+### Must-Know Concepts
+- **AWS Lambda:** Runtime, handler, Execution Role (IAM), **max timeout 15 min**, memory (128 MB–10 GB — scales CPU proportionally!), `/tmp` ephemeral storage, **Cold Starts** (VPC ENI overhead solved via Hyperplane, **Provisioned Concurrency**, SnapStart), Sync vs Async (retries ×2 + DLQ/Destinations) vs Event Source Mapping (SQS/Kinesis/DynamoDB Streams), Concurrency limits (Reserved vs Unreserved).
+- **CloudWatch:** Metrics (standard 1m vs detailed), Namespaces, **Log Groups/Streams/Retention** (don't leave Never Expire — huge hidden bill!), Metric Filters, **Alarms** (`OK`/`ALARM`/`INSUFFICIENT_DATA`, Composite Alarms), **Logs Insights** query syntax, CloudWatch Agent (RAM & disk metrics aren't collected by default!).
+- **CloudTrail:** API audit trail (WHO did WHAT, WHEN, FROM WHERE); **Management Events** vs **Data Events** (S3 object/Lambda invoke — expensive at scale!) vs Insights; Multi-Region Trail → immutable S3 + Log File Validation + KMS + Athena querying.
+- **CloudFront (CDN):** Edge caching, Origins (S3 via **OAC**, ALB, custom), Cache Policy / TTL / Origin Request Policy, Invalidation (cost!), Signed URLs vs Signed Cookies, Geo-restriction, **Viewer Protocol Policy (Redirect HTTP→HTTPS)**, Lambda@Edge vs CloudFront Functions.
+- **RDS (SQL) + DB Ops for SREs (Added 5-YOE!):** Engines (MySQL, Postgres, Aurora); **Multi-AZ** (sync standby, **DR/HA**, no read traffic!) vs **Read Replicas** (async, read scaling); Backups (PITR up to 35d) + **actually testing a restore!**; **RDS Proxy / PgBouncer** connection pooling; slow query logs & basic indexing/EXPLAIN; replication lag; **expand-and-contract zero-downtime schema migrations**; IAM DB Auth; Encryption at rest (enable at creation!).
+- **DynamoDB (NoSQL):** Single-table design mindset, **Partition Key** (hot partition risk!) + optional Sort Key, **LSI** (same PK, created w/ table) vs **GSI** (different PK/SK, anytime), **On-Demand vs Provisioned (+ Auto Scaling)**, RCU/WCU math, **DAX** (in-memory cache), **TTL**, **DynamoDB Streams**, Global Tables (multi-region active-active).
+- **Elastic Beanstalk:** Managed PaaS (underlying EC2/ALB/ASG you still own/patch); **Deployment Policies:** All-at-once (downtime), Rolling, Rolling w/ Additional Batch, **Immutable** (zero risk, slow), **Blue/Green** (swap URLs!).
+
+### 5-YOE Production Gotchas
+- **CloudWatch doesn't ship RAM or Disk% metrics by default** — install CloudWatch Agent!
+- **Multi-AZ ≠ Read Scaling** (except Multi-AZ DB Cluster with 2 readable standbys); classic interview trap!
+- **Lambda connecting to RDS under burst** exhausts DB connections → put **RDS Proxy** in front!
+
+### Can You Do This Cold?
+- [ ] Build **AWS-4 (3-Tier Multi-AZ App):** CloudFront → ALB → Private ASG → Private RDS MySQL Multi-AZ + CloudWatch alarms + teardown!
+- [ ] Build S3 upload → Lambda → DynamoDB metadata + SNS notification end-to-end.
+
+---
+
+## W20 · Mon May 10, 2027 – Sun May 16, 2027 — DB Ops for SREs: RDS Multi-AZ, Proxy, Pooling & Migrations
+**Study:** Hussein Nasser PG Pooling + RDS Multi-AZ vs Replicas + Expand-and-Contract Migrations
+
+### Must-Know Concepts
+- **HA vs Scaling:** **RDS Multi-AZ** (sync standby for HA/DR — **zero read scaling!**) vs **Read Replicas** (async — read scaling & cross-region DR!).
+- **Connection Management:** **RDS Proxy / PgBouncer** for Lambda/serverless bursts, `max_connections` math, idle-in-transaction leaks, TLS enforcement.
+- **Performance & Maintenance:** Slow-query logs / `pg_stat_statements`, `EXPLAIN ANALYZE`, B-tree vs composite indexes, autovacuum/bloat basics, maintenance windows & parameter groups.
+- **Backups & Zero-Downtime Migrations:** Automated snapshots, **PITR**, **mandatory tested restore drill!**, and **Expand → Dual-Write → Backfill → Switch Reads → Contract** schema migrations.
+
+### 5-YOE Production Gotchas
+- **Never run `ALTER TABLE DROP COLUMN`** in the same deploy that stops reading it — older pods crash mid-rollout!
+- **Untested backups are just hope** — prove RTO/RPO with an actual restore drill!
+
+### Can You Do This Cold?
+- [ ] Restore an RDS snapshot to a fresh instance, verify row integrity, measure RTO, and write an Expand-and-Contract migration plan.
+
+---
+
+## W21 · Mon May 17, 2027 – Sun May 23, 2027 — AWS M26–M32: WAF, KMS, SCPs, ECS/EKS & AWS↔Azure Matrix
+**Study:** Veeramalla AWS Zero to Hero (WAF/KMS/SCP/ECS/EKS) + TutorialsDojo Mock #2 + $0 Audit
+
+### Must-Know Concepts
+- **AWS Inspector:** Automated continuous vulnerability scanning (CVEs + network reachability) for **EC2, ECR images, and Lambda**; findings integrated with Security Hub / EventBridge.
+- **WAF & Shield:** **WAF** (L7 on CloudFront/ALB/API GW — Web ACLs, OWASP Core Rule Set, SQLi/XSS, IP sets, **Rate-Based Rules**, Bot Control); **Shield Standard** (free L3/L4 DDoS) vs **Shield Advanced** (paid L7/DRT/cost protection).
+- **KMS (Encryption):** Symmetric vs Asymmetric, **AWS Owned vs AWS Managed vs Customer Managed Keys (CMK)**; **Envelope Encryption** (Data Key encrypts payload, CMK encrypts Data Key); **Key Policy** (required even for root/IAM admins in same account!), Grants, Cross-account sharing, Automatic Annual Rotation, Key Deletion waiting period (7–30 days!).
+- **Billing & Cost Management:** Cost Explorer, **AWS Budgets** (actual vs forecasted alerts), Cost & Usage Report (CUR), **Cost Allocation Tags**, **Trusted Advisor**, Compute Optimizer, Savings Plans vs Reserved Instances, S3 Intelligent-Tiering, idle resource hunting (unattached EBS, idle NAT/EIP/ALB, old snapshots).
+- **AWS Organizations & Governance:** Management Account vs Member Accounts, **OUs (Organizational Units)**, Consolidated Billing (volume discounts + RI/SP sharing), **Service Control Policies (SCPs)** (**guardrails, NOT grants** — intersection of SCP & IAM! Management account is **exempt** from SCPs!), Control Tower / Landing Zone basics.
+- **ECS & EKS Intro:** **ECS** (Task Definition, Service, Cluster, **EC2 vs Fargate** serverless launch type, `awsvpc` networking, Task Role vs Task Execution Role); **EKS** (managed K8s control plane, Managed Node Groups vs Karpenter vs Fargate, **IRSA / Pod Identity**).
+
+### 5-YOE Production Gotchas
+- **SCP never grants permissions** — an AdministratorAccess IAM user still gets blocked if the OU SCP denies the action!
+- **Task Execution Role vs Task Role (ECS):** Execution Role pulls ECR image & writes logs; Task Role is what your *app code* assumes to call S3/DynamoDB!
+- **Pass Month 2 Mock Test #2 (AWS SAA-style 65 Qs ≥75%)** + verify **$0 idle spend**!
+
+---
+
+---
+
+# 🛡️ PHASE 6 — Pre-June Cert Buffer & Lock-In (W22 · 20 h · May 24 – May 30, 2027)
+
+## W22 · Mon May 24, 2027 – Sun May 30, 2027 — Pre-June Cert Buffer: AZ-104 + CKA + AWS All-3 Lock-In!
+**Study:** Catch-up buffer / retake cushion / full multi-cloud & K8s blank-file recap
+
+### Focus & Pre-June Verification Checklist
+- [ ] **Confirm Cert #1:** **Microsoft AZ-104** passed (`Feb 21, 2027` target) OR final retake done!
+- [ ] **Confirm Cert #2:** **CKA (Kubernetes)** passed (`Apr 11, 2027` target — 7 wks before June!) OR final retake done!
+- [ ] **Confirm Cert #3:** **AWS SAA-C03** *(optional)* cleared (`May 23, 2027` target) + `$0` idle cloud spend!
+- [ ] Complete 3 blank-file drills across CIDR, `lsof +L1`, Azure RBAC, CKA `etcd`/NetPol, and AWS VPC/RDS before starting Phase 7!
+
+---
+
+---
+
+# 🌐 PHASE 7 — Nginx, Linux Polish, GitLab & Maven (W23–W24 · 40 h · May 31 – Jun 13, 2027)
+
+## W23 · Mon May 31, 2027 – Sun Jun 06, 2027 — Nginx Reverse Proxy, Deep Linux/Bash Polish & Mock #1
+**Study:** Hussein Nasser/JasCloudTech Nginx + Better Stack Logrotate + OpsMind vmstat/iostat
 
 ### Must-Know Concepts
 - **Linux Networking CLI:** `ip a`, `ip route`, `ip neigh` (ARP), `ss -tulpn` (replaces `netstat`), `ping`, `traceroute`/`mtr`, `dig +short`, `dig +trace`, `nslookup`, `curl -ivkL --resolve`, `wget`, `lsof -i :PORT`.
@@ -71,32 +475,8 @@
 
 ---
 
-## W04 · Mon Jan 18, 2027 – Sun Jan 24, 2027 — Linux Perms, Bash, Debugging (strace/vmstat) & Git/GitHub (M15–M21)
-**Study:** Learn Linux TV (perms, kill, SSH, rsync, awk) + TechTooniya strace + OpsMind vmstat/iostat + freeCodeCamp Git Playlist
-
-### Must-Know Concepts
-- **Permissions & Special Bits:** `rwx` (`4/2/1`) for files vs **directories** (`x` = enter/traverse, `w` = create/delete inside!), `chmod` octal & symbolic, `chown`/`chgrp`, **`umask`** (files `666 - umask`, dirs `777 - umask`), **SUID (`4xxx`)**, **SGID (`2xxx`)**, **Sticky Bit (`1xxx` on `/tmp`!)**, `chattr +i` immutable flag.
-- **Process Management & Signals:** `ps aux`, `ps -ef --forest`, `top`/`htop` (**load average** = runnable + uninterruptible `D` state over 1/5/15m!), signals: `SIGTERM(15)` (graceful) vs `SIGKILL(9)` (un-catchable) vs `SIGHUP(1)` (reload); `nice`/`renice`; `nohup`, `bg`/`fg`; **Zombie (`Z`)** (dead child awaiting parent `wait()` — kill **parent**, not zombie!) vs **Orphan** (adopted by PID 1).
-- **Defensive Bash Scripting:** `#!/usr/bin/env bash`, **`set -euo pipefail`**, `IFS=$'\n\t'`, quoting `"$var"`, `$1`/`$@`/`$#`/`$?`, `[[ ... ]]` vs `[ ... ]`, `if/case/for/while`, functions & `local`, `trap cleanup EXIT`, `mktemp`, `jq` parsing.
-- **SSH & File Transfer:** `ssh-keygen -t ed25519`, `~/.ssh/authorized_keys` (`0600`, `~/.ssh` = `0700`), `~/.ssh/config`, **Jump Host (`ProxyJump -J`)**, local/remote/dynamic port forwarding (`-L`, `-R`, `-D`), `scp` vs `rsync -avz --delete --dry-run`.
-- **Search & Text Processing:** `find` (`-type`, `-name`, `-mtime`, `-size`, `-perm`, `-exec ... +`), `grep -rnEi`, regex basics, **`awk`** (`-F`, `$1`, `$NF`, `NR`, `END{}`), **`sed -i`** (substitution, delete lines), `cut`/`sort`/`uniq -c`/`tr`/`xargs`.
-- **Deep Debugging Stack:** `dmesg -T`, `journalctl -u svc -f --since`, `strace -p <pid> -e trace=openat,connect`, `tcpdump -ni any port 443`, `vmstat 1` (`r`, `si/so`, `wa`), `iostat -xz 1`, `free -h` (`available` vs `free`!), `sar`.
-- **Git Internals & Workflows:** Working tree → Staging (Index) → Local Repo (`.git/objects`: blob, tree, commit, SHA-1) → Remote; **`merge` vs `rebase`** (never rebase shared public branches!), **3-way conflict resolution**, `fetch` vs `pull`, `stash` (`push -u`, `pop`, `apply`), **`reset --soft / --mixed / --hard`** vs **`revert`** (safe for pushed history!), `cherry-pick`, `reflog` (save deleted commits!), **Git Flow vs Trunk-Based**, branch protection & PR reviews, `.gitignore`.
-
-### 5-YOE Production Gotchas
-- **High Load Average with low CPU%?** Check **`D` state (uninterruptible disk/NFS I/O wait)** via `vmstat` (`wa`) and `ps aux`!
-- **`kill -9` on a zombie does nothing** — it's already dead; inspect PPID (`ps -o ppid= -p <zpid>`).
-- **Accidentally ran `git reset --hard`?** Recover within 90 days via **`git reflog`**!
-- **Never commit a secret and "just delete it in the next commit"** — it stays in Git history forever; rotate the secret + scrub with `git filter-repo`!
-
-### Can You Do This Cold?
-- [ ] Write a Bash script (`set -euo pipefail`, `trap`) that checks disk/inode/`systemd` health, rotates logs >100 MB with `tar`, and exits non-zero on threshold breach.
-- [ ] Create a Git merge conflict on two branches, resolve it via **`git rebase`**, revert a pushed commit with `git revert`, and cherry-pick a hotfix cleanly.
-
----
-
-## W05 · Mon Jan 25, 2027 – Sun Jan 31, 2027 — GitLab CI/CD Deep Dive (M01–M12): Runners, DAG & Templates
-**Study:** TechWorld with Nana GitLab CI/CD Crash Course + Artifacts vs Cache + Christian Lempa GitLab+TF
+## W24 · Mon Jun 07, 2027 – Sun Jun 13, 2027 — GitLab CI/CD (12 Mods) & Apache Maven (6 Mods) Capstone
+**Study:** TechWorld with Nana GitLab CI/CD + Artifacts vs Cache + Marco Codes Maven + Karpado
 
 ### Must-Know Concepts
 - **GitLab Architecture:** Groups/Subgroups, protected branches, masked/protected CI/CD variables, SSH/PAT/MFA, self-hosted vs SaaS **GitLab Runners** (shell, Docker, K8s executors; tags & concurrency).
@@ -112,251 +492,12 @@
 
 ---
 
-## W06 · Mon Feb 01, 2027 – Sun Feb 07, 2027 — Apache Maven (M01–M06) + GitLab Capstone & Mock #1
-**Study:** Marco Codes Maven Crash Course + Karpado Multi-Module Parent POM + Full GitLab/Maven Capstone
-
-### Must-Know Concepts
-- **Maven Core (6 Modules):** `groupId:artifactId:version`, **`pom.xml`** anatomy, **build lifecycle** (`clean`, `validate`, `compile`, `test`, `package`, `verify`, `install`, `deploy`), dependency scopes (`compile`, `test`, `provided`, `runtime`).
-- **Repositories & CI Optimization:** Local `.m2` cache, Maven Central, **Nexus / Artifactory** mirrors, **`SNAPSHOT` (mutable dev)** vs **`RELEASE` (immutable prod)**, multi-module parent POMs & CI speed flags (`mvn -B -T 1C`).
-
-### 5-YOE Production Gotchas
-- **Promoting `SNAPSHOT` builds to prod** breaks reproducibility — always release immutable versions!
-- **Forgetting `.m2` caching in CI** turns 40-second builds into 8-minute downloads!
-
-### Can You Do This Cold?
-- [ ] Run a full Java Maven app build, test, package & Docker push inside `.gitlab-ci.yml` AND pass **Mock Test #1 (≥80%)**!
-
 ---
 
----
+# ⚙️ PHASE 8 — Terraform (40h), Jenkins, GHA OIDC, Supply Chain & Ansible (W25–W29 · 100 h)
 
-# ☁️ MONTH 2 — AWS & DB Ops for SREs (W07–W12 · 120 h)
-
-## W07 · Mon Feb 08, 2027 – Sun Feb 14, 2027 — AWS Core, IAM/IMDSv2, EC2, S3, CLI & Storage (M01–M11)
-**Study:** Abhishek Veeramalla AWS Zero to Hero + freeCodeCamp SAA-C03 (IAM/EC2/S3/EBS/EFS chapters)
-
-### Must-Know Concepts
-- **Global Infrastructure:** Regions, **Availability Zones** (isolated power/cooling/fiber, low-latency links), Local Zones, Wavelength, Edge Locations & Regional Edge Caches; Shared Responsibility Model (Security *of* vs *in* the Cloud).
-- **IAM Deep Mechanics:** Root account (lock down + MFA, zero access keys); Users, Groups, **IAM Policies** (JSON `Effect/Principal/Action/Resource/Condition`), **Evaluation Logic** (**Explicit DENY always overrides ALLOW** → Default Deny!); Identity-based vs Resource-based policies; **IAM Roles + STS `AssumeRole`** (temporary creds!), Instance Profiles (never put keys on EC2!), **Permissions Boundaries**, MFA enforcement, Access Analyzer.
-- **EC2 Compute:** Families (`T` burstable credits, `M` general, `C` compute, `R` memory, `I/D` storage, `G/P` GPU, Graviton ARM cost win!); Launch Types (**On-Demand, Savings Plans, Reserved [Std/Conv], Spot [interruptible, 2-min notice!], Dedicated Host/Instance**); **IMDSv2** (session token — blocks SSRF!); User Data (runs once at boot as root!), Key Pairs, Placement Groups (`Cluster`, `Spread`, `Partition`).
-- **S3 Mastery:** Object vs Block vs File; **Strong read-after-write consistency**; Bucket naming (global unique), Versioning, **Storage Classes** (`Standard`, `Intelligent-Tiering`, `Standard-IA`, `One Zone-IA`, `Glacier Instant/Flexible/Deep Archive`), Lifecycle rules, CRR/SRR replication, **Block Public Access** + **Bucket Policy vs ACL vs IAM**, Encryption (`SSE-S3`, `SSE-KMS`, `SSE-C`), Presigned URLs, S3 Event Notifications, Object Lock (WORM), VPC Gateway Endpoint (free!).
-- **EC2 Storage & Images:** **AMI** (baking golden images, region-scoped, copy cross-region) vs **EBS Snapshot** (incremental in S3!); **EBS** (`gp3` baseline 3k IOPS decoupled from size!, `io2`, `st1`, `sc1`, single-AZ attach, Multi-Attach io2 only, DeleteOnTermination) vs **EFS** (managed NFSv4, **Multi-AZ**, elastic, POSIX, bursting vs provisioned) vs **Instance Store** (ephemeral, ultra-fast).
-- **AWS CLI & Security Basics:** Named profiles (`~/.aws/credentials` & `config`), `--query` (JMESPath), `--output table/json/text`, pagination, `aws s3 sync`; **Security Groups** (stateful, allow-only, instance/ENI level) vs Elastic IP (billed when idle or attached!).
-
-### 5-YOE Production Gotchas
-- **IMDSv1 SSRF vulnerability:** Always enforce `HttpTokens=required` (**IMDSv2**) on every EC2 Launch Template!
-- **AWS charges for idle IPv4 addresses (including Elastic IPs)** since 2024 — audit & release!
-- **S3 Cross-Account access** requires **both** IAM policy in Account B *and* Bucket Policy in Account A (plus KMS key policy if SSE-KMS!).
-
-### Can You Do This Cold?
-- [ ] Build **AWS-1**: Private S3 static site served via CloudFront **OAC** (Block Public Access ON), ACM TLS, Route 53 Alias, versioning + lifecycle rule.
-- [ ] Create custom AMI, attach & format `gp3` EBS volume, and mount shared EFS across 2 AZs.
-
----
-
-## W08 · Mon Feb 15, 2027 – Sun Feb 21, 2027 — AWS VPC, Subnets, Peering, TGW, NAT, NACL & SGs (M12–M13)
-**Study:** Veeramalla AWS Zero to Hero + Cloud with Vin (50 VPCs: TGW, Route Tables & PrivateLink)
-
-### Must-Know Concepts
-- **VPC Design:** CIDR non-overlapping planning (think future peering/VPN!), Public vs Private App vs Private DB subnets across ≥2 AZs, **Route Tables** (longest-prefix match!), **IGW** (1/VPC, requires public IP or EIP), **Egress-only IGW** (IPv6).
-- **Private Connectivity & Security:** **NAT Gateway** (AZ-scoped — **1 per AZ for HA!**, managed, billed hourly + per GB; placed in *public* subnet!) vs NAT Instance; **VPC Peering** (**non-transitive!**, overlapping CIDRs forbidden) vs **Transit Gateway** (hub-and-spoke transitive routing, centralizes egress/inspection); **VPC Endpoints** (Gateway: S3/DynamoDB = **free**; Interface/PrivateLink: ENI-based private DNS); **NACLs** (subnet-level, **stateless**, rule numbers, ALLOW & DENY — must allow ephemeral return ports `1024–65535`!) vs **Security Groups** (stateful, allow-only, reference another SG ID!).
-- **Elastic Load Balancing (ELB):** **ALB** (L7 HTTP/HTTPS/gRPC, path/host/header routing, WAF, stickiness, WebSockets, TLS termination) vs **NLB** (L4 TCP/UDP/TLS, static IP/EIP, ultra-low latency, preserves client IP) vs **GWLB** (L3 bump-in-the-wire inspection appliances); Target Groups, Health Checks, **Cross-Zone LB**, Connection Draining (`deregistration_delay`).
-- **Auto Scaling Groups (ASG):** **Launch Templates** (not deprecated Launch Configs), Min/Desired/Max, Scaling policies (**Target Tracking**, Step, Simple, Scheduled), **ELB health check vs EC2 health check** (`health_check_grace_period`), Lifecycle hooks, Instance Refresh, Mixed Instances Policy (On-Demand + Spot).
-- **Route 53 & DNS:** Public vs Private Hosted Zones, **`Alias` vs `CNAME`** (Alias works at zone apex `example.com` + free queries to AWS resources!), GoDaddy NS delegation; **Routing Policies** (Simple, Weighted, Latency, Failover Active-Passive, Geolocation, Geoproximity, MultiValue Answer) + Health Checks.
-- **Decoupling (SNS & SQS):** **SNS** (pub/sub push, fan-out to SQS/Lambda/HTTP/Email, FIFO topics) vs **SQS** (pull queue: **Standard** [at-least-once, best-effort order] vs **FIFO** [exactly-once, strict order, 300/3k TPS]; **Visibility Timeout**, Long Polling `20s`, **Dead-Letter Queue (DLQ)** + `maxReceiveCount`).
-
-### 5-YOE Production Gotchas
-- **Single NAT Gateway in AZ-a** = single point of failure + cross-AZ data transfer charges for AZ-b!
-- **ALB 504 timeout?** Verify Target Group SG allows ALB SG, app listens on right interface (`0.0.0.0`, not `127.0.0.1`), and **keep-alive timeout > ALB idle timeout (60s)**.
-- **NACL blocks return traffic** when you only add inbound 443 and forget outbound ephemeral `1024–65535`!
-
-### Can You Do This Cold?
-- [ ] Build **AWS-2 (Secure Multi-AZ VPC)** + **AWS-3 (ALB + ASG + CloudWatch CPU alarm → SNS)** and destroy every NAT GW/ALB/EC2 before bed.
-- [ ] Implement **SNS → 2 SQS queues fan-out** with a DLQ triggered after 2 failed receives.
-
----
-
-## W09 · Mon Feb 22, 2027 – Sun Feb 28, 2027 — AWS ELB (ALB/NLB), ASG, Route 53, SNS & SQS (M14–M18)
-**Study:** Veeramalla AWS Zero to Hero + freeCodeCamp SAA-C03 (ELB/ASG/Route 53/SNS/SQS chapters)
-
-### Must-Know Concepts
-- **Load Balancing & Scaling:** **ALB** (L7 path/host/TLS) vs **NLB** (L4 ultra-low latency/static IP) vs **GWLB**; Target Groups, health-check grace periods, Sticky Sessions, **Auto Scaling Groups** (Launch Templates, target tracking, warm pools, instance refresh).
-- **DNS & Messaging:** **Route 53** (routing policies: Simple/Weighted/Latency/Failover/Geolocation, `ALIAS` vs `CNAME`, private hosted zones, health checks), **SNS** (pub/sub fan-out) vs **SQS** (Standard vs FIFO, visibility timeout, **Dead-Letter Queues!**).
-
-### 5-YOE Production Gotchas
-- **Unset ASG health-check type = `ELB`:** EC2 stays marked healthy even when the app returns HTTP 500!
-- **SQS Visibility Timeout < Lambda timeout** causes duplicate message processing!
-
-### Can You Do This Cold?
-- [ ] Ship **AWS-3:** ALB + Target Group + Auto Scaling Group (Launch Template) + Route 53 + CloudWatch alarm stress test.
-
----
-
-## W10 · Mon Mar 01, 2027 – Sun Mar 07, 2027 — AWS Serverless, CloudWatch, CloudTrail, CloudFront & EB (M19–M25)
-**Study:** Veeramalla AWS Zero to Hero + freeCodeCamp SAA-C03 (Lambda/CW/CT/CF/Beanstalk)
-
-### Must-Know Concepts
-- **AWS Lambda:** Runtime, handler, Execution Role (IAM), **max timeout 15 min**, memory (128 MB–10 GB — scales CPU proportionally!), `/tmp` ephemeral storage, **Cold Starts** (VPC ENI overhead solved via Hyperplane, **Provisioned Concurrency**, SnapStart), Sync vs Async (retries ×2 + DLQ/Destinations) vs Event Source Mapping (SQS/Kinesis/DynamoDB Streams), Concurrency limits (Reserved vs Unreserved).
-- **CloudWatch:** Metrics (standard 1m vs detailed), Namespaces, **Log Groups/Streams/Retention** (don't leave Never Expire — huge hidden bill!), Metric Filters, **Alarms** (`OK`/`ALARM`/`INSUFFICIENT_DATA`, Composite Alarms), **Logs Insights** query syntax, CloudWatch Agent (RAM & disk metrics aren't collected by default!).
-- **CloudTrail:** API audit trail (WHO did WHAT, WHEN, FROM WHERE); **Management Events** vs **Data Events** (S3 object/Lambda invoke — expensive at scale!) vs Insights; Multi-Region Trail → immutable S3 + Log File Validation + KMS + Athena querying.
-- **CloudFront (CDN):** Edge caching, Origins (S3 via **OAC**, ALB, custom), Cache Policy / TTL / Origin Request Policy, Invalidation (cost!), Signed URLs vs Signed Cookies, Geo-restriction, **Viewer Protocol Policy (Redirect HTTP→HTTPS)**, Lambda@Edge vs CloudFront Functions.
-- **RDS (SQL) + DB Ops for SREs (Added 5-YOE!):** Engines (MySQL, Postgres, Aurora); **Multi-AZ** (sync standby, **DR/HA**, no read traffic!) vs **Read Replicas** (async, read scaling); Backups (PITR up to 35d) + **actually testing a restore!**; **RDS Proxy / PgBouncer** connection pooling; slow query logs & basic indexing/EXPLAIN; replication lag; **expand-and-contract zero-downtime schema migrations**; IAM DB Auth; Encryption at rest (enable at creation!).
-- **DynamoDB (NoSQL):** Single-table design mindset, **Partition Key** (hot partition risk!) + optional Sort Key, **LSI** (same PK, created w/ table) vs **GSI** (different PK/SK, anytime), **On-Demand vs Provisioned (+ Auto Scaling)**, RCU/WCU math, **DAX** (in-memory cache), **TTL**, **DynamoDB Streams**, Global Tables (multi-region active-active).
-- **Elastic Beanstalk:** Managed PaaS (underlying EC2/ALB/ASG you still own/patch); **Deployment Policies:** All-at-once (downtime), Rolling, Rolling w/ Additional Batch, **Immutable** (zero risk, slow), **Blue/Green** (swap URLs!).
-
-### 5-YOE Production Gotchas
-- **CloudWatch doesn't ship RAM or Disk% metrics by default** — install CloudWatch Agent!
-- **Multi-AZ ≠ Read Scaling** (except Multi-AZ DB Cluster with 2 readable standbys); classic interview trap!
-- **Lambda connecting to RDS under burst** exhausts DB connections → put **RDS Proxy** in front!
-
-### Can You Do This Cold?
-- [ ] Build **AWS-4 (3-Tier Multi-AZ App):** CloudFront → ALB → Private ASG → Private RDS MySQL Multi-AZ + CloudWatch alarms + teardown!
-- [ ] Build S3 upload → Lambda → DynamoDB metadata + SNS notification end-to-end.
-
----
-
-## W11 · Mon Mar 08, 2027 – Sun Mar 14, 2027 — DB Ops for SREs: RDS Multi-AZ, Proxy, Pooling & Zero-Downtime Migrations
-**Study:** Hussein Nasser PG Pooling + RDS Multi-AZ vs Replicas + Expand-and-Contract Zero-Downtime Migrations
-
-### Must-Know Concepts
-- **HA vs Scaling:** **RDS Multi-AZ** (sync standby for HA/DR — **zero read scaling!**) vs **Read Replicas** (async — read scaling & cross-region DR!).
-- **Connection Management:** **RDS Proxy / PgBouncer** for Lambda/serverless bursts, `max_connections` math, idle-in-transaction leaks, TLS enforcement.
-- **Performance & Maintenance:** Slow-query logs / `pg_stat_statements`, `EXPLAIN ANALYZE`, B-tree vs composite indexes, autovacuum/bloat basics, maintenance windows & parameter groups.
-- **Backups & Zero-Downtime Migrations:** Automated snapshots, **PITR**, **mandatory tested restore drill!**, and **Expand → Dual-Write → Backfill → Switch Reads → Contract** schema migrations.
-
-### 5-YOE Production Gotchas
-- **Never run `ALTER TABLE DROP COLUMN`** in the same deploy that stops reading it — older pods crash mid-rollout!
-- **Untested backups are just hope** — prove RTO/RPO with an actual restore drill!
-
-### Can You Do This Cold?
-- [ ] Restore an RDS snapshot to a fresh instance, verify row integrity, measure RTO, and write an Expand-and-Contract migration plan.
-
----
-
-## W12 · Mon Mar 15, 2027 – Sun Mar 21, 2027 — AWS Security, WAF, KMS, SCPs, ECS/EKS & SAA Mock (M26–M32)
-**Study:** Veeramalla AWS Zero to Hero (WAF/KMS/Org/SCP/ECS/EKS) + TutorialsDojo Timed Mock #2 + $0 Audit
-
-### Must-Know Concepts
-- **AWS Inspector:** Automated continuous vulnerability scanning (CVEs + network reachability) for **EC2, ECR images, and Lambda**; findings integrated with Security Hub / EventBridge.
-- **WAF & Shield:** **WAF** (L7 on CloudFront/ALB/API GW — Web ACLs, OWASP Core Rule Set, SQLi/XSS, IP sets, **Rate-Based Rules**, Bot Control); **Shield Standard** (free L3/L4 DDoS) vs **Shield Advanced** (paid L7/DRT/cost protection).
-- **KMS (Encryption):** Symmetric vs Asymmetric, **AWS Owned vs AWS Managed vs Customer Managed Keys (CMK)**; **Envelope Encryption** (Data Key encrypts payload, CMK encrypts Data Key); **Key Policy** (required even for root/IAM admins in same account!), Grants, Cross-account sharing, Automatic Annual Rotation, Key Deletion waiting period (7–30 days!).
-- **Billing & Cost Management:** Cost Explorer, **AWS Budgets** (actual vs forecasted alerts), Cost & Usage Report (CUR), **Cost Allocation Tags**, **Trusted Advisor**, Compute Optimizer, Savings Plans vs Reserved Instances, S3 Intelligent-Tiering, idle resource hunting (unattached EBS, idle NAT/EIP/ALB, old snapshots).
-- **AWS Organizations & Governance:** Management Account vs Member Accounts, **OUs (Organizational Units)**, Consolidated Billing (volume discounts + RI/SP sharing), **Service Control Policies (SCPs)** (**guardrails, NOT grants** — intersection of SCP & IAM! Management account is **exempt** from SCPs!), Control Tower / Landing Zone basics.
-- **ECS & EKS Intro:** **ECS** (Task Definition, Service, Cluster, **EC2 vs Fargate** serverless launch type, `awsvpc` networking, Task Role vs Task Execution Role); **EKS** (managed K8s control plane, Managed Node Groups vs Karpenter vs Fargate, **IRSA / Pod Identity**).
-
-### 5-YOE Production Gotchas
-- **SCP never grants permissions** — an AdministratorAccess IAM user still gets blocked if the OU SCP denies the action!
-- **Task Execution Role vs Task Role (ECS):** Execution Role pulls ECR image & writes logs; Task Role is what your *app code* assumes to call S3/DynamoDB!
-- **Pass Month 2 Mock Test #2 (AWS SAA-style 65 Qs ≥75%)** + verify **$0 idle spend**!
-
----
-
----
-
-# 🔷 MONTH 3 — Microsoft Azure & AZ-104 (W13–W17 · 100 h)
-
-## W13 · Mon Mar 22, 2027 – Sun Mar 28, 2027 — Azure Core, MG/Sub/RG, Budgets, Entra ID, RBAC, MFA & KV (M01–M08)
-**Study:** John Savill Azure Master Class v3 (Entra ID, RBAC, MG/Sub/RG, Key Vault) + Veeramalla Azure
-
-### Must-Know Concepts
-- **Hierarchy & Resilience:** **Tenant (Entra ID) → Management Groups → Subscriptions → Resource Groups → Resources**; Regions, **Availability Zones** (3 AZs), **Paired Regions** (300+ mi, sequential updates, GRS replication), **Availability Sets** (**Fault Domains** = rack/power, **Update Domains** = planned reboot; max 3 FD / 20 UD).
-- **Governance & Cost:** **Azure Policy** (effect: `Deny`, `Audit`, `Append`, `DeployIfNotExists`, `Modify` — **blocks even Owners** for resource compliance!), Initiatives, **Resource Locks** (`CanNotDelete` vs `ReadOnly` — **blocks Delete even for Owner!**), Tags (not inherited by default — enforce via Policy!), **Cost Management Budgets & Alerts**.
-- **Azure RBAC vs Entra ID Roles:** **Entra ID** manages *directory objects* (Users, Groups, Apps, Global Admin); **Azure RBAC** manages *Azure resources* (Owner, Contributor [cannot assign RBAC!], Reader, User Access Admin). Scope inheritance: MG → Sub → RG → Resource. **RBAC Deny Assignments** override Allow.
-- **Service Principals vs Managed Identities:** App Registration → Enterprise App (Service Principal w/ client secret or cert — **rotation risk!**) vs **Managed Identity** (**zero secrets, Azure rotates creds!**): **System-Assigned** (lifecycle tied to 1 resource) vs **User-Assigned** (standalone, reusable across multiple VMs/AKS/Apps!).
-- **MFA & Conditional Access:** Entra MFA methods (Authenticator, FIDO2, OATH), **Conditional Access** (`If [user/location/risk/device] → Then [grant/MFA/compliant device/block]`), Break-glass emergency accounts!
-- **Azure Key Vault:** **Keys** (crypto ops/HSM), **Secrets** (passwords/conn strings), **Certificates** (TLS auto-renew); **Vault Access Policy vs Azure RBAC (recommended!)**; **Soft-delete** + **Purge Protection** (prevents permanent ransomware wipe!); Private Endpoint & Firewall restrictions.
-
-### 5-YOE Production Gotchas
-- **Contributor can create/delete VMs but CANNOT grant RBAC** (only Owner / User Access Admin can!).
-- **Resource Locks override Owner** — remove the lock *before* `az group delete` or Terraform destroy!
-- **Always prefer Managed Identity / Workload Identity** over static Service Principal secrets in CI/CD & AKS!
-
-### Can You Do This Cold?
-- [ ] Build **AZ-4**: Custom RBAC role JSON, Budget alert, Key Vault (RBAC mode + soft-delete), and read a secret from a VM/container using a **User-Assigned Managed Identity**.
-
----
-
-## W14 · Mon Mar 29, 2027 – Sun Apr 04, 2027 — Azure VMs, Storage, Disks, DNS, Watcher, VMSS & AppSvc (M09–M16)
-**Study:** John Savill Master Class v3 & AZ-104 Study List (VMs, VMSS, Storage, Disks, DNS, App Service)
-
-### Must-Know Concepts
-- **Azure VMs:** Series (`B` burstable, `D` general, `E` memory, `F` compute, `L` storage, `N` GPU); OS vs Temp vs Data Disks; **Azure Bastion** (browser RDP/SSH over HTTPS 443 — **no public IP on VM!**), **Serial Console** (boot/kernel/firewall lockout rescue!), Run Command, Custom Script Extension, Azure Backup (Recovery Services Vault).
-- **Storage Accounts & Services:** Account types (`Standard General-purpose v2`, `Premium Block Blobs`); Services: **Blob** (Block/Append/Page; tiers: **Hot, Cool, Cold, Archive [rehydration takes hours!]**), **Azure Files** (SMB/NFS), **Table** (NoSQL KV), **Queue** (async messages).
-- **Storage Redundancy:** **LRS** (3 copies, 1 DC), **ZRS** (3 AZs), **GRS** (paired region, async), **RA-GRS** (read-only secondary), **GZRS / RA-GZRS** (3 AZs + paired region!). Failover implications.
-- **Managed Disks:** Standard HDD, Standard SSD, **Premium SSD / v2**, Ultra Disk; snapshots (incremental!), encryption (PMK vs CMK / Encryption at Host), Disk tiers & bursting.
-- **Pricing Calculator, DNS & Network Watcher:** Estimating multi-region egress/HA costs; **Azure DNS** (Public Zones — no domain purchase? delegate registrar NS! vs **Private DNS Zones** linked to VNets + auto-registration!); **Network Watcher** (**IP Flow Verify**, **Next Hop**, **Connection Troubleshoot**, **NSG Flow Logs**, Packet Capture, Topology).
-- **VMSS & App Service:** **VM Scale Sets** (**Flexible** vs Uniform orchestration, autoscale metrics/schedule, LB integration, upgrade policies); **App Service** (Plan tiers Free/Basic/Std/Premium, **Deployment Slots** for zero-downtime blue/green swaps, auto-scale, VNet integration, Easy Auth).
-
-### 5-YOE Production Gotchas
-- **Changing Blob from Archive → Hot fails immediately** until you trigger **Rehydrate** (Standard up to 15h / High priority <1h)!
-- **Deleting a VM does NOT delete its NIC, OS Disk, or Public IP by default** unless `deleteOption: Delete` is set — major orphan bill source!
-- **App Service Slot Swap** swaps *non-slot-sticky* app settings too — mark DB prod strings/flags as **Deployment Slot Settings**!
-
-### Can You Do This Cold?
-- [ ] Build **AZ-1 (VM + AvSet + Locks + Bastion)** and **AZ-2 (HA VMSS + Azure LB + autoscale rule)** + export a 3-tier Pricing Calculator estimate.
-
----
-
-## W15 · Mon Apr 05, 2027 – Sun Apr 11, 2027 — Azure VNet, Peering, NSG/ASG, NAT GW, Firewall & AppGW+WAF (M17–M23)
-**Study:** John Savill Master Class v3 (VNet, Peering, NSG/ASG, NAT GW, Firewall, LB, AppGW + WAF)
-
-### Must-Know Concepts
-- **VNet Architecture:** Non-overlapping CIDR planning, reserved subnets (`GatewaySubnet`, `AzureFirewallSubnet`, `AzureBastionSubnet`, `RouteServerSubnet`); **Service Endpoints** (traffic stays on MS backbone, still public IP!) vs **Private Endpoints / Private Link** (true private IP inside your subnet + Private DNS!).
-- **VNet Peering:** **Local** vs **Global** (cross-region), **non-transitive** (A↔B and B↔C does **NOT** let A talk to C — need NVA/Azure Firewall or Hub-Spoke!), `Allow Gateway Transit` / `Use Remote Gateways`, billing (ingress & egress charges!).
-- **NSGs & ASGs:** Rule priorities **`100–4096`** (lowest number wins!), 5-tuple, **stateful**; **evaluated TWICE** (inbound: **Subnet NSG → NIC NSG**; outbound: **NIC NSG → Subnet NSG** — **both must ALLOW!**); **Service Tags** (`AzureCloud`, `Storage`, `Internet`, `VirtualNetwork`); **ASGs** (group VMs logically inside NSG rules without brittle IPs!).
-- **User-Defined Routes (UDRs) & NAT Gateway:** System routes vs UDRs (**longest-prefix match wins!**; `0.0.0.0/0 → VirtualAppliance` forces egress through Firewall — watch out for **asymmetric routing**!); **Azure NAT Gateway** (zone-resilient outbound SNAT, **beats LB SNAT port exhaustion**, overrides default outbound access!).
-- **Azure Firewall:** Managed stateful L3–L7 NVA; **Rule Processing Order:** **DNAT → Network → Application**; Firewall Policies, **Threat Intelligence & IDPS** (Premium), TLS inspection, Central logging to Log Analytics.
-- **Load Balancer vs Application Gateway:** **Azure LB** (L4 TCP/UDP, Public/Internal, Health Probes, Zonal/Zone-redundant, HA Ports for NVAs) vs **Application Gateway v2** (L7 HTTP/HTTPS, **WAF [OWASP + custom rules]**, SSL termination, E2E TLS, **URL path & host routing**, cookie affinity, autoscaling) — plus awareness of **App Gateway for Containers (AGC / Gateway API)**.
-
-### 5-YOE Production Gotchas
-- **Double NSG Trap:** Allowing port 443 on the NIC NSG still fails if the **Subnet NSG** denies it! Always check **Effective Security Rules** / **IP Flow Verify**.
-- **SNAT Port Exhaustion** on high-concurrency outbound calls → attach **Azure NAT Gateway** (64,512 SNAT ports per Public IP!).
-- **Forced tunneling (`0.0.0.0/0` UDR)** breaks Azure management/KMS/AKS traffic unless required service routes/FW rules are allowed!
-
-### Can You Do This Cold?
-- [ ] Build **AZ-3**: 3-tier segmented VNet + NSGs + ASGs + NAT GW + Global VNet Peering + verify flows with `az network watcher test-ip-flow`.
-
----
-
-## W16 · Mon Apr 12, 2027 – Sun Apr 18, 2027 — Azure Traffic Mgr, CDN, Images, MySQL Flex, Monitor/KQL (M24–M30)
-**Study:** John Savill AZ-104 Study List (Monitor/KQL, MySQL Flex, Traffic Mgr, CDN, Storage Sec)
-
-### Must-Know Concepts
-- **Global Routing & Edge:** **Traffic Manager** (DNS-level L4, global failover — **Priority, Weighted, Performance, Geographic, Multivalue, Subnet**; note DNS TTL lag!) vs **Azure Front Door** (global L7 Anycast HTTP/TLS + WAF + CDN) vs **Azure CDN**.
-- **Custom Images & Snapshots:** Generalized (`waagent -deprovision` / Sysprep) vs Specialized images; **Azure Compute Gallery (SIG)** for versioning & cross-region/subscription replication.
-- **Azure Database for MySQL (Flexible Server):** Single Server retired → **Flexible Server**; Zone-redundant HA vs Same-zone HA, Private Access (VNet integration) vs Public, Automated backup/PITR, TLS 1.2+, read replicas, burstable vs general vs memory SKUs.
-- **Azure Monitor & KQL:** Platform Metrics vs Diagnostic Settings vs Activity Log; **Alerts & Action Groups** (Email/SMS/Webhook/Logic App/Runbook); **Application Insights** (APM/traces/dependencies); **Log Analytics Workspace + KQL essentials** (`| where`, `| summarize count() by`, `| project`, `| extend`, `| join`, `| bin(TimeGenerated, 5m)`, `| render timechart` on `Heartbeat`, `Perf`, `AzureActivity`, `ContainerLogV2`).
-- **Storage Security:** **Shared Access Signatures (SAS)** — **User Delegation SAS (Entra-backed, safest!)** vs Service SAS vs Account SAS; Stored Access Policies (revocable!); Account Keys (rotate via Key Vault!); Entra ID RBAC (`Storage Blob Data Contributor`); Storage Firewalls/VNet rules/Private Endpoints; CMK encryption; **Defender for Storage (ATP)**.
-- **Azure File Storage Mounts:** SMB 3.0 (`TCP 445` — often blocked by ISPs!) on Windows (`net use`) & Linux (`cifs-utils`, `/etc/smbcredentials`, persistent `/etc/fstab` w/ `_netdev`), AD/Entra Kerberos auth, Azure File Sync hybrid basics.
-
-### 5-YOE Production Gotchas
-- **Storage "Owner/Contributor" CANNOT read Blob data** via Entra ID — must assign **data-plane RBAC** (`Storage Blob Data Reader/Contributor`)!
-- **ISP blocks port 445** for SMB mounts from home laptops → use Azure VM inside VNet, VPN, or Private Endpoint!
-- **Pass Month 3 Mock Test #3 (Full 60-Q AZ-104 ≥78%)** + complete your **AWS ↔ Azure 30-Service Comparison Matrix**!
-
----
-
-## W17 · Mon Apr 19, 2027 – Sun Apr 25, 2027 — AZ-104 Timed Mocks, Weak-Spot Review & Exam Day!
-**Study:** John Savill AZ-104 Exam Cram + MS Learn Labs + TutorialsDojo Timed Mocks (≥85%)
-
-### Must-Know Concepts
-- **AZ-104 Exam Domains:** Manage Azure Identities & Governance (20–25%), Storage (15–20%), Compute (20–25%), Virtual Networking (15–20%), Monitor & Maintain Resources (10–15%).
-- **Speed & Trap Review:** Control-plane `Owner/Contributor` vs data-plane `Storage Blob Data Reader`; non-transitive VNet peering; `CanNotDelete` locks block Owners; NIC + Subnet NSG double evaluation; AzCopy & SAS token expiry.
-
-### 5-YOE Production Gotchas
-- **Booking AZ-104 before clearing ≥85% on timed TutorialsDojo/MS Learn mocks** wastes exam fees — hit the gate first!
-
-### Can You Do This Cold?
-- [ ] Score **≥85%** on 2 timed AZ-104 mocks AND sit **🎯 Microsoft AZ-104 (Sun Apr 25, 2027)**!
-
----
-
----
-
-# ⚙️ MONTH 4 — IaC, CI/CD, Containers & Ansible (W18–W23 · 120 h)
-
-## W18 · Mon Apr 26, 2027 – Sun May 02, 2027 — Terraform 1/2: Core, Providers, State, Remote Lock & Import (M01–M10)
-**Study:** Abhishek Veeramalla Terraform Zero to Hero Playlist (Core, State, S3/Blob Lock, Workspaces)
+## W25 · Mon Jun 14, 2027 – Sun Jun 20, 2027 — Terraform 1/2: Core, State, Remote Lock, Workspaces & Import
+**Study:** Abhishek Veeramalla Terraform Zero to Hero Playlist (Core, State, S3/Blob Lock)
 
 ### Must-Know Concepts
 - **HCL Core & Lifecycle:** Declarative DAG dependency graph (implicit vs `depends_on`), `provider` blocks + version pinning (`required_providers`, `.terraform.lock.hcl`!), `resource`, `data` sources, `variable` (types, validation, `sensitive = true`), `output`, `locals`; **`terraform init` → `fmt -check` → `validate` → `plan -out=tfplan` → `apply tfplan` → `destroy`**.
@@ -376,8 +517,8 @@
 
 ---
 
-## W19 · Mon May 03, 2027 – Sun May 09, 2027 — Terraform 2/2: Reusable AWS+Azure Modules, for_each, tflint & checkov
-**Study:** Veeramalla Terraform Modules + Ayush count vs for_each Deep Dive + tflint/checkov CI Gate
+## W26 · Mon Jun 21, 2027 – Sun Jun 27, 2027 — Terraform 2/2: Reusable Modules, for_each, tflint & checkov
+**Study:** Veeramalla Terraform Modules + Ayush count vs for_each Deep Dive + tflint/checkov
 
 ### Must-Know Concepts
 - **Reusable Modules:** Clean module interface (`variables.tf`, `outputs.tf`, `versions.tf`), semantic-versioned Git module tags, **composition over inheritance**, split state by blast radius (`network`, `data`, `eks/aks`, `app`!).
@@ -393,8 +534,8 @@
 
 ---
 
-## W20 · Mon May 10, 2027 – Sun May 16, 2027 — Jenkins Declarative Pipelines, Docker Agents & Shared Libraries
-**Study:** Abhishek Veeramalla Jenkins Zero to Hero (3 Projects) + Jenkins Shared Library Deep Dive
+## W27 · Mon Jun 28, 2027 – Sun Jul 04, 2027 — Jenkins Declarative + Shared Libs & Trivy/SBOM/cosign
+**Study:** Veeramalla Jenkins Zero to Hero + Shared Libs + Trivy SBOM + Sigstore cosign
 
 ### Must-Know Concepts
 - **Jenkins (Declarative Focus):** Controller vs **ephemeral Docker/K8s Agents** (set Controller executors = `0`!), `$JENKINS_HOME` backup/DR, cron **`H/15 * * * *`** hash spread, **Webhooks**, **Multibranch Pipeline**, Declarative `Jenkinsfile` (`pipeline`, `agent`, `options`, `parallel`, `when`, `post`, `input` manual prod gate!), **Shared Libraries**, `withCredentials` + **single-quoted shell** (blocks Groovy injection!), `cleanWs()`.
@@ -408,11 +549,11 @@
 
 ### Can You Do This Cold?
 - [ ] Build **AWS-5 & AZ-6**: Declarative `Jenkinsfile` + a parallel **GitHub Actions OIDC workflow** deploying with zero static cloud keys!
-- [ ] **Sun Apr 4, 2027:** Sit **Microsoft AZ-104** *(only if timed mocks ≥85%!)*.
+- [ ] **Sun Feb 21, 2027:** Sit **Microsoft AZ-104** *(only if timed mocks ≥85%!)*.
 
 ---
 
-## W21 · Mon May 17, 2027 – Sun May 23, 2027 — GitHub Actions, Reusable Workflows & Keyless OIDC (AWS/Azure)
+## W28 · Mon Jul 05, 2027 – Sun Jul 11, 2027 — GitHub Actions, Reusable Workflows & Keyless OIDC (AWS/Azure)
 **Study:** TechWorld with Nana GH Actions + Keyless OIDC to AWS/Azure + Reusable Matrix Workflows
 
 ### Must-Know Concepts
@@ -428,27 +569,8 @@
 
 ---
 
-## W22 · Mon May 24, 2027 – Sun May 30, 2027 — Docker Deep Dive (M01–M18) + Trivy, SBOM (syft) & cosign Signing
-**Study:** TechWorld with Nana Docker 3h + Veeramalla Multi-Stage/Distroless + Trivy SBOM + Sigstore cosign
-
-### Must-Know Concepts
-- **Kernel Mechanics:** Shared host kernel; **Namespaces** (`pid/net/mnt/uts/ipc/user`) + **cgroups v2** + OverlayFS; `dockerd → containerd → runc`.
-- **`Dockerfile` & Hardening:** Layer caching order, `COPY` vs `ADD`, `ARG` vs `ENV`, **`CMD` vs `ENTRYPOINT` (exec form!)**, `HEALTHCHECK`, **`.dockerignore`**, **Multi-stage builds** (`alpine`/`scratch`/`distroless` <50 MB), **non-root `USER`**, read-only rootfs, `--cap-drop=ALL`, digest pinning.
-- **Supply Chain Security (Added 5-YOE!):** **Trivy** CVE gate (`--severity HIGH,CRITICAL --exit-code 1`), **SBOM generation (`syft` / `trivy image --format cyclonedx`)** (inventory of every OS + app package for audit/zero-day response!), **Image Signing (`cosign sign` + keyless OIDC / `cosign verify`)** so clusters only run signed images!
-- **Networking, Volumes & Compose:** User-defined **bridge** (embedded DNS!) vs `host`/`none`/`overlay`; Named Volumes vs Bind Mounts vs `tmpfs`; `docker-compose.yml` (`service_healthy`), `exec` vs `attach`, `buildx` multi-arch, **ECR / ACR immutable Git-SHA tags**.
-
-### 5-YOE Production Gotchas
-- **Shell-form `CMD`** swallows `SIGTERM` → 10s hang + `SIGKILL`. Always use **exec form**.
-- **Deleting a secret in a later `RUN` layer** leaves it readable in earlier layers — use `.dockerignore` + BuildKit `--mount=type=secret`.
-- **Never deploy `:latest` in prod!**
-
-### Can You Do This Cold?
-- [ ] Build **AWS-6 & AZ-5**: Multi-stage Python image (<80 MB, non-root, Trivy clean) + generate **CycloneDX SBOM** + push immutable SHA tag to ECR/ACR.
-
----
-
-## W23 · Mon May 31, 2027 – Sun Jun 06, 2027 — Ansible Mastery (M01–M18): Roles, Jinja2, Vault & Dyn Inventory
-**Study:** Jeff Geerling Ansible 101 Playlist + Abhishek Veeramalla Ansible Zero to Hero + LinkedIn Overhaul
+## W29 · Mon Jul 12, 2027 – Sun Jul 18, 2027 — Ansible Mastery (M01–M18): Roles, Jinja2, Vault & Dyn Inv
+**Study:** Jeff Geerling Ansible 101 Playlist + Veeramalla Ansible Zero to Hero + LinkedIn Overhaul
 
 ### Must-Know Concepts
 - **Agentless Architecture:** Push over SSH/WinRM + Python on target; `ansible.cfg`, `forks`, SSH `ControlMaster`, `--check`/`--diff`.
@@ -468,9 +590,9 @@
 
 ---
 
-# 🔐 MONTH 5 — DevSecOps, K8s Core & GitOps (W24–W28 · 100 h)
+# 🔐 PHASE 9 — DevSecOps, Vault/ESO (24h), Helm & Argo CD GitOps (W30–W33 · 80 h)
 
-## W24 · Mon Jun 07, 2027 – Sun Jun 13, 2027 — DevSecOps Gates: SonarQube SAST, Gitleaks & Vault Core / KV v2
+## W30 · Mon Jul 19, 2027 – Sun Jul 25, 2027 — DevSecOps Gates: SonarQube SAST, Gitleaks & Vault Core / KV v2
 **Study:** SonarQube CI Quality Gate + Gitleaks Pre-Commit + Code with Gauri HashiCorp Vault
 
 ### Must-Know Concepts
@@ -485,8 +607,8 @@
 
 ---
 
-## W25 · Mon Jun 14, 2027 – Sun Jun 20, 2027 — HashiCorp Vault Dynamic Secrets, K8s Auth & External Secrets Operator
-**Study:** Code with Gauri Vault+ESO (55m) + KodeKloud External Secrets Operator (ESO) + Mock #4 (≥80%)
+## W31 · Mon Jul 26, 2027 – Sun Aug 01, 2027 — HashiCorp Vault Dynamic Secrets, K8s Auth & ESO
+**Study:** Code with Gauri Vault+ESO (55m) + KodeKloud ESO + Mock #4 (≥80%)
 
 ### Must-Know Concepts
 - **Vault on Kubernetes:** Kubernetes Auth Method (ServiceAccount JWT → Vault role → short-lived token), **Dynamic Database Secrets** (Vault creates per-app ephemeral Postgres/RDS creds with TTL lease & auto-revocation!), PKI engine basics.
@@ -500,27 +622,8 @@
 
 ---
 
-## W26 · Mon Jun 21, 2027 – Sun Jun 27, 2027 — Kubernetes Core (M01–M22): Control Plane, Pods, Probes, QoS & RBAC
-**Study:** TechWorld with Nana K8s 4h + Veeramalla K8s Days + Killercoda Labs
-
-### Must-Know Concepts
-- **Architecture:** Control Plane (`kube-apiserver`, **`etcd`** [odd quorum 3/5!], `scheduler`, `controller-manager`) vs Worker (`kubelet`, `kube-proxy` [iptables/IPVS/eBPF], `containerd`); reconciliation loops; API groups/versions.
-- **Workloads:** Pods (sidecars, **Init Containers**), ReplicaSets, **Deployments** (`maxSurge`/`maxUnavailable`, rollback), **StatefulSets** (stable DNS, ordered rollout, per-pod PVC), **DaemonSets**, Jobs/CronJobs.
-- **Config, Secrets & Storage:** ConfigMaps (`subPath` breaks auto-reload!), Secrets (enable KMS encryption at rest!), **PV / PVC / StorageClass** (`RWO/ROX/RWX`, `Retain`/`Delete`, `WaitForFirstConsumer`).
-- **Probes, QoS & Scaling:** `startupProbe` / `readinessProbe` / `livenessProbe`; `requests` vs `limits` (**CPU throttled**, **Mem = `OOMKilled` 137**); **HPA / VPA / Cluster Autoscaler / Karpenter**; **PDB**, Taints/Tolerations, Affinity, `topologySpreadConstraints`.
-- **Networking, Security & Maintenance:** Services (`ClusterIP`/`NodePort`/`LB`/Headless), **CoreDNS**, Ingress & **Gateway API**, CNI, **NetworkPolicies** (default-allow until 1 policy matches!), **RBAC** (`auth can-i`), `securityContext` (`runAsNonRoot`, `readOnlyRootFilesystem`, drop `ALL`), **`etcd` backup/restore**, **`kubeadm` upgrade**.
-
-### 5-YOE Production Gotchas
-- **Shallow liveness probes** — never check external DB health or one blip restarts the whole fleet!
-- **`etcd` restore** requires updating the static pod manifest `/etc/kubernetes/manifests/etcd.yaml` data dir!
-
-### Can You Do This Cold?
-- [ ] Debug `CrashLoopBackOff`, `OOMKilled`, `Pending`, `ImagePullBackOff`, and CoreDNS failure purely via `kubectl`.
-
----
-
-## W27 · Mon Jun 28, 2027 – Sun Jul 04, 2027 — Helm Charts & Kustomize Overlays (Multi-Env Dev/Stage/Prod)
-**Study:** TechWorld with Nana Helm + Anton Putra Kustomize + Helm vs Kustomize Architecture
+## W32 · Mon Aug 02, 2027 – Sun Aug 08, 2027 — Helm Charts & Kustomize Overlays (Dev/Stage/Prod)
+**Study:** TechWorld with Nana Helm + Anton Putra Kustomize + Helm vs Kustomize
 
 ### Must-Know Concepts
 - **Helm Mastery:** `Chart.yaml`, `values.yaml`, `_helpers.tpl`, Go templates (`quote`, `nindent`, `required`, `tpl`, `range`), `helm template`, `helm lint`, **`helm upgrade --install --atomic --timeout`**, release history & `helm rollback`.
@@ -535,8 +638,8 @@
 
 ---
 
-## W28 · Mon Jul 05, 2027 – Sun Jul 11, 2027 — Argo CD GitOps, App-of-Apps, Rollouts Canary & EKS/AKS Capstone
-**Study:** TechWorld with Nana Argo CD + Kustomize+Helm+ArgoCD Multi-Env + Argo Rollouts Canary
+## W33 · Mon Aug 09, 2027 – Sun Aug 15, 2027 — Argo CD GitOps, App-of-Apps, Rollouts Canary & EKS/AKS
+**Study:** TechWorld with Nana Argo CD + Kustomize+Helm+ArgoCD + Argo Rollouts Canary
 
 ### Must-Know Concepts
 - **Helm (Packaging):** `Chart.yaml`, `values.yaml`, `templates/` (Go templating, `{{ .Values.* }}`, `helpers.tpl`, `include`), `helm lint`, `helm template` (dry-run inspect!), **`helm upgrade --install --atomic --timeout`**, `helm history` & `helm rollback`, OCI registries (push charts to ECR/ACR!).
@@ -550,16 +653,16 @@
 
 ### Can You Do This Cold?
 - [ ] Build **AWS-7 (EKS + TF + Argo CD)** & **AZ-7 (AKS + TF + Argo CD)**: Package app w/ Helm/Kustomize → deploy declaratively via Argo CD → prove self-heal after manual `kubectl delete`!
-- [ ] **🚀 Warm Outreach Starts (May 3):** Enable **Open to Work (recruiters)** + send **10 targeted DMs**!
+- [ ] **Sun Aug 15, 2027:** Commit `AWS-7` & `AZ-7` GitOps repos (with destroy script) + confirm `$0` idle bill!
 
 ---
 
 ---
 
-# 🐍 MONTH 6 — Python & 3-Pillar Observability (W29–W33 · 100 h)
+# 🐍 PHASE 10 — Python/Boto3 (48h) & 3-Pillar Observability (52h) (W34–W38 · 100 h)
 
-## W29 · Mon Jul 12, 2027 – Sun Jul 18, 2027 — Python for DevOps 1/2: Core, OOP, argparse, subprocess & requests
-**Study:** Abhishek Veeramalla Python for DevOps Playlist (Core, OOP, Files, JSON/YAML, HTTP Timeouts)
+## W34 · Mon Aug 16, 2027 – Sun Aug 22, 2027 — Python 1/2: Core, OOP, argparse, subprocess & requests
+**Study:** Abhishek Veeramalla Python for DevOps Playlist (Core, OOP, YAML, HTTP Timeouts)
 
 ### Must-Know Concepts
 - **Python Core for DevOps:** Data types, dicts/sets, list/dict comprehensions, functions (`*args`/`**kwargs`, avoid mutable defaults!), **OOP/Classes**, context managers (`with`), file/JSON/YAML parsing (`pyyaml` safe_load!).
@@ -574,8 +677,8 @@
 
 ---
 
-## W30 · Mon Jul 19, 2027 – Sun Jul 25, 2027 — Python 2/2: Boto3 Paginators (--dry-run), Azure SDK, Flask & pytest
-**Study:** Veeramalla Python/Boto3 + Dr Pi pytest Mocking + freeCodeCamp Flask + HMAC-SHA256 Webhooks
+## W35 · Mon Aug 23, 2027 – Sun Aug 29, 2027 — Python 2/2: Boto3 Paginators, Azure SDK, Flask & pytest
+**Study:** Veeramalla Python/Boto3 + Dr Pi pytest Mocking + freeCodeCamp Flask + HMAC Webhooks
 
 ### Must-Know Concepts
 - **Cloud SDK Automation:** **Boto3** (`client` vs `resource`, **paginators / `NextToken`**, `ClientError` handling, throttling backoff) + **Azure SDK (`DefaultAzureCredential`)** — zero hardcoded keys!
@@ -589,8 +692,8 @@
 
 ---
 
-## W31 · Mon Jul 26, 2027 – Sun Aug 01, 2027 — Prometheus, PromQL Histograms, Alertmanager & kube-prometheus-stack
-**Study:** Anton Putra Prometheus & Grafana + Tech On Cue PromQL/Alertmanager + kube-prometheus-stack
+## W36 · Mon Aug 30, 2027 – Sun Sep 05, 2027 — Prometheus, PromQL Histograms, Alertmanager & kube-prom-stack
+**Study:** Anton Putra Prometheus & Grafana + Tech On Cue PromQL/Alertmanager
 
 ### Must-Know Concepts
 - **Prometheus Internals:** Pull-based scraping, TSDB retention, `ServiceMonitor`/`PodMonitor`, `kube-prometheus-stack` Helm deployment, **4 Golden Signals** (Latency, Traffic, Errors, Saturation) & **RED / USE** methods.
@@ -605,8 +708,8 @@
 
 ---
 
-## W32 · Mon Aug 02, 2027 – Sun Aug 08, 2027 — Grafana Dashboards-as-Code, Loki + Fluent Bit & LogQL Pipelines
-**Study:** Grafana Loki Zero to Hero (Fluent Bit + LogQL) + Pavan Grafana Alerting + Provisioning
+## W37 · Mon Sep 06, 2027 – Sun Sep 12, 2027 — Grafana Dashboards-as-Code, Loki + Fluent Bit & LogQL
+**Study:** Grafana Loki Zero to Hero (Fluent Bit + LogQL) + Pavan Grafana Alerting
 
 ### Must-Know Concepts
 - **Grafana Provisioning (Dashboards-as-Code):** JSON dashboards stored in Git, ConfigMap sidecar auto-loading, template variables (`$namespace`, `$service`), datasources provisioning & RBAC folders.
@@ -620,8 +723,8 @@
 
 ---
 
-## W33 · Mon Aug 09, 2027 – Sun Aug 15, 2027 — OpenTelemetry Collector, Jaeger/Tempo Tracing, SRE/DORA & FinOps
-**Study:** CNCF OTel Collector + Python OTel Tracing + Veeramalla Jaeger + Grafana Tempo + OpenCost
+## W38 · Mon Sep 13, 2027 – Sun Sep 19, 2027 — OpenTelemetry Collector, Jaeger/Tempo, SRE/DORA & FinOps
+**Study:** CNCF OTel Collector + Python OTel Tracing + Veeramalla Jaeger + Tempo + OpenCost
 
 ### Must-Know Concepts
 - **OpenTelemetry (OTel):** Unified vendor-neutral telemetry — **OTel Collector pipeline** (`receivers → processors → exporters`), context propagation (`traceparent` W3C header), **head vs tail sampling**, Python auto/manual spans.
@@ -638,10 +741,10 @@
 
 ---
 
-# 🤖 MONTH 7 — GenAI, AIOps & CAP-1 Capstone (W34–W35 · 40 h)
+# 🤖 PHASE 11 — GenAI/RAG, Mocks, System Design & Drills (W39–W43 · 100 h)
 
-## W34 · Mon Aug 16, 2027 – Sun Aug 22, 2027 — GenAI, LLMs, Prompting, Embeddings, Vector DBs & RAG Foundations
-**Study:** freeCodeCamp Production RAG (7.5h) + Hugging Face Sentence Embeddings + Red Hat Ollama→vLLM
+## W39 · Mon Sep 20, 2027 – Sun Sep 26, 2027 — GenAI, LLMs, Prompting, Embeddings, Vector DBs & RAG
+**Study:** freeCodeCamp Production RAG (7.5h) + Hugging Face Embeddings + Ollama→vLLM
 
 ### Must-Know Concepts
 - **LLMs & Prompting:** Tokens, context limits, `temperature`, structured JSON / tool calling, prompt caching, cost vs latency trade-offs, cloud APIs vs local open-weight models (**Ollama / vLLM** on K8s).
@@ -655,7 +758,7 @@
 
 ---
 
-## W35 · Mon Aug 23, 2027 – Sun Aug 29, 2027 — AI Security, MCP, Claude/Gemini Ops & Streamlit Capstone (CAP-1)
+## W40 · Mon Sep 27, 2027 – Sun Oct 03, 2027 — AI Security, MCP, Claude/Gemini & Streamlit CAP-1
 **Study:** IBM OWASP LLM Top 10 + MCP Crash Course + Claude/Gemini DevOps + Chai aur Code Streamlit
 
 ### Must-Know Concepts
@@ -667,93 +770,12 @@
 
 ### Can You Do This Cold?
 - [ ] Ship **CAP-1:** Dockerized **Streamlit AIOps Runbook & Log Analyzer (RAG)** w/ secret redaction!
-- [ ] **🚀 Warm Outreach Live (Aug 23):** Open to Work (recruiters) + first 10 warm DMs!
+- [ ] **🚀 Warm Outreach Live (Sep 27–Oct 03):** Open to Work (recruiters) + first 10 warm DMs + lock **Resume vFINAL**!
 
 ---
 
----
-
-# ☸️ MONTH 8 — Dedicated 4-Week CKA Mastery (W36–W39 · 80 h · +26h W26 = 106h Total!)
-
-## W36 · Mon Aug 30, 2027 – Sun Sep 05, 2027 — CKA 1/4: kubeadm Init/Upgrade, etcd Backup/Restore & RBAC (25%)
-**Study:** CKA etcd Backup/Restore Lab + Killercoda CKA Scenarios + kubernetes.io/docs
-
-### Must-Know Concepts
-- **Cluster Install & Upgrade (`kubeadm`):** Pre-flight (`swapoff`, `br_netfilter`, `containerd`), `kubeadm init` / `kubeadm join --token`, **safe minor version upgrade order** (`drain` → upgrade `kubeadm` → `kubeadm upgrade plan` / `apply` → upgrade `kubelet` & `kubectl` → `systemctl daemon-reload && restart kubelet` → `uncordon`) — control plane FIRST, then workers!
-- **`etcd` Backup & Restore (Guaranteed Exam Q!):** Check flags on `/etc/kubernetes/manifests/etcd.yaml` (`--cert-file`, `--key-file`, `--trusted-ca-file`), `ETCDCTL_API=3 etcdctl snapshot save`, **restore to a NEW `--data-dir`**, then update `hostPath` volume in static pod manifest `/etc/kubernetes/manifests/etcd.yaml` and wait for API server recovery!
-- **RBAC & Authentication:** `CertificateSigningRequest` (`openssl` key + CSR → base64 → `kubectl certificate approve`), `ServiceAccount`, **`Role` vs `ClusterRole`**, **`RoleBinding` vs `ClusterRoleBinding`**, testing with `kubectl auth can-i <verb> <resource> --as=system:serviceaccount:<ns>:<sa>`.
-- **Kubeconfig & Multi-Context:** `~/.kube/config` (`clusters`, `users`, `contexts`), `kubectl config use-context <ctx>`, `--kubeconfig=`, switching cluster context at the START of every CKA exam question!
-
-### 5-YOE Production Gotchas
-- **Forgetting `kubectl config use-context`** at the start of a question modifies the wrong cluster = automatic 0 points!
-- **Restoring `etcd` over the live directory** corrupts running state — always restore to a fresh path (e.g. `/var/lib/etcd-from-backup`) and repoint `etcd.yaml`!
-- **`RoleBinding` referencing a `ClusterRole`** grants those cluster-wide permissions *only inside that single namespace* — common interview trap!
-
-### Can You Do This Cold?
-- [ ] Perform a full **`etcd` snapshot save & restore** to a new directory under 6 minutes with zero errors.
-- [ ] Upgrade a control-plane + worker node using `kubeadm` cleanly without leaving nodes cordoned.
-- [ ] Create a user/SA with least-privilege RBAC and verify allow + deny via `kubectl auth can-i`.
-
----
-
-## W37 · Mon Sep 06, 2027 – Sun Sep 12, 2027 — CKA 2/4: Workloads, Scheduling, Affinity, QoS & PV/PVC Storage (30%)
-**Study:** Killercoda Scheduling/Storage Labs + kubernetes.io/docs (Deploy/STS/DS/QoS/PV/PVC)
-
-### Must-Know Concepts
-- **Controllers & Rollouts:** `Deployment` (rolling/recreate, `rollout status/history/undo`), `StatefulSet` (ordered DNS + stable PVC), `DaemonSet` (log/monitoring agents), `Job`/`CronJob`, `initContainers` & native `sidecar` containers (`restartPolicy: Always`).
-- **Config & Security:** `ConfigMap`/`Secret` (env vs volume mount, `subPath` doesn't auto-update!), `securityContext` (`runAsNonRoot`, `readOnlyRootFilesystem`, `capabilities.drop: ["ALL"]`), `requests`/`limits`, **QoS classes** (`Guaranteed`, `Burstable`, `BestEffort`).
-- **Advanced Scheduling:** `nodeName` (bypasses scheduler!), `nodeSelector`, **`taints` & `tolerations`** (`NoSchedule`, `PreferNoSchedule`, `NoExecute` — *repels, doesn't attract!*), **`nodeAffinity`** (`required` vs `preferred`), **`podAntiAffinity`** (`topologyKey: kubernetes.io/hostname`), `HPA` + `PDB` (`minAvailable` / `maxUnavailable`).
-- **Storage Internals:** `StorageClass` (`volumeBindingMode: WaitForFirstConsumer`, `allowVolumeExpansion: true`), `PersistentVolume` (`ReadWriteOnce`/`ReadOnlyMany`/`ReadWriteMany`), `PersistentVolumeClaim`, reclaim policies (`Retain` vs `Delete`), `emptyDir` vs `hostPath`.
-
-### 5-YOE Production Gotchas
-- **Taints & Tolerations do NOT force a pod onto that node** — combine with `nodeAffinity` if you want exclusive placement!
-- **Editing a `ConfigMap` mounted via `subPath`** never updates inside running pods — omit `subPath` or roll the Deployment!
-- **`PVC` stuck `Pending`?** Often `WaitForFirstConsumer` (needs a scheduled pod!), missing StorageClass, or mismatched `accessModes`/`size`!
-
-### Can You Do This Cold?
-- [ ] Schedule pods cleanly using `taint`/`toleration` + `nodeAffinity` + `podAntiAffinity` from scratch.
-- [ ] Provision a `StorageClass`, bind a `PVC` to a pod, verify persistence across pod deletion, and expand a volume.
-
----
-
-## W38 · Mon Sep 13, 2027 – Sun Sep 19, 2027 — CKA 3/4: Gateway API, NetworkPolicy (+DNS 53) & crictl Debug (45%)
-**Study:** Killercoda Networking & Troubleshooting Scenarios + kubernetes.io/docs (Gateway API/NetPol)
-
-### Must-Know Concepts
-- **Services & Exposure:** `ClusterIP` (`None` headless for STS), `NodePort` (`30000–32767`), `LoadBalancer`, `Endpoints`/`EndpointSlice` debugging (`selector` mismatch!), `Ingress` (pathType `Prefix`/`Exact`, TLS secret) + **Gateway API** (`GatewayClass`, `Gateway`, `HTTPRoute` — *new CKA 2025+ domain!*).
-- **NetworkPolicy (Default-Allow Trap!):** Zero-trust pod firewall — once ANY `NetworkPolicy` selects a pod for `Ingress`/`Egress`, all unselected traffic is **denied**! Always remember **UDP/TCP `53` egress for CoreDNS** when restricting egress!
-- **CoreDNS & CNI Debugging:** `kube-dns` Service IP, `nslookup` from a temp `busybox`/`dnsutils` pod, checking `/etc/resolv.conf`, `coredns` ConfigMap & logs; CNI configs in `/etc/cni/net.d/` (Calico/Flannel/Cilium).
-- **Node & Control-Plane Troubleshooting (High Exam Weight!):** `NotReady` node → `systemctl status kubelet containerd` + `journalctl -u kubelet -f` + `/var/lib/kubelet/config.yaml` (wrong CA/port/cgroup driver!); broken **static pods** in `/etc/kubernetes/manifests/` (`kube-apiserver`, `kube-scheduler`, `kube-controller-manager`) → inspect via `crictl ps -a` & `crictl logs` (since `kubectl` is dead when API server is down!).
-
-### 5-YOE Production Gotchas
-- **NetworkPolicy with `egress` rule blocking port `53` breaks ALL DNS resolution** — always allow `kube-system` DNS egress!
-- **When `kube-apiserver` is down, `kubectl logs` won't work** — SSH to control plane and use `crictl ps -a` / `crictl logs <id>` or `/var/log/pods/`!
-- **Typo in a Service `selector`** produces empty `EndpointSlice` — pod is `Running`, Service returns `connection refused`!
-
-### Can You Do This Cold?
-- [ ] Write a default-deny-all + allow-specific-namespace + allow-DNS `NetworkPolicy` without copying templates.
-- [ ] Fix a broken `NotReady` worker (`kubelet` stopped / wrong config) AND a broken `kube-apiserver`/`kube-scheduler` static pod manifest using `crictl`!
-
----
-
-## W39 · Mon Sep 20, 2027 – Sun Sep 26, 2027 — CKA 4/4: Lightning Labs, Mocks #1–3, killer.sh & 🎯 CKA Exam Day!
-**Study:** KodeKloud Lightning Labs + Mocks #1–#3 + killer.sh #1 & #2 (≥85–90%) · Full Apps Live!
-
-### Must-Know Drills
-- [ ] Configure `~/.bashrc` alias/autocomplete (`alias k=kubectl`, `export do="--dry-run=client -o yaml"`, `export now="--force --grace-period=0"`).
-- [ ] Complete **KodeKloud Lightning Labs + Mock Exams #1–#3** (score ≥85%).
-- [ ] Complete **`killer.sh` Session #1 & #2** (score ≥85–90% — harder than the real exam!).
-- [ ] Timed 15-min drills: `etcd` restore, `kubeadm` upgrade, `NetworkPolicy`, `Gateway API`, `RBAC`, `PV/PVC` & broken static pod fix.
-- [ ] **Sun Sep 26, 2027:** Sit **🎯 CKA EXAM** *(+7d buffer if `killer.sh` <80%)* + **Application Sprint #2 (15–20 roles)**!
-
----
-
----
-
-# 🎤 MONTH 9 — Mocks, System Design, Drills & Buffer (W40–W43 · 80 h)
-
-## W40 · Mon Sep 27, 2027 – Sun Oct 03, 2027 — 4 Full Recorded 60-Min Technical Mocks & 6 Locked STAR Stories
-**Study:** 4 Recorded Tech Mocks + 6 STAR Stories + 770 Senior Q&As (detail.html)
+## W41 · Mon Oct 04, 2027 – Sun Oct 10, 2027 — 4 Full Recorded 60-Min Tech Mocks & 6 STAR Stories
+**Study:** 4 Recorded Tech Mocks + 6 Quantified STAR Stories + 770 Q&As (detail.html)
 
 - [ ] **Mock #1 (Mon):** Linux internals, Networking/CIDR, Nginx, Git/GitLab & Maven
 - [ ] **Mock #2 (Tue):** AWS + Azure multi-cloud architecture & DB Ops for SREs
@@ -764,8 +786,8 @@
 
 ---
 
-## W41 · Mon Oct 04, 2027 – Sun Oct 10, 2027 — System Design (3 Whiteboards), Service Mesh/eBPF & Portfolio Freeze
-**Study:** 3 Whiteboard Designs + Istio/Cilium eBPF Conceptual Briefing + Zero-Secret Repo Audit
+## W42 · Mon Oct 11, 2027 – Sun Oct 17, 2027 — System Design (3 Whiteboards), Mesh/eBPF & Repo Freeze
+**Study:** 3 Whiteboard Designs + Istio/Cilium eBPF Briefing + Zero-Secret Repo Audit
 
 - [ ] **Whiteboard Design 1:** 99.99% HA 3-Tier Multi-AZ + Multi-Region DR (`RPO < 15m`, `RTO < 1h`, DNS TTL math, DB failover)
 - [ ] **Whiteboard Design 2:** Zero-Downtime Multi-Cluster CI/CD + GitOps Canary (`SAST → Gitleaks → Trivy → SBOM/cosign → Argo CD Rollouts → SLO rollback`)
@@ -775,8 +797,8 @@
 
 ---
 
-## W42 · Mon Oct 11, 2027 – Sun Oct 17, 2027 — 15-Min Blank-File Speed Drills (Zero AI), Peer Mock & Negotiation
-**Study:** Zero-AI Blank-File Dockerfile/K8s/TF/Argo/OIDC/Bash/Python Drills + Comp Negotiation Prep
+## W43 · Mon Oct 18, 2027 – Sun Oct 24, 2027 — 15-Min Blank-File Drills, Peer Mock & Negotiation Prep
+**Study:** Blank-File Dockerfile/K8s/TF/Argo/OIDC/Bash/Python Drills + Comp Negotiation
 
 - [ ] **15-Min Blank-File Drills (Zero AI, Docs Only!):** Multi-stage non-root **Dockerfile** · K8s **Deployment + Service + Ingress + HPA + Probes + PDB** · **Helm/Kustomize** overlay · **Argo CD `Application`** · **Terraform VPC/VNet + Remote Backend** · **GitHub Actions OIDC** workflow · **Bash (`set -euo pipefail`)** & **Python Boto3 (`--dry-run`)** scripts
 - [ ] **Live 60-Min Peer/Mentor Mock** + 30-min feedback
@@ -785,23 +807,12 @@
 
 ---
 
-## W43 · Mon Oct 18, 2027 – Sun Oct 24, 2027 — Buffer, Weak-Spot Patch & Active Interview / Offer Pipeline Sprint
-**Study:** Close any personal mock gaps, targeted referrals & follow-ups before OpenShift deep dive
-
-### Focus & Exit Checklist
-- [ ] Close your **Top 3 weakest mock/interview topics** from `W40–W42` recorded sessions.
-- [ ] Send targeted referrals & follow-ups across active applications (**15–20 roles/wk**).
-- [ ] Re-verify all **18 portfolio repos** (`AWS-1..8`, `AZ-1..8`, `CAP-1` ready; `OCP-1` next!) have `$0` idle cloud spend, clean diagrams & zero secrets.
-- [ ] Confirm **Red Hat Developer Sandbox** / **CRC** cluster is ready before Monday `W44` OpenShift kickoff!
-
 ---
 
----
+# 🔴 PHASE 12 — Dedicated 5-Week Red Hat OpenShift 4 (W44–W48 · 100 h · EX280-Ready!)
 
-# 🔴 MONTHS 10–11 — Red Hat OpenShift 4 Deep Dive (W44–W48 · 100 h · EX280-Ready!)
-
-## W44 · Mon Oct 25, 2027 – Sun Oct 31, 2027 — OpenShift 1/5: Architecture, RHCOS, CRI-O, Operators/OLM & oc CLI
-**Study:** TekNeed OpenShift 4 Full Course (DO280/EX280, 4h) + Red Hat Developer Sandbox + docs.redhat.com
+## W44 · Mon Oct 25, 2027 – Sun Oct 31, 2027 — OpenShift 1/5: Arch, RHCOS, CRI-O, Operators/OLM & oc CLI
+**Study:** TekNeed OpenShift 4 Full Course (DO280/EX280, 4h) + Red Hat Developer Sandbox
 
 ### Must-Know Concepts
 - **What OpenShift Adds Over Vanilla K8s:** Opinionated enterprise platform — **RHCOS** (immutable Ignition-booted OS, atomic upgrades!), **CRI-O** runtime, built-in OAuth, HAProxy Router, Integrated Registry, Monitoring stack & **Operators everywhere**!
@@ -821,8 +832,8 @@
 
 ---
 
-## W45 · Mon Nov 01, 2027 – Sun Nov 07, 2027 — OpenShift 2/5: OAuth/IdP, RBAC, SCCs (restricted-v2), Routes & OVN-K8s
-**Study:** TekNeed OpenShift 4 + EX280 Secure Route Lab + Red Hat Docs (Auth/SCC/OVN-K8s)
+## W45 · Mon Nov 01, 2027 – Sun Nov 07, 2027 — OpenShift 2/5: OAuth/IdP, RBAC, SCCs (restricted-v2) & Routes
+**Study:** TekNeed OpenShift 4 + EX280 Secure Route Lab + Red Hat Docs (Auth/SCC/OVN)
 
 ### Must-Know Concepts
 - **Authentication & Identity Providers:** Built-in **OAuth Server** (`oauth-openshift`), **HTPasswd**, **LDAP / Active Directory**, **OIDC / Microsoft Entra ID**; Secrets in `openshift-config`, **remove `kubeadmin` after configuring admin IdP!**
@@ -842,8 +853,8 @@
 
 ---
 
-## W46 · Mon Nov 08, 2027 – Sun Nov 14, 2027 — OpenShift 3/5: BuildConfigs/S2I, Tekton, OpenShift GitOps & Quotas
-**Study:** Red Hat OCP Docs (Builds, Pipelines/Tekton, OpenShift GitOps, Quotas/LimitRanges)
+## W46 · Mon Nov 08, 2027 – Sun Nov 14, 2027 — OpenShift 3/5: BuildConfigs/S2I, Tekton, OCP GitOps & Quotas
+**Study:** Red Hat OCP Docs (Builds, Pipelines/Tekton, OpenShift GitOps, Quotas)
 
 ### Must-Know Concepts
 - **Builds & CI/CD on OCP:** **BuildConfigs** (**S2I Source-to-Image**, Docker strategy, Binary), **DeploymentConfigs (legacy)** vs standard K8s **Deployments**, **OpenShift Pipelines (Tekton)** (`Task`, `Pipeline`, `Workspace`, `PipelineRun`).
@@ -857,8 +868,8 @@
 
 ---
 
-## W47 · Mon Nov 15, 2027 – Sun Nov 21, 2027 — OpenShift 4/5: ODF Storage, MachineSets, Upgrades, etcd & must-gather
-**Study:** EX280 StorageClass Lab + cluster-backup.sh + oc debug node + CSRs + oc adm must-gather
+## W47 · Mon Nov 15, 2027 – Sun Nov 21, 2027 — OpenShift 4/5: ODF Storage, MachineSets, Upgrades & must-gather
+**Study:** EX280 StorageClass Lab + cluster-backup.sh + oc debug node + CSRs + must-gather
 
 ### Must-Know Concepts
 - **Storage & ODF:** **OpenShift Data Foundation (ODF / Ceph)**, StorageClasses (`RWO`/`RWX`/`Object`), CSI Volume Snapshots, PV reclaim policies & troubleshooting `Pending` PVCs.
@@ -873,8 +884,8 @@
 
 ---
 
-## W48 · Mon Nov 22, 2027 – Sun Nov 28, 2027 — OpenShift 5/5: OCP-1 Enterprise Capstone, 2 EX280 Mocks & Graduation!
-**Study:** OCP-1 3-Tier App + 2 Timed EX280 Mocks + Resume/LinkedIn Final Polish · 🏁 960h Complete!
+## W48 · Mon Nov 22, 2027 – Sun Nov 28, 2027 — OpenShift 5/5: OCP-1 Capstone, 2 EX280 Mocks & Graduation!
+**Study:** OCP-1 3-Tier App + 2 Timed EX280 Mocks + Career Close-Out · 🏁 960h Complete!
 
 ### Must-Know Deliverables & Drills
 - [ ] **🏆 OCP-1 Enterprise Capstone:** Deploy a 3-tier app on OpenShift (non-root **`restricted-v2` SCC** compliant, group `0` perms, listening `8080`) → built via **Tekton/BuildConfig** → synced by **OpenShift GitOps (Argo CD)** → exposed via **Re-encrypt TLS Route** → protected by **NetworkPolicy + ResourceQuota + HPA** → scraped by **User-Workload Monitoring (Prometheus + Grafana)**!

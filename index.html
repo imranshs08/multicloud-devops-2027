@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Multi-Cloud, 5-YOE DevOps, CKA & OpenShift 2027 — 48-Week (960h) Zero-Gap Command Center</title>
+  <title>AZ-104 → CKA → AWS → OpenShift 2027 — Cert-First 48-Week (960h) Command Center</title>
   <style>
     :root {
       --bg: #070b14;
@@ -93,12 +93,12 @@
     .open-hint { color: var(--accent); font-size: 0.74rem; margin-top: 4px; display: inline-block; }
     .item input { margin-top: 4px; accent-color: var(--ok); width: 16px; height: 16px; cursor: pointer; }
     .tag { display: inline-block; font-size: 0.7rem; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,0.14); color: var(--accent); margin-right: 6px; }
-    .tag.m2 { background: rgba(251,191,36,0.14); color: var(--warn); }
-    .tag.m3 { background: rgba(96,165,250,0.16); color: #60a5fa; }
-    .tag.m4 { background: rgba(129,140,248,0.18); color: #a5b4fc; }
-    .tag.m5 { background: rgba(52,211,153,0.15); color: var(--ok); }
-    .tag.m6 { background: rgba(244,114,182,0.16); color: #f472b6; }
-    .tag.m7 { background: rgba(238,0,0,0.18); color: #f87171; }
+    .tag.p5, .tag.p6, .tag.m2 { background: rgba(251,191,36,0.14); color: var(--warn); }
+    .tag.p2, .tag.m3 { background: rgba(96,165,250,0.16); color: #60a5fa; }
+    .tag.p8, .tag.m4 { background: rgba(129,140,248,0.18); color: #a5b4fc; }
+    .tag.p3, .tag.p9, .tag.m5 { background: rgba(52,211,153,0.15); color: var(--ok); }
+    .tag.p4, .tag.p10, .tag.p11, .tag.m6 { background: rgba(244,114,182,0.16); color: #f472b6; }
+    .tag.p12, .tag.m7 { background: rgba(238,0,0,0.18); color: #f87171; }
     .title { font-weight: 600; font-size: 0.93rem; margin-top: 4px; }
     .meta { color: var(--muted); font-size: 0.8rem; margin-top: 3px; }
     h2 { font-size: 1.15rem; margin: 26px 0 12px; }
@@ -185,8 +185,8 @@
 <body>
   <div class="wrap">
     <header>
-      <h1>🚀 Multi-Cloud, 5-YOE DevOps, CKA &amp; OpenShift — 48-Week (960h) Command Center</h1>
-      <p class="sub">Dec 28, 2026 → Nov 28, 2027 (<b>48 Wks · 960 hrs · 0 Gaps!</b>) · Mon–Fri <b>08–10 AM</b> · Sat–Sun <b>08–10 AM &amp; 08–11 PM</b></p>
+      <h1>🚀 Cert-First Multi-Cloud, 5-YOE DevOps &amp; OpenShift — 48-Wk (960h) Center</h1>
+      <p class="sub"><b>AZ-104 (Feb 21) → CKA (Apr 11 · &lt; June!) → AWS (May 23) → Full Stack &amp; OpenShift 4 (Nov 28)</b> · Mon–Fri <b>08–10 AM</b> · Sat–Sun <b>08–10 AM &amp; 08–11 PM</b></p>
       <div class="links">
         <a href="viewer.html?file=01-Roadmap/5-month-master-plan.md">📅 48-Week Zero-Gap Plan</a>
         <a href="hours-audit.html" style="border-color:rgba(251,191,36,0.45);color:#fbbf24;">⏳ Tools &amp; Hours Audit</a>
@@ -221,8 +221,8 @@
       </div>
       <div class="card">
         <div class="kpi-label">Target Dates</div>
-        <div class="kpi-val" style="font-size:1.05rem;color:var(--ok);margin-top:8px">AZ-104 · Apr 25</div>
-        <div class="kpi-note">CKA: Sep 26 · Full Apps: Aug 30</div>
+        <div class="kpi-val" style="font-size:1.05rem;color:var(--ok);margin-top:8px">AZ-104 · Feb 21</div>
+        <div class="kpi-note">CKA: Apr 11! · AWS: May 23</div>
       </div>
     </section>
 
@@ -233,17 +233,18 @@
 
     <div class="toolbar">
       <button class="btn active" data-filter="all">All 48 Weeks (960h)</button>
-      <button class="btn" data-filter="m1">M1 · Found</button>
-      <button class="btn" data-filter="m2">M2 · AWS+DB</button>
-      <button class="btn" data-filter="m3">M3 · Azure</button>
-      <button class="btn" data-filter="m4">M4 · IaC/CI</button>
-      <button class="btn" data-filter="m5">M5 · Sec/GitOps</button>
-      <button class="btn" data-filter="m6">M6 · Py/Obs</button>
-      <button class="btn" data-filter="m7">M7 · GenAI</button>
-      <button class="btn" data-filter="m8">M8 · CKA ☸️</button>
-      <button class="btn" data-filter="m9">M9 · Mocks</button>
-      <button class="btn" data-filter="m10">M10 · OCP 1–2</button>
-      <button class="btn" data-filter="m11">M11 · OCP 3–5 🔴</button>
+      <button class="btn" data-filter="p1">P1 · Found</button>
+      <button class="btn" data-filter="p2">P2 · AZ-104 🎯</button>
+      <button class="btn" data-filter="p3">P3 · Docker/K8s</button>
+      <button class="btn" data-filter="p4">P4 · CKA ☸️</button>
+      <button class="btn" data-filter="p5">P5 · AWS+DB</button>
+      <button class="btn" data-filter="p6">P6 · Buffer</button>
+      <button class="btn" data-filter="p7">P7 · Nginx/GL</button>
+      <button class="btn" data-filter="p8">P8 · TF/CI/Ans</button>
+      <button class="btn" data-filter="p9">P9 · Sec/GitOps</button>
+      <button class="btn" data-filter="p10">P10 · Py/Obs</button>
+      <button class="btn" data-filter="p11">P11 · AI/Mocks</button>
+      <button class="btn" data-filter="p12">P12 · OpenShift 🔴</button>
 <div class="spacer"></div>
       <button class="btn" id="resetBtn" title="Reset local checkboxes">Reset Progress</button>
     </div>
@@ -258,75 +259,75 @@
 
   <script>
     const WEEKS = [
-      ["W01", "m1", "Mon Dec 28, 2026 – Sun Jan 03, 2027", "Hardware & Deep Networking / CIDR Mastery", "Paper CIDR Split Drill"],
-      ["W02", "m1", "Mon Jan 04, 2027 – Sun Jan 10, 2027", "Linux Core, FHS, systemd & Boot Internals (M01–M08)", "Custom systemd Unit"],
-      ["W03", "m1", "Mon Jan 11, 2027 – Sun Jan 17, 2027", "Linux Admin, LVM, Storage, Inodes, Logrotate & Nginx (M09–M14)", "LVM + logrotate + Nginx Lab"],
-      ["W04", "m1", "Mon Jan 18, 2027 – Sun Jan 24, 2027", "Linux Perms, Bash, Debugging (strace/vmstat) & Git/GitHub (M15–M21)", "Health Script + Git Rebase"],
-      ["W05", "m1", "Mon Jan 25, 2027 – Sun Jan 31, 2027", "GitLab CI/CD Deep Dive (M01–M12): Runners, DAG & Templates", "Multi-Stage .gitlab-ci.yml"],
-      ["W06", "m1", "Mon Feb 01, 2027 – Sun Feb 07, 2027", "Apache Maven (M01–M06) + GitLab Capstone & Mock #1", "🔥 Mock #1 (≥80%) + Capstone"],
-      ["W07", "m2", "Mon Feb 08, 2027 – Sun Feb 14, 2027", "AWS Core, IAM/IMDSv2, EC2, S3, CLI & Storage (M01–M11)", "Project AWS-1 (S3+CF+R53)"],
-      ["W08", "m2", "Mon Feb 15, 2027 – Sun Feb 21, 2027", "AWS VPC, Subnets, Peering, TGW, NAT, NACL & SGs (M12–M13)", "Project AWS-2 (Secure VPC)"],
-      ["W09", "m2", "Mon Feb 22, 2027 – Sun Feb 28, 2027", "AWS ELB (ALB/NLB), ASG, Route 53, SNS & SQS (M14–M18)", "Project AWS-3 (ELB+ASG)"],
-      ["W10", "m2", "Mon Mar 01, 2027 – Sun Mar 07, 2027", "AWS Serverless, CloudWatch, CloudTrail, CloudFront & EB (M19–M25)", "Project AWS-4 (3-Tier App)"],
-      ["W11", "m2", "Mon Mar 08, 2027 – Sun Mar 14, 2027", "DB Ops for SREs: RDS Multi-AZ, Proxy, Pooling & Zero-Downtime Migrations", "Tested Restore Drill + Migration"],
-      ["W12", "m2", "Mon Mar 15, 2027 – Sun Mar 21, 2027", "AWS Security, WAF, KMS, SCPs, ECS/EKS & SAA Mock (M26–M32)", "🔥 Mock #2 SAA (≥75%) · SAA?"],
-      ["W13", "m3", "Mon Mar 22, 2027 – Sun Mar 28, 2027", "Azure Core, MG/Sub/RG, Budgets, Entra ID, RBAC, MFA & KV (M01–M08)", "Project AZ-4 (Entra + KV)"],
-      ["W14", "m3", "Mon Mar 29, 2027 – Sun Apr 04, 2027", "Azure VMs, Storage, Disks, DNS, Watcher, VMSS & AppSvc (M09–M16)", "Projects AZ-1 & AZ-2"],
-      ["W15", "m3", "Mon Apr 05, 2027 – Sun Apr 11, 2027", "Azure VNet, Peering, NSG/ASG, NAT GW, Firewall & AppGW+WAF (M17–M23)", "Project AZ-3 (Secure VNet)"],
-      ["W16", "m3", "Mon Apr 12, 2027 – Sun Apr 18, 2027", "Azure Traffic Mgr, CDN, Images, MySQL Flex, Monitor/KQL (M24–M30)", "AWS↔Azure 30-Svc Matrix"],
-      ["W17", "m3", "Mon Apr 19, 2027 – Sun Apr 25, 2027", "AZ-104 Timed Mocks, Weak-Spot Review & Exam Day!", "🎯 AZ-104 Exam (Apr 25)"],
-      ["W18", "m4", "Mon Apr 26, 2027 – Sun May 02, 2027", "Terraform 1/2: Core, Providers, State, Remote Lock & Import (M01–M10)", "Remote Backend + Drift Lab"],
-      ["W19", "m4", "Mon May 03, 2027 – Sun May 09, 2027", "Terraform 2/2: Reusable AWS+Azure Modules, for_each, tflint & checkov", "Projects AWS-8 & AZ-8"],
-      ["W20", "m4", "Mon May 10, 2027 – Sun May 16, 2027", "Jenkins Declarative Pipelines, Docker Agents & Shared Libraries", "Declarative Shared Lib"],
-      ["W21", "m4", "Mon May 17, 2027 – Sun May 23, 2027", "GitHub Actions, Reusable Workflows & Keyless OIDC (AWS/Azure)", "Projects AWS-5 & AZ-6"],
-      ["W22", "m4", "Mon May 24, 2027 – Sun May 30, 2027", "Docker Deep Dive (M01–M18) + Trivy, SBOM (syft) & cosign Signing", "Projects AWS-6 & AZ-5"],
-      ["W23", "m4", "Mon May 31, 2027 – Sun Jun 06, 2027", "Ansible Mastery (M01–M18): Roles, Jinja2, Vault & Dyn Inventory", "changed=0 Playbook + Lint"],
-      ["W24", "m5", "Mon Jun 07, 2027 – Sun Jun 13, 2027", "DevSecOps Gates: SonarQube SAST, Gitleaks & Vault Core / KV v2", "PR Quality + Secret Gate"],
-      ["W25", "m5", "Mon Jun 14, 2027 – Sun Jun 20, 2027", "HashiCorp Vault Dynamic Secrets, K8s Auth & External Secrets Operator", "Dynamic DB Creds + ESO"],
-      ["W26", "m5", "Mon Jun 21, 2027 – Sun Jun 27, 2027", "Kubernetes Core (M01–M22): Control Plane, Pods, Probes, QoS & RBAC", "Core K8s Manifests Cold"],
-      ["W27", "m5", "Mon Jun 28, 2027 – Sun Jul 04, 2027", "Helm Charts & Kustomize Overlays (Multi-Env Dev/Stage/Prod)", "Reusable Chart + Overlays"],
-      ["W28", "m5", "Mon Jul 05, 2027 – Sun Jul 11, 2027", "Argo CD GitOps, App-of-Apps, Rollouts Canary & EKS/AKS Capstone", "Projects AWS-7 & AZ-7"],
-      ["W29", "m6", "Mon Jul 12, 2027 – Sun Jul 18, 2027", "Python for DevOps 1/2: Core, OOP, argparse, subprocess & requests", "Typed CLI Tool + Logging"],
-      ["W30", "m6", "Mon Jul 19, 2027 – Sun Jul 25, 2027", "Python 2/2: Boto3 Paginators (--dry-run), Azure SDK, Flask & pytest", "Orphan Cleaner + Webhook"],
-      ["W31", "m6", "Mon Jul 26, 2027 – Sun Aug 01, 2027", "Prometheus, PromQL Histograms, Alertmanager & kube-prometheus-stack", "SLO Burn-Rate Alerts"],
-      ["W32", "m6", "Mon Aug 02, 2027 – Sun Aug 08, 2027", "Grafana Dashboards-as-Code, Loki + Fluent Bit & LogQL Pipelines", "Central Log Stack Live"],
-      ["W33", "m6", "Mon Aug 09, 2027 – Sun Aug 15, 2027", "OpenTelemetry Collector, Jaeger/Tempo Tracing, SRE/DORA & FinOps", "3-Pillar Correlated Trace"],
-      ["W34", "m7", "Mon Aug 16, 2027 – Sun Aug 22, 2027", "GenAI, LLMs, Prompting, Embeddings, Vector DBs & RAG Foundations", "RAG Pipeline Ingest Demo"],
-      ["W35", "m7", "Mon Aug 23, 2027 – Sun Aug 29, 2027", "AI Security, MCP, Claude/Gemini Ops & Streamlit Capstone (CAP-1)", "CAP-1 Live · Warm DMs (Aug 23)"],
-      ["W36", "m8", "Mon Aug 30, 2027 – Sun Sep 05, 2027", "CKA 1/4: kubeadm Init/Upgrade, etcd Backup/Restore & RBAC (25%)", "etcd Restore <6 Min"],
-      ["W37", "m8", "Mon Sep 06, 2027 – Sun Sep 12, 2027", "CKA 2/4: Workloads, Scheduling, Affinity, QoS & PV/PVC Storage (30%)", "Affinity + Storage Lab"],
-      ["W38", "m8", "Mon Sep 13, 2027 – Sun Sep 19, 2027", "CKA 3/4: Gateway API, NetworkPolicy (+DNS 53) & crictl Debug (45%)", "Break-Fix Node & API Lab"],
-      ["W39", "m8", "Mon Sep 20, 2027 – Sun Sep 26, 2027", "CKA 4/4: Lightning Labs, Mocks #1–3, killer.sh & 🎯 CKA Exam Day!", "🎯 CKA Exam (Sep 26) · Apps"],
-      ["W40", "m9", "Mon Sep 27, 2027 – Sun Oct 03, 2027", "4 Full Recorded 60-Min Technical Mocks & 6 Locked STAR Stories", "Mocks 4/4 + STAR Locked"],
-      ["W41", "m9", "Mon Oct 04, 2027 – Sun Oct 10, 2027", "System Design (3 Whiteboards), Service Mesh/eBPF & Portfolio Freeze", "Final GitHub Audit"],
-      ["W42", "m9", "Mon Oct 11, 2027 – Sun Oct 17, 2027", "15-Min Blank-File Speed Drills (Zero AI), Peer Mock & Negotiation", "Live Peer Mock + Bands"],
-      ["W43", "m9", "Mon Oct 18, 2027 – Sun Oct 24, 2027", "Buffer, Weak-Spot Patch & Active Interview / Offer Pipeline Sprint", "Top 3 Gaps Closed"],
-      ["W44", "m10", "Mon Oct 25, 2027 – Sun Oct 31, 2027", "OpenShift 1/5: Architecture, RHCOS, CRI-O, Operators/OLM & oc CLI", "Sandbox / CRC Ready"],
-      ["W45", "m10", "Mon Nov 01, 2027 – Sun Nov 07, 2027", "OpenShift 2/5: OAuth/IdP, RBAC, SCCs (restricted-v2), Routes & OVN-K8s", "Non-Root + Re-encrypt Route"],
-      ["W46", "m11", "Mon Nov 08, 2027 – Sun Nov 14, 2027", "OpenShift 3/5: BuildConfigs/S2I, Tekton, OpenShift GitOps & Quotas", "Tekton → Argo CD Sync"],
-      ["W47", "m11", "Mon Nov 15, 2027 – Sun Nov 21, 2027", "OpenShift 4/5: ODF Storage, MachineSets, Upgrades, etcd & must-gather", "EX280 Storage + Debug Lab"],
-      ["W48", "m11", "Mon Nov 22, 2027 – Sun Nov 28, 2027", "OpenShift 5/5: OCP-1 Enterprise Capstone, 2 EX280 Mocks & Graduation!", "🏆 OCP-1 · EX280 · Grad!"]
+      ["W01", "p1", "Mon Dec 28, 2026 – Sun Jan 03, 2027", "Hardware & Deep Networking / CIDR Mastery", "Paper CIDR Split Drill"],
+      ["W02", "p1", "Mon Jan 04, 2027 – Sun Jan 10, 2027", "Linux Core, FHS, systemd, Boot & Storage/LVM", "Custom systemd + LVM Lab"],
+      ["W03", "p1", "Mon Jan 11, 2027 – Sun Jan 17, 2027", "Linux Debug (lsof/inodes/strace), Bash & Git/GitHub", "Health Script + Git Rebase"],
+      ["W04", "p2", "Mon Jan 18, 2027 – Sun Jan 24, 2027", "Azure M01–M08: MG/Sub/RG, Entra ID, RBAC, MFA & KV", "Project AZ-4 (Entra + KV)"],
+      ["W05", "p2", "Mon Jan 25, 2027 – Sun Jan 31, 2027", "Azure M09–M16: VMs, Storage, Disks, DNS, VMSS & AppSvc", "Projects AZ-1 & AZ-2"],
+      ["W06", "p2", "Mon Feb 01, 2027 – Sun Feb 07, 2027", "Azure M17–M23: VNet, Peering, NSG/ASG, NAT, FW & AppGW", "Project AZ-3 (Secure VNet)"],
+      ["W07", "p2", "Mon Feb 08, 2027 – Sun Feb 14, 2027", "Azure M24–M30: Traffic Mgr, CDN, MySQL, Monitor/KQL", "AZ-104 Mock #1 (≥78%)"],
+      ["W08", "p2", "Mon Feb 15, 2027 – Sun Feb 21, 2027", "AZ-104 Timed Mocks, Weak-Spot Review & Exam Day!", "🎯 AZ-104 Exam (Feb 21)"],
+      ["W09", "p3", "Mon Feb 22, 2027 – Sun Feb 28, 2027", "Docker Deep Dive (M01–M18): Multi-Stage, Non-Root & Compose", "Distroless <50MB Image"],
+      ["W10", "p3", "Mon Mar 01, 2027 – Sun Mar 07, 2027", "Kubernetes Core 1/2: etcd, Pods, Deploy/STS/DS, Probes & QoS", "Core K8s Manifests Cold"],
+      ["W11", "p3", "Mon Mar 08, 2027 – Sun Mar 14, 2027", "Kubernetes Core 2/2: Services, Ingress, RBAC, NetPol & PV/PVC", "Multi-Tier K8s App Live"],
+      ["W12", "p4", "Mon Mar 15, 2027 – Sun Mar 21, 2027", "CKA 1/4: kubeadm Init/Upgrade, etcd Backup/Restore & RBAC (25%)", "etcd Restore <6 Min"],
+      ["W13", "p4", "Mon Mar 22, 2027 – Sun Mar 28, 2027", "CKA 2/4: Workloads, Scheduling, Affinity, QoS & Storage (30%)", "Affinity + PVC Lab"],
+      ["W14", "p4", "Mon Mar 29, 2027 – Sun Apr 04, 2027", "CKA 3/4: Gateway API, NetworkPolicy (+DNS 53) & crictl Debug (45%)", "Break-Fix Node & API Lab"],
+      ["W15", "p4", "Mon Apr 05, 2027 – Sun Apr 11, 2027", "CKA 4/4: Lightning Labs, Mocks #1–3, killer.sh & 🎯 CKA Exam!", "🎯 CKA Exam (Apr 11!)"],
+      ["W16", "p5", "Mon Apr 12, 2027 – Sun Apr 18, 2027", "AWS M01–M11: IAM/IMDSv2, EC2, S3, CLI, AMI/EBS/EFS", "Project AWS-1 (S3+CF+R53)"],
+      ["W17", "p5", "Mon Apr 19, 2027 – Sun Apr 25, 2027", "AWS M12–M13: VPC, Subnets, Peering, TGW, NAT, NACL & SGs", "Project AWS-2 (Secure VPC)"],
+      ["W18", "p5", "Mon Apr 26, 2027 – Sun May 02, 2027", "AWS M14–M18: ALB/NLB, ASG, Route 53, SNS & SQS", "Project AWS-3 (ELB+ASG)"],
+      ["W19", "p5", "Mon May 03, 2027 – Sun May 09, 2027", "AWS M19–M25: Lambda, CloudWatch, CloudTrail, CloudFront & EB", "Project AWS-4 (3-Tier App)"],
+      ["W20", "p5", "Mon May 10, 2027 – Sun May 16, 2027", "DB Ops for SREs: RDS Multi-AZ, Proxy, Pooling & Migrations", "Tested Restore Drill + Plan"],
+      ["W21", "p5", "Mon May 17, 2027 – Sun May 23, 2027", "AWS M26–M32: WAF, KMS, SCPs, ECS/EKS & AWS↔Azure Matrix", "🎯 AWS SAA-C03 (May 23?)"],
+      ["W22", "p6", "Mon May 24, 2027 – Sun May 30, 2027", "Pre-June Cert Buffer: AZ-104 + CKA + AWS All-3 Lock-In!", "ALL 3 CERTS < JUNE 1!"],
+      ["W23", "p7", "Mon May 31, 2027 – Sun Jun 06, 2027", "Nginx Reverse Proxy, Deep Linux/Bash Polish & Mock #1", "Nginx 504/Rate-Limit Lab"],
+      ["W24", "p7", "Mon Jun 07, 2027 – Sun Jun 13, 2027", "GitLab CI/CD (12 Mods) & Apache Maven (6 Mods) Capstone", "Multi-Stage .gitlab-ci.yml"],
+      ["W25", "p8", "Mon Jun 14, 2027 – Sun Jun 20, 2027", "Terraform 1/2: Core, State, Remote Lock, Workspaces & Import", "Remote Backend + Drift Lab"],
+      ["W26", "p8", "Mon Jun 21, 2027 – Sun Jun 27, 2027", "Terraform 2/2: Reusable Modules, for_each, tflint & checkov", "Projects AWS-8 & AZ-8"],
+      ["W27", "p8", "Mon Jun 28, 2027 – Sun Jul 04, 2027", "Jenkins Declarative + Shared Libs & Trivy/SBOM/cosign", "Signed Distroless Pipeline"],
+      ["W28", "p8", "Mon Jul 05, 2027 – Sun Jul 11, 2027", "GitHub Actions, Reusable Workflows & Keyless OIDC (AWS/Azure)", "AWS-5/6 & AZ-5/6 Live"],
+      ["W29", "p8", "Mon Jul 12, 2027 – Sun Jul 18, 2027", "Ansible Mastery (M01–M18): Roles, Jinja2, Vault & Dyn Inv", "changed=0 Playbook + Lint"],
+      ["W30", "p9", "Mon Jul 19, 2027 – Sun Jul 25, 2027", "DevSecOps Gates: SonarQube SAST, Gitleaks & Vault Core / KV v2", "PR Quality + Secret Gate"],
+      ["W31", "p9", "Mon Jul 26, 2027 – Sun Aug 01, 2027", "HashiCorp Vault Dynamic Secrets, K8s Auth & ESO", "Dynamic DB Creds + ESO"],
+      ["W32", "p9", "Mon Aug 02, 2027 – Sun Aug 08, 2027", "Helm Charts & Kustomize Overlays (Dev/Stage/Prod)", "Reusable Chart + Overlays"],
+      ["W33", "p9", "Mon Aug 09, 2027 – Sun Aug 15, 2027", "Argo CD GitOps, App-of-Apps, Rollouts Canary & EKS/AKS", "Projects AWS-7 & AZ-7"],
+      ["W34", "p10", "Mon Aug 16, 2027 – Sun Aug 22, 2027", "Python 1/2: Core, OOP, argparse, subprocess & requests", "Typed CLI Tool + Logging"],
+      ["W35", "p10", "Mon Aug 23, 2027 – Sun Aug 29, 2027", "Python 2/2: Boto3 Paginators, Azure SDK, Flask & pytest", "Orphan Cleaner + Webhook"],
+      ["W36", "p10", "Mon Aug 30, 2027 – Sun Sep 05, 2027", "Prometheus, PromQL Histograms, Alertmanager & kube-prom-stack", "SLO Burn-Rate Alerts"],
+      ["W37", "p10", "Mon Sep 06, 2027 – Sun Sep 12, 2027", "Grafana Dashboards-as-Code, Loki + Fluent Bit & LogQL", "Central Log Stack Live"],
+      ["W38", "p10", "Mon Sep 13, 2027 – Sun Sep 19, 2027", "OpenTelemetry Collector, Jaeger/Tempo, SRE/DORA & FinOps", "3-Pillar Correlated Trace"],
+      ["W39", "p11", "Mon Sep 20, 2027 – Sun Sep 26, 2027", "GenAI, LLMs, Prompting, Embeddings, Vector DBs & RAG", "RAG Ingest Pipeline"],
+      ["W40", "p11", "Mon Sep 27, 2027 – Sun Oct 03, 2027", "AI Security, MCP, Claude/Gemini & Streamlit CAP-1", "CAP-1 · Warm DMs + Resume!"],
+      ["W41", "p11", "Mon Oct 04, 2027 – Sun Oct 10, 2027", "4 Full Recorded 60-Min Tech Mocks & 6 STAR Stories", "Mocks 4/4 · Full Apps Live!"],
+      ["W42", "p11", "Mon Oct 11, 2027 – Sun Oct 17, 2027", "System Design (3 Whiteboards), Mesh/eBPF & Repo Freeze", "Final GitHub Audit"],
+      ["W43", "p11", "Mon Oct 18, 2027 – Sun Oct 24, 2027", "15-Min Blank-File Drills, Peer Mock & Negotiation Prep", "Zero-AI Speed Drills OK"],
+      ["W44", "p12", "Mon Oct 25, 2027 – Sun Oct 31, 2027", "OpenShift 1/5: Arch, RHCOS, CRI-O, Operators/OLM & oc CLI", "Sandbox / CRC Ready"],
+      ["W45", "p12", "Mon Nov 01, 2027 – Sun Nov 07, 2027", "OpenShift 2/5: OAuth/IdP, RBAC, SCCs (restricted-v2) & Routes", "Non-Root + Re-encrypt Route"],
+      ["W46", "p12", "Mon Nov 08, 2027 – Sun Nov 14, 2027", "OpenShift 3/5: BuildConfigs/S2I, Tekton, OCP GitOps & Quotas", "Tekton → Argo CD Sync"],
+      ["W47", "p12", "Mon Nov 15, 2027 – Sun Nov 21, 2027", "OpenShift 4/5: ODF Storage, MachineSets, Upgrades & must-gather", "EX280 Storage + Debug Lab"],
+      ["W48", "p12", "Mon Nov 22, 2027 – Sun Nov 28, 2027", "OpenShift 5/5: OCP-1 Capstone, 2 EX280 Mocks & Graduation!", "🏆 OCP-1 · EX280 · 960h!"]
     ];
 
     const PROJECTS = [
-      ["AWS-1","m2","Static Site (S3+CF+R53+ACM)","W07"],
-      ["AWS-2","m2","Secure Multi-AZ VPC","W08"],
-      ["AWS-3","m2","Scalable EC2+ELB+ASG","W09"],
-      ["AWS-4","m2","3-Tier Multi-AZ + RDS + WAF","W10"],
-      ["AWS-5","m4","AWS Infra w/ Jenkins + GH Actions","W21"],
-      ["AWS-6","m4","Python Docker + SBOM/cosign (ECR)","W22"],
-      ["AWS-7","m5","EKS + Terraform + Argo CD","W28"],
-      ["AWS-8","m4","Reusable AWS TF Modules","W19"],
-      ["AZ-1","m3","Azure VMs + AvSet + Advisor","W14"],
-      ["AZ-2","m3","HA Web App (VMSS + LB)","W14"],
-      ["AZ-3","m3","Secure VNet + Global Peering","W15"],
-      ["AZ-4","m3","Entra IAM, RBAC, MFA & KV","W13"],
-      ["AZ-5","m4","Python Docker + SBOM/cosign (ACR)","W22"],
-      ["AZ-6","m4","Azure Infra w/ Jenkins + GH Actions","W21"],
-      ["AZ-7","m5","AKS + Terraform + Argo CD","W28"],
-      ["AZ-8","m4","Reusable Azure TF Modules","W19"],
-      ["CAP-1","m6","Multi-Cloud + AI Runbook RAG","W35"],
-      ["OCP-1","m11","Enterprise OCP 4 (SCC + GitOps + Route)","W48"]
+      ["AZ-4","p2","Entra IAM, RBAC, MFA & KV","W04"],
+      ["AZ-1","p2","Azure VMs + AvSet + Advisor","W05"],
+      ["AZ-2","p2","HA Web App (VMSS + LB)","W05"],
+      ["AZ-3","p2","Secure VNet + Global Peering","W06"],
+      ["AWS-1","p5","Static Site (S3+CF+R53+ACM)","W16"],
+      ["AWS-2","p5","Secure Multi-AZ VPC","W17"],
+      ["AWS-3","p5","Scalable EC2+ELB+ASG","W18"],
+      ["AWS-4","p5","3-Tier Multi-AZ + RDS + WAF","W19"],
+      ["AWS-8","p8","Reusable AWS TF Modules","W26"],
+      ["AZ-8","p8","Reusable Azure TF Modules","W26"],
+      ["AWS-5","p8","AWS Infra w/ Jenkins + GH Actions","W28"],
+      ["AZ-6","p8","Azure Infra w/ Jenkins + GH Actions","W28"],
+      ["AWS-6","p8","Python Docker + SBOM/cosign (ECR)","W28"],
+      ["AZ-5","p8","Python Docker + SBOM/cosign (ACR)","W28"],
+      ["AWS-7","p9","EKS + Terraform + Argo CD","W33"],
+      ["AZ-7","p9","AKS + Terraform + Argo CD","W33"],
+      ["CAP-1","p11","Multi-Cloud + AI Runbook RAG","W40"],
+      ["OCP-1","p12","Enterprise OCP 4 (SCC + GitOps + Route)","W48"]
     ];
 
     const KEY = "multicloud_devops_2027_state_v1";
@@ -427,51 +428,51 @@
 
     const STACK = [
       { cat: "☁️ Multi-Cloud Platforms", items: [
-        ["AWS (30+ Services)", "W07–W12", "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg", "☁️", "detail.html?topic=aws"],
-        ["Microsoft Azure", "W13–W17", "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg", "🔷", "detail.html?topic=azure"]
+        ["AWS (30+ Services)", "W16–W19, W21–W22", "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg", "☁️", "detail.html?topic=aws"],
+        ["Microsoft Azure", "W04–W08, W22", "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg", "🔷", "detail.html?topic=azure"]
       ]},
       { cat: "🧱 Foundations, Web & Databases", items: [
         ["Hardware & RAID", "W01", "https://cdn.simpleicons.org/intel/38BDF8", "🖥️", "detail.html?topic=hardware"],
         ["Networking & CIDR", "W01", "https://cdn.simpleicons.org/cloudflare/F38020", "🌐", "detail.html?topic=networking"],
-        ["Linux (70+ Cmds)", "W02–W04", "https://cdn.simpleicons.org/linux/FCC624", "🐧", "detail.html?topic=linux"],
-        ["Nginx Reverse Proxy", "W03", "https://cdn.simpleicons.org/nginx/009639", "🔀", "detail.html?topic=nginx"],
-        ["Bash Scripting", "W04", "https://cdn.simpleicons.org/gnubash/4EAA25", "💲", "detail.html?topic=bash"],
-        ["DB Ops (RDS/PG)", "W11", "https://cdn.simpleicons.org/postgresql/4169E1", "🗄️", "detail.html?topic=db-ops"]
+        ["Linux (70+ Cmds)", "W02–W03, W23", "https://cdn.simpleicons.org/linux/FCC624", "🐧", "detail.html?topic=linux"],
+        ["Nginx Reverse Proxy", "W23", "https://cdn.simpleicons.org/nginx/009639", "🔀", "detail.html?topic=nginx"],
+        ["Bash Scripting", "W03, W23", "https://cdn.simpleicons.org/gnubash/4EAA25", "💲", "detail.html?topic=bash"],
+        ["DB Ops (RDS/PG)", "W20", "https://cdn.simpleicons.org/postgresql/4169E1", "🗄️", "detail.html?topic=db-ops"]
       ]},
       { cat: "🔁 SCM, CI/CD & GitOps", items: [
-        ["Git", "W04", "https://cdn.simpleicons.org/git/F05032", "🌿", "detail.html?topic=git"],
-        ["GitHub", "W04", "https://cdn.simpleicons.org/github/FFFFFF", "🐙", "detail.html?topic=github"],
-        ["GitLab CI/CD", "W05–W06", "https://cdn.simpleicons.org/gitlab/FC6D26", "🦊", "detail.html?topic=gitlab"],
-        ["Apache Maven", "W06", "https://cdn.simpleicons.org/apachemaven/C71A36", "📦", "detail.html?topic=maven"],
-        ["Jenkins", "W20", "https://cdn.simpleicons.org/jenkins/D24939", "⚙️", "detail.html?topic=jenkins"],
-        ["GitHub Actions + OIDC", "W21", "https://cdn.simpleicons.org/githubactions/2088FF", "⚡", "detail.html?topic=github-actions"],
-        ["Argo CD (GitOps)", "W28", "https://cdn.simpleicons.org/argo/EF7B4D", "🐙", "detail.html?topic=argocd"]
+        ["Git", "W03", "https://cdn.simpleicons.org/git/F05032", "🌿", "detail.html?topic=git"],
+        ["GitHub", "W03", "https://cdn.simpleicons.org/github/FFFFFF", "🐙", "detail.html?topic=github"],
+        ["GitLab CI/CD", "W24", "https://cdn.simpleicons.org/gitlab/FC6D26", "🦊", "detail.html?topic=gitlab"],
+        ["Apache Maven", "W24", "https://cdn.simpleicons.org/apachemaven/C71A36", "📦", "detail.html?topic=maven"],
+        ["Jenkins", "W27", "https://cdn.simpleicons.org/jenkins/D24939", "⚙️", "detail.html?topic=jenkins"],
+        ["GitHub Actions + OIDC", "W28", "https://cdn.simpleicons.org/githubactions/2088FF", "⚡", "detail.html?topic=github-actions"],
+        ["Argo CD (GitOps)", "W33", "https://cdn.simpleicons.org/argo/EF7B4D", "🐙", "detail.html?topic=argocd"]
       ]},
       { cat: "🏗️ IaC, Config & Automation", items: [
-        ["Terraform", "W18–W19", "https://cdn.simpleicons.org/terraform/844FBA", "🏗️", "detail.html?topic=terraform"],
-        ["Ansible", "W23", "https://cdn.simpleicons.org/ansible/EE0000", "🔧", "detail.html?topic=ansible"],
-        ["Python & Boto3", "W29–W30", "https://cdn.simpleicons.org/python/3776AB", "🐍", "detail.html?topic=python"],
-        ["Flask REST APIs", "W30", "https://cdn.simpleicons.org/flask/FFFFFF", "🧪", "detail.html?topic=flask"]
+        ["Terraform", "W25–W26", "https://cdn.simpleicons.org/terraform/844FBA", "🏗️", "detail.html?topic=terraform"],
+        ["Ansible", "W29", "https://cdn.simpleicons.org/ansible/EE0000", "🔧", "detail.html?topic=ansible"],
+        ["Python & Boto3", "W34–W35", "https://cdn.simpleicons.org/python/3776AB", "🐍", "detail.html?topic=python"],
+        ["Flask REST APIs", "W35", "https://cdn.simpleicons.org/flask/FFFFFF", "🧪", "detail.html?topic=flask"]
       ]},
       { cat: "🐳 Containers, K8s & DevSecOps", items: [
-        ["Docker", "W22", "https://cdn.simpleicons.org/docker/2496ED", "🐳", "detail.html?topic=docker"],
-        ["Trivy + SBOM/cosign", "W22", "https://cdn.simpleicons.org/trivy/38BDF8", "🛡️", "detail.html?topic=trivy"],
-        ["SonarQube (SAST)", "W24", "https://cdn.simpleicons.org/sonar/4E9BCD", "🔍", "detail.html?topic=sonarqube"],
-        ["Vault & ESO Secrets", "W24–W25", "https://cdn.simpleicons.org/vault/FFEC6E", "🔐", "detail.html?topic=vault"],
-        ["Kubernetes (CKA)", "W26 & W36–W39", "https://cdn.simpleicons.org/kubernetes/326CE5", "☸️", "detail.html?topic=kubernetes"],
+        ["Docker", "W09, W28", "https://cdn.simpleicons.org/docker/2496ED", "🐳", "detail.html?topic=docker"],
+        ["Trivy + SBOM/cosign", "W27–W28", "https://cdn.simpleicons.org/trivy/38BDF8", "🛡️", "detail.html?topic=trivy"],
+        ["SonarQube (SAST)", "W30", "https://cdn.simpleicons.org/sonar/4E9BCD", "🔍", "detail.html?topic=sonarqube"],
+        ["Vault & ESO Secrets", "W30–W31", "https://cdn.simpleicons.org/vault/FFEC6E", "🔐", "detail.html?topic=vault"],
+        ["Kubernetes (CKA)", "W10–W15, W22", "https://cdn.simpleicons.org/kubernetes/326CE5", "☸️", "detail.html?topic=kubernetes"],
         ["Red Hat OpenShift", "W44–W48", "https://cdn.simpleicons.org/redhatopenshift/EE0000", "🔴", "detail.html?topic=openshift"],
-        ["Helm & Kustomize", "W27", "https://cdn.simpleicons.org/helm/38BDF8", "⎈", "detail.html?topic=helm"]
+        ["Helm & Kustomize", "W32", "https://cdn.simpleicons.org/helm/38BDF8", "⎈", "detail.html?topic=helm"]
       ]},
       { cat: "📈 3-Pillar Observability & GenAI", items: [
-        ["Prometheus", "W31", "https://cdn.simpleicons.org/prometheus/E6522C", "🔥", "detail.html?topic=prometheus"],
-        ["Grafana & Loki", "W32", "https://cdn.simpleicons.org/grafana/F46800", "📊", "detail.html?topic=grafana"],
-        ["OpenTelemetry", "W33", "https://cdn.simpleicons.org/opentelemetry/F5A800", "📡", "detail.html?topic=opentelemetry"],
-        ["Jaeger / Tempo", "W33", "https://cdn.simpleicons.org/jaeger/60D0E4", "🧵", "detail.html?topic=jaeger"],
-        ["LLMs & RAG", "W34–W35", "https://cdn.simpleicons.org/langchain/FFFFFF", "🧠", "detail.html?topic=rag"],
-        ["Hugging Face", "W34", "https://cdn.simpleicons.org/huggingface/FFD21E", "🤗", "detail.html?topic=huggingface"],
-        ["Claude AI", "W35", "https://cdn.simpleicons.org/anthropic/D97757", "🤖", "detail.html?topic=claude"],
-        ["Google Gemini", "W35", "https://cdn.simpleicons.org/googlegemini/8E75B2", "✨", "detail.html?topic=gemini"],
-        ["Streamlit", "W35", "https://cdn.simpleicons.org/streamlit/FF4B4B", "🎈", "detail.html?topic=streamlit"]
+        ["Prometheus", "W36", "https://cdn.simpleicons.org/prometheus/E6522C", "🔥", "detail.html?topic=prometheus"],
+        ["Grafana & Loki", "W37", "https://cdn.simpleicons.org/grafana/F46800", "📊", "detail.html?topic=grafana"],
+        ["OpenTelemetry", "W38", "https://cdn.simpleicons.org/opentelemetry/F5A800", "📡", "detail.html?topic=opentelemetry"],
+        ["Jaeger / Tempo", "W38", "https://cdn.simpleicons.org/jaeger/60D0E4", "🧵", "detail.html?topic=jaeger"],
+        ["LLMs & RAG", "W39–W40", "https://cdn.simpleicons.org/langchain/FFFFFF", "🧠", "detail.html?topic=rag"],
+        ["Hugging Face", "W39", "https://cdn.simpleicons.org/huggingface/FFD21E", "🤗", "detail.html?topic=huggingface"],
+        ["Claude AI", "W40", "https://cdn.simpleicons.org/anthropic/D97757", "🤖", "detail.html?topic=claude"],
+        ["Google Gemini", "W40", "https://cdn.simpleicons.org/googlegemini/8E75B2", "✨", "detail.html?topic=gemini"],
+        ["Streamlit", "W40", "https://cdn.simpleicons.org/streamlit/FF4B4B", "🎈", "detail.html?topic=streamlit"]
       ]}
     ];
 
@@ -538,11 +539,14 @@
 
     function weekMatches(wkRange, targetId) {
       const n = parseInt(targetId.slice(1), 10);
-      if (wkRange.includes("–")) {
-        const [a, b] = wkRange.split("–").map(s => parseInt(s.trim().slice(1), 10));
-        return n >= a && n <= b;
-      }
-      return wkRange.trim() === targetId;
+      return wkRange.split(",").some(part => {
+        part = part.trim();
+        if (part.includes("–")) {
+          const [a, b] = part.split("–").map(s => parseInt(s.trim().slice(1), 10));
+          return n >= a && n <= b;
+        }
+        return part === targetId;
+      });
     }
 
     let currentWkIdx = (() => {
@@ -564,7 +568,7 @@
       const statusLabel = now < startDt ? "⏳ UP NEXT (Kickoff Week)" : (now <= endDt ? "🟢 ACTIVE THIS WEEK" : "✅ PAST WEEK");
 
       const allTools = STACK.flatMap(g => g.items);
-      const weekTools = allTools.filter(item => weekMatches(item[1], id) || (["W26","W36","W37","W38","W39"].includes(id) && item[0].includes("Kubernetes")));
+      const weekTools = allTools.filter(item => weekMatches(item[1], id) || (["W10","W11","W12","W13","W14","W15"].includes(id) && item[0].includes("Kubernetes")));
       const chipsHtml = weekTools.length
         ? weekTools.map(([name, , logo, emoji, href]) =>
             `<a class="tw-chip" href="${href}"><img src="${logo}" alt="${name}" onerror="this.replaceWith(document.createTextNode('${emoji}'))" />${name}</a>`

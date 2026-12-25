@@ -1,62 +1,33 @@
-# ⏱️ Daily Execution Blueprint — 20 Hours / Week
+# ⏱️ Daily Execution Blueprint — 20 Hours / Week (Cert-First 48 Weeks · 960 Hrs)
 
 > **Exact Locked Schedule (7-Day 8–10 AM Anchor!):**
 > - **Mon – Fri:** `08:00 AM – 10:00 AM` *(2 hrs/day = 10 h/wk)*
 > - **Sat & Sun:** `08:00 AM – 10:00 AM` *(2 hrs)* **+** `08:00 PM – 11:00 PM` *(3 hrs)* *(5 hrs/day = 10 h/wk)*
-> - **Total:** `20 hrs/wk × 48 wks = 960 core hrs` (`Dec 28, 2026 – Nov 28, 2027` — 0 under-allocated tools!)
-
----
+> - **Total:** `20 hrs/wk × 48 wks = 960 core hrs` (`Dec 28, 2026 – Nov 28, 2027` · **0 under-allocated tools!**)
 
 ## 1. Weekday Slot — Mon to Fri (`08:00 AM – 10:00 AM` · 2 hrs)
-
 | Clock Time | Duration | Focus | Mandatory Output |
 |------------|----------|-------|------------------|
-| `08:00 – 09:00 AM` | `60 min` | **Free YouTube Course Module** ([course-resources-guide.md](course-resources-guide.md) — `1.25×` max, watch ONLY listed topics!) | 5–10 bullet SRE note ([template](../templates/sre-note-template.md)) |
-| `09:00 – 09:45 AM` | `45 min` | **Hands-On Lab** — type every CLI / YAML / TF / Python command (**no copy-paste**) | Working output or Git commit |
-| `09:45 – 10:00 AM` | `15 min` | **`D+1` Active Recall** — close notes, answer 3 interview questions aloud ([recap-plan.html](../recap-plan.html)) | Check off module in [syllabus-tracker.md](syllabus-tracker.md) |
-
----
+| `08:00 – 09:00 AM` | `60 min` | **Free YouTube Course Module** ([course-resources-guide.md](course-resources-guide.md) — watch ONLY listed scope!) | 5–10 bullet SRE note |
+| `09:00 – 09:45 AM` | `45 min` | **Hands-On Lab** — type every CLI / YAML / TF / Python command (**zero copy-paste**) | Working output or Git commit |
+| `09:45 – 10:00 AM` | `15 min` | **`D+1` Active Recall** — close notes, answer 3 Q&As aloud ([recap-plan.html](../recap-plan.html)) | Check off in [syllabus-tracker.md](syllabus-tracker.md) |
 
 ## 2. Weekend Slots — Saturday & Sunday (`5 hrs / day`)
+- **Saturday:** `08:00–10:00 AM` + `08:00–10:30 PM` Build Sprints & Git Push · `10:30–11:00 PM` **Cloud `$0` Kill-Switch!**
+- **Sunday:** `08:00–09:00 AM` **`D+7/D+30` Recap (30m Q&A + 30m Blank-File Drill!)** · `09:00–10:00 AM` Break-Fix / Mock · `08:00–09:15 PM` Weak-spot review · `09:15–10:15 PM` 22-Q&A Drill · `10:15–11:00 PM` Scorecard & Monday goal
 
-### Saturday — Deep Build Day (`08:00–10:00 AM` + `08:00–11:00 PM`)
-| Clock Time | Duration | Focus |
-|------------|----------|-------|
-| `08:00 – 08:15 AM` | `15 min` | Review Mon–Fri notes & define Saturday project exit criteria |
-| `08:15 – 10:00 AM` | `105 min` | **Project Build Sprint 1** — core infra, pipeline, container, or code |
-| `08:00 – 09:45 PM` | `105 min` | **Project Build Sprint 2** — security hardening, verification, diagram & `README.md` |
-| `09:45 – 10:00 PM` | `15 min` | Short screen break |
-| `10:00 – 10:30 PM` | `30 min` | Clean Git commit & push + verify repo hygiene (no secrets!) |
-| `10:30 – 11:00 PM` | `30 min` | **Cloud Tear-Down & Billing Check** — destroy idle resources before sleep! |
-
-### Sunday — Break-Fix, Mock & Career Day (`08:00–10:00 AM` + `08:00–11:00 PM`)
-| Clock Time | Duration | Focus |
-|------------|----------|-------|
-| `08:00 – 10:00 AM` | `120 min` | **Fresh-Mind Morning Block:** Break-fix lab, blank-file rebuild, OR timed **Monthly Mock Test / Cert Sim** |
-| `08:00 – 09:15 PM` | `75 min` | Deep review of errors/weak topics & close catch-up gaps |
-| `09:15 – 10:15 PM` | `60 min` | **Interview / Cert Q&A Drill** (770 Senior Q&As on topic pages + AWS/Azure/CKA/EX280 practice) |
-| `10:15 – 11:00 PM` | `45 min` | **Soft Skills / Resume / LinkedIn / Outreach** + fill [Weekly Scorecard](../templates/weekly-scorecard-template.md) & lock Monday's `08:00 AM` goal |
-
----
-
-## 3. Non-Negotiable Anti-Drift Rules
-1. **Zero-Zero Rule:** Never miss **2 consecutive days** (minimum 30m recall on rough days).
-2. **Destroy Before Sleep:** Delete NAT GW, ALB, RDS, EKS/AKS, App GW & unused Public IPs after labs. Verify **$0 idle spend** every Sunday.
-3. **No Blind AI:** Use ChatGPT/Claude/Gemini to *quiz, review, debug, and compare* — never to paste code you can't explain from scratch.
-4. **Catch-Up Rule:** >4 hrs behind? Consume Sunday's 3-hr practice slot instead of slipping the calendar.
-5. **Proof of Work:** Minimum **3 meaningful Git commits/week**.
-
----
-
-## 4. Monthly Exit Gates
-
-| Gate | Date | Required Pass Criteria |
-|------|------|------------------------|
-| **Month 1** | Sun Jan 24, 2027 | ≥80% Mock #1 + GitLab/Maven/Bash/Nginx Capstone pushed |
-| **Month 2** | Sun Feb 21, 2027 | ≥75% AWS SAA-style Mock + AWS-1→4 live + DB Ops + $0 idle bill |
-| **Month 3** | Sun Mar 21, 2027 | ≥78% AZ-104 Mock + AZ-1→4 live + AWS↔Azure matrix |
-| **Month 4** | Sun Apr 25, 2027 | 🎯 **AZ-104 (Apr 4)** + TF/Jenkins/GH Actions OIDC/Docker/Ansible/DevSecOps + Mock #4 |
-| **Month 5** | Sun May 23, 2027 | K8s/Helm/Argo CD GitOps + Python/Boto3 + 3-Pillar Obs + SRE/FinOps · **Warm DMs (May 3)** |
-| **Month 6** | Sun Jun 27, 2027 | GenAI/RAG Capstone (`W22`) + **4 Dedicated CKA Weeks (`W23–W26`)** + 🎯 **CKA (Jun 27)** + **Full Apps (May 24)** |
-| **Month 7** | Sun Jul 18, 2027 | 4 Recorded Tech Mocks + 6 STAR Stories + System Design + Blank-File Drills |
-| **Month 8** | Sun Aug 15, 2027 | **🔴 OpenShift 4 (`OCP-1` Capstone)** + 2 EX280 Mocks + optional **EX280** |
+## 3. Cert-First Exit Gates (All 12 Phases)
+| Phase | End Date | Required Pass Criteria |
+|-------|----------|------------------------|
+| **P1 (`W01–W03`)** | Sun Jan 17, 2027 | CIDR split cold + `systemd` + `lsof +L1` + Bash + Git |
+| **P2 (`W04–W08`)** | **Sun Feb 21, 2027** | **🎯 Microsoft AZ-104 Exam** (≥85% mocks before booking!) |
+| **P3 (`W09–W11`)** | Sun Mar 14, 2027 | Multi-stage Docker + Core K8s manifests cold |
+| **P4 (`W12–W15`)** | **Sun Apr 11, 2027** | **🎯 CKA Exam** (`killer.sh` ≥85–90% · **7 wks before June!**) |
+| **P5 (`W16–W21`)** | **Sun May 23, 2027** | `AWS-1→4` + DB Ops restore drill + optional **AWS SAA-C03** |
+| **P6 (`W22`)** | Sun May 30, 2027 | **All 3 Certs (`AZ-104 + CKA + AWS`) locked BEFORE June 1!** |
+| **P7 (`W23–W24`)** | Sun Jun 13, 2027 | Nginx + Linux/Bash polish + GitLab/Maven Capstone + Mock #1 |
+| **P8 (`W25–W29`)** | Sun Jul 18, 2027 | Terraform `40h` + Jenkins/GHA OIDC + Trivy/cosign + Ansible + LinkedIn |
+| **P9 (`W30–W33`)** | Sun Aug 15, 2027 | Sonar/Gitleaks + Vault/ESO `24h` + Helm + Argo CD GitOps + Mock #4 |
+| **P10 (`W34–W38`)** | Sun Sep 19, 2027 | Python/Boto3 `36h` + Flask `12h` + 3-Pillar Obs `44h` + SRE/FinOps |
+| **P11 (`W39–W43`)** | Sun Oct 24, 2027 | `CAP-1` RAG + 4 Mocks + 6 STAR Stories + System Design + Apps Live |
+| **P12 (`W44–W48`)** | **Sun Nov 28, 2027** | **🔴 OpenShift 4 (`OCP-1` Capstone)** + 2 EX280 Mocks + optional **EX280** |

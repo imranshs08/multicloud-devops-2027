@@ -21,10 +21,10 @@
 
 | Sprint | When | Duration | Skills Combined (Old + New!) | Hands-On Integration Mission |
 |---|---|---|---|---|
-| **R1 — Foundations + AWS + DB Ops** | After `W12` *(Mar 22–28 buffer option)* | **20 h** | Hardware/CIDR, Linux, Nginx, Bash, Git/GitLab, Maven, **AWS, DB Ops** | Deploy a 3-tier app behind Nginx + ALB + RDS Multi-AZ; **simulate 504 timeout, `lsof +L1` full disk, and restore an RDS snapshot**; rebuild CIDR split on paper! |
-| **R2 — Multi-Cloud + IaC + CI/CD + Ansible** | After `W23` *(Jun 07–13 buffer option)* | **20 h** | AWS + Azure + **Terraform, Jenkins, GH Actions OIDC, Docker/SBOM, Ansible** | Provision VPC + VNet using reusable `for_each` TF modules via **keyless OIDC**, build non-root signed distroless image (`Trivy` + `cosign`), configure server with **`changed=0` Ansible**! |
-| **R3 — DevSecOps + K8s + GitOps + Python + Obs** | After `W33` *(Aug 16–22 buffer option)* | **20 h** | **Vault/ESO, K8s Core, Helm/Kustomize, Argo CD, Python/Boto3, Prom/Loki/OTel** | Full GitOps cluster syncing secrets via **Vault + ESO**, Flask webhook wired to **OTel → Tempo + Loki + Prometheus SLO burn-rate alert**, + run **Boto3 `--dry-run` cleaner** with `pytest`! |
-| **R4 — Grand All-Stack Simulation** | After `W48` *(Nov 29–Dec 05)* | **20 h** | **ALL 35 Skills** (Linux → AWS/Azure → TF/CI/CD → K8s/CKA → Obs/AI → **OpenShift 4**) | Timed 4-hr exam simulation: fix broken K8s static pod + `etcd` restore + deploy non-root **`restricted-v2` OpenShift** app w/ Re-encrypt Route + 60-min senior mock + 15-min blank-file drills! |
+| **R1 — Foundations + AZ-104 + CKA** | After `W15` *(Mid Apr)* | **20 h** | CIDR, Linux, Bash, Git, **AZ-104, Docker, CKA** | Re-drill CIDR, `lsof +L1`, Entra RBAC, `etcd` restore & `crictl` static pod fix! |
+| **R2 — AWS + DB Ops + Pre-June Lock** | After `W22` *(Late May)* | **20 h** | **AWS + DB Ops** + all 3 certs | Multi-AZ VPC + ALB + RDS restore drill + **confirm AZ-104/CKA/AWS < June 1!** |
+| **R3 — TF + OIDC + Vault + GitOps + Obs** | After `W38` *(Mid Sep)* | **20 h** | TF, GHA OIDC, Ansible, Vault/ESO, Argo CD, Python, Prom/Loki/OTel | Full GitOps stack w/ dynamic DB creds, 3-pillar trace & Boto3 `--dry-run` cleaner! |
+| **R4 — Grand All-Stack Simulation** | After `W48` *(Early Dec)* | **20 h** | **ALL 35 Skills** incl. **OpenShift 4** | Timed 4-hr drill: broken K8s + `restricted-v2` OpenShift Route + 60m mock! | After `W48` *(Nov 29–Dec 05)* | **20 h** | **ALL 35 Skills** (Linux → AWS/Azure → TF/CI/CD → K8s/CKA → Obs/AI → **OpenShift 4**) | Timed 4-hr exam simulation: fix broken K8s static pod + `etcd` restore + deploy non-root **`restricted-v2` OpenShift** app w/ Re-encrypt Route + 60-min senior mock + 15-min blank-file drills! |
 
 ---
 
