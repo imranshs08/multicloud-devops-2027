@@ -92,19 +92,94 @@ window.YT_PICKS = {
   ],
   "networking": [
     [
-      "CIDR & Subnetting",
-      "NetworkChuck — You Suck at Subnetting (Best Intuition!)",
+      "Full Course · Watch 20 of 87",
+      "Professor Messer — CompTIA Network+ N10-009 Playlist",
+      "https://www.youtube.com/playlist?list=PLG49S3nxzAnl_tQe3kvnmeMid0mjF8Le8"
+    ],
+    [
+      "CIDR · Subnetting (9 Lessons)",
+      "NetworkChuck — You Suck at Subnetting Playlist",
       "https://www.youtube.com/playlist?list=PLIhvC56v63IKrRHh3gvZZBAGvsvOhwrRF"
     ],
     [
-      "Protocol Deep Dive",
+      "L1–L7 · OSI Model",
+      "Professor Messer — Understanding the OSI Model (1.1)",
+      "https://www.youtube.com/watch?v=AYgXr1dynKU"
+    ],
+    [
+      "Devices · Switch/Router/FW/LB",
+      "Professor Messer — Networking Devices (1.2)",
+      "https://www.youtube.com/watch?v=iqjj4ZSPV08"
+    ],
+    [
+      "Ports & Protocols",
+      "Professor Messer — Common Ports (1.4)",
+      "https://www.youtube.com/watch?v=jX1pobYmZdE"
+    ],
+    [
+      "IPv4 · Seven-Second Subnetting",
+      "Professor Messer — Seven Second Subnetting (1.7)",
+      "https://www.youtube.com/watch?v=I3LBYMXBhus"
+    ],
+    [
+      "L4 · TCP 3-Way vs UDP",
       "Hussein Nasser — TCP vs UDP Crash Course (40m)",
       "https://www.youtube.com/watch?v=qqRYkcta6IE"
     ],
     [
-      "Structured Course",
-      "Professor Messer — CompTIA Network+ N10-009",
-      "https://www.youtube.com/playlist?list=PLG49S3nxzAnl_tQe3kvnmeMid0mjF8Le8"
+      "L3 · NAT / SNAT / DNAT / PAT",
+      "Professor Messer — Network Address Translation (2.1)",
+      "https://www.youtube.com/watch?v=UILwCNOC5EI"
+    ],
+    [
+      "L2 · VLANs & Trunking",
+      "Professor Messer — VLANs and Trunking (2.2)",
+      "https://www.youtube.com/watch?v=ATbzbST_OIw"
+    ],
+    [
+      "Services · DHCP (DORA)",
+      "Professor Messer — DHCP Overview (3.4)",
+      "https://www.youtube.com/watch?v=b7fiXM3vO18"
+    ],
+    [
+      "Services · DNS Recursion",
+      "Professor Messer — An Overview of DNS (3.4)",
+      "https://www.youtube.com/watch?v=S4s3vgm4h84"
+    ],
+    [
+      "Services · DNS Records & TTL",
+      "Professor Messer — DNS Records: A/CNAME/MX/TXT/NS (3.4)",
+      "https://www.youtube.com/watch?v=qAyVND44jaE"
+    ],
+    [
+      "Services · NTP Time Sync",
+      "Professor Messer — Time Protocols (3.4)",
+      "https://www.youtube.com/watch?v=9MwHexC3Fkc"
+    ],
+    [
+      "L7 · HTTP/1.1 vs HTTP/2 vs HTTP/3",
+      "ByteByteGo — HTTP 1 vs HTTP 2 vs HTTP 3 (7m)",
+      "https://www.youtube.com/watch?v=UMwQjFzTQXw"
+    ],
+    [
+      "Prod Debug · 502 vs 504 Errors",
+      "Systems & DevOps Guru — Nginx 502 vs 504 Troubleshooting",
+      "https://www.youtube.com/watch?v=5XDMErJpalg"
+    ],
+    [
+      "Security · TLS 1.3 Handshake",
+      "Practical Networking — TLS 1.3 Handshake Deep Dive (17m)",
+      "https://www.youtube.com/watch?v=JA0vaIb4158"
+    ],
+    [
+      "Security · mTLS (Mutual TLS)",
+      "ByteMonk — What is mTLS? Microservices Security (5m)",
+      "https://www.youtube.com/watch?v=uWmZZyaHFEY"
+    ],
+    [
+      "CLI · Troubleshooting Tools",
+      "Professor Messer — Network Command Line Tools (5.5)",
+      "https://www.youtube.com/watch?v=iYojIK1173k"
     ]
   ],
   "linux": [
@@ -542,7 +617,7 @@ window.YT_GUIDE = {
     "skip": "SKIP 52 A+ videos: Laptops (#2), Mobile (#3–6, #61), Displays (#20–21, #60), Cables/Connectors (#22–30), Printers (#46–53, #63), Power/Cooling/Mobo form factors (#35–38, #43–45)."
   },
   "networking": {
-    "watch": "Watch NetworkChuck Subnetting (9 lessons) + Hussein Nasser TCP/UDP. In Professor Messer N10-009 (87 vids), watch ONLY 20 videos: #2–4 (1.1–1.2 OSI/Devices), #7–8 (1.4 IP/Ports), #20–26 (1.7 Binary/Subnetting/CIDR), #32–36 (2.1–2.2 Routing/NAT/VLANs), #54–55, #57–60 (3.4–3.5 DHCP/DNS/NTP/VPN), #85 (5.5 CLI Tools).",
+    "watch": "Follow the 18 direct cards below (every W01 networking concept, 0 duplicates!). In Professor Messer N10-009 (87 vids), watch ONLY 20 videos: #2–4 (1.1–1.2 OSI/Devices), #7–8 (1.4 IP/Ports), #20–26 (1.7 Binary/Subnetting/CIDR), #32–36 (2.1–2.2 Routing/NAT/VLANs), #54–55, #57–60 (3.4–3.5 DHCP/DNS/NTP/VPN), #85 (5.5 CLI Tools).",
     "skip": "SKIP 67 N10-009 videos: Fiber/Copper cabling & connectors (#12–17), Wireless/RF (#11, #39–42, #83), Power/HVAC (#44–45), Physical tools (#86), Social Engineering/Malware/Compliance (#65, #72–73)."
   },
   "linux": {

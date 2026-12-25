@@ -308,8 +308,7 @@
       "networking": { name:"Networking & CIDR", cat:"Foundations", weeks:["W01"], logo:"https://cdn.simpleicons.org/cloudflare/F38020", emoji:"🌐",
         analogy:"Networking is the postal system of the cloud — nearly every scary production outage comes down to a wrong address (DNS/CIDR), a locked gate (SG/NACL/NSG), or a backed-up highway (timeout/TLS/NAT).",
         snap:[["/24 · /26 · /28","256 · 64 · 16 IPs"],["Cloud Reserved","AWS & Azure take 5/subnet"],["502 vs 503 vs 504","Bad resp · Down · Timeout"],["TLS 1.3 Port","443 · SSH 22 · DNS 53"]],
-        quiz:["You plan an EKS node subnet as /28 (16 IPs) in AWS. How many usable IPs do you actually get, and why?", "Only 11! Both AWS and Azure reserve 5 IPs per subnet (network address, VPC router, DNS, future use, broadcast). That's why tiny subnets starve pods immediately."],
-        udemy:["CompTIA Network+ (N10-009) — Jason Dion","https://www.udemy.com/courses/search/?q=CompTIA+Network%2B+N10-009+Jason+Dion"] },
+        quiz:["You plan an EKS node subnet as /28 (16 IPs) in AWS. How many usable IPs do you actually get, and why?", "Only 11! Both AWS and Azure reserve 5 IPs per subnet (network address, VPC router, DNS, future use, broadcast). That's why tiny subnets starve pods immediately."] },
 
       "linux": { name:"Linux (70+ Commands)", cat:"Foundations", weeks:["W01","W02","W03"], logo:"https://cdn.simpleicons.org/linux/FCC624", emoji:"🐧",
         analogy:"Containers, Kubernetes nodes, and cloud servers all run on Linux. Master the filesystem, signals, logs, and `lsof` — and you'll debug outages in 5 minutes while others guess for 2 hours.",
