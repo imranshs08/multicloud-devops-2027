@@ -2,34 +2,34 @@
 
 > **Order:** **`AZ-104 (Feb 21)` → `CKA (Apr 11)` → `AWS (May 23)` → `Full DevOps, GitOps, Python, Obs, GenAI & 5-Wk OpenShift 4 (Nov 28)`**
 
-## 📆 Exact Start & End Dates (All 48 Weeks · Dec 28, 2026 – Nov 28, 2027)
+## 📆 Exact Start & End Dates (All 48 Weeks · Dec 28, 2026 – Dec 26, 2027)
 
 | Week | Start (Mon) | End (Sun) | Primary Focus | Week | Start (Mon) | End (Sun) | Primary Focus |
 |------|-------------|-----------|---------------|------|-------------|-----------|---------------|
-| **W01** | Dec 28, 2026 | Jan 03, 2027 | Hardware & Deep Networking / CIDR Mastery | **W25** | Jun 14, 2027 | Jun 20, 2027 | Terraform 1/2: Core, State, Remote Lock, Workspaces & Import |
-| **W02** | Jan 04, 2027 | Jan 10, 2027 | Linux Core, FHS, systemd, Boot & Storage/LVM | **W26** | Jun 21, 2027 | Jun 27, 2027 | Terraform 2/2: Reusable Modules, for_each, tflint & checkov |
-| **W03** | Jan 11, 2027 | Jan 17, 2027 | Linux Debug (lsof/inodes/strace), Bash & Git/GitHub | **W27** | Jun 28, 2027 | Jul 04, 2027 | Jenkins Declarative + Shared Libs & Trivy/SBOM/cosign |
-| **W04** | Jan 18, 2027 | Jan 24, 2027 | Azure M01–M08: MG/Sub/RG, Entra ID, RBAC, MFA & KV | **W28** | Jul 05, 2027 | Jul 11, 2027 | GitHub Actions, Reusable Workflows & Keyless OIDC (AWS/Azure) |
-| **W05** | Jan 25, 2027 | Jan 31, 2027 | Azure M09–M16: VMs, Storage, Disks, DNS, VMSS & AppSvc | **W29** | Jul 12, 2027 | Jul 18, 2027 | Ansible Mastery (M01–M18): Roles, Jinja2, Vault & Dyn Inv |
-| **W06** | Feb 01, 2027 | Feb 07, 2027 | Azure M17–M23: VNet, Peering, NSG/ASG, NAT, FW & AppGW | **W30** | Jul 19, 2027 | Jul 25, 2027 | DevSecOps Gates: SonarQube SAST, Gitleaks & Vault Core / KV v2 |
-| **W07** | Feb 08, 2027 | Feb 14, 2027 | Azure M24–M30: Traffic Mgr, CDN, MySQL, Monitor/KQL | **W31** | Jul 26, 2027 | Aug 01, 2027 | HashiCorp Vault Dynamic Secrets, K8s Auth & ESO |
-| **W08** | Feb 15, 2027 | Feb 21, 2027 | AZ-104 Timed Mocks, Weak-Spot Review & Exam Day! | **W32** | Aug 02, 2027 | Aug 08, 2027 | Helm Charts & Kustomize Overlays (Dev/Stage/Prod) |
-| **W09** | Feb 22, 2027 | Feb 28, 2027 | Docker Deep Dive (M01–M18): Multi-Stage, Non-Root & Compose | **W33** | Aug 09, 2027 | Aug 15, 2027 | Argo CD GitOps, App-of-Apps, Rollouts Canary & EKS/AKS |
-| **W10** | Mar 01, 2027 | Mar 07, 2027 | Kubernetes Core 1/2: etcd, Pods, Deploy/STS/DS, Probes & QoS | **W34** | Aug 16, 2027 | Aug 22, 2027 | Python 1/2: Core, OOP, argparse, subprocess & requests |
-| **W11** | Mar 08, 2027 | Mar 14, 2027 | Kubernetes Core 2/2: Services, Ingress, RBAC, NetPol & PV/PVC | **W35** | Aug 23, 2027 | Aug 29, 2027 | Python 2/2: Boto3 Paginators, Azure SDK, Flask & pytest |
-| **W12** | Mar 15, 2027 | Mar 21, 2027 | CKA 1/4: kubeadm Init/Upgrade, etcd Backup/Restore & RBAC (25%) | **W36** | Aug 30, 2027 | Sep 05, 2027 | Prometheus, PromQL Histograms, Alertmanager & kube-prom-stack |
-| **W13** | Mar 22, 2027 | Mar 28, 2027 | CKA 2/4: Workloads, Scheduling, Affinity, QoS & Storage (30%) | **W37** | Sep 06, 2027 | Sep 12, 2027 | Grafana Dashboards-as-Code, Loki + Fluent Bit & LogQL |
-| **W14** | Mar 29, 2027 | Apr 04, 2027 | CKA 3/4: Gateway API, NetworkPolicy (+DNS 53) & crictl Debug (45%) | **W38** | Sep 13, 2027 | Sep 19, 2027 | OpenTelemetry Collector, Jaeger/Tempo, SRE/DORA & FinOps |
-| **W15** | Apr 05, 2027 | Apr 11, 2027 | CKA 4/4: Lightning Labs, Mocks #1–3, killer.sh & 🎯 CKA Exam! | **W39** | Sep 20, 2027 | Sep 26, 2027 | GenAI, LLMs, Prompting, Embeddings, Vector DBs & RAG |
-| **W16** | Apr 12, 2027 | Apr 18, 2027 | AWS M01–M11: IAM/IMDSv2, EC2, S3, CLI, AMI/EBS/EFS | **W40** | Sep 27, 2027 | Oct 03, 2027 | AI Security, MCP, Claude/Gemini & Streamlit CAP-1 |
-| **W17** | Apr 19, 2027 | Apr 25, 2027 | AWS M12–M13: VPC, Subnets, Peering, TGW, NAT, NACL & SGs | **W41** | Oct 04, 2027 | Oct 10, 2027 | 4 Full Recorded 60-Min Tech Mocks & 6 STAR Stories |
-| **W18** | Apr 26, 2027 | May 02, 2027 | AWS M14–M18: ALB/NLB, ASG, Route 53, SNS & SQS | **W42** | Oct 11, 2027 | Oct 17, 2027 | System Design (3 Whiteboards), Mesh/eBPF & Repo Freeze |
-| **W19** | May 03, 2027 | May 09, 2027 | AWS M19–M25: Lambda, CloudWatch, CloudTrail, CloudFront & EB | **W43** | Oct 18, 2027 | Oct 24, 2027 | 15-Min Blank-File Drills, Peer Mock & Negotiation Prep |
-| **W20** | May 10, 2027 | May 16, 2027 | DB Ops for SREs: RDS Multi-AZ, Proxy, Pooling & Migrations | **W44** | Oct 25, 2027 | Oct 31, 2027 | OpenShift 1/5: Arch, RHCOS, CRI-O, Operators/OLM & oc CLI |
-| **W21** | May 17, 2027 | May 23, 2027 | AWS M26–M32: WAF, KMS, SCPs, ECS/EKS & AWS↔Azure Matrix | **W45** | Nov 01, 2027 | Nov 07, 2027 | OpenShift 2/5: OAuth/IdP, RBAC, SCCs (restricted-v2) & Routes |
-| **W22** | May 24, 2027 | May 30, 2027 | Pre-June Cert Buffer: AZ-104 + CKA + AWS All-3 Lock-In! | **W46** | Nov 08, 2027 | Nov 14, 2027 | OpenShift 3/5: BuildConfigs/S2I, Tekton, OCP GitOps & Quotas |
-| **W23** | May 31, 2027 | Jun 06, 2027 | Nginx Reverse Proxy, Deep Linux/Bash Polish & Mock #1 | **W47** | Nov 15, 2027 | Nov 21, 2027 | OpenShift 4/5: ODF Storage, MachineSets, Upgrades & must-gather |
-| **W24** | Jun 07, 2027 | Jun 13, 2027 | GitLab CI/CD (12 Mods) & Apache Maven (6 Mods) Capstone | **W48** | Nov 22, 2027 | Nov 28, 2027 | OpenShift 5/5: OCP-1 Capstone, 2 EX280 Mocks & Graduation! |
+| **W01** | Dec 28, 2026 | Jan 03, 2027 | Hardware & Deep Networking / CIDR Mastery | **W25** | Dec 06, 2027 | Dec 12, 2027 | Terraform 1/2: Core, State, Remote Lock, Workspaces & Import |
+| **W02** | Jan 04, 2027 | Jan 10, 2027 | Linux Core, FHS, systemd, Boot & Storage/LVM | **W26** | Dec 06, 2027 | Dec 12, 2027 | Terraform 2/2: Reusable Modules, for_each, tflint & checkov |
+| **W03** | Jan 11, 2027 | Jan 17, 2027 | Linux Debug (lsof/inodes/strace), Bash & Git/GitHub | **W27** | Dec 06, 2027 | Dec 12, 2027 | Jenkins Declarative + Shared Libs & Trivy/SBOM/cosign |
+| **W04** | Jan 18, 2027 | Jan 24, 2027 | Azure M01–M08: MG/Sub/RG, Entra ID, RBAC, MFA & KV | **W28** | Dec 06, 2027 | Dec 12, 2027 | GitHub Actions, Reusable Workflows & Keyless OIDC (AWS/Azure) |
+| **W05** | Jan 25, 2027 | Jan 31, 2027 | Azure M09–M16: VMs, Storage, Disks, DNS, VMSS & AppSvc | **W29** | Dec 06, 2027 | Dec 12, 2027 | Ansible Mastery (M01–M18): Roles, Jinja2, Vault & Dyn Inv |
+| **W06** | Feb 01, 2027 | Feb 07, 2027 | Azure M17–M23: VNet, Peering, NSG/ASG, NAT, FW & AppGW | **W30** | Dec 06, 2027 | Dec 12, 2027 | DevSecOps Gates: SonarQube SAST, Gitleaks & Vault Core / KV v2 |
+| **W07** | Feb 08, 2027 | Feb 14, 2027 | Azure M24–M30: Traffic Mgr, CDN, MySQL, Monitor/KQL | **W31** | Nov 29, 2027 | Dec 05, 2027 | HashiCorp Vault Dynamic Secrets, K8s Auth & ESO |
+| **W08** | Feb 15, 2027 | Feb 21, 2027 | AZ-104 Timed Mocks, Weak-Spot Review & Exam Day! | **W32** | Dec 06, 2027 | Dec 12, 2027 | Helm Charts & Kustomize Overlays (Dev/Stage/Prod) |
+| **W09** | Feb 22, 2027 | Feb 28, 2027 | Docker Deep Dive (M01–M18): Multi-Stage, Non-Root & Compose | **W33** | Nov 29, 2027 | Dec 05, 2027 | Argo CD GitOps, App-of-Apps, Rollouts Canary & EKS/AKS |
+| **W10** | Mar 01, 2027 | Mar 07, 2027 | Kubernetes Core 1/2: etcd, Pods, Deploy/STS/DS, Probes & QoS | **W34** | Dec 06, 2027 | Dec 12, 2027 | Python 1/2: Core, OOP, argparse, subprocess & requests |
+| **W11** | Mar 08, 2027 | Mar 14, 2027 | Kubernetes Core 2/2: Services, Ingress, RBAC, NetPol & PV/PVC | **W35** | Nov 29, 2027 | Dec 05, 2027 | Python 2/2: Boto3 Paginators, Azure SDK, Flask & pytest |
+| **W12** | Mar 15, 2027 | Mar 21, 2027 | CKA 1/4: kubeadm Init/Upgrade, etcd Backup/Restore & RBAC (25%) | **W36** | Dec 06, 2027 | Dec 12, 2027 | Prometheus, PromQL Histograms, Alertmanager & kube-prom-stack |
+| **W13** | Mar 22, 2027 | Mar 28, 2027 | CKA 2/4: Workloads, Scheduling, Affinity, QoS & Storage (30%) | **W37** | Nov 29, 2027 | Dec 05, 2027 | Grafana Dashboards-as-Code, Loki + Fluent Bit & LogQL |
+| **W14** | Mar 29, 2027 | Apr 04, 2027 | CKA 3/4: Gateway API, NetworkPolicy (+DNS 53) & crictl Debug (45%) | **W38** | Dec 06, 2027 | Dec 12, 2027 | OpenTelemetry Collector, Jaeger/Tempo, SRE/DORA & FinOps |
+| **W15** | Apr 05, 2027 | Apr 11, 2027 | CKA 4/4: Lightning Labs, Mocks #1–3, killer.sh & 🎯 CKA Exam! | **W39** | Nov 29, 2027 | Dec 05, 2027 | GenAI, LLMs, Prompting, Embeddings, Vector DBs & RAG |
+| **W16** | Apr 12, 2027 | Apr 18, 2027 | AWS M01–M11: IAM/IMDSv2, EC2, S3, CLI, AMI/EBS/EFS | **W40** | Dec 06, 2027 | Dec 12, 2027 | AI Security, MCP, Claude/Gemini & Streamlit CAP-1 |
+| **W17** | Apr 19, 2027 | Apr 25, 2027 | AWS M12–M13: VPC, Subnets, Peering, TGW, NAT, NACL & SGs | **W41** | Dec 20, 2027 | Dec 26, 2027 | 4 Full Recorded 60-Min Tech Mocks & 6 STAR Stories |
+| **W18** | Apr 26, 2027 | May 02, 2027 | AWS M14–M18: ALB/NLB, ASG, Route 53, SNS & SQS | **W42** | Nov 29, 2027 | Dec 05, 2027 | System Design (3 Whiteboards), Mesh/eBPF & Repo Freeze |
+| **W19** | May 03, 2027 | May 09, 2027 | AWS M19–M25: Lambda, CloudWatch, CloudTrail, CloudFront & EB | **W43** | Dec 06, 2027 | Dec 12, 2027 | 15-Min Blank-File Drills, Peer Mock & Negotiation Prep |
+| **W20** | May 10, 2027 | May 16, 2027 | DB Ops for SREs: RDS Multi-AZ, Proxy, Pooling & Migrations | **W44** | Dec 20, 2027 | Dec 26, 2027 | OpenShift 1/5: Arch, RHCOS, CRI-O, Operators/OLM & oc CLI |
+| **W21** | May 17, 2027 | May 23, 2027 | AWS M26–M32: WAF, KMS, SCPs, ECS/EKS & AWS↔Azure Matrix | **W45** | Nov 29, 2027 | Dec 05, 2027 | OpenShift 2/5: OAuth/IdP, RBAC, SCCs (restricted-v2) & Routes |
+| **W22** | May 24, 2027 | May 30, 2027 | Pre-June Cert Buffer: AZ-104 + CKA + AWS All-3 Lock-In! | **W46** | Dec 06, 2027 | Dec 12, 2027 | OpenShift 3/5: BuildConfigs/S2I, Tekton, OCP GitOps & Quotas |
+| **W23** | May 31, 2027 | Jun 06, 2027 | Nginx Reverse Proxy, Deep Linux/Bash Polish & Mock #1 | **W47** | Dec 13, 2027 | Dec 19, 2027 | OpenShift 4/5: ODF Storage, MachineSets, Upgrades & must-gather |
+| **W24** | Jun 07, 2027 | Jun 13, 2027 | GitLab CI/CD (12 Mods) & Apache Maven (6 Mods) Capstone | **W48** | Dec 20, 2027 | Dec 26, 2027 | OpenShift 5/5: OCP-1 Capstone, 2 EX280 Mocks & Graduation! |
 
 ---
 
@@ -98,7 +98,7 @@
 - [ ] AZ-5 Python Docker CI/CD · [ ] AZ-6 Infra w/ Jenkins · [ ] AZ-7 AKS+TF+Jenkins · [ ] AZ-8 Reusable TF Modules
 - [ ] **OCP-1** Enterprise 3-Tier OpenShift App (SCC + GitOps + Re-encrypt Route + Monitoring) · **W48**
 
-## 9. Red Hat OpenShift 4 (Months 10–11 · W44–W48 · Oct 25 – Nov 28, 2027 · 100h)
+## 9. Red Hat OpenShift 4 (Months 10–11 · W44–W48 · Oct 25 – Dec 26, 2027 · 100h)
 - [ ] **W44:** RHCOS, CRI-O, CVO, `oc get co`, OLM/Operators, MCP, IPI vs UPI, ROSA vs ARO, `oc` CLI, Projects & ImageStreams
 - [ ] **W45:** OAuth/HTPasswd/LDAP/OIDC, RBAC, **SCCs (`restricted-v2` random UID!)**, **Routes** (Edge/Re-encrypt/Passthrough), OVN-K8s, EgressIP/EgressFirewall
 - [ ] **W46–W47:** BuildConfigs/S2I, Tekton/OpenShift GitOps, Quotas/LimitRanges, MachineSets, ODF/Ceph, `oc adm upgrade`, `cluster-backup.sh`, CSRs, `oc debug node`, `must-gather`

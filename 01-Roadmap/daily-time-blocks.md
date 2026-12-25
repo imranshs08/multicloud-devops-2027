@@ -3,7 +3,7 @@
 > **Exact Locked Schedule (7-Day 8–10 AM Anchor!):**
 > - **Mon – Fri:** `08:00 AM – 10:00 AM` *(2 hrs/day = 10 h/wk)*
 > - **Sat & Sun:** `08:00 AM – 10:00 AM` *(2 hrs)* **+** `08:00 PM – 11:00 PM` *(3 hrs)* *(5 hrs/day = 10 h/wk)*
-> - **Total:** `20 hrs/wk × 48 wks = 960 core hrs` (`Dec 28, 2026 – Nov 28, 2027` · **0 under-allocated tools!**)
+> - **Total:** `20 hrs/wk × 48 wks = 960 core hrs` (`Dec 28, 2026 – Dec 26, 2027` · **0 under-allocated tools!**)
 
 ## 1. Weekday Slot — Mon to Fri (`08:00 AM – 10:00 AM` · 2 hrs)
 | Clock Time | Duration | Focus | Mandatory Output |
@@ -26,8 +26,8 @@
 | **P5 (`W16–W21`)** | **Sun May 23, 2027** | `AWS-1→4` + DB Ops restore drill + optional **AWS SAA-C03** |
 | **P6 (`W22`)** | Sun May 30, 2027 | **All 3 Certs (`AZ-104 + CKA + AWS`) locked BEFORE June 1!** |
 | **P7 (`W23–W24`)** | Sun Jun 13, 2027 | Nginx + Linux/Bash polish + GitLab/Maven Capstone + Mock #1 |
-| **P8 (`W25–W29`)** | Sun Jul 18, 2027 | Terraform `40h` + Jenkins/GHA OIDC + Trivy/cosign + Ansible + LinkedIn |
-| **P9 (`W30–W33`)** | Sun Aug 15, 2027 | Sonar/Gitleaks + Vault/ESO `24h` + Helm + Argo CD GitOps + Mock #4 |
-| **P10 (`W34–W38`)** | Sun Sep 19, 2027 | Python/Boto3 `36h` + Flask `12h` + 3-Pillar Obs `44h` + SRE/FinOps |
-| **P11 (`W39–W43`)** | Sun Oct 24, 2027 | `CAP-1` RAG + 4 Mocks + 6 STAR Stories + System Design + Apps Live |
-| **P12 (`W44–W48`)** | **Sun Nov 28, 2027** | **🔴 OpenShift 4 (`OCP-1` Capstone)** + 2 EX280 Mocks + optional **EX280** |
+| **P8 (`W25–W29`)** | Sun Dec 12, 2027 | Terraform `40h` + Jenkins/GHA OIDC + Trivy/cosign + Ansible + LinkedIn |
+| **P9 (`W30–W33`)** | Sun Dec 05, 2027 | Sonar/Gitleaks + Vault/ESO `24h` + Helm + Argo CD GitOps + Mock #4 |
+| **P10 (`W34–W38`)** | Sun Dec 12, 2027 | Python/Boto3 `36h` + Flask `12h` + 3-Pillar Obs `44h` + SRE/FinOps |
+| **P11 (`W39–W43`)** | Sun Dec 12, 2027 | `CAP-1` RAG + 4 Mocks + 6 STAR Stories + System Design + Apps Live |
+| **P12 (`W44–W48`)** | **Sun Dec 26, 2027** | **🔴 OpenShift 4 (`OCP-1` Capstone)** + 2 EX280 Mocks + optional **EX280** |

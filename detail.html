@@ -289,30 +289,30 @@
       W22:"Mon May 24, 2027 – Sun May 30, 2027",
       W23:"Mon May 31, 2027 – Sun Jun 06, 2027",
       W24:"Mon Jun 07, 2027 – Sun Jun 13, 2027",
-      W25:"Mon Jun 14, 2027 – Sun Jun 20, 2027",
-      W26:"Mon Jun 21, 2027 – Sun Jun 27, 2027",
-      W27:"Mon Jun 28, 2027 – Sun Jul 04, 2027",
-      W28:"Mon Jul 05, 2027 – Sun Jul 11, 2027",
-      W29:"Mon Jul 12, 2027 – Sun Jul 18, 2027",
-      W30:"Mon Jul 19, 2027 – Sun Jul 25, 2027",
-      W31:"Mon Jul 26, 2027 – Sun Aug 01, 2027",
-      W32:"Mon Aug 02, 2027 – Sun Aug 08, 2027",
-      W33:"Mon Aug 09, 2027 – Sun Aug 15, 2027",
-      W34:"Mon Aug 16, 2027 – Sun Aug 22, 2027",
-      W35:"Mon Aug 23, 2027 – Sun Aug 29, 2027",
-      W36:"Mon Aug 30, 2027 – Sun Sep 05, 2027",
-      W37:"Mon Sep 06, 2027 – Sun Sep 12, 2027",
-      W38:"Mon Sep 13, 2027 – Sun Sep 19, 2027",
-      W39:"Mon Sep 20, 2027 – Sun Sep 26, 2027",
-      W40:"Mon Sep 27, 2027 – Sun Oct 03, 2027",
-      W41:"Mon Oct 04, 2027 – Sun Oct 10, 2027",
-      W42:"Mon Oct 11, 2027 – Sun Oct 17, 2027",
-      W43:"Mon Oct 18, 2027 – Sun Oct 24, 2027",
-      W44:"Mon Oct 25, 2027 – Sun Oct 31, 2027",
-      W45:"Mon Nov 01, 2027 – Sun Nov 07, 2027",
-      W46:"Mon Nov 08, 2027 – Sun Nov 14, 2027",
-      W47:"Mon Nov 15, 2027 – Sun Nov 21, 2027",
-      W48:"Mon Nov 22, 2027 – Sun Nov 28, 2027"
+      W25:"Mon Jun 21, 2027 – Sun Jun 27, 2027",
+      W26:"Mon Jun 28, 2027 – Sun Jul 04, 2027",
+      W27:"Mon Jul 05, 2027 – Sun Jul 11, 2027",
+      W28:"Mon Jul 12, 2027 – Sun Jul 18, 2027",
+      W29:"Mon Jul 19, 2027 – Sun Jul 25, 2027",
+      W30:"Mon Aug 02, 2027 – Sun Aug 08, 2027",
+      W31:"Mon Aug 09, 2027 – Sun Aug 15, 2027",
+      W32:"Mon Aug 16, 2027 – Sun Aug 22, 2027",
+      W33:"Mon Aug 23, 2027 – Sun Aug 29, 2027",
+      W34:"Mon Aug 30, 2027 – Sun Sep 05, 2027",
+      W35:"Mon Sep 06, 2027 – Sun Sep 12, 2027",
+      W36:"Mon Sep 13, 2027 – Sun Sep 19, 2027",
+      W37:"Mon Sep 20, 2027 – Sun Sep 26, 2027",
+      W38:"Mon Sep 27, 2027 – Sun Oct 03, 2027",
+      W39:"Mon Oct 11, 2027 – Sun Oct 17, 2027",
+      W40:"Mon Oct 18, 2027 – Sun Oct 24, 2027",
+      W41:"Mon Oct 25, 2027 – Sun Oct 31, 2027",
+      W42:"Mon Nov 01, 2027 – Sun Nov 07, 2027",
+      W43:"Mon Nov 08, 2027 – Sun Nov 14, 2027",
+      W44:"Mon Nov 22, 2027 – Fri Dec 31, 2027",
+      W45:"Mon Nov 29, 2027 – Sun Dec 05, 2027",
+      W46:"Mon Dec 06, 2027 – Sun Dec 12, 2027",
+      W47:"Mon Dec 13, 2027 – Sun Dec 19, 2027",
+      W48:"Mon Dec 20, 2027 – Sun Dec 26, 2027"
     };
 
     const TOPICS = {
@@ -711,7 +711,7 @@
       const lastD = splitWeekDates(wkList[wkList.length - 1]);
       return `<div class="box" id="schedule">
         <h2>📆 Week Schedule &amp; Details (${wkList.length > 1 ? `${wkList[0]}–${wkList[wkList.length - 1]} · ${totalHrs} hrs` : `${wkList[0]} · 20 hrs`})</h2>
-        <p class="muted" style="margin:-4px 0 12px;">Window: <strong style="color:#e2e8f0">${firstD.start}</strong> → <strong style="color:#e2e8f0">${lastD.end}</strong> · Plan span: Dec 28, 2026 – Nov 28, 2027 (48 Weeks · 960 Core Hrs · 0 Gaps)</p>
+        <p class="muted" style="margin:-4px 0 12px;">Window: <strong style="color:#e2e8f0">${firstD.start}</strong> → <strong style="color:#e2e8f0">${lastD.end}</strong> · Plan span: Dec 28, 2026 – Dec 31, 2027 (48 Weeks · 960 Core Hrs · 0 Gaps)</p>
         <div style="display:grid;gap:10px;">${rows}</div>
       </div>`;
     }

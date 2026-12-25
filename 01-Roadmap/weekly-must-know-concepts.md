@@ -1,6 +1,6 @@
 # 🧠 Weekly Must-Know Concepts — Cert-First 48-Week (960-Hr) Zero-Gap Plan (W01–W48)
 
-> **Order:** **`AZ-104 (Feb 21)` → `CKA (Apr 11 — 7 wks BEFORE June!)` → `AWS SAA (May 23)` → `Full DevOps, GitOps, Python, Obs, GenAI & 5-Wk OpenShift 4 (May 31 – Nov 28, 2027)`**
+> **Order:** **`AZ-104 (Feb 21)` → `CKA (Apr 11 — 7 wks BEFORE June!)` → `AWS SAA (May 23)` → `Full DevOps, GitOps, Python, Obs, GenAI & 5-Wk OpenShift 4 (May 31 – Dec 26, 2027)`**
 > **Total:** `48 Weeks × 20 hrs/wk = 960 Core Hours` · **Under-Allocated Tools: `0 / 34`** · **Locked Slots:** Mon–Fri `08–10 AM` · Sat–Sun `08–10 AM & 08–11 PM`
 > **Companions:** [5-month-master-plan.md](5-month-master-plan.md) · [Hours Audit](../hours-audit.html) · [Spaced Recap](../recap-plan.html) · [YouTube Guide](course-resources-guide.md)
 
@@ -496,7 +496,7 @@
 
 # ⚙️ PHASE 8 — Terraform (40h), Jenkins, GHA OIDC, Supply Chain & Ansible (W25–W29 · 100 h)
 
-## W25 · Mon Jun 14, 2027 – Sun Jun 20, 2027 — Terraform 1/2: Core, State, Remote Lock, Workspaces & Import
+## W25 · Mon Dec 06, 2027 – Sun Dec 12, 2027 — Terraform 1/2: Core, State, Remote Lock, Workspaces & Import
 **Study:** Abhishek Veeramalla Terraform Zero to Hero Playlist (Core, State, S3/Blob Lock)
 
 ### Must-Know Concepts
@@ -517,7 +517,7 @@
 
 ---
 
-## W26 · Mon Jun 21, 2027 – Sun Jun 27, 2027 — Terraform 2/2: Reusable Modules, for_each, tflint & checkov
+## W26 · Mon Dec 06, 2027 – Sun Dec 12, 2027 — Terraform 2/2: Reusable Modules, for_each, tflint & checkov
 **Study:** Veeramalla Terraform Modules + Ayush count vs for_each Deep Dive + tflint/checkov
 
 ### Must-Know Concepts
@@ -534,7 +534,7 @@
 
 ---
 
-## W27 · Mon Jun 28, 2027 – Sun Jul 04, 2027 — Jenkins Declarative + Shared Libs & Trivy/SBOM/cosign
+## W27 · Mon Dec 06, 2027 – Sun Dec 12, 2027 — Jenkins Declarative + Shared Libs & Trivy/SBOM/cosign
 **Study:** Veeramalla Jenkins Zero to Hero + Shared Libs + Trivy SBOM + Sigstore cosign
 
 ### Must-Know Concepts
@@ -553,7 +553,7 @@
 
 ---
 
-## W28 · Mon Jul 05, 2027 – Sun Jul 11, 2027 — GitHub Actions, Reusable Workflows & Keyless OIDC (AWS/Azure)
+## W28 · Mon Dec 06, 2027 – Sun Dec 12, 2027 — GitHub Actions, Reusable Workflows & Keyless OIDC (AWS/Azure)
 **Study:** TechWorld with Nana GH Actions + Keyless OIDC to AWS/Azure + Reusable Matrix Workflows
 
 ### Must-Know Concepts
@@ -569,7 +569,7 @@
 
 ---
 
-## W29 · Mon Jul 12, 2027 – Sun Jul 18, 2027 — Ansible Mastery (M01–M18): Roles, Jinja2, Vault & Dyn Inv
+## W29 · Mon Dec 06, 2027 – Sun Dec 12, 2027 — Ansible Mastery (M01–M18): Roles, Jinja2, Vault & Dyn Inv
 **Study:** Jeff Geerling Ansible 101 Playlist + Veeramalla Ansible Zero to Hero + LinkedIn Overhaul
 
 ### Must-Know Concepts
@@ -592,7 +592,7 @@
 
 # 🔐 PHASE 9 — DevSecOps, Vault/ESO (24h), Helm & Argo CD GitOps (W30–W33 · 80 h)
 
-## W30 · Mon Jul 19, 2027 – Sun Jul 25, 2027 — DevSecOps Gates: SonarQube SAST, Gitleaks & Vault Core / KV v2
+## W30 · Mon Dec 06, 2027 – Sun Dec 12, 2027 — DevSecOps Gates: SonarQube SAST, Gitleaks & Vault Core / KV v2
 **Study:** SonarQube CI Quality Gate + Gitleaks Pre-Commit + Code with Gauri HashiCorp Vault
 
 ### Must-Know Concepts
@@ -607,7 +607,7 @@
 
 ---
 
-## W31 · Mon Jul 26, 2027 – Sun Aug 01, 2027 — HashiCorp Vault Dynamic Secrets, K8s Auth & ESO
+## W31 · Mon Nov 29, 2027 – Sun Dec 05, 2027 — HashiCorp Vault Dynamic Secrets, K8s Auth & ESO
 **Study:** Code with Gauri Vault+ESO (55m) + KodeKloud ESO + Mock #4 (≥80%)
 
 ### Must-Know Concepts
@@ -622,7 +622,7 @@
 
 ---
 
-## W32 · Mon Aug 02, 2027 – Sun Aug 08, 2027 — Helm Charts & Kustomize Overlays (Dev/Stage/Prod)
+## W32 · Mon Dec 06, 2027 – Sun Dec 12, 2027 — Helm Charts & Kustomize Overlays (Dev/Stage/Prod)
 **Study:** TechWorld with Nana Helm + Anton Putra Kustomize + Helm vs Kustomize
 
 ### Must-Know Concepts
@@ -638,7 +638,7 @@
 
 ---
 
-## W33 · Mon Aug 09, 2027 – Sun Aug 15, 2027 — Argo CD GitOps, App-of-Apps, Rollouts Canary & EKS/AKS
+## W33 · Mon Nov 29, 2027 – Sun Dec 05, 2027 — Argo CD GitOps, App-of-Apps, Rollouts Canary & EKS/AKS
 **Study:** TechWorld with Nana Argo CD + Kustomize+Helm+ArgoCD + Argo Rollouts Canary
 
 ### Must-Know Concepts
@@ -653,7 +653,7 @@
 
 ### Can You Do This Cold?
 - [ ] Build **AWS-7 (EKS + TF + Argo CD)** & **AZ-7 (AKS + TF + Argo CD)**: Package app w/ Helm/Kustomize → deploy declaratively via Argo CD → prove self-heal after manual `kubectl delete`!
-- [ ] **Sun Aug 15, 2027:** Commit `AWS-7` & `AZ-7` GitOps repos (with destroy script) + confirm `$0` idle bill!
+- [ ] **Sun Dec 05, 2027:** Commit `AWS-7` & `AZ-7` GitOps repos (with destroy script) + confirm `$0` idle bill!
 
 ---
 
@@ -661,7 +661,7 @@
 
 # 🐍 PHASE 10 — Python/Boto3 (48h) & 3-Pillar Observability (52h) (W34–W38 · 100 h)
 
-## W34 · Mon Aug 16, 2027 – Sun Aug 22, 2027 — Python 1/2: Core, OOP, argparse, subprocess & requests
+## W34 · Mon Dec 06, 2027 – Sun Dec 12, 2027 — Python 1/2: Core, OOP, argparse, subprocess & requests
 **Study:** Abhishek Veeramalla Python for DevOps Playlist (Core, OOP, YAML, HTTP Timeouts)
 
 ### Must-Know Concepts
@@ -677,7 +677,7 @@
 
 ---
 
-## W35 · Mon Aug 23, 2027 – Sun Aug 29, 2027 — Python 2/2: Boto3 Paginators, Azure SDK, Flask & pytest
+## W35 · Mon Nov 29, 2027 – Sun Dec 05, 2027 — Python 2/2: Boto3 Paginators, Azure SDK, Flask & pytest
 **Study:** Veeramalla Python/Boto3 + Dr Pi pytest Mocking + freeCodeCamp Flask + HMAC Webhooks
 
 ### Must-Know Concepts
@@ -692,7 +692,7 @@
 
 ---
 
-## W36 · Mon Aug 30, 2027 – Sun Sep 05, 2027 — Prometheus, PromQL Histograms, Alertmanager & kube-prom-stack
+## W36 · Mon Dec 06, 2027 – Sun Dec 12, 2027 — Prometheus, PromQL Histograms, Alertmanager & kube-prom-stack
 **Study:** Anton Putra Prometheus & Grafana + Tech On Cue PromQL/Alertmanager
 
 ### Must-Know Concepts
@@ -708,7 +708,7 @@
 
 ---
 
-## W37 · Mon Sep 06, 2027 – Sun Sep 12, 2027 — Grafana Dashboards-as-Code, Loki + Fluent Bit & LogQL
+## W37 · Mon Nov 29, 2027 – Sun Dec 05, 2027 — Grafana Dashboards-as-Code, Loki + Fluent Bit & LogQL
 **Study:** Grafana Loki Zero to Hero (Fluent Bit + LogQL) + Pavan Grafana Alerting
 
 ### Must-Know Concepts
@@ -723,7 +723,7 @@
 
 ---
 
-## W38 · Mon Sep 13, 2027 – Sun Sep 19, 2027 — OpenTelemetry Collector, Jaeger/Tempo, SRE/DORA & FinOps
+## W38 · Mon Dec 06, 2027 – Sun Dec 12, 2027 — OpenTelemetry Collector, Jaeger/Tempo, SRE/DORA & FinOps
 **Study:** CNCF OTel Collector + Python OTel Tracing + Veeramalla Jaeger + Tempo + OpenCost
 
 ### Must-Know Concepts
@@ -743,7 +743,7 @@
 
 # 🤖 PHASE 11 — GenAI/RAG, Mocks, System Design & Drills (W39–W43 · 100 h)
 
-## W39 · Mon Sep 20, 2027 – Sun Sep 26, 2027 — GenAI, LLMs, Prompting, Embeddings, Vector DBs & RAG
+## W39 · Mon Nov 29, 2027 – Sun Dec 05, 2027 — GenAI, LLMs, Prompting, Embeddings, Vector DBs & RAG
 **Study:** freeCodeCamp Production RAG (7.5h) + Hugging Face Embeddings + Ollama→vLLM
 
 ### Must-Know Concepts
@@ -758,7 +758,7 @@
 
 ---
 
-## W40 · Mon Sep 27, 2027 – Sun Oct 03, 2027 — AI Security, MCP, Claude/Gemini & Streamlit CAP-1
+## W40 · Mon Dec 06, 2027 – Sun Dec 12, 2027 — AI Security, MCP, Claude/Gemini & Streamlit CAP-1
 **Study:** IBM OWASP LLM Top 10 + MCP Crash Course + Claude/Gemini DevOps + Chai aur Code Streamlit
 
 ### Must-Know Concepts
@@ -774,7 +774,7 @@
 
 ---
 
-## W41 · Mon Oct 04, 2027 – Sun Oct 10, 2027 — 4 Full Recorded 60-Min Tech Mocks & 6 STAR Stories
+## W41 · Mon Dec 20, 2027 – Sun Dec 26, 2027 — 4 Full Recorded 60-Min Tech Mocks & 6 STAR Stories
 **Study:** 4 Recorded Tech Mocks + 6 Quantified STAR Stories + 770 Q&As (detail.html)
 
 - [ ] **Mock #1 (Mon):** Linux internals, Networking/CIDR, Nginx, Git/GitLab & Maven
@@ -786,7 +786,7 @@
 
 ---
 
-## W42 · Mon Oct 11, 2027 – Sun Oct 17, 2027 — System Design (3 Whiteboards), Mesh/eBPF & Repo Freeze
+## W42 · Mon Nov 29, 2027 – Sun Dec 05, 2027 — System Design (3 Whiteboards), Mesh/eBPF & Repo Freeze
 **Study:** 3 Whiteboard Designs + Istio/Cilium eBPF Briefing + Zero-Secret Repo Audit
 
 - [ ] **Whiteboard Design 1:** 99.99% HA 3-Tier Multi-AZ + Multi-Region DR (`RPO < 15m`, `RTO < 1h`, DNS TTL math, DB failover)
@@ -797,7 +797,7 @@
 
 ---
 
-## W43 · Mon Oct 18, 2027 – Sun Oct 24, 2027 — 15-Min Blank-File Drills, Peer Mock & Negotiation Prep
+## W43 · Mon Dec 06, 2027 – Sun Dec 12, 2027 — 15-Min Blank-File Drills, Peer Mock & Negotiation Prep
 **Study:** Blank-File Dockerfile/K8s/TF/Argo/OIDC/Bash/Python Drills + Comp Negotiation
 
 - [ ] **15-Min Blank-File Drills (Zero AI, Docs Only!):** Multi-stage non-root **Dockerfile** · K8s **Deployment + Service + Ingress + HPA + Probes + PDB** · **Helm/Kustomize** overlay · **Argo CD `Application`** · **Terraform VPC/VNet + Remote Backend** · **GitHub Actions OIDC** workflow · **Bash (`set -euo pipefail`)** & **Python Boto3 (`--dry-run`)** scripts
@@ -811,7 +811,7 @@
 
 # 🔴 PHASE 12 — Dedicated 5-Week Red Hat OpenShift 4 (W44–W48 · 100 h · EX280-Ready!)
 
-## W44 · Mon Oct 25, 2027 – Sun Oct 31, 2027 — OpenShift 1/5: Arch, RHCOS, CRI-O, Operators/OLM & oc CLI
+## W44 · Mon Dec 20, 2027 – Sun Dec 26, 2027 — OpenShift 1/5: Arch, RHCOS, CRI-O, Operators/OLM & oc CLI
 **Study:** TekNeed OpenShift 4 Full Course (DO280/EX280, 4h) + Red Hat Developer Sandbox
 
 ### Must-Know Concepts
@@ -832,7 +832,7 @@
 
 ---
 
-## W45 · Mon Nov 01, 2027 – Sun Nov 07, 2027 — OpenShift 2/5: OAuth/IdP, RBAC, SCCs (restricted-v2) & Routes
+## W45 · Mon Nov 29, 2027 – Sun Dec 05, 2027 — OpenShift 2/5: OAuth/IdP, RBAC, SCCs (restricted-v2) & Routes
 **Study:** TekNeed OpenShift 4 + EX280 Secure Route Lab + Red Hat Docs (Auth/SCC/OVN)
 
 ### Must-Know Concepts
@@ -853,7 +853,7 @@
 
 ---
 
-## W46 · Mon Nov 08, 2027 – Sun Nov 14, 2027 — OpenShift 3/5: BuildConfigs/S2I, Tekton, OCP GitOps & Quotas
+## W46 · Mon Dec 06, 2027 – Sun Dec 12, 2027 — OpenShift 3/5: BuildConfigs/S2I, Tekton, OCP GitOps & Quotas
 **Study:** Red Hat OCP Docs (Builds, Pipelines/Tekton, OpenShift GitOps, Quotas)
 
 ### Must-Know Concepts
@@ -868,7 +868,7 @@
 
 ---
 
-## W47 · Mon Nov 15, 2027 – Sun Nov 21, 2027 — OpenShift 4/5: ODF Storage, MachineSets, Upgrades & must-gather
+## W47 · Mon Dec 13, 2027 – Sun Dec 19, 2027 — OpenShift 4/5: ODF Storage, MachineSets, Upgrades & must-gather
 **Study:** EX280 StorageClass Lab + cluster-backup.sh + oc debug node + CSRs + must-gather
 
 ### Must-Know Concepts
@@ -884,7 +884,7 @@
 
 ---
 
-## W48 · Mon Nov 22, 2027 – Sun Nov 28, 2027 — OpenShift 5/5: OCP-1 Capstone, 2 EX280 Mocks & Graduation!
+## W48 · Mon Dec 20, 2027 – Sun Dec 26, 2027 — OpenShift 5/5: OCP-1 Capstone, 2 EX280 Mocks & Graduation!
 **Study:** OCP-1 3-Tier App + 2 Timed EX280 Mocks + Career Close-Out · 🏁 960h Complete!
 
 ### Must-Know Deliverables & Drills
@@ -892,6 +892,6 @@
 - [ ] **EX280-Style Timed Mock #1 (2 h):** Projects/RBAC/HTPasswd, SCC fix, Routes (Edge/Re-encrypt), NetworkPolicy, Quota/LimitRange, PV/PVC, HPA.
 - [ ] **EX280-Style Timed Mock #2 (2 h):** Broken image/UID, pending CSR, degraded `co`, `oc debug node`, `etcd` backup runbook, `must-gather` diagnostics.
 - [ ] **Enterprise Positioning:** Update Resume, LinkedIn & 60-sec pitch with **`OpenShift 4 · ROSA · ARO · SCCs · Operators/OLM · OVN-K8s · Routes · Tekton · OpenShift GitOps`**!
-- [ ] **🏁 11-MONTH GRADUATION (Sun Nov 28, 2027):** Full Multi-Cloud (AWS + Azure) + CKA + DevOps + DevSecOps + GitOps + 3-Pillar Observability + GenAI + **Red Hat OpenShift** mastery complete!
+- [ ] **🏁 11-MONTH GRADUATION (Sun Dec 26, 2027):** Full Multi-Cloud (AWS + Azure) + CKA + DevOps + DevSecOps + GitOps + 3-Pillar Observability + GenAI + **Red Hat OpenShift** mastery complete!
 
 ---

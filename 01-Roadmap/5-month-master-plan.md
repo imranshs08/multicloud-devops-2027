@@ -1,7 +1,7 @@
 # 📅 Cert-First 48-Week (960-Hour) Zero-Gap Master Plan
 
 > **Goal Hit:** **`AZ-104 (Sun Feb 21, 2027)` → `CKA (Sun Apr 11, 2027 — 7 full weeks BEFORE June!)` → `AWS SAA (Sun May 23, 2027)`** — then full 5-YOE DevOps, Terraform (40h), DevSecOps/Vault (24h), GitOps (40h), Python (48h), 3-Pillar Obs (52h), GenAI (40h) & **5-Wk OpenShift 4 (100h)**!
-> **Start:** `Mon Dec 28, 2026` | **Finish:** `Sun Nov 28, 2027` | **Total:** **`48 Weeks · 960 Core Hours · 0 Gaps`**
+> **Start:** `Mon Dec 28, 2026` | **Finish:** `Sun Dec 26, 2027` | **Total:** **`48 Weeks · 960 Core Hours · 0 Gaps`**
 > **Locked Clock Schedule:** Mon–Fri **`08:00–10:00 AM`** · Sat–Sun **`08:00–10:00 AM` & `08:00–11:00 PM`** (`20 hrs/wk`)
 
 ## 🧭 Phase Overview (All 12 Phases = 960 Core Hours)
@@ -14,11 +14,11 @@
 | **P5** | W16–W21 | Apr 12 – May 23, 2027 | **AWS (32 mods, `AWS-1→4`) + DB Ops for SREs (`20h`)** | **120 h** | 🎯 **AWS SAA (`May 23`?)** |
 | **P6** | W22 | May 24 – May 30, 2027 | **Pre-June Cert Buffer / Retake / Lock-In Week** | **20 h** | **ALL 3 CERTS < JUNE 1!** |
 | **P7** | W23–W24 | May 31 – Jun 13, 2027 | **Nginx (`8h`), Linux Polish, GitLab CI (`14h`) & Maven (`6h`)** | **40 h** | Mock #1 + GitLab Capstone |
-| **P8** | W25–W29 | Jun 14 – Jul 18, 2027 | **Terraform (`40h`), Jenkins, Trivy/SBOM, GHA+OIDC & Ansible** | **100 h** | AWS-5/6/8 · AZ-5/6/8 |
-| **P9** | W30–W33 | Jul 19 – Aug 15, 2027 | **Sonar+Gitleaks, Vault+ESO (`24h`), Helm & Argo CD GitOps** | **80 h** | Mock #4 · AWS-7 & AZ-7 |
-| **P10** | W34–W38 | Aug 16 – Sep 19, 2027 | **Python+Boto3 (`36h`), Flask (`12h`), Prom (`16h`), Loki (`14h`), OTel (`14h`)** | **100 h** | 3-Pillar Trace + Cleaner |
-| **P11** | W39–W43 | Sep 20 – Oct 24, 2027 | **GenAI/RAG (`40h`), 4 Tech Mocks, System Design & Drills** | **100 h** | CAP-1 · Apps Live (`Oct 4`) |
-| **P12** | W44–W48 | Oct 25 – Nov 28, 2027 | **🔴 Dedicated 5-Week Red Hat OpenShift 4 (EX280-Ready!)** | **100 h** | **🏆 OCP-1** · Optional **EX280** |
+| **P8** | W25–W29 | Jun 14 – Dec 12, 2027 | **Terraform (`40h`), Jenkins, Trivy/SBOM, GHA+OIDC & Ansible** | **100 h** | AWS-5/6/8 · AZ-5/6/8 |
+| **P9** | W30–W33 | Jul 19 – Dec 05, 2027 | **Sonar+Gitleaks, Vault+ESO (`24h`), Helm & Argo CD GitOps** | **80 h** | Mock #4 · AWS-7 & AZ-7 |
+| **P10** | W34–W38 | Aug 16 – Dec 12, 2027 | **Python+Boto3 (`36h`), Flask (`12h`), Prom (`16h`), Loki (`14h`), OTel (`14h`)** | **100 h** | 3-Pillar Trace + Cleaner |
+| **P11** | W39–W43 | Sep 20 – Dec 12, 2027 | **GenAI/RAG (`40h`), 4 Tech Mocks, System Design & Drills** | **100 h** | CAP-1 · Apps Live (`Oct 4`) |
+| **P12** | W44–W48 | Oct 25 – Dec 26, 2027 | **🔴 Dedicated 5-Week Red Hat OpenShift 4 (EX280-Ready!)** | **100 h** | **🏆 OCP-1** · Optional **EX280** |
 
 ## 📅 Complete Week-by-Week Schedule (`W01–W48`)
 - **W01 (`Mon Dec 28, 2026 – Sun Jan 03, 2027`):** Hardware & Deep Networking / CIDR Mastery — *Paper CIDR Split Drill*
@@ -45,27 +45,27 @@
 - **W22 (`Mon May 24, 2027 – Sun May 30, 2027`):** Pre-June Cert Buffer: AZ-104 + CKA + AWS All-3 Lock-In! — *ALL 3 CERTS < JUNE 1!*
 - **W23 (`Mon May 31, 2027 – Sun Jun 06, 2027`):** Nginx Reverse Proxy, Deep Linux/Bash Polish & Mock #1 — *Nginx 504/Rate-Limit Lab*
 - **W24 (`Mon Jun 07, 2027 – Sun Jun 13, 2027`):** GitLab CI/CD (12 Mods) & Apache Maven (6 Mods) Capstone — *Multi-Stage .gitlab-ci.yml*
-- **W25 (`Mon Jun 14, 2027 – Sun Jun 20, 2027`):** Terraform 1/2: Core, State, Remote Lock, Workspaces & Import — *Remote Backend + Drift Lab*
-- **W26 (`Mon Jun 21, 2027 – Sun Jun 27, 2027`):** Terraform 2/2: Reusable Modules, for_each, tflint & checkov — *Projects AWS-8 & AZ-8*
-- **W27 (`Mon Jun 28, 2027 – Sun Jul 04, 2027`):** Jenkins Declarative + Shared Libs & Trivy/SBOM/cosign — *Signed Distroless Pipeline*
-- **W28 (`Mon Jul 05, 2027 – Sun Jul 11, 2027`):** GitHub Actions, Reusable Workflows & Keyless OIDC (AWS/Azure) — *AWS-5/6 & AZ-5/6 Live*
-- **W29 (`Mon Jul 12, 2027 – Sun Jul 18, 2027`):** Ansible Mastery (M01–M18): Roles, Jinja2, Vault & Dyn Inv — *changed=0 Playbook + Lint*
-- **W30 (`Mon Jul 19, 2027 – Sun Jul 25, 2027`):** DevSecOps Gates: SonarQube SAST, Gitleaks & Vault Core / KV v2 — *PR Quality + Secret Gate*
-- **W31 (`Mon Jul 26, 2027 – Sun Aug 01, 2027`):** HashiCorp Vault Dynamic Secrets, K8s Auth & ESO — *Dynamic DB Creds + ESO*
-- **W32 (`Mon Aug 02, 2027 – Sun Aug 08, 2027`):** Helm Charts & Kustomize Overlays (Dev/Stage/Prod) — *Reusable Chart + Overlays*
-- **W33 (`Mon Aug 09, 2027 – Sun Aug 15, 2027`):** Argo CD GitOps, App-of-Apps, Rollouts Canary & EKS/AKS — *Projects AWS-7 & AZ-7*
-- **W34 (`Mon Aug 16, 2027 – Sun Aug 22, 2027`):** Python 1/2: Core, OOP, argparse, subprocess & requests — *Typed CLI Tool + Logging*
-- **W35 (`Mon Aug 23, 2027 – Sun Aug 29, 2027`):** Python 2/2: Boto3 Paginators, Azure SDK, Flask & pytest — *Orphan Cleaner + Webhook*
-- **W36 (`Mon Aug 30, 2027 – Sun Sep 05, 2027`):** Prometheus, PromQL Histograms, Alertmanager & kube-prom-stack — *SLO Burn-Rate Alerts*
-- **W37 (`Mon Sep 06, 2027 – Sun Sep 12, 2027`):** Grafana Dashboards-as-Code, Loki + Fluent Bit & LogQL — *Central Log Stack Live*
-- **W38 (`Mon Sep 13, 2027 – Sun Sep 19, 2027`):** OpenTelemetry Collector, Jaeger/Tempo, SRE/DORA & FinOps — *3-Pillar Correlated Trace*
-- **W39 (`Mon Sep 20, 2027 – Sun Sep 26, 2027`):** GenAI, LLMs, Prompting, Embeddings, Vector DBs & RAG — *RAG Ingest Pipeline*
-- **W40 (`Mon Sep 27, 2027 – Sun Oct 03, 2027`):** AI Security, MCP, Claude/Gemini & Streamlit CAP-1 — *CAP-1 · Warm DMs + Resume!*
-- **W41 (`Mon Oct 04, 2027 – Sun Oct 10, 2027`):** 4 Full Recorded 60-Min Tech Mocks & 6 STAR Stories — *Mocks 4/4 · Full Apps Live!*
-- **W42 (`Mon Oct 11, 2027 – Sun Oct 17, 2027`):** System Design (3 Whiteboards), Mesh/eBPF & Repo Freeze — *Final GitHub Audit*
-- **W43 (`Mon Oct 18, 2027 – Sun Oct 24, 2027`):** 15-Min Blank-File Drills, Peer Mock & Negotiation Prep — *Zero-AI Speed Drills OK*
-- **W44 (`Mon Oct 25, 2027 – Sun Oct 31, 2027`):** OpenShift 1/5: Arch, RHCOS, CRI-O, Operators/OLM & oc CLI — *Sandbox / CRC Ready*
-- **W45 (`Mon Nov 01, 2027 – Sun Nov 07, 2027`):** OpenShift 2/5: OAuth/IdP, RBAC, SCCs (restricted-v2) & Routes — *Non-Root + Re-encrypt Route*
-- **W46 (`Mon Nov 08, 2027 – Sun Nov 14, 2027`):** OpenShift 3/5: BuildConfigs/S2I, Tekton, OCP GitOps & Quotas — *Tekton → Argo CD Sync*
-- **W47 (`Mon Nov 15, 2027 – Sun Nov 21, 2027`):** OpenShift 4/5: ODF Storage, MachineSets, Upgrades & must-gather — *EX280 Storage + Debug Lab*
-- **W48 (`Mon Nov 22, 2027 – Sun Nov 28, 2027`):** OpenShift 5/5: OCP-1 Capstone, 2 EX280 Mocks & Graduation! — *🏆 OCP-1 · EX280 · 960h!*
+- **W25 (`Mon Dec 06, 2027 – Sun Dec 12, 2027`):** Terraform 1/2: Core, State, Remote Lock, Workspaces & Import — *Remote Backend + Drift Lab*
+- **W26 (`Mon Dec 06, 2027 – Sun Dec 12, 2027`):** Terraform 2/2: Reusable Modules, for_each, tflint & checkov — *Projects AWS-8 & AZ-8*
+- **W27 (`Mon Dec 06, 2027 – Sun Dec 12, 2027`):** Jenkins Declarative + Shared Libs & Trivy/SBOM/cosign — *Signed Distroless Pipeline*
+- **W28 (`Mon Dec 06, 2027 – Sun Dec 12, 2027`):** GitHub Actions, Reusable Workflows & Keyless OIDC (AWS/Azure) — *AWS-5/6 & AZ-5/6 Live*
+- **W29 (`Mon Dec 06, 2027 – Sun Dec 12, 2027`):** Ansible Mastery (M01–M18): Roles, Jinja2, Vault & Dyn Inv — *changed=0 Playbook + Lint*
+- **W30 (`Mon Dec 06, 2027 – Sun Dec 12, 2027`):** DevSecOps Gates: SonarQube SAST, Gitleaks & Vault Core / KV v2 — *PR Quality + Secret Gate*
+- **W31 (`Mon Nov 29, 2027 – Sun Dec 05, 2027`):** HashiCorp Vault Dynamic Secrets, K8s Auth & ESO — *Dynamic DB Creds + ESO*
+- **W32 (`Mon Dec 06, 2027 – Sun Dec 12, 2027`):** Helm Charts & Kustomize Overlays (Dev/Stage/Prod) — *Reusable Chart + Overlays*
+- **W33 (`Mon Nov 29, 2027 – Sun Dec 05, 2027`):** Argo CD GitOps, App-of-Apps, Rollouts Canary & EKS/AKS — *Projects AWS-7 & AZ-7*
+- **W34 (`Mon Dec 06, 2027 – Sun Dec 12, 2027`):** Python 1/2: Core, OOP, argparse, subprocess & requests — *Typed CLI Tool + Logging*
+- **W35 (`Mon Nov 29, 2027 – Sun Dec 05, 2027`):** Python 2/2: Boto3 Paginators, Azure SDK, Flask & pytest — *Orphan Cleaner + Webhook*
+- **W36 (`Mon Dec 06, 2027 – Sun Dec 12, 2027`):** Prometheus, PromQL Histograms, Alertmanager & kube-prom-stack — *SLO Burn-Rate Alerts*
+- **W37 (`Mon Nov 29, 2027 – Sun Dec 05, 2027`):** Grafana Dashboards-as-Code, Loki + Fluent Bit & LogQL — *Central Log Stack Live*
+- **W38 (`Mon Dec 06, 2027 – Sun Dec 12, 2027`):** OpenTelemetry Collector, Jaeger/Tempo, SRE/DORA & FinOps — *3-Pillar Correlated Trace*
+- **W39 (`Mon Nov 29, 2027 – Sun Dec 05, 2027`):** GenAI, LLMs, Prompting, Embeddings, Vector DBs & RAG — *RAG Ingest Pipeline*
+- **W40 (`Mon Dec 06, 2027 – Sun Dec 12, 2027`):** AI Security, MCP, Claude/Gemini & Streamlit CAP-1 — *CAP-1 · Warm DMs + Resume!*
+- **W41 (`Mon Dec 20, 2027 – Sun Dec 26, 2027`):** 4 Full Recorded 60-Min Tech Mocks & 6 STAR Stories — *Mocks 4/4 · Full Apps Live!*
+- **W42 (`Mon Nov 29, 2027 – Sun Dec 05, 2027`):** System Design (3 Whiteboards), Mesh/eBPF & Repo Freeze — *Final GitHub Audit*
+- **W43 (`Mon Dec 06, 2027 – Sun Dec 12, 2027`):** 15-Min Blank-File Drills, Peer Mock & Negotiation Prep — *Zero-AI Speed Drills OK*
+- **W44 (`Mon Dec 20, 2027 – Sun Dec 26, 2027`):** OpenShift 1/5: Arch, RHCOS, CRI-O, Operators/OLM & oc CLI — *Sandbox / CRC Ready*
+- **W45 (`Mon Nov 29, 2027 – Sun Dec 05, 2027`):** OpenShift 2/5: OAuth/IdP, RBAC, SCCs (restricted-v2) & Routes — *Non-Root + Re-encrypt Route*
+- **W46 (`Mon Dec 06, 2027 – Sun Dec 12, 2027`):** OpenShift 3/5: BuildConfigs/S2I, Tekton, OCP GitOps & Quotas — *Tekton → Argo CD Sync*
+- **W47 (`Mon Dec 13, 2027 – Sun Dec 19, 2027`):** OpenShift 4/5: ODF Storage, MachineSets, Upgrades & must-gather — *EX280 Storage + Debug Lab*
+- **W48 (`Mon Dec 20, 2027 – Sun Dec 26, 2027`):** OpenShift 5/5: OCP-1 Capstone, 2 EX280 Mocks & Graduation! — *🏆 OCP-1 · EX280 · 960h!*

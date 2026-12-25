@@ -1,4 +1,4 @@
-# 🤖 06 — Generative AI & AIOps Capstone (Phase 11: W39–W40 · Sep 20 – Oct 03, 2027)
+# 🤖 06 — Generative AI & AIOps Capstone (Phase 11: W39–W40 · Sep 20 – Dec 12, 2027)
 
 > **40 Core Hours (`W39–W40`)** — Production RAG, AI Security, MCP, Claude/Gemini CLI & **Streamlit `CAP-1`**.
 

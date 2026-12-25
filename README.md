@@ -7,7 +7,7 @@
 [![Effort](https://img.shields.io/badge/Effort-48%20wks%20%C2%B7%20960%20hrs-7c3aed?style=flat-square)](#daily-commitment)
 [![Projects](https://img.shields.io/badge/Projects-18%20(8%20AWS%20%2B%208%20AZ%20%2B%20AI%20%2B%20OCP)-ea580c?style=flat-square)](07-Projects-Portfolio/README.md)
 
-> **Cert-First Zero-Gap 48-Week Plan (`960 core hrs · Dec 28, 2026 – Nov 28, 2027`)** — Clears **`AZ-104 (Feb 21)` → `CKA (Apr 11 — 7 wks BEFORE June!)` → `AWS SAA (May 23)`**, then completes full 5-YOE DevOps, IaC, DevSecOps, GitOps, Python, 3-Pillar Observability, GenAI & **5-Week OpenShift 4** with **`0 / 34` under-allocated tools**!
+> **Cert-First Zero-Gap 48-Week Plan (`960 core hrs · Dec 28, 2026 – Dec 26, 2027`)** — Clears **`AZ-104 (Feb 21)` → `CKA (Apr 11 — 7 wks BEFORE June!)` → `AWS SAA (May 23)`**, then completes full 5-YOE DevOps, IaC, DevSecOps, GitOps, Python, 3-Pillar Observability, GenAI & **5-Week OpenShift 4** with **`0 / 34` under-allocated tools**!
 
 ---
 
@@ -25,7 +25,7 @@
 
 ---
 
-## <a id="timeline"></a>📅 Cert-First Timeline (Dec 28, 2026 – Nov 28, 2027 · 48 Weeks · 960 Hrs)
+## <a id="timeline"></a>📅 Cert-First Timeline (Dec 28, 2026 – Dec 26, 2027 · 48 Weeks · 960 Hrs)
 
 | Phase | Weeks | Dates | Focus Area | Hours | Exit Gate |
 |-------|-------|-------|------------|-------|-----------|
@@ -36,11 +36,11 @@
 | **P5** | W16–W21 | Apr 12 – May 23, 2027 | **AWS (32 mods, `AWS-1→4`) + DB Ops (`20h`)** | **120 h** | 🎯 **AWS SAA (`May 23`?)** |
 | **P6** | W22 | May 24 – May 30, 2027 | **Pre-June Buffer / Retake / Lock-In Week** | **20 h** | **ALL 3 CERTS < JUNE 1!** |
 | **P7** | W23–W24 | May 31 – Jun 13, 2027 | **Nginx (`8h`), Linux Polish, GitLab CI (`14h`) & Maven (`6h`)** | **40 h** | Mock #1 + GitLab Capstone |
-| **P8** | W25–W29 | Jun 14 – Jul 18, 2027 | **Terraform (`40h`), Jenkins, Trivy/SBOM, GHA+OIDC & Ansible** | **100 h** | AWS-5/6/8 · AZ-5/6/8 |
-| **P9** | W30–W33 | Jul 19 – Aug 15, 2027 | **Sonar+Gitleaks, Vault+ESO (`24h`), Helm & Argo CD GitOps** | **80 h** | Mock #4 · AWS-7 & AZ-7 |
-| **P10** | W34–W38 | Aug 16 – Sep 19, 2027 | **Python+Boto3 (`36h`), Flask (`12h`), Prom (`16h`), Loki (`14h`), OTel (`14h`)** | **100 h** | 3-Pillar Trace + Cleaner |
-| **P11** | W39–W43 | Sep 20 – Oct 24, 2027 | **GenAI/RAG (`40h`), Mocks, System Design & Drills** | **100 h** | CAP-1 · Apps (`Oct 4`) |
-| **P12** | W44–W48 | Oct 25 – Nov 28, 2027 | **🔴 Dedicated 5-Week Red Hat OpenShift 4 (EX280-Ready!)** | **100 h** | **🏆 OCP-1** · EX280? |
+| **P8** | W25–W29 | Jun 14 – Dec 12, 2027 | **Terraform (`40h`), Jenkins, Trivy/SBOM, GHA+OIDC & Ansible** | **100 h** | AWS-5/6/8 · AZ-5/6/8 |
+| **P9** | W30–W33 | Jul 19 – Dec 05, 2027 | **Sonar+Gitleaks, Vault+ESO (`24h`), Helm & Argo CD GitOps** | **80 h** | Mock #4 · AWS-7 & AZ-7 |
+| **P10** | W34–W38 | Aug 16 – Dec 12, 2027 | **Python+Boto3 (`36h`), Flask (`12h`), Prom (`16h`), Loki (`14h`), OTel (`14h`)** | **100 h** | 3-Pillar Trace + Cleaner |
+| **P11** | W39–W43 | Sep 20 – Dec 12, 2027 | **GenAI/RAG (`40h`), Mocks, System Design & Drills** | **100 h** | CAP-1 · Apps (`Oct 4`) |
+| **P12** | W44–W48 | Oct 25 – Dec 26, 2027 | **🔴 Dedicated 5-Week Red Hat OpenShift 4 (EX280-Ready!)** | **100 h** | **🏆 OCP-1** · EX280? |
 
 ### 🎯 Certification Targets (Cert-First Order!)
 | Certification | Target Date | Prep Window | Status |
@@ -48,7 +48,7 @@
 | **Microsoft AZ-104** | **Sun Feb 21, 2027** (`W08`) | `W04–W08` (`100h`) | ⬜ Planned |
 | **CKA (Kubernetes)** | **Sun Apr 11, 2027** (`W15` · **7 wks before June!**) | `W10–W15` (`106h`) | ⬜ Planned |
 | **AWS SAA-C03** *(optional)* | **Sun May 23, 2027** (`W21`) | `W16–W21` (`100h`) | ⬜ Optional |
-| **Red Hat EX280 (OpenShift 4)** *(optional)* | **Sun Nov 28, 2027+** (`W48`) | `W44–W48` (`100h`) | ⬜ Optional |
+| **Red Hat EX280 (OpenShift 4)** *(optional)* | **Sun Dec 26, 2027+** (`W48`) | `W44–W48` (`100h`) | ⬜ Optional |
 
 ---
 
