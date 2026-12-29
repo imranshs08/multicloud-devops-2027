@@ -1,6 +1,6 @@
 # 🎯 Must-Watch Free YouTube Courses — Watch ONLY What You Need (35 Skills)
 
-> **Curated `127` zero-overlap direct links · 0 Search Pages · 0 404s.** Every topic now tells you **EXACTLY what to watch** (down to video numbers in huge playlists like A+ `220-1201` and Network+ `N10-009`) and **what to skip**.
+> **Curated `127` live-verified links (`124/124` YouTube OK · `0` broken) · [Full 35-Topic Duration & Overlap Audit](video-duration-audit.md).** Every topic tells you **EXACTLY what to watch** (with live durations, duplicate warnings & playlist lengths) and **what to skip**.
 
 ---
 
