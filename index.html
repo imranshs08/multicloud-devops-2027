@@ -137,8 +137,13 @@
       background: linear-gradient(135deg, rgba(16, 185, 129, 0.38), rgba(52, 211, 153, 0.22));
     }
     .tool-tile.in-progress {
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(17, 25, 42, 0.90));
-      border-color: rgba(251, 191, 36, 0.45);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(59, 130, 246, 0.16));
+      border-color: rgba(56, 189, 248, 0.68);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.16) inset;
+    }
+    .tool-tile.in-progress:hover {
+      border-color: #38bdf8;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.36), rgba(59, 130, 246, 0.22));
     }
     .tool-status-pill {
       display: inline-block;
@@ -148,9 +153,9 @@
       font-size: 0.65rem;
       font-weight: 700;
       vertical-align: middle;
-      background: rgba(251, 191, 36, 0.18);
-      color: #fde68a;
-      border: 1px solid rgba(251, 191, 36, 0.4);
+      background: rgba(56, 189, 248, 0.22);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.48);
     }
     .tool-tile.done .tool-status-pill {
       background: rgba(52, 211, 153, 0.22);
@@ -185,6 +190,11 @@
       background: rgba(16, 185, 129, 0.24);
       border-color: rgba(52, 211, 153, 0.65);
       color: #a7f3d0;
+    }
+    .tw-chip.in-progress {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: rgba(56, 189, 248, 0.62);
+      color: #bae6fd;
     }
     .skills-stat {
       font-size: 0.78rem;
@@ -686,7 +696,7 @@
       const chipsHtml = weekTools.length
         ? weekTools.map(([name, wkRange, logo, emoji, href]) => {
             const st = getTopicStatus(wkRange, href);
-            return `<a class="tw-chip${st.done ? " done" : ""}" href="${href}"><img src="${logo}" alt="${name}" onerror="this.replaceWith(document.createTextNode('${emoji}'))" />${name}${st.done ? " ✓" : ""}</a>`;
+            return `<a class="tw-chip${st.done ? " done" : (st.inProgress ? " in-progress" : "")}" href="${href}"><img src="${logo}" alt="${name}" onerror="this.replaceWith(document.createTextNode('${emoji}'))" />${name}${st.done ? " ✓" : (st.inProgress && st.label ? ` (${st.label})` : "")}</a>`;
           }).join("")
         : `<span class="meta">Review, Mocks, System Design &amp; Job Applications Sprint</span>`;
 
