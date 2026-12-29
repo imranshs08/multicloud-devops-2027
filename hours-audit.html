@@ -9,10 +9,12 @@
     * { box-sizing:border-box; }
     body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif; background:radial-gradient(circle at 10% 6%,rgba(52,211,153,0.13),transparent 34%),radial-gradient(circle at 90% 10%,rgba(56,189,248,0.12),transparent 36%),var(--bg); color:var(--text); line-height:1.55; }
     .topbar { position:sticky; top:0; z-index:20; display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:12px 20px; background:rgba(7,11,20,0.92); border-bottom:1px solid var(--border); backdrop-filter:blur(12px); }
-    .topbar a { text-decoration:none; color:var(--text); background:rgba(30,41,59,0.75); border:1px solid var(--border); border-radius:8px; padding:6px 12px; font-size:0.84rem; }
-    .topbar a:hover { border-color:var(--accent); color:var(--accent); }
+    .topbar a, .topbar button { text-decoration:none; color:var(--text); background:rgba(30,41,59,0.75); border:1px solid var(--border); border-radius:8px; padding:6px 12px; font-size:0.84rem; cursor:pointer; font-family:inherit; }
+    .topbar a:hover, .topbar button:hover { border-color:var(--accent); color:var(--accent); }
+    .topbar button.active { border-color:var(--ok); color:var(--ok); background:rgba(52,211,153,0.12); }
     .spacer { flex:1; }
-    .wrap { max-width:1180px; margin:22px auto 64px; padding:0 16px; }
+    .wrap { max-width:1240px; margin:22px auto 64px; padding:0 16px; transition:max-width 0.2s ease,padding 0.2s ease; }
+    body.full-page .wrap { max-width:none; width:100%; margin:14px 0 64px; padding:0 28px; }
     h1 { margin:0 0 6px; font-size:clamp(1.5rem,3vw,2.05rem); letter-spacing:-0.02em; }
     .sub { color:var(--muted); font-size:0.94rem; margin:0 0 18px; }
     .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(195px,1fr)); gap:12px; margin-bottom:20px; }
@@ -20,15 +22,26 @@
     .kpi-l { font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); }
     .kpi-v { font-size:1.55rem; font-weight:800; margin-top:4px; }
     .kpi-n { font-size:0.78rem; color:var(--muted); margin-top:2px; }
+    .calc-box { background:var(--panel); border:1px solid rgba(56,189,248,0.32); border-left:4px solid var(--accent); border-radius:14px; padding:15px 18px; margin-bottom:16px; display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end; }
+    .calc-field { display:flex; flex-direction:column; gap:4px; font-size:0.74rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; }
+    .calc-field input, .calc-field select { background:#0b1120; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:7px 10px; font-size:0.86rem; font-family:inherit; }
+    .calc-chk { display:flex; align-items:center; gap:6px; font-size:0.82rem; color:#cbd5e1; padding-bottom:6px; cursor:pointer; }
+    .calc-chk input { accent-color:var(--ok); width:15px; height:15px; }
+    .calc-out { flex:1; min-width:220px; background:rgba(15,23,42,0.78); border:1px solid rgba(52,211,153,0.3); border-radius:10px; padding:8px 13px; }
+    .calc-out .lbl { font-size:0.68rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; }
+    .calc-out .val { font-size:1.05rem; font-weight:800; color:var(--ok); }
+    .calc-out .dtl { font-size:0.76rem; color:#cbd5e1; }
     .ok-banner { background:linear-gradient(135deg,rgba(52,211,153,0.12),rgba(56,189,248,0.08)); border:1px solid rgba(52,211,153,0.38); border-left:4px solid var(--ok); border-radius:14px; padding:16px 20px; margin-bottom:18px; font-size:0.93rem; }
     .tbl-wrap { background:var(--panel); border:1px solid var(--border); border-radius:16px; overflow-x:auto; }
-    table { width:100%; border-collapse:collapse; font-size:0.84rem; min-width:820px; }
+    table { width:100%; border-collapse:collapse; font-size:0.84rem; min-width:980px; }
     th, td { border-bottom:1px solid rgba(148,163,184,0.12); padding:10px 12px; text-align:left; vertical-align:top; }
     th { background:rgba(15,23,42,0.92); color:#cbd5e1; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.06em; position:sticky; top:0; }
     tr:hover td { background:rgba(52,211,153,0.05); }
     .tool-link { color:var(--accent); text-decoration:none; font-weight:600; }
     .tool-link:hover { text-decoration:underline; }
     .badge { display:inline-block; font-size:0.72rem; font-weight:700; padding:2px 8px; border-radius:999px; white-space:nowrap; background:rgba(52,211,153,0.15); color:var(--ok); border:1px solid rgba(52,211,153,0.38); }
+    .date-cell { white-space:nowrap; font-size:0.79rem; color:#bae6fd; font-weight:600; line-height:1.45; }
+    .date-sub { display:block; font-size:0.71rem; color:var(--muted); font-weight:500; }
     .num { text-align:center; font-variant-numeric:tabular-nums; white-space:nowrap; font-weight:700; }
     .bar { width:92px; height:7px; border-radius:999px; background:rgba(148,163,184,0.16); overflow:hidden; margin-top:4px; }
     .bar > i { display:block; height:100%; border-radius:999px; background:var(--ok); }
@@ -38,16 +51,44 @@
   <div class="topbar">
     <a href="index.html">← Dashboard</a>
     <a href="recap-plan.html">🔁 Spaced Recap Plan</a>
+    <a href="labs-phase1.html">🛠️ Phase 1 Labs</a>
     <a href="detail.html?week=W12">☸️ 4-Wk CKA (W12–W15)</a>
     <a href="detail.html?week=W44">🔴 5-Wk OpenShift (W44–W48)</a>
     <a href="viewer.html?file=01-Roadmap/5-month-master-plan.md">📅 48-Week Master Plan</a>
     <div class="spacer"></div>
+    <button id="maxBtn" type="button" title="Toggle full-page width">⛶ Full Page</button>
     <a href="print/MultiCloud-DevOps-OpenShift-2027-Master-Workbook-BW.pdf" target="_blank" rel="noopener">🖨️ Printable PDF (180 pp)</a>
   </div>
   <div class="wrap">
     <h1>✅ Tools, Hours &amp; Zero-Gap Plan Audit — 960 Core Hours</h1>
-    <p class="sub"><b>Dec 28, 2026 → Dec 26, 2027</b> · 48 Weeks × 20 hrs/wk = <b>960 Core Hours</b> · Every single previously under-allocated tool is now fully funded with realistic 5-YOE mastery time!</p>
+    <p class="sub"><b>Dec 28, 2026 → Dec 26, 2027</b> · 48 Weeks × 20 hrs/wk = <b>960 Core Hours</b> (+ 4 Recharge Weeks) · Every tool now shows its <b>exact calendar dates</b> &amp; duration!</p>
     <section class="kpis" id="kpis"></section>
+    <section class="calc-box" aria-label="Hours to Date Calculator">
+      <div class="calc-field">
+        <label for="calcStart">Start Date</label>
+        <input type="date" id="calcStart" value="2026-12-28" />
+      </div>
+      <div class="calc-field">
+        <label for="calcHrs">Hours to Complete</label>
+        <input type="number" id="calcHrs" min="1" max="2000" value="960" style="width:110px" />
+      </div>
+      <div class="calc-field">
+        <label for="calcMode">Daily Schedule</label>
+        <select id="calcMode">
+          <option value="plan">Locked Plan (Mon–Fri 2h · Sat–Sun 5h = 20h/wk)</option>
+          <option value="2">Steady 2 hrs/day (14h/wk)</option>
+          <option value="3">Steady 3 hrs/day (21h/wk)</option>
+          <option value="4">Steady 4 hrs/day (28h/wk)</option>
+          <option value="5">Steady 5 hrs/day (35h/wk)</option>
+        </select>
+      </div>
+      <label class="calc-chk"><input type="checkbox" id="calcBreaks" checked /> Skip 4 recharge weeks</label>
+      <div class="calc-out">
+        <div class="lbl">Projected Finish Date</div>
+        <div class="val" id="calcDate">—</div>
+        <div class="dtl" id="calcDtl">—</div>
+      </div>
+    </section>
     <div class="ok-banner">
       <strong>🎉 ALL 7+ GAPS FIXED END-TO-END:</strong>
       <b>Terraform</b> (20h → <b>40h</b>) · <b>Python &amp; Boto3</b> (14h → <b>36h</b>) · <b>Vault &amp; ESO</b> (12h → <b>24h</b>) · <b>3-Pillar Observability</b> (17h → <b>44h</b> + 8h SRE/FinOps) · <b>Argo CD GitOps</b> (10h → <b>22h</b>) · <b>DB Ops</b> (8h → <b>20h</b>) · <b>AWS</b> (72h → <b>100h</b>) · <b>Networking/CIDR</b> (8h → <b>16h</b>) · <b>CKA</b> (<b>106h total</b>) · <b>OpenShift 4</b> (80h → <b>100h / 5 wks EX280-ready!</b>). Plus a full <b>20h Buffer Week (W43)</b>!
@@ -55,7 +96,7 @@
     <div class="tbl-wrap">
       <table>
         <thead>
-          <tr><th>Month / Week</th><th>Tool / Domain</th><th style="text-align:center">Planned Hrs</th><th style="text-align:center">Needed Hrs</th><th style="text-align:center">Surplus</th><th>Status</th><th>What Changed / Scope</th></tr>
+          <tr><th>Phase / Week</th><th>Exact Calendar Dates</th><th>Tool / Domain</th><th style="text-align:center">Planned Hrs</th><th style="text-align:center">Needed Hrs</th><th style="text-align:center">Surplus</th><th>Status</th><th>What Changed / Scope</th></tr>
         </thead>
         <tbody id="rows"></tbody>
       </table>
@@ -63,6 +104,94 @@
   </div>
   <script>
     const DATA = [["P1 · W01", "Hardware & RAID", "detail.html?topic=hardware", 4, 4, "ok", "11 of 63 A+ vids only — complete for cloud VM sizing, IOPS & RAID."], ["P1 · W01", "Networking & CIDR", "detail.html?topic=networking", 16, 16, "ok", "Full subnetting reps, DNS, TCP/TLS 1.3, mTLS & 502/503/504 triage."], ["P1 & P7 · W02–W03, W23", "Linux (70+ Cmds & Debug)", "detail.html?topic=linux", 42, 42, "ok", "Core before AZ-104/CKA + deep polish in W23."], ["P1 & P7 · W03, W23", "Bash Scripting", "detail.html?topic=bash", 12, 12, "ok", "Defensive set -euo pipefail, trap, jq & shellcheck."], ["P1 · W03", "Git & GitHub Workflows", "detail.html?topic=git", 10, 10, "ok", "Rebase, revert vs reset, reflog, CODEOWNERS & branch rulesets."], ["P2 · W04–W08", "Microsoft Azure + AZ-104", "detail.html?topic=azure", 100, 95, "ok", "CERT #1 — Dedicated 5 weeks incl. mock week · Target: Sun Feb 21, 2027!"], ["P3 & P8 · W09, W28", "Docker (18 Mods + Multi-Stage)", "detail.html?topic=docker", 22, 20, "ok", "Multi-stage distroless, non-root & exec-form CMD before CKA."], ["P3 · W10–W11", "Kubernetes Core (M01–M22)", "detail.html?topic=kubernetes", 26, 20, "ok", "Full K8s foundations right before the 4-week CKA sprint."], ["P4 · W12–W15", "☸️ Dedicated CKA (4 Full Wks)", "detail.html?topic=kubernetes", 80, 80, "ok", "CERT #2 — Target: Sun Apr 11, 2027 (7 full wks BEFORE June!! · 106h total K8s/CKA)."], ["P5 · W16–W19, W21", "AWS (32 Mods + AWS-1→4)", "detail.html?topic=aws", 100, 100, "ok", "CERT #3 — Target: Sun May 23, 2027 (optional SAA-C03)!"], ["P5 · W20", "DB Ops for SREs (RDS/PG)", "detail.html?topic=db-ops", 20, 18, "ok", "Full week: Multi-AZ, Read Replicas, RDS Proxy, restore drill & migrations."], ["P6 · W22", "Pre-June Buffer / Retake Week", "detail.html?week=W22", 20, 20, "ok", "Safety cushion ensuring AZ-104 + CKA + AWS all finish before June 1!"], ["P7 · W23", "Nginx Reverse Proxy", "detail.html?topic=nginx", 8, 8, "ok", "TLS termination, X-Forwarded-For, upstream keepalive & rate limiting."], ["P7 · W24", "GitLab CI/CD (12 Mods)", "detail.html?topic=gitlab", 14, 14, "ok", "Runners, DAG, artifacts vs cache & Maven capstone."], ["P7 · W24", "Apache Maven (6 Mods)", "detail.html?topic=maven", 6, 5, "ok", "pom.xml, lifecycle, SNAPSHOT vs RELEASE, .m2 cache."], ["P8 · W25–W26", "Terraform IaC (2 Full Wks!)", "detail.html?topic=terraform", 40, 40, "ok", "Reusable AWS+Azure modules, remote lock, for_each, drift/import & checkov."], ["P8 · W27", "Jenkins (Declarative)", "detail.html?topic=jenkins", 14, 14, "ok", "Controller 0 executors, ephemeral Docker/K8s agents & Shared Libraries."], ["P8 · W27–W28", "Trivy · SBOM · cosign", "detail.html?topic=trivy", 8, 8, "ok", "CI CVE gate, CycloneDX SBOM & keyless cosign image signing."], ["P8 · W28", "GitHub Actions + OIDC", "detail.html?topic=github-actions", 16, 14, "ok", "Reusable workflows, matrix builds & keyless OIDC trust policies."], ["P8 · W29", "Ansible (18 Mods)", "detail.html?topic=ansible", 22, 22, "ok", "Roles, Jinja2, Vault, dynamic inventory & changed=0 idempotency."], ["P9 · W30", "SonarQube & Gitleaks", "detail.html?topic=sonarqube", 10, 9, "ok", "PR Quality Gate, pre-commit hook & CI secret scanning."], ["P9 · W30–W31", "HashiCorp Vault & ESO", "detail.html?topic=vault", 24, 24, "ok", "KV v2, K8s auth, dynamic DB creds & External Secrets Operator."], ["P9 · W32", "Helm & Kustomize", "detail.html?topic=helm", 18, 16, "ok", "Reusable charts, Go templates, overlays & configMapGenerator."], ["P9 · W33", "Argo CD (GitOps + EKS/AKS)", "detail.html?topic=argocd", 22, 20, "ok", "App-of-Apps, self-heal, Rollouts Canary & EKS/AKS GitOps."], ["P9 · W30–W33", "DevSecOps/GitOps Integration Buffer", "detail.html?week=W31", 6, 6, "ok", "Extra debugging cushion for Mock #4 & EKS/AKS GitOps wiring."], ["P10 · W34–W35", "Python & Boto3 (20 Mods)", "detail.html?topic=python", 36, 36, "ok", "Real paginators, retries, timeouts, --dry-run & pytest mocking."], ["P10 · W35", "Flask REST APIs & Webhooks", "detail.html?topic=flask", 12, 12, "ok", "Gunicorn container, /healthz, /metrics & HMAC-SHA256 webhooks."], ["P10 · W36", "Prometheus & Alertmanager", "detail.html?topic=prometheus", 16, 16, "ok", "PromQL histograms, rate/irate, SLO burn-rate alerts & kube-prom-stack."], ["P10 · W37", "Grafana & Loki Logs", "detail.html?topic=grafana", 14, 14, "ok", "Fluent Bit/Alloy, LogQL queries & dashboards-as-code."], ["P10 · W38", "OpenTelemetry & Jaeger/Tempo", "detail.html?topic=opentelemetry", 14, 14, "ok", "Collector pipelines, sampling, Python tracing & Tempo correlation."], ["P10 · W38", "SRE / DORA / FinOps", "detail.html?topic=prometheus", 8, 6, "ok", "SLOs/Error Budgets, DORA 4 metrics, OpenCost & Karpenter/Spot."], ["P11 · W39–W40", "GenAI / RAG / MCP / Streamlit", "detail.html?topic=rag", 40, 32, "ok", "RAG chunking, OWASP LLM Top 10, MCP, Claude/Gemini & CAP-1."], ["P11 · W41–W43", "Mocks, System Design & Drills", "detail.html?week=W41", 60, 60, "ok", "4 recorded mocks, 6 STAR stories, 3 whiteboards, Mesh/eBPF & blank-file drills."], ["P12 · W44–W48", "🔴 Red Hat OpenShift 4 (5 Wks!)", "detail.html?topic=openshift", 100, 100, "ok", "EX280-ready: RHCOS, OLM, SCCs, Routes, Tekton, ODF, OCP-1 & 2 mocks."]];
+
+    // Exact calendar bounds for each study week (matches 5-month-master-plan.md + 4 recharge weeks)
+    const WK_START = {
+      W01:"2026-12-28", W02:"2027-01-04", W03:"2027-01-11", W04:"2027-01-18",
+      W05:"2027-01-25", W06:"2027-02-01", W07:"2027-02-08", W08:"2027-02-15",
+      W09:"2027-02-22", W10:"2027-03-01", W11:"2027-03-08", W12:"2027-03-15",
+      W13:"2027-03-22", W14:"2027-03-29", W15:"2027-04-05", W16:"2027-04-12",
+      W17:"2027-04-19", W18:"2027-04-26", W19:"2027-05-03", W20:"2027-05-10",
+      W21:"2027-05-17", W22:"2027-05-24", W23:"2027-05-31", W24:"2027-06-07",
+      W25:"2027-06-21", W26:"2027-06-28", W27:"2027-07-05", W28:"2027-07-12",
+      W29:"2027-07-19", W30:"2027-08-02", W31:"2027-08-09", W32:"2027-08-16",
+      W33:"2027-08-23", W34:"2027-08-30", W35:"2027-09-06", W36:"2027-09-13",
+      W37:"2027-09-20", W38:"2027-09-27", W39:"2027-10-11", W40:"2027-10-18",
+      W41:"2027-10-25", W42:"2027-11-01", W43:"2027-11-08", W44:"2027-11-22",
+      W45:"2027-11-29", W46:"2027-12-06", W47:"2027-12-13", W48:"2027-12-20"
+    };
+    const BREAK_RANGES = [
+      ["2027-06-14", "2027-06-20"],
+      ["2027-07-26", "2027-08-01"],
+      ["2027-10-04", "2027-10-10"],
+      ["2027-11-15", "2027-11-21"]
+    ];
+    // Optional exact intra-week day overrides for cleanly split W01 tools
+    const EXACT_DATES = {
+      "Hardware & RAID": ["Mon Dec 28 – Tue Dec 29, 2026", "2 weekdays × 2h = 4h"],
+      "Networking & CIDR": ["Wed Dec 30, 2026 – Sun Jan 03, 2027", "3×2h + 2×5h = 16h"]
+    };
+
+    const parseD = s => { const [y,m,d] = s.split("-").map(Number); return new Date(Date.UTC(y, m-1, d)); };
+    const addDays = (d, n) => new Date(d.getTime() + n * 86400000);
+    const isoD = d => d.toISOString().slice(0, 10);
+    const fmtD = (d, withYr=false) => d.toLocaleDateString("en-US", { timeZone:"UTC", month:"short", day:"2-digit", ...(withYr ? {year:"numeric"} : {}) });
+
+    function rowDatesHtml(wkLabel, name, plannedHrs) {
+      if (EXACT_DATES[name]) {
+        return `${EXACT_DATES[name][0]}<span class="date-sub">${EXACT_DATES[name][1]}</span>`;
+      }
+      const part = wkLabel.split("·")[1] || "";
+      const segs = part.split(",").map(s => s.trim()).filter(Boolean);
+      const lines = segs.map(seg => {
+        const m = seg.match(/(W\d+)(?:\s*[–-]\s*(W\d+))?/);
+        if (!m) return seg;
+        const s = parseD(WK_START[m[1]]);
+        const e = addDays(parseD(WK_START[m[2] || m[1]]), 6);
+        const sameYr = s.getUTCFullYear() === e.getUTCFullYear();
+        return sameYr ? `${fmtD(s)} – ${fmtD(e, true)}` : `${fmtD(s, true)} – ${fmtD(e, true)}`;
+      });
+      const wks = (plannedHrs / 20).toFixed(plannedHrs % 20 === 0 ? 0 : 1);
+      const span = plannedHrs < 20 ? `~${plannedHrs}h slice` : `${wks} wk${wks === "1" ? "" : "s"} @ 20h/wk`;
+      return `${lines.join("<br>")}<span class="date-sub">${span}</span>`;
+    }
+
+    function isBreak(iso) {
+      return BREAK_RANGES.some(([a, b]) => iso >= a && iso <= b);
+    }
+
+    function runCalc() {
+      const startVal = document.getElementById("calcStart").value || "2026-12-28";
+      const hrs = Math.max(1, Number(document.getElementById("calcHrs").value) || 1);
+      const mode = document.getElementById("calcMode").value;
+      const skipBreaks = document.getElementById("calcBreaks").checked;
+      let cur = parseD(startVal);
+      let rem = hrs;
+      let studyDays = 0;
+      let breakDays = 0;
+      let guard = 0;
+      while (rem > 0 && guard++ < 3650) {
+        if (skipBreaks && isBreak(isoD(cur))) {
+          breakDays++;
+        } else {
+          const dow = cur.getUTCDay(); // 0=Sun, 6=Sat
+          const cap = mode === "plan" ? ((dow === 0 || dow === 6) ? 5 : 2) : Number(mode);
+          rem -= cap;
+          studyDays++;
+        }
+        if (rem > 0) cur = addDays(cur, 1);
+      }
+      const calDays = Math.round((cur - parseD(startVal)) / 86400000) + 1;
+      document.getElementById("calcDate").textContent = cur.toLocaleDateString("en-US", { timeZone:"UTC", weekday:"short", month:"short", day:"2-digit", year:"numeric" });
+      document.getElementById("calcDtl").textContent = `${studyDays} study days (${(calDays/7).toFixed(1)} wks)${breakDays ? ` · +${breakDays} recharge days` : ""}`;
+    }
+
+    ["calcStart","calcHrs","calcMode","calcBreaks"].forEach(id => {
+      document.getElementById(id).addEventListener("input", runCalc);
+      document.getElementById(id).addEventListener("change", runCalc);
+    });
+    runCalc();
+
     const sumP = DATA.reduce((s,r)=>s+r[3],0);
     const sumR = DATA.reduce((s,r)=>s+r[4],0);
     document.getElementById("kpis").innerHTML = `
@@ -76,6 +205,7 @@
       const pct = Math.min(100, Math.round((pl/rl)*100));
       return `<tr>
         <td style="white-space:nowrap;color:var(--muted);font-size:0.8rem">${wk}</td>
+        <td class="date-cell">${rowDatesHtml(wk, name, pl)}</td>
         <td><a class="tool-link" href="${href}">${name}</a></td>
         <td class="num">${pl} h<div class="bar"><i style="width:${pct}%"></i></div></td>
         <td class="num" style="color:#cbd5e1">${rl} h</td>
@@ -84,6 +214,22 @@
         <td style="font-size:0.82rem;color:#cbd5e1">${note}</td>
       </tr>`;
     }).join("");
+
+    (function initFullPage() {
+      const FP_KEY = "md2027_fullpage_v1";
+      const btn = document.getElementById("maxBtn");
+      const apply = on => {
+        document.body.classList.toggle("full-page", on);
+        btn.classList.toggle("active", on);
+        btn.textContent = on ? "🗗 Normal Width" : "⛶ Full Page";
+      };
+      apply(localStorage.getItem(FP_KEY) === "1");
+      btn.addEventListener("click", () => {
+        const next = !document.body.classList.contains("full-page");
+        localStorage.setItem(FP_KEY, next ? "1" : "0");
+        apply(next);
+      });
+    })();
   </script>
 </body>
 </html>
