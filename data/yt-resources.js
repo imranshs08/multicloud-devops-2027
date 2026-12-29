@@ -92,92 +92,92 @@ window.YT_PICKS = {
   ],
   "networking": [
     [
-      "Full Course · Watch 20 of 87",
+      "Full Course · Watch 24 of 87 (4h 52m)",
       "Professor Messer — CompTIA Network+ N10-009 Playlist",
       "https://www.youtube.com/playlist?list=PLG49S3nxzAnl_tQe3kvnmeMid0mjF8Le8"
     ],
     [
-      "CIDR · Subnetting (9 Lessons)",
+      "CIDR · Subnetting (9 Lessons · 2h 03m)",
       "NetworkChuck — You Suck at Subnetting Playlist",
       "https://www.youtube.com/playlist?list=PLIhvC56v63IKrRHh3gvZZBAGvsvOhwrRF"
     ],
     [
-      "L1–L7 · OSI Model",
+      "L1–L7 · OSI Model · 13:51 (Messer #02)",
       "Professor Messer — Understanding the OSI Model (1.1)",
       "https://www.youtube.com/watch?v=AYgXr1dynKU"
     ],
     [
-      "Devices · Switch/Router/FW/LB",
+      "Devices · Switch/Router/FW/LB · 14:31 (Messer #03)",
       "Professor Messer — Networking Devices (1.2)",
       "https://www.youtube.com/watch?v=iqjj4ZSPV08"
     ],
     [
-      "Ports & Protocols",
+      "Ports & Protocols · 20:22 (Messer #08)",
       "Professor Messer — Common Ports (1.4)",
       "https://www.youtube.com/watch?v=jX1pobYmZdE"
     ],
     [
-      "IPv4 · Seven-Second Subnetting",
+      "IPv4 · Seven-Second Subnetting · 17:02 (Messer #26)",
       "Professor Messer — Seven Second Subnetting (1.7)",
       "https://www.youtube.com/watch?v=I3LBYMXBhus"
     ],
     [
-      "L4 · TCP 3-Way vs UDP",
+      "L4 · TCP 3-Way vs UDP · 40:29 (Unique)",
       "Hussein Nasser — TCP vs UDP Crash Course (40m)",
       "https://www.youtube.com/watch?v=qqRYkcta6IE"
     ],
     [
-      "L3 · NAT / SNAT / DNAT / PAT",
+      "L3 · NAT / SNAT / DNAT / PAT · 7:02 (Messer #35)",
       "Professor Messer — Network Address Translation (2.1)",
       "https://www.youtube.com/watch?v=UILwCNOC5EI"
     ],
     [
-      "L2 · VLANs & Trunking",
+      "L2 · VLANs & Trunking · 12:29 (Messer #36)",
       "Professor Messer — VLANs and Trunking (2.2)",
       "https://www.youtube.com/watch?v=ATbzbST_OIw"
     ],
     [
-      "Services · DHCP (DORA)",
+      "Services · DHCP (DORA) · 8:50 (Messer #54)",
       "Professor Messer — DHCP Overview (3.4)",
       "https://www.youtube.com/watch?v=b7fiXM3vO18"
     ],
     [
-      "Services · DNS Recursion",
+      "Services · DNS Recursion · 16:54 (Messer #57)",
       "Professor Messer — An Overview of DNS (3.4)",
       "https://www.youtube.com/watch?v=S4s3vgm4h84"
     ],
     [
-      "Services · DNS Records & TTL",
+      "Services · DNS Records & TTL · 9:04 (Messer #58)",
       "Professor Messer — DNS Records: A/CNAME/MX/TXT/NS (3.4)",
       "https://www.youtube.com/watch?v=qAyVND44jaE"
     ],
     [
-      "Services · NTP Time Sync",
+      "Services · NTP Time Sync · 5:01 (Messer #59)",
       "Professor Messer — Time Protocols (3.4)",
       "https://www.youtube.com/watch?v=9MwHexC3Fkc"
     ],
     [
-      "L7 · HTTP/1.1 vs HTTP/2 vs HTTP/3",
+      "L7 · HTTP/1.1 vs HTTP/2 vs HTTP/3 · 7:37 (Unique)",
       "ByteByteGo — HTTP 1 vs HTTP 2 vs HTTP 3 (7m)",
       "https://www.youtube.com/watch?v=UMwQjFzTQXw"
     ],
     [
-      "Prod Debug · 502 vs 504 Errors",
+      "Prod Debug · 502 vs 504 · 5:31 (Unique)",
       "Systems & DevOps Guru — Nginx 502 vs 504 Troubleshooting",
       "https://www.youtube.com/watch?v=5XDMErJpalg"
     ],
     [
-      "Security · TLS 1.3 Handshake",
+      "Security · TLS 1.3 Handshake · 17:38 (Unique)",
       "Practical Networking — TLS 1.3 Handshake Deep Dive (17m)",
       "https://www.youtube.com/watch?v=JA0vaIb4158"
     ],
     [
-      "Security · mTLS (Mutual TLS)",
+      "Security · mTLS (Mutual TLS) · 5:49 (Unique)",
       "ByteMonk — What is mTLS? Microservices Security (5m)",
       "https://www.youtube.com/watch?v=uWmZZyaHFEY"
     ],
     [
-      "CLI · Troubleshooting Tools",
+      "CLI · Troubleshooting Tools · 17:59 (Messer #85)",
       "Professor Messer — Network Command Line Tools (5.5)",
       "https://www.youtube.com/watch?v=iYojIK1173k"
     ]
@@ -712,8 +712,8 @@ window.YT_GUIDE = {
     "skip": "SKIP 52 A+ videos: Laptops (#2), Mobile (#3–6, #61), Displays (#20–21, #60), Cables/Connectors (#22–30), Printers (#46–53, #63), Power/Cooling/Mobo form factors (#35–38, #43–45)."
   },
   "networking": {
-    "watch": "Follow the 18 direct cards below (every W01 networking concept, 0 duplicates!). In Professor Messer N10-009 (87 vids), watch ONLY 20 videos: #2–4 (1.1–1.2 OSI/Devices), #7–8 (1.4 IP/Ports), #20–26 (1.7 Binary/Subnetting/CIDR), #32–36 (2.1–2.2 Routing/NAT/VLANs), #54–55, #57–60 (3.4–3.5 DHCP/DNS/NTP/VPN), #85 (5.5 CLI Tools).",
-    "skip": "SKIP 67 N10-009 videos: Fiber/Copper cabling & connectors (#12–17), Wireless/RF (#11, #39–42, #83), Power/HVAC (#44–45), Physical tools (#86), Social Engineering/Malware/Compliance (#65, #72–73)."
+    "watch": "Verified watch time: 3h 40m for the 16 direct cards alone, 6h 09m for Messer 24 + 5 unique cards (recommended zero-overlap, 4h 06m at 1.5x), or 8h 12m if adding NetworkChuck's 9 subnetting vids (2h 03m). In Professor Messer N10-009 (87 vids, 12h 55m total), watch ONLY 24 videos (4h 52m): #2–4 (1.1–1.2 OSI/Devices), #7–8 (1.4 IP/Ports), #20–26 (1.7 Binary/Subnetting/CIDR), #32–36 (2.1–2.2 Routing/NAT/VLANs), #54–55, #57–60 (3.4–3.5 DHCP/DNS/NTP/VPN), #85 (5.5 CLI Tools). Don't re-watch the 11 Messer cards listed below!",
+    "skip": "SKIP 63 N10-009 videos (saves 8h 03m): Fiber/Copper cabling & connectors (#12–17), Wireless/RF (#11, #39–42, #83), Power/HVAC (#44–45), Physical tools (#86), Social Engineering/Malware/Compliance (#65, #72–73). Optional bonus if curious: #31 IPv6 (13:50), #81 Routing/IP Issues (9:37)."
   },
   "linux": {
     "watch": "Follow the 22 direct cards below (mapped cleanly across W01, W02, and W03 — covering all 21 syllabus modules, LVM, inodes, lsof +L1, logrotate, zombies, strace & vmstat/iostat!). Use the full Learn Linux TV Crash Course playlist only to fill any missing CLI command (ss, ip, dig, find, sed, tar, cron, usermod, sar).",
