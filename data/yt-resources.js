@@ -35,57 +35,57 @@ window.YT_PICKS = {
   ],
   "hardware": [
     [
-      "Full Course · 63 Videos",
+      "Full Course · Watch 11 of 63 (1h 52m)",
       "Professor Messer — CompTIA A+ 220-1201 Training Course",
       "https://www.youtube.com/playlist?list=PLG49S3nxzAnnes8ZGI-OBlKEukHCX46N8"
     ],
     [
-      "CPU · Hyper-Threading",
+      "CPU · Hyper-Threading · 4:47",
       "Techquickie — What is Hyper-Threading Technology?",
       "https://www.youtube.com/watch?v=wnS50lJicXc"
     ],
     [
-      "Cloud · vCPU & EC2 Sizing",
+      "Cloud · vCPU & EC2 Sizing · 13:27",
       "knowledgeindia — AWS Optimize vCPUs & Hyper-Threading",
       "https://www.youtube.com/watch?v=Ap-P6eyvOlM"
     ],
     [
-      "CPU · L1/L2/L3 Cache",
+      "CPU · L1/L2/L3 Cache · 5:38",
       "Technical Deepak — L1 L2 L3 CPU Cache Architecture",
       "https://www.youtube.com/watch?v=I2E0VW3uG78"
     ],
     [
-      "RAM · ECC Server Memory",
+      "RAM · ECC Server Memory · 4:58",
       "Techquickie — ECC Memory As Fast As Possible",
       "https://www.youtube.com/watch?v=ldhQ0a9-oKs"
     ],
     [
-      "RAM · Swap & OOM Killer",
+      "RAM · Swap & OOM Killer · 8:09",
       "Kernel Kafe — Swap & OOM Killer: Why Linux Kills Processes",
       "https://www.youtube.com/watch?v=BEsZ7eHZMFE"
     ],
     [
-      "Cloud · NUMA in K8s/Docker",
+      "Cloud · NUMA in K8s/Docker · 10:11",
       "Krish Dinesh — NUMA Performance for Docker & Kubernetes",
       "https://www.youtube.com/watch?v=OXDjFqi6haQ"
     ],
     [
-      "Boot · MBR vs GPT Disks",
+      "Boot · MBR vs GPT Disks · 13:18",
       "Chris Titus Tech — UEFI vs Legacy BIOS & GPT vs MBR",
       "https://www.youtube.com/watch?v=4Byg1MReCKI"
     ],
     [
-      "Storage · HDD vs SATA vs NVMe",
+      "Storage · HDD vs SATA vs NVMe · 6:53",
       "TechSpot — Real-World Performance: NVMe vs SATA vs HDD",
       "https://www.youtube.com/watch?v=S4zdft1HDbY"
     ],
     [
-      "Cloud · IOPS/Throughput/Latency",
+      "Cloud · IOPS/Throughput/Latency · 13:07",
       "John Savill — IOPS, Throughput & Latency Explained",
       "https://www.youtube.com/watch?v=HovW_gov6Qc"
     ],
     [
-      "RAID · 0, 1, 5, 6 & 10",
+      "RAID · 0, 1, 5, 6 & 10 · 4:19",
       "Gagan Singh — RAID 0, 1, 5, 6 & 10 Explained",
       "https://www.youtube.com/watch?v=auM38-4pMDo"
     ]
@@ -708,8 +708,8 @@ window.YT_PICKS = {
 
 window.YT_GUIDE = {
   "hardware": {
-    "watch": "In Professor Messer A+ 220-1201 (63 vids), watch ONLY 11 videos: #31–32 (3.3 Memory), #33–34 (3.4 Storage & RAID), #39–42 (3.5 BIOS, HSM/TPM, CPU), #54–55 (4.1 Virtualization), #59 (5.2 Storage Troubleshooting). Then watch the 10 focused DevOps/cloud videos below.",
-    "skip": "SKIP 52 A+ videos: Laptops (#2), Mobile (#3–6, #61), Displays (#20–21, #60), Cables/Connectors (#22–30), Printers (#46–53, #63), Power/Cooling/Mobo form factors (#35–38, #43–45)."
+    "watch": "Verified watch time: 3h 17m total (2h 11m at 1.5x) — fits cleanly inside your 4h budget! In Professor Messer A+ 220-1201 (63 vids, 10h 11m total), watch ONLY 11 videos (1h 52m): #31–32 (3.3 Memory), #33–34 (3.4 Storage & RAID), #39–42 (3.5 BIOS, HSM/TPM, CPU), #54–55 (4.1 Virtualization), #59 (5.2 Storage Troubleshooting). Then watch the 10 focused DevOps/cloud videos below (1h 25m).",
+    "skip": "SKIP 52 A+ videos (saves 8h 19m): Laptops (#2), Mobile (#3–6, #61), Displays (#20–21, #60), Cables/Connectors (#22–30), Printers (#46–53, #63), Power/Cooling/Mobo form factors (#35–38, #43–45)."
   },
   "networking": {
     "watch": "Verified watch time: 3h 40m for the 16 direct cards alone, 6h 09m for Messer 24 + 5 unique cards (recommended zero-overlap, 4h 06m at 1.5x), or 8h 12m if adding NetworkChuck's 9 subnetting vids (2h 03m). In Professor Messer N10-009 (87 vids, 12h 55m total), watch ONLY 24 videos (4h 52m): #2–4 (1.1–1.2 OSI/Devices), #7–8 (1.4 IP/Ports), #20–26 (1.7 Binary/Subnetting/CIDR), #32–36 (2.1–2.2 Routing/NAT/VLANs), #54–55, #57–60 (3.4–3.5 DHCP/DNS/NTP/VPN), #85 (5.5 CLI Tools). Don't re-watch the 11 Messer cards listed below!",
