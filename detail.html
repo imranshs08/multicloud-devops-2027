@@ -737,7 +737,7 @@
         </div>`;
       }
       const cards = items.map(it =>
-        `<a class="res-card" href="viewer.html?file=${encodeURIComponent(it.file)}">
+        `<a class="res-card" href="${it.url ? it.url : `viewer.html?file=${encodeURIComponent(it.file)}`}">
           <div class="res-type">${wkList.length > 1 ? `${it.wk} · ` : ""}${it.type}</div>
           <div class="res-title">${it.title} →</div>
         </a>`

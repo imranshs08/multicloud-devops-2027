@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phase 1 Local Labs &amp; Cleanup Commands (W01–W03) — $0 Cloud Cost</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: rgba(17, 25, 42, 0.9);
+      --panel-2: rgba(15, 23, 42, 0.78);
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 10% 6%, rgba(56,189,248,0.14), transparent 34%),
+        radial-gradient(circle at 90% 10%, rgba(52,211,153,0.10), transparent 36%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 9px;
+      padding: 11px 20px;
+      background: rgba(7, 11, 20, 0.93);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+    }
+    .topbar a, .topbar button {
+      text-decoration: none; color: var(--text);
+      background: rgba(30,41,59,0.75); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 12px; font-size: 0.82rem;
+      cursor: pointer; font-family: inherit; transition: 0.15s ease;
+    }
+    .topbar a:hover, .topbar button:hover { border-color: var(--accent); color: var(--accent); }
+    .topbar button.active { border-color: var(--ok); color: var(--ok); background: rgba(52,211,153,0.12); }
+    .spacer { flex: 1; }
+    .wrap { max-width: 1060px; margin: 22px auto 72px; padding: 0 16px; transition: max-width 0.2s ease, padding 0.2s ease; }
+    body.full-page .wrap { max-width: none; width: 100%; margin: 14px 0 72px; padding: 0 28px; }
+    body.full-page .topbar { padding: 11px 28px; }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(17,25,42,0.95), rgba(30,41,59,0.72));
+      border: 1px solid rgba(56,189,248,0.28);
+      border-radius: 20px; padding: 24px 26px; margin-bottom: 16px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+    .hero h1 { margin: 0 0 8px; font-size: clamp(1.45rem, 3vw, 2.05rem); letter-spacing: -0.02em; }
+    .hero p { margin: 0; color: var(--muted); font-size: 0.94rem; }
+    .badges { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+    .badge {
+      font-size: 0.74rem; padding: 4px 10px; border-radius: 999px;
+      background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.3); color: #bae6fd; font-weight: 600;
+    }
+    .badge.ok { background: rgba(52,211,153,0.12); border-color: rgba(52,211,153,0.32); color: #a7f3d0; }
+    .badge.warn { background: rgba(251,191,36,0.12); border-color: rgba(251,191,36,0.32); color: #fde68a; }
+    .badge.purple { background: rgba(167,139,250,0.12); border-color: rgba(167,139,250,0.34); color: #ddd6fe; }
+
+    .prog-wrap { margin-top: 14px; }
+    .prog-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+    .prog-bg { height: 8px; border-radius: 999px; background: rgba(148,163,184,0.16); overflow: hidden; }
+    .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--ok)); transition: width 0.25s ease; }
+
+    .jump-bar { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; align-items: center; }
+    .jump-bar a, .filter-btn {
+      text-decoration: none; font-size: 0.79rem; padding: 5px 11px; border-radius: 999px;
+      border: 1px solid var(--border); background: rgba(15,23,42,0.75); color: var(--text);
+      cursor: pointer; font-family: inherit;
+    }
+    .jump-bar a:hover, .filter-btn:hover, .filter-btn.active {
+      border-color: var(--accent); color: var(--accent); background: rgba(56,189,248,0.12);
+    }
+    .jump-bar a.cleanup-lk { border-color: rgba(248,113,113,0.4); color: #fca5a5; }
+    .jump-bar a.cleanup-lk:hover { border-color: var(--danger); background: rgba(248,113,113,0.14); }
+
+    .section-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px;
+      margin: 28px 0 12px; padding-bottom: 8px;
+      border-bottom: 1px solid rgba(56,189,248,0.22);
+      scroll-margin-top: 72px;
+    }
+    .section-head h2 { margin: 0; font-size: 1.25rem; color: #f8fafc; }
+    .section-head .sec-meta { font-size: 0.8rem; color: var(--muted); }
+    .section-head.danger { border-bottom-color: rgba(248,113,113,0.35); }
+
+    .step {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 16px; margin-bottom: 11px; transition: border-color 0.15s ease, opacity 0.15s ease;
+    }
+    .step.done { border-color: rgba(52,211,153,0.45); opacity: 0.78; }
+    .step.cleanup-step { border-left: 4px solid var(--danger); }
+    .step.setup-step { border-left: 4px solid var(--ok); }
+    .step.lab-step { border-left: 4px solid var(--accent); }
+    .step.verify-step { border-left: 4px solid var(--warn); }
+
+    .step-top { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-bottom: 7px; }
+    .step-top input[type=checkbox] { width: 17px; height: 17px; accent-color: var(--ok); cursor: pointer; flex-shrink: 0; }
+    .step-title { font-weight: 700; font-size: 0.96rem; color: #f8fafc; flex: 1; min-width: 180px; cursor: pointer; }
+    .step.done .step-title { text-decoration: line-through; color: var(--muted); }
+    .tag {
+      font-size: 0.67rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 2px 8px; border-radius: 6px;
+    }
+    .tag.ps { background: rgba(167,139,250,0.18); color: #ddd6fe; border: 1px solid rgba(167,139,250,0.35); }
+    .tag.setup { background: rgba(52,211,153,0.15); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.35); }
+    .tag.lab { background: rgba(56,189,248,0.15); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
+    .tag.verify { background: rgba(251,191,36,0.15); color: #fde68a; border: 1px solid rgba(251,191,36,0.35); }
+    .tag.cleanup { background: rgba(248,113,113,0.15); color: #fca5a5; border: 1px solid rgba(248,113,113,0.35); }
+    .step-desc { font-size: 0.85rem; color: #cbd5e1; margin: 0 0 8px; }
+    .step-note {
+      font-size: 0.8rem; color: #fde68a; background: rgba(251,191,36,0.08);
+      border-left: 3px solid var(--warn); padding: 6px 10px; border-radius: 0 7px 7px 0; margin: 8px 0 0;
+    }
+
+    .cmd-wrap { position: relative; margin-top: 6px; }
+    pre {
+      margin: 0; background: #060a13; border: 1px solid rgba(148,163,184,0.2);
+      border-radius: 10px; padding: 12px 76px 12px 14px; overflow-x: auto;
+      font-size: 0.82rem; line-height: 1.5;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #e2e8f0;
+    }
+    .copy-btn {
+      position: absolute; top: 8px; right: 8px;
+      background: rgba(30,41,59,0.92); color: #cbd5e1; border: 1px solid var(--border);
+      border-radius: 7px; padding: 4px 10px; font-size: 0.72rem; font-weight: 700;
+      cursor: pointer; font-family: inherit; transition: 0.15s ease;
+    }
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .copy-btn.copied { border-color: var(--ok); color: var(--ok); background: rgba(52,211,153,0.14); }
+
+    .info-box {
+      background: var(--panel-2); border: 1px solid var(--border); border-left: 4px solid var(--purple);
+      border-radius: 12px; padding: 13px 16px; margin: 14px 0; font-size: 0.86rem; color: #cbd5e1;
+    }
+    .info-box strong { color: #f8fafc; }
+    footer { color: var(--muted); font-size: 0.78rem; margin-top: 32px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="index.html">← Dashboard</a>
+    <a href="detail.html?week=W01">📅 W01</a>
+    <a href="detail.html?week=W02">📅 W02</a>
+    <a href="detail.html?week=W03">📅 W03</a>
+    <div class="spacer"></div>
+    <button id="maxBtn" type="button" title="Toggle full-page width">⛶ Full Page</button>
+    <button id="resetBtn" type="button" title="Reset lab checkboxes">Reset Checks</button>
+  </div>
+
+  <div class="wrap">
+    <section class="hero">
+      <h1>🛠️ Phase 1 Local Lab Command Center (W01–W03)</h1>
+      <p>Run step-by-step on your own Windows PC via <b>WSL2 Ubuntu</b> — <b>100% local &amp; $0 cloud cost</b>! Every lab uses isolated files inside <code>/tmp/lab-*</code> (never touches your real disk) with exact verify &amp; cleanup commands.</p>
+      <div class="badges">
+        <span class="badge ok">💰 $0.00 Cloud Cost</span>
+        <span class="badge">Phase 1 · W01–W03 (60 hrs)</span>
+        <span class="badge purple">Windows + WSL2 Ubuntu (systemd ON)</span>
+        <span class="badge warn">Dec 28, 2026 – Jan 17, 2027</span>
+      </div>
+      <div class="prog-wrap">
+        <div class="prog-meta"><span>Lab Progress (Saved in Browser)</span><span id="progTxt">0 / 0 steps</span></div>
+        <div class="prog-bg"><div class="prog-fill" id="progFill"></div></div>
+      </div>
+      <div class="jump-bar">
+        <a href="#day0">0. Day-0 Setup</a>
+        <a href="#w01">1. W01 Hardware &amp; Net</a>
+        <a href="#w02">2. W02 Linux &amp; LVM</a>
+        <a href="#w03">3. W03 Debug, Bash &amp; Git</a>
+        <a href="#cleanup" class="cleanup-lk">☢️ Full Cleanup</a>
+        <span style="flex:1"></span>
+        <button class="filter-btn active" data-f="all">All</button>
+        <button class="filter-btn" data-f="setup">Setup</button>
+        <button class="filter-btn" data-f="lab">Labs</button>
+        <button class="filter-btn" data-f="verify">Verify</button>
+        <button class="filter-btn" data-f="cleanup">Cleanup</button>
+      </div>
+    </section>
+
+    <div class="info-box">
+      <strong>💡 How to use this page:</strong> Run steps top-to-bottom. Copy-paste each block, watch what happens, then tick it off. When a lab finishes, run its <strong>Cleanup</strong> block right away so your WSL2 stays clean and fast. Anything needing real cloud billing/IAM (Entra, VPCs, Multi-AZ RDS) starts in <strong>Phase 2 (W04 Azure)</strong> — nothing in Phase 1 needs a cloud account!
+    </div>
+
+    <div id="labs"></div>
+
+    <footer>Progress saved in browser <code>localStorage</code> (<code>md2027_p1_labs_v1</code>). Safe local loop-file labs inside <code>/tmp/lab-*</code>.</footer>
+  </div>
+
+  <script>
+    const SECTIONS = [
+      {
+        id: "day0",
+        title: "0. Day-0 Local Infra Setup (Windows → WSL2 Ubuntu)",
+        meta: "Run once · ~10 min · Enables systemd + installs all Phase 1 CLI tools",
+        steps: [
+          {
+            id: "d0_1", kind: "setup", tag: "ps", tagLabel: "Windows PS (Admin)",
+            title: "0.1 Install WSL2 + Ubuntu 24.04 & verify version 2",
+            desc: "Run in Windows PowerShell as Administrator. Skip if Ubuntu is already installed; reboot if prompted.",
+            cmd: `wsl --install -d Ubuntu-24.04\nwsl --set-default-version 2\nwsl -l -v`
+          },
+          {
+            id: "d0_2", kind: "setup", tag: "setup", tagLabel: "Setup · WSL2",
+            title: "0.2 Enable systemd inside WSL2 Ubuntu",
+            desc: "Required so systemctl, journalctl, and custom service labs in W02–W03 work just like a real Linux server.",
+            cmd: `sudo tee /etc/wsl.conf >/dev/null <<'EOF'\n[boot]\nsystemd=true\nEOF`
+          },
+          {
+            id: "d0_3", kind: "setup", tag: "ps", tagLabel: "Windows PS",
+            title: "0.3 Restart WSL2 so systemd boots as PID 1",
+            desc: "Run from Windows PowerShell, then reopen your Ubuntu terminal.",
+            cmd: `wsl --shutdown\nwsl -d Ubuntu-24.04`
+          },
+          {
+            id: "d0_4", kind: "setup", tag: "setup", tagLabel: "Setup · WSL2",
+            title: "0.4 Install all Phase 1 CLI tools in one shot",
+            desc: "Installs networking, hardware, debugging, LVM/RAID, Bash linting, Git, SSH, and logrotate tools inside Ubuntu.",
+            cmd: `sudo apt-get update && sudo apt-get install -y \\\n  git curl wget jq vim tree htop unzip zip xz-utils \\\n  iproute2 ipcalc dnsutils netcat-openbsd tcpdump lsof \\\n  strace sysstat fio lvm2 mdadm parted numactl util-linux \\\n  openssh-client rsync logrotate shellcheck python3`
+          },
+          {
+            id: "d0_5", kind: "setup", tag: "setup", tagLabel: "Setup · WSL2",
+            title: "0.5 Create lab folder, configure Git & generate ed25519 SSH key",
+            desc: "Replace your name/email if different. Skips overwriting an existing SSH key.",
+            cmd: `mkdir -p ~/devops-labs/phase1\ngit config --global user.name "Imran Ahmad"\ngit config --global user.email "imranshs08@gmail.com"\ngit config --global init.defaultBranch main\n[ -f ~/.ssh/id_ed25519 ] || ssh-keygen -t ed25519 -C "imranshs08@gmail.com" -f ~/.ssh/id_ed25519 -N ""\ncat ~/.ssh/id_ed25519.pub`
+          },
+          {
+            id: "d0_6", kind: "verify", tag: "verify", tagLabel: "Verify",
+            title: "0.6 Verify PID 1 is systemd & every Phase 1 tool is ready",
+            desc: "Confirm 'systemd' prints first and zero tools report MISSING.",
+            cmd: `ps -p 1 -o comm=\nfor c in git curl jq lsof strace fio vmstat iostat ss dig tcpdump ipcalc lvm mdadm shellcheck rsync ssh python3; do\n  command -v "$c" >/dev/null && echo "OK   $c" || echo "MISS $c"\ndone`
+          }
+        ]
+      },
+      {
+        id: "w01",
+        title: "1. W01 — Hardware, Storage IOPS & Networking / CIDR Labs",
+        meta: "100% Local · CPU/Cache/NUMA, fio IOPS, RAID loop lab, CIDR math & TLS 1.3",
+        steps: [
+          {
+            id: "w1_1", kind: "lab", tag: "lab", tagLabel: "Lab · Hardware",
+            title: "1.1 Inspect CPU cores, hyperthreads, L1–L3 cache, NUMA & RAM",
+            desc: "Compare logical CPUs vs physical cores (vCPU sizing!) and inspect available RAM vs free RAM.",
+            cmd: `lscpu | grep -E 'Model name|CPU\\(s\\)|Thread|Core|Socket|cache|NUMA'\nfree -h\nvmstat 1 5\nlsblk -d -o NAME,ROTA,SIZE,MODEL\ncommand -v numactl >/dev/null && numactl --hardware || true`
+          },
+          {
+            id: "w1_2", kind: "lab", tag: "lab", tagLabel: "Lab · Storage",
+            title: "1.2 Benchmark random 4KB IOPS vs sequential 1MB throughput (fio)",
+            desc: "Runs safely inside /tmp/lab-w01 using a 128 MB file — see why DBs choke on IOPS before MB/s.",
+            cmd: `mkdir -p /tmp/lab-w01\n# Random 4K reads (IOPS-bound DB simulation)\nfio --name=rand4k --filename=/tmp/lab-w01/test.bin --size=128M --bs=4k --rw=randread --ioengine=libaio --direct=1 --iodepth=16 --time_based --runtime=10 --group_reporting\n# Sequential 1M reads (Throughput-bound backup simulation)\nfio --name=seq1m --filename=/tmp/lab-w01/test.bin --size=128M --bs=1M --rw=read --ioengine=libaio --direct=1 --iodepth=4 --time_based --runtime=10 --group_reporting`,
+            note: "On WSL2, --direct=1 benchmarks your virtual VHDX/NVMe speed. Focus on comparing random 4K IOPS vs sequential MB/s!"
+          },
+          {
+            id: "w1_3", kind: "lab", tag: "lab", tagLabel: "Lab · RAID (Optional)",
+            title: "1.3 Safe loop-file RAID 1 mirror test (mdadm)",
+            desc: "Uses two 64 MB sparse files (zero risk to your real disk). Checks if your kernel supports mdadm first.",
+            cmd: `mkdir -p /tmp/lab-w01/raid\ntruncate -s 64M /tmp/lab-w01/raid/d1.img /tmp/lab-w01/raid/d2.img\nL1=$(sudo losetup --show -f /tmp/lab-w01/raid/d1.img)\nL2=$(sudo losetup --show -f /tmp/lab-w01/raid/d2.img)\necho "Attached: $L1 $L2"\nsudo mdadm --create /dev/md127 --level=1 --raid-devices=2 "$L1" "$L2" --force\ncat /proc/mdstat`,
+            note: "If WSL2 says 'md module not found' or 'Invalid argument', skip running mdadm locally — WSL2's default kernel omits some md RAID modules. Read /proc/mdstat theory & complete John Savill / Gagan Singh videos instead!"
+          },
+          {
+            id: "w1_4", kind: "lab", tag: "lab", tagLabel: "Lab · CIDR",
+            title: "1.4 Verify CIDR subnet math + AWS/Azure 5-reserved-IP rule",
+            desc: "Splits 10.10.0.0/16 across 2 AZs (2 public /24, 2 app /22, 2 DB /24) and checks zero overlap in Python.",
+            cmd: `ipcalc 10.10.0.0/24\nipcalc 10.10.4.0/22\nipcalc 10.10.12.0/28\npython3 - <<'PY'\nimport ipaddress\nfor cidr in ["10.10.0.0/24","10.10.1.0/24","10.10.4.0/22","10.10.8.0/22","10.10.2.0/24","10.10.3.0/24","10.10.12.0/28"]:\n    n = ipaddress.ip_network(cidr)\n    print(f"{cidr:15} total={n.num_addresses:<6} cloud_usable={n.num_addresses-5:<6} range={n.network_address} - {n.broadcast_address}")\nPY`
+          },
+          {
+            id: "w1_5", kind: "verify", tag: "verify", tagLabel: "Lab · Net/TLS",
+            title: "1.5 Trace IP, listening sockets, DNS, HTTP timings & TLS 1.3",
+            desc: "End-to-end packet/handshake inspection you'll use in every real production outage.",
+            cmd: `ip -br a && ip route show\nss -tulpn\ndig +short github.com A\ncurl -sS -o /dev/null -w 'dns=%{time_namelookup}s tcp=%{time_connect}s tls=%{time_appconnect}s ttfb=%{time_starttransfer}s http=%{http_code}\\n' https://github.com\nopenssl s_client -connect github.com:443 -servername github.com -tls1_3 </dev/null 2>/dev/null | grep -E 'Protocol|Cipher|Verify return code'`
+          },
+          {
+            id: "w1_6", kind: "cleanup", tag: "cleanup", tagLabel: "Cleanup · W01",
+            title: "1.6 Clean up W01 fio & RAID loop files",
+            desc: "Stops /dev/md127 if created, detaches any /tmp/lab-w01 loop devices, and deletes temp files.",
+            cmd: `[ -e /dev/md127 ] && sudo mdadm --stop /dev/md127 || true\nfor lp in $(sudo losetup -j /tmp/lab-w01/raid/d1.img 2>/dev/null | cut -d: -f1) $(sudo losetup -j /tmp/lab-w01/raid/d2.img 2>/dev/null | cut -d: -f1); do\n  [ -n "$lp" ] && sudo losetup -d "$lp"\ndone\nrm -rf /tmp/lab-w01\nlosetup -a`
+          }
+        ]
+      },
+      {
+        id: "w02",
+        title: "2. W02 — Linux Core, FHS, systemd, Boot & Safe LVM Labs",
+        meta: "100% Local · Real custom systemd unit + safe loop-file LVM live resize",
+        steps: [
+          {
+            id: "w2_1", kind: "lab", tag: "lab", tagLabel: "Lab · Streams",
+            title: "2.1 FHS layout, stdin/stdout/stderr (0/1/2) & redirect drill",
+            desc: "Practice separating stdout (1) from stderr (2) and combining both (2>&1) cleanly.",
+            cmd: `mkdir -p /tmp/lab-w02\nls / /etc/systemd/system >/tmp/lab-w02/out.log 2>/tmp/lab-w02/err.log\nls /etc/hostname /no-such-file >/tmp/lab-w02/both.log 2>&1\ncat /tmp/lab-w02/both.log\necho "Exit code of last cmd: $?"`
+          },
+          {
+            id: "w2_2", kind: "lab", tag: "lab", tagLabel: "Lab · systemd",
+            title: "2.2 Create & enable a custom systemd unit with Restart=always",
+            desc: "Deploys a lightweight Python heartbeat loop as a real systemd service (p1-demo.service).",
+            cmd: `sudo tee /etc/systemd/system/p1-demo.service >/dev/null <<'EOF'\n[Unit]\nDescription=Phase 1 Demo Worker\nAfter=network.target\n\n[Service]\nType=simple\nExecStart=/usr/bin/python3 -c "import time; [print('beat', i, flush=True) or time.sleep(5) for i in range(1,9999)]"\nRestart=always\nRestartSec=2\n\n[Install]\nWantedBy=multi-user.target\nEOF\nsudo systemctl daemon-reload\nsudo systemctl enable --now p1-demo.service\nsystemctl status p1-demo.service --no-pager`
+          },
+          {
+            id: "w2_3", kind: "verify", tag: "verify", tagLabel: "Verify · systemd",
+            title: "2.3 Kill the PID & prove systemd auto-restarts it",
+            desc: "Send SIGTERM to the running PID, wait 3 seconds, and compare the new PID + journalctl logs.",
+            cmd: `OLD_PID=$(systemctl show -p MainPID --value p1-demo.service)\necho "Old PID: $OLD_PID"\nsudo kill "$OLD_PID"\nsleep 3\nNEW_PID=$(systemctl show -p MainPID --value p1-demo.service)\necho "New PID: $NEW_PID"\njournalctl -u p1-demo.service -n 10 --no-pager`
+          },
+          {
+            id: "w2_4", kind: "lab", tag: "lab", tagLabel: "Lab · LVM",
+            title: "2.4 Safe Loop-File LVM Live-Extend Lab (zero disk risk!)",
+            desc: "Creates a 256 MB sparse file, builds PV → VG → 100 MB LV → ext4, mounts it, writes a file, then live-extends to 180 MB with lvextend -r!",
+            cmd: `mkdir -p /tmp/lab-lvm/mnt\ntruncate -s 256M /tmp/lab-lvm/disk.img\nLP=$(sudo losetup --show -f /tmp/lab-lvm/disk.img)\necho "Using loop device: $LP"\nsudo pvcreate "$LP"\nsudo vgcreate vg_lab "$LP"\nsudo lvcreate -L 100M -n lv_data vg_lab\nsudo mkfs.ext4 -q /dev/vg_lab/lv_data\nsudo mount /dev/vg_lab/lv_data /tmp/lab-lvm/mnt\necho "alive-before-resize" | sudo tee /tmp/lab-lvm/mnt/check.txt\ndf -h /tmp/lab-lvm/mnt\nsudo lvextend -r -L +80M /dev/vg_lab/lv_data\ndf -h /tmp/lab-lvm/mnt\ncat /tmp/lab-lvm/mnt/check.txt`,
+            note: "If WSL2's kernel blocks dm-mod (device-mapper) inside Ubuntu, you'll see 'Cannot open /dev/mapper/control'. In that case use a quick Ubuntu VM (Multipass/VirtualBox) or Killercoda Linux playground to run LVM hands-on."
+          },
+          {
+            id: "w2_5", kind: "verify", tag: "verify", tagLabel: "Verify · Boot",
+            title: "2.5 Inspect boot targets, systemd-analyze & /etc/fstab safety",
+            desc: "Always validate /etc/fstab with 'sudo mount -a' before rebooting real Linux servers!",
+            cmd: `systemctl get-default\nsystemd-analyze || true\ncat /etc/fstab\nsudo mount -a && echo "fstab OK"`
+          },
+          {
+            id: "w2_6", kind: "cleanup", tag: "cleanup", tagLabel: "Cleanup · W02",
+            title: "2.6 Remove p1-demo.service & tear down LVM loop device",
+            desc: "Restores systemd and cleanly removes VG/PV/loop device + temp files.",
+            cmd: `sudo systemctl disable --now p1-demo.service 2>/dev/null || true\nsudo rm -f /etc/systemd/system/p1-demo.service\nsudo systemctl daemon-reload\nsudo umount /tmp/lab-lvm/mnt 2>/dev/null || true\nsudo lvremove -y vg_lab/lv_data 2>/dev/null || true\nsudo vgremove -y vg_lab 2>/dev/null || true\nfor lp in $(sudo losetup -j /tmp/lab-lvm/disk.img 2>/dev/null | cut -d: -f1); do\n  sudo pvremove -y "$lp" 2>/dev/null || true\n  sudo losetup -d "$lp"\ndone\nrm -rf /tmp/lab-lvm /tmp/lab-w02`
+          }
+        ]
+      },
+      {
+        id: "w03",
+        title: "3. W03 — Linux Debug, Bash & Git/GitHub Labs",
+        meta: "100% Local · lsof +L1, Inodes, Zombie, strace, Bash trap & Git reflog",
+        steps: [
+          {
+            id: "w3_1", kind: "lab", tag: "lab", tagLabel: "Lab · Perms/Text",
+            title: "3.1 Permissions, umask, sticky bit & awk/sed/find drill",
+            desc: "Practice directory +x behavior, umask math, and quick log aggregation.",
+            cmd: `mkdir -p /tmp/lab-w03\numask\ntouch /tmp/lab-w03/f.txt && mkdir -p /tmp/lab-w03/d && chmod 1777 /tmp/lab-w03/d\nls -ld /tmp/lab-w03/f.txt /tmp/lab-w03/d\nprintf '200 /api\\n504 /pay\\n504 /pay\\n200 /home\\n502 /pay\\n' > /tmp/lab-w03/app.log\nawk '{c[$1]++} END{for (k in c) print c[k], k}' /tmp/lab-w03/app.log | sort -nr`
+          },
+          {
+            id: "w3_2", kind: "lab", tag: "lab", tagLabel: "Lab · lsof +L1",
+            title: "3.2 Recreate 'Deleted-But-Open File' outage & fix safely",
+            desc: "A classic 5-YOE interview incident: deleting an open log keeps blocks occupied until truncated or PID reloaded.",
+            cmd: `mkdir -p /tmp/lab-w03\npython3 -c "import time; f=open('/tmp/lab-w03/ghost.log','wb'); f.write(b'X'*50*1024*1024); f.flush(); time.sleep(300)" &\nGPID=$!\nsleep 1\nrm /tmp/lab-w03/ghost.log\nls -lh /tmp/lab-w03/ghost.log 2>&1 || true\nlsof +L1 2>/dev/null | grep ghost.log\nFD=$(ls -l /proc/$GPID/fd | awk '/ghost.log/{print $9}')\necho "Truncating PID=$GPID FD=$FD safely..."\n: > "/proc/$GPID/fd/$FD"\nlsof +L1 2>/dev/null | grep ghost.log || true\nkill "$GPID"`
+          },
+          {
+            id: "w3_3", kind: "lab", tag: "lab", tagLabel: "Lab · Inodes",
+            title: "3.3 Safe Inode Exhaustion Lab (df -h free, df -i 100%!)",
+            desc: "Uses a tiny 16 MB ext4 image formatted with only 512 inodes so you safely trigger 'No space left on device'!",
+            cmd: `mkdir -p /tmp/lab-inode/mnt\ntruncate -s 16M /tmp/lab-inode/tiny.img\nmkfs.ext4 -q -N 512 /tmp/lab-inode/tiny.img\nsudo mount -o loop /tmp/lab-inode/tiny.img /tmp/lab-inode/mnt\nsudo bash -c 'for i in $(seq 1 600); do touch /tmp/lab-inode/mnt/f_$i || { echo "Hit inode wall at file #$i"; break; }; done'\ndf -h /tmp/lab-inode/mnt\ndf -i /tmp/lab-inode/mnt\nsudo umount /tmp/lab-inode/mnt && rm -rf /tmp/lab-inode`
+          },
+          {
+            id: "w3_4", kind: "lab", tag: "lab", tagLabel: "Lab · Zombie",
+            title: "3.4 Zombie (Z) Process Demo — kill parent, not zombie",
+            desc: "Shows why kill -9 on a zombie does nothing and how checking PPID resolves it.",
+            cmd: `python3 - <<'PY' &\nimport os, time\npid = os.fork()\nif pid == 0:\n    os._exit(0)\ntime.sleep(30)\nPY\nPPID_DEMO=$!\nsleep 1\nps -o pid,ppid,stat,comm --ppid "$PPID_DEMO"\nkill "$PPID_DEMO"\nsleep 1\necho "Parent killed — zombie reaped by PID 1!"`
+          },
+          {
+            id: "w3_5", kind: "lab", tag: "lab", tagLabel: "Lab · strace & Logs",
+            title: "3.5 Trace a failing syscall with strace & dry-run logrotate",
+            desc: "See the exact ENOENT error a binary hits, then validate a logrotate config without touching system logs.",
+            cmd: `strace -e trace=openat ls /tmp/does-not-exist-123 2>&1 | grep does-not-exist-123\ncat >/tmp/lab-w03/demo.logrotate <<'EOF'\n/tmp/lab-w03/app.log {\n    daily\n    rotate 7\n    compress\n    missingok\n    notifempty\n    copytruncate\n}\nEOF\nlogrotate -d /tmp/lab-w03/demo.logrotate 2>&1 | tail -n 20`
+          },
+          {
+            id: "w3_6", kind: "lab", tag: "lab", tagLabel: "Lab · Bash",
+            title: "3.6 Write a defensive Bash health check + lint with shellcheck",
+            desc: "Uses set -euo pipefail, strict IFS, mktemp, and trap cleanup EXIT.",
+            cmd: `cat >~/devops-labs/phase1/healthcheck.sh <<'EOF'\n#!/usr/bin/env bash\nset -euo pipefail\nIFS=$'\\n\\t'\nTMP=$(mktemp)\ncleanup() { rm -f "$TMP"; }\ntrap cleanup EXIT\n\nDISK_PCT=$(df -P / | awk 'NR==2 {gsub("%","",$5); print $5}')\nINODE_PCT=$(df -Pi / | awk 'NR==2 {gsub("%","",$5); print $5}')\nprintf '{"disk_pct":%s,"inode_pct":%s}\\n' "$DISK_PCT" "$INODE_PCT" | tee "$TMP"\nif [ "$DISK_PCT" -ge 85 ] || [ "$INODE_PCT" -ge 85 ]; then\n  echo "ALERT: threshold breached" >&2\n  exit 1\nfi\nEOF\nchmod +x ~/devops-labs/phase1/healthcheck.sh\nshellcheck ~/devops-labs/phase1/healthcheck.sh\n~/devops-labs/phase1/healthcheck.sh`
+          },
+          {
+            id: "w3_7", kind: "lab", tag: "lab", tagLabel: "Lab · rsync",
+            title: "3.7 Safe rsync mirror drill (always --dry-run first!)",
+            desc: "Notice the trailing slash difference on src/ vs src before adding --delete.",
+            cmd: `mkdir -p /tmp/lab-w03/src /tmp/lab-w03/dst\necho "v1" > /tmp/lab-w03/src/a.txt\necho "stale" > /tmp/lab-w03/dst/old.txt\nrsync -avzn --delete /tmp/lab-w03/src/ /tmp/lab-w03/dst/\nrsync -avz --delete /tmp/lab-w03/src/ /tmp/lab-w03/dst/\nls -la /tmp/lab-w03/dst/`
+          },
+          {
+            id: "w3_8", kind: "lab", tag: "lab", tagLabel: "Lab · Git",
+            title: "3.8 Isolated Git sandbox: rebase, conflict, revert, cherry-pick & reflog",
+            desc: "Runs completely inside /tmp/lab-git — zero risk to your real portfolio repos!",
+            cmd: `rm -rf /tmp/lab-git && mkdir -p /tmp/lab-git && cd /tmp/lab-git\ngit init -b main\necho "line1" > app.txt && git add app.txt && git commit -m "init"\ngit checkout -b feat\necho "from-feat" > app.txt && git commit -am "feat change"\ngit checkout main\necho "from-main" > app.txt && git commit -am "main change"\ngit checkout feat\ngit rebase main || true\n# Resolve conflict cleanly, continue rebase, then practice reflog rescue\necho "line1-main-and-feat" > app.txt && git add app.txt && GIT_EDITOR=true git rebase --continue\ngit checkout main && git merge --ff-only feat\ngit log --oneline -n 5\ngit reset --hard HEAD~1\ngit reflog -n 5\ngit reset --hard HEAD@{1}\ngit log --oneline -n 5`
+          },
+          {
+            id: "w3_9", kind: "cleanup", tag: "cleanup", tagLabel: "Cleanup · W03",
+            title: "3.9 Clean up W03 temp labs (keeps ~/devops-labs/phase1/healthcheck.sh)",
+            desc: "Removes /tmp/lab-w03, /tmp/lab-inode, /tmp/lab-git and kills any lingering ghost process.",
+            cmd: `pkill -f ghost.log 2>/dev/null || true\nsudo umount /tmp/lab-inode/mnt 2>/dev/null || true\nrm -rf /tmp/lab-w03 /tmp/lab-inode /tmp/lab-git\ncd ~`
+          }
+        ]
+      },
+      {
+        id: "cleanup",
+        title: "4. ☢️ One-Shot Full Phase 1 Cleanup & Sanity Check",
+        meta: "Run at the end of Phase 1 (Sun Jan 17, 2027) — keeps all tools & SSH keys for Phase 2!",
+        danger: true,
+        steps: [
+          {
+            id: "c_1", kind: "cleanup", tag: "cleanup", tagLabel: "Cleanup · All",
+            title: "4.1 Tear down every Phase 1 lab artifact & verify WSL2 is spotless",
+            desc: "Safely removes custom systemd demo, RAID/LVM/inode loop mounts, and all /tmp/lab-* folders.",
+            cmd: `pkill -f ghost.log 2>/dev/null || true\nsudo systemctl disable --now p1-demo.service 2>/dev/null || true\nsudo rm -f /etc/systemd/system/p1-demo.service\nsudo systemctl daemon-reload\n[ -e /dev/md127 ] && sudo mdadm --stop /dev/md127 || true\nsudo umount /tmp/lab-lvm/mnt 2>/dev/null || true\nsudo umount /tmp/lab-inode/mnt 2>/dev/null || true\nsudo lvremove -y vg_lab/lv_data 2>/dev/null || true\nsudo vgremove -y vg_lab 2>/dev/null || true\nfor lp in $(sudo losetup -a | awk -F: '/\\/tmp\\/lab-/{print $1}'); do\n  sudo pvremove -y "$lp" 2>/dev/null || true\n  sudo losetup -d "$lp" 2>/dev/null || true\ndone\nrm -rf /tmp/lab-w01 /tmp/lab-w02 /tmp/lab-w03 /tmp/lab-lvm /tmp/lab-inode /tmp/lab-git\necho "--- Loop devices remaining ---"\nsudo losetup -a\necho "--- Disk check ---"\ndf -h /`
+          }
+        ]
+      }
+    ];
+
+    const KEY = "md2027_p1_labs_v1";
+    const st = JSON.parse(localStorage.getItem(KEY) || "{}");
+    const save = () => localStorage.setItem(KEY, JSON.stringify(st));
+    let curF = "all";
+
+    function allSteps() {
+      return SECTIONS.flatMap(s => s.steps);
+    }
+
+    function updateProg() {
+      const steps = allSteps();
+      const done = steps.filter(s => st[s.id]).length;
+      document.getElementById("progTxt").textContent = `${done} / ${steps.length} steps (${Math.round((done / steps.length) * 100)}%)`;
+      document.getElementById("progFill").style.width = `${(done / steps.length) * 100}%`;
+    }
+
+    function esc(s) {
+      return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function copyText(text, btn) {
+      const ok = () => {
+        btn.textContent = "Copied!";
+        btn.classList.add("copied");
+        setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("copied"); }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(ok).catch(() => fallback(text, ok));
+      } else {
+        fallback(text, ok);
+      }
+    }
+
+    function fallback(text, ok) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      ok();
+    }
+
+    function render() {
+      const host = document.getElementById("labs");
+      const html = SECTIONS.map(sec => {
+        const list = sec.steps.filter(s => curF === "all" || s.kind === curF);
+        if (!list.length) return "";
+        const cards = list.map(s => {
+          const done = !!st[s.id];
+          return `<article class="step ${s.kind}-step${done ? " done" : ""}" data-id="${s.id}">
+            <div class="step-top">
+              <input type="checkbox" id="ck_${s.id}" data-ck="${s.id}" ${done ? "checked" : ""} />
+              <label class="step-title" for="ck_${s.id}">${esc(s.title)}</label>
+              <span class="tag ${s.tag}">${esc(s.tagLabel)}</span>
+            </div>
+            <p class="step-desc">${esc(s.desc)}</p>
+            <div class="cmd-wrap">
+              <pre><code>${esc(s.cmd)}</code></pre>
+              <button class="copy-btn" type="button" data-copy="${s.id}">Copy</button>
+            </div>
+            ${s.note ? `<div class="step-note">⚠️ ${esc(s.note)}</div>` : ""}
+          </article>`;
+        }).join("");
+        return `<div class="section-head${sec.danger ? " danger" : ""}" id="${sec.id}">
+          <h2>${esc(sec.title)}</h2>
+          <span class="sec-meta">${esc(sec.meta)}</span>
+        </div>${cards}`;
+      }).join("");
+      host.innerHTML = html || `<div class="info-box">No steps match this filter.</div>`;
+
+      const byId = Object.fromEntries(allSteps().map(s => [s.id, s]));
+      host.querySelectorAll("input[data-ck]").forEach(inp => {
+        inp.addEventListener("change", e => {
+          const id = e.target.dataset.ck;
+          st[id] = e.target.checked;
+          e.target.closest(".step").classList.toggle("done", e.target.checked);
+          save();
+          updateProg();
+        });
+      });
+      host.querySelectorAll("button[data-copy]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const step = byId[btn.dataset.copy];
+          if (step) copyText(step.cmd, btn);
+        });
+      });
+      updateProg();
+    }
+
+    document.querySelectorAll(".filter-btn[data-f]").forEach(b => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn[data-f]").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        curF = b.dataset.f;
+        render();
+      });
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (confirm("Reset all Phase 1 lab checkboxes?")) {
+        localStorage.removeItem(KEY);
+        Object.keys(st).forEach(k => delete st[k]);
+        render();
+      }
+    });
+
+    (function initFullPage() {
+      const FP_KEY = "md2027_fullpage_v1";
+      const btn = document.getElementById("maxBtn");
+      const apply = on => {
+        document.body.classList.toggle("full-page", on);
+        btn.classList.toggle("active", on);
+        btn.textContent = on ? "🗗 Normal Width" : "⛶ Full Page";
+      };
+      apply(localStorage.getItem(FP_KEY) === "1");
+      btn.addEventListener("click", () => {
+        const next = !document.body.classList.contains("full-page");
+        localStorage.setItem(FP_KEY, next ? "1" : "0");
+        apply(next);
+      });
+    })();
+
+    render();
+  </script>
+</body>
+</html>
