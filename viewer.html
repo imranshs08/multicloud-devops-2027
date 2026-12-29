@@ -50,6 +50,7 @@
       cursor: pointer;
     }
     .topbar a:hover, .topbar button:hover { border-color: var(--accent); color: var(--accent); }
+    .topbar button.active { border-color: var(--ok); color: var(--ok); background: rgba(52,211,153,0.12); }
     .crumb {
       color: var(--muted);
       font-size: 0.84rem;
@@ -63,7 +64,15 @@
       max-width: 980px;
       margin: 24px auto 64px;
       padding: 0 16px;
+      transition: max-width 0.2s ease, padding 0.2s ease;
     }
+    body.full-page .wrap {
+      max-width: none;
+      width: 100%;
+      margin: 14px 0 64px;
+      padding: 0 28px;
+    }
+    body.full-page .topbar { padding: 12px 28px; }
     article {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -127,6 +136,7 @@
   <div class="topbar">
     <a href="index.html">← Dashboard</a>
     <div class="crumb" id="crumb">Loading...</div>
+    <button id="maxBtn" type="button" title="Toggle full-page width">⛶ Full Page</button>
     <a href="detail.html?week=W01" style="color:#34d399;border-color:rgba(52,211,153,0.3);">📅 W01–W48 Dates</a>
     <a id="ghLink" href="https://github.com/imranshs08/multicloud-devops-2027" target="_blank" rel="noopener">View on GitHub ↗</a>
   </div>
@@ -214,6 +224,26 @@
         el.innerHTML = `<div class="status err">Could not load <code>${filePath}</code> (${err.message}).<br><br><a href="https://github.com/${REPO}/blob/${BRANCH}/${filePath}" target="_blank" rel="noopener">Open directly on GitHub ↗</a></div>`;
       }
     }
+    (function initFullPage() {
+      const FP_KEY = "md2027_fullpage_v1";
+      const btn = document.getElementById("maxBtn");
+      const apply = on => {
+        document.body.classList.toggle("full-page", on);
+        if (btn) {
+          btn.classList.toggle("active", on);
+          btn.textContent = on ? "🗗 Normal Width" : "⛶ Full Page";
+        }
+      };
+      apply(localStorage.getItem(FP_KEY) === "1");
+      if (btn) {
+        btn.addEventListener("click", () => {
+          const next = !document.body.classList.contains("full-page");
+          localStorage.setItem(FP_KEY, next ? "1" : "0");
+          apply(next);
+        });
+      }
+    })();
+
     load();
   </script>
 </body>

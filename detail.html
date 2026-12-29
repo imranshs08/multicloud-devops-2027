@@ -39,14 +39,18 @@
       border-bottom: 1px solid var(--border);
       backdrop-filter: blur(14px);
     }
-    .topbar a {
+    .topbar a, .topbar button {
       text-decoration: none; color: var(--text);
       background: rgba(30,41,59,0.72); border: 1px solid var(--border);
       border-radius: 8px; padding: 6px 12px; font-size: 0.83rem; transition: 0.15s ease;
+      cursor: pointer; font-family: inherit;
     }
-    .topbar a:hover { border-color: var(--accent); color: var(--accent); }
+    .topbar a:hover, .topbar button:hover { border-color: var(--accent); color: var(--accent); }
+    .topbar button.active { border-color: var(--ok); color: var(--ok); background: rgba(52,211,153,0.12); }
     .spacer { flex: 1; }
-    .wrap { max-width: 980px; margin: 22px auto 72px; padding: 0 16px; }
+    .wrap { max-width: 980px; margin: 22px auto 72px; padding: 0 16px; transition: max-width 0.2s ease, padding 0.2s ease; }
+    body.full-page .wrap { max-width: none; width: 100%; margin: 14px 0 72px; padding: 0 28px; }
+    body.full-page .topbar { padding: 11px 28px; }
 
     /* Hero */
     .hero {
@@ -253,6 +257,7 @@
     <a href="index.html">← Dashboard</a>
     <div id="navBtns" style="display:flex;gap:8px;flex-wrap:wrap"></div>
     <div class="spacer"></div>
+    <button id="maxBtn" type="button" title="Toggle full-page width">⛶ Full Page</button>
     <a href="viewer.html?file=01-Roadmap/weekly-must-know-concepts.md">All W01–W48 ↗</a>
   </div>
   <div class="wrap" id="app"><div class="box"><p class="muted">Loading interactive lesson…</p></div></div>
@@ -962,6 +967,26 @@
       draw();
       updateStat();
     }
+
+    (function initFullPage() {
+      const FP_KEY = "md2027_fullpage_v1";
+      const btn = document.getElementById("maxBtn");
+      const apply = on => {
+        document.body.classList.toggle("full-page", on);
+        if (btn) {
+          btn.classList.toggle("active", on);
+          btn.textContent = on ? "🗗 Normal Width" : "⛶ Full Page";
+        }
+      };
+      apply(localStorage.getItem(FP_KEY) === "1");
+      if (btn) {
+        btn.addEventListener("click", () => {
+          const next = !document.body.classList.contains("full-page");
+          localStorage.setItem(FP_KEY, next ? "1" : "0");
+          apply(next);
+        });
+      }
+    })();
 
     render();
   </script>
