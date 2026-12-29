@@ -110,6 +110,7 @@
       margin-bottom: 10px;
     }
     .tool-tile {
+      position: relative;
       display: flex;
       align-items: center;
       gap: 11px;
@@ -118,13 +119,83 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 11px 13px;
+      padding: 11px 32px 11px 13px;
       transition: 0.16s ease;
     }
     .tool-tile:hover {
       border-color: var(--accent);
       transform: translateY(-2px);
       background: rgba(30, 41, 59, 0.85);
+    }
+    .tool-tile.done {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.30), rgba(52, 211, 153, 0.16));
+      border-color: rgba(52, 211, 153, 0.72);
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.18) inset;
+    }
+    .tool-tile.done:hover {
+      border-color: #34d399;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.38), rgba(52, 211, 153, 0.22));
+    }
+    .tool-tile.in-progress {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(17, 25, 42, 0.90));
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+    .tool-status-pill {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      vertical-align: middle;
+      background: rgba(251, 191, 36, 0.18);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+    }
+    .tool-tile.done .tool-status-pill {
+      background: rgba(52, 211, 153, 0.22);
+      color: #a7f3d0;
+      border-color: rgba(52, 211, 153, 0.5);
+    }
+    .tile-check {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.38);
+      background: rgba(15, 23, 42, 0.65);
+      color: transparent;
+      font-size: 0.7rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      transition: 0.15s ease;
+    }
+    .tile-check:hover { border-color: var(--ok); color: rgba(52, 211, 153, 0.7); }
+    .tool-tile.done .tile-check {
+      background: #10b981;
+      border-color: #34d399;
+      color: #042f2e;
+    }
+    .tw-chip.done {
+      background: rgba(16, 185, 129, 0.24);
+      border-color: rgba(52, 211, 153, 0.65);
+      color: #a7f3d0;
+    }
+    .skills-stat {
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-left: 8px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: var(--ok);
+      vertical-align: middle;
     }
     .tool-logo {
       width: 30px;
@@ -233,7 +304,7 @@
 
     <section class="this-week" id="thisWeekBox"></section>
 
-    <h2>🛠️ All Topics &amp; Tools You Will Master (35 Skills)</h2>
+    <h2>🛠️ All Topics &amp; Tools You Will Master (35 Skills)<span class="skills-stat" id="skillsStat">0 / 35 done</span></h2>
     <div id="stackContainer"></div>
 
     <div class="toolbar">
@@ -262,6 +333,7 @@
     <footer>Progress is saved locally in your browser (<code>localStorage</code>). Mirror milestones in Git weekly.</footer>
   </div>
 
+  <script src="data/week-notes.js"></script>
   <script>
     const WEEKS = [
       ["W01", "p1", "Mon Dec 28, 2026 – Sun Jan 03, 2027", "Hardware & Deep Networking / CIDR Mastery", "Paper CIDR Split Drill"],
@@ -387,7 +459,7 @@
         el.querySelector("input").addEventListener("change", e => {
           state["w_" + id] = e.target.checked;
           el.classList.toggle("done", e.target.checked);
-          save(); updateStats();
+          save(); updateStats(); renderStack(); renderThisWeek(currentWkIdx);
         });
         grid.appendChild(el);
       });
@@ -494,9 +566,47 @@
       return `${formatShortDate(sIso)} – ${formatShortDate(eIso)}`;
     }
 
+    function topicSlugFromHref(href) {
+      const m = href.match(/topic=([a-z0-9-]+)/i);
+      return m ? m[1].toLowerCase() : "";
+    }
+
+    function expandWeeks(wkRange) {
+      const out = [];
+      wkRange.split(",").forEach(part => {
+        part = part.trim();
+        if (part.includes("–")) {
+          const [a, b] = part.split("–").map(s => parseInt(s.trim().slice(1), 10));
+          for (let i = a; i <= b; i++) out.push("W" + String(i).padStart(2, "0"));
+        } else if (/^W\d+$/i.test(part)) {
+          out.push(part.toUpperCase());
+        }
+      });
+      return out;
+    }
+
+    function getTopicStatus(wkRange, href) {
+      const slug = topicSlugFromHref(href);
+      const repoSt = (window.TOPIC_STATUS && window.TOPIC_STATUS[slug]) || null;
+      const wks = expandWeeks(wkRange);
+      const allWksDone = wks.length > 0 && wks.every(w => !!state["w_" + w]);
+      if (state["t_" + slug] === false) {
+        return { done: false, inProgress: !!(repoSt && repoSt.status === "in-progress"), label: (repoSt && repoSt.status === "in-progress" && repoSt.label) || "" };
+      }
+      if (state["t_" + slug] === true || allWksDone || (repoSt && repoSt.status === "done")) {
+        return { done: true, inProgress: false, label: "Done" };
+      }
+      if (repoSt && repoSt.status === "in-progress") {
+        return { done: false, inProgress: true, label: repoSt.label || "In progress" };
+      }
+      return { done: false, inProgress: false, label: "" };
+    }
+
     function renderStack() {
       const root = document.getElementById("stackContainer");
       root.innerHTML = "";
+      let doneCount = 0;
+      let totalCount = 0;
       STACK.forEach(group => {
         const lbl = document.createElement("div");
         lbl.className = "cat-label";
@@ -505,22 +615,38 @@
         const grid = document.createElement("div");
         grid.className = "stack-grid";
         group.items.forEach(([name, wk, logo, emoji, href]) => {
+          totalCount++;
+          const slug = topicSlugFromHref(href);
+          const st = getTopicStatus(wk, href);
+          if (st.done) doneCount++;
           const a = document.createElement("a");
-          a.className = "tool-tile";
+          a.className = "tool-tile" + (st.done ? " done" : (st.inProgress ? " in-progress" : ""));
           a.href = href;
+          const pillHtml = st.label ? `<span class="tool-status-pill">${st.label}</span>` : "";
           a.innerHTML = `
             <div class="tool-logo">
               <img src="${logo}" alt="${name} logo" loading="lazy"
                    onerror="this.replaceWith(document.createTextNode('${emoji}'))" />
             </div>
             <div>
-              <div class="tool-name">${name}</div>
+              <div class="tool-name">${name}${pillHtml}</div>
               <div class="tool-week">${wk} · ${weekDateSpan(wk)}</div>
-            </div>`;
+            </div>
+            <button type="button" class="tile-check" title="${st.done ? "Mark not completed" : "Mark completed"}" aria-label="Toggle ${name} completed">✓</button>`;
+          a.querySelector(".tile-check").addEventListener("click", e => {
+            e.preventDefault();
+            e.stopPropagation();
+            state["t_" + slug] = !st.done;
+            save();
+            renderStack();
+            renderThisWeek(currentWkIdx);
+          });
           grid.appendChild(a);
         });
         root.appendChild(grid);
       });
+      const statEl = document.getElementById("skillsStat");
+      if (statEl) statEl.textContent = `${doneCount} / ${totalCount} done`;
     }
 
     const WEEK_ISO = [["2026-12-28","2027-01-03"],["2027-01-04","2027-01-10"],["2027-01-11","2027-01-17"],["2027-01-18","2027-01-24"],["2027-01-25","2027-01-31"],["2027-02-01","2027-02-07"],["2027-02-08","2027-02-14"],["2027-02-15","2027-02-21"],["2027-02-22","2027-02-28"],["2027-03-01","2027-03-07"],["2027-03-08","2027-03-14"],["2027-03-15","2027-03-21"],["2027-03-22","2027-03-28"],["2027-03-29","2027-04-04"],["2027-04-05","2027-04-11"],["2027-04-12","2027-04-18"],["2027-04-19","2027-04-25"],["2027-04-26","2027-05-02"],["2027-05-03","2027-05-09"],["2027-05-10","2027-05-16"],["2027-05-17","2027-05-23"],["2027-05-24","2027-05-30"],["2027-05-31","2027-06-06"],["2027-06-07","2027-06-13"],["2027-06-21","2027-06-27"],["2027-06-28","2027-07-04"],["2027-07-05","2027-07-11"],["2027-07-12","2027-07-18"],["2027-07-19","2027-07-25"],["2027-08-02","2027-08-08"],["2027-08-09","2027-08-15"],["2027-08-16","2027-08-22"],["2027-08-23","2027-08-29"],["2027-08-30","2027-09-05"],["2027-09-06","2027-09-12"],["2027-09-13","2027-09-19"],["2027-09-20","2027-09-26"],["2027-09-27","2027-10-03"],["2027-10-11","2027-10-17"],["2027-10-18","2027-10-24"],["2027-10-25","2027-10-31"],["2027-11-01","2027-11-07"],["2027-11-08","2027-11-14"],["2027-11-22","2027-11-28"],["2027-11-29","2027-12-05"],["2027-12-06","2027-12-12"],["2027-12-13","2027-12-19"],["2027-12-20","2027-12-26"]];
@@ -558,9 +684,10 @@
       const allTools = STACK.flatMap(g => g.items);
       const weekTools = allTools.filter(item => weekMatches(item[1], id) || (["W10","W11","W12","W13","W14","W15"].includes(id) && item[0].includes("Kubernetes")));
       const chipsHtml = weekTools.length
-        ? weekTools.map(([name, , logo, emoji, href]) =>
-            `<a class="tw-chip" href="${href}"><img src="${logo}" alt="${name}" onerror="this.replaceWith(document.createTextNode('${emoji}'))" />${name}</a>`
-          ).join("")
+        ? weekTools.map(([name, wkRange, logo, emoji, href]) => {
+            const st = getTopicStatus(wkRange, href);
+            return `<a class="tw-chip${st.done ? " done" : ""}" href="${href}"><img src="${logo}" alt="${name}" onerror="this.replaceWith(document.createTextNode('${emoji}'))" />${name}${st.done ? " ✓" : ""}</a>`;
+          }).join("")
         : `<span class="meta">Review, Mocks, System Design &amp; Job Applications Sprint</span>`;
 
       box.innerHTML = `

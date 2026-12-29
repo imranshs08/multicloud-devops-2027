@@ -33,3 +33,9 @@ window.WEEK_NOTES = {
     }
   ]
 };
+
+// Repo-tracked topic status shown as green ("done") or amber ("in-progress") on index.html
+// Change a topic to { status: "done" } once finished & committed so it shows green on every device!
+window.TOPIC_STATUS = {
+  "hardware": { status: "in-progress", label: "9/11" }
+};
