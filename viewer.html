@@ -209,10 +209,15 @@
             a.rel = "noopener noreferrer";
           } else if (href.startsWith("#")) {
             return;
-          } else if (href.split("#")[0].endsWith(".md")) {
+          } else if (href.split("#")[0].split("?")[0].endsWith(".md")) {
             const [pathPart, hashPart] = href.split("#");
             const resolved = resolveRel(pathPart);
             a.href = `viewer.html?file=${encodeURIComponent(resolved)}${hashPart ? "#" + hashPart : ""}`;
+          } else if (href.split("#")[0].split("?")[0].endsWith(".html")) {
+            const [beforeHash, hashPart] = href.split("#");
+            const [pathPart, queryPart] = beforeHash.split("?");
+            const resolved = resolveRel(pathPart);
+            a.href = `${resolved}${queryPart ? "?" + queryPart : ""}${hashPart ? "#" + hashPart : ""}`;
           } else {
             const resolved = resolveRel(href);
             a.href = `https://github.com/${REPO}/tree/${BRANCH}/${resolved}`;

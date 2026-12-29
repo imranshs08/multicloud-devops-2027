@@ -19,14 +19,14 @@
 | Topic | Budget | Direct Videos (1.0×) | 1.5× Speed | Playlists | Overlaps | Guidance |
 |-------|--------|----------------------|------------|-----------|----------|----------|
 | [hardware](../detail.html?topic=hardware) | 4h | 10 · 1h 24m | 56:31 | 63v · 10h 10m | 0 | 11/63 A+ (1h 52m) + 10 direct = **3h 17m total** (17m 26s left) |
-| [networking](../detail.html?topic=networking) | 16h | 16 · 3h 40m | 2h 26m | 87v · 12h 54m; 9v · 2h 02m | 11 in PL | 24/87 N10-009 (4h 52m) + 5 unique = **6h 09m** (8h 12m w/ NC) |
-| [linux](../detail.html?topic=linux) | 42h | 21 · 12h 45m | 8h 30m | 87v · 26h 36m | 12 in PL | 12 cards inside Crash Course; don't double-watch! |
+| [networking](../detail.html?topic=networking) | 16h | 16 · 3h 40m | 2h 26m | 87v · 12h 54m; 9v · 2h 02m | 11 in playlist | 24/87 N10-009 (4h 52m) + 5 unique = **6h 09m** (8h 12m w/ NC) |
+| [linux](../detail.html?topic=linux) | 42h | 21 · 12h 45m | 8h 30m | 87v · 26h 36m | 12 in playlist | 12 cards inside Crash Course; don't double-watch! |
 | [bash](../detail.html?topic=bash) | 12h | 2 · 3h 12m | 2h 08m | — | 0 | Fits comfortably inside budget |
 | [git](../detail.html?topic=git) | 10h* | 1 · 22:14 | 14:49 | 11v · 16:07 | 0 | Bite-size 11v playlist is only 16:07 total! |
 | [github](../detail.html?topic=github) | 10h* | 1 · 7:43 | 5:09 | — | 0 | Fits comfortably inside budget |
 | [azure](../detail.html?topic=azure) | 100h | — | — | 13v · 23h 47m; 30v · 41h 54m; 30v · 21h 43m | 0 | Pick 1 primary playlist (~22–24h); don't watch all 87h! |
 | [docker](../detail.html?topic=docker) | 22h | 2 · 3h 17m | 2h 11m | — | 0 | Fits comfortably inside budget |
-| [kubernetes](../detail.html?topic=kubernetes) | 106h | 2 · 3h 43m | 2h 29m | 59v · 37h 43m | 0 | Nana + etcd = 3h 44m; K8s days only from 37h 43m PL |
+| [kubernetes](../detail.html?topic=kubernetes) | 106h | 2 · 3h 43m | 2h 29m | 59v · 37h 43m | 0 | Nana + etcd = 3h 44m; K8s days only from 37h 43m playlist |
 | [aws](../detail.html?topic=aws) | 100h | 2 · 50h 36m | 33h 44m | 40v · 25h 10m | 0 | Use Veeramalla 25h 10m; SAA-C03 (50h 29m) lookup only |
 | [db-ops](../detail.html?topic=db-ops) | 20h | 3 · 28:02 | 18:41 | — | 0 | Fits comfortably inside budget |
 | [nginx](../detail.html?topic=nginx) | 8h | 2 · 2h 37m | 1h 45m | — | 0 | Fits comfortably inside budget |
