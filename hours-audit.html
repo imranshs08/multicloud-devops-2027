@@ -40,6 +40,18 @@
     .tool-link { color:var(--accent); text-decoration:none; font-weight:600; }
     .tool-link:hover { text-decoration:underline; }
     .badge { display:inline-block; font-size:0.72rem; font-weight:700; padding:2px 8px; border-radius:999px; white-space:nowrap; background:rgba(52,211,153,0.15); color:var(--ok); border:1px solid rgba(52,211,153,0.38); }
+    .badge.exam { background:rgba(251,191,36,0.16); color:var(--warn); border-color:rgba(251,191,36,0.42); }
+    .badge.brk { background:rgba(167,139,250,0.16); color:#ddd6fe; border-color:rgba(167,139,250,0.42); }
+    .badge.rev { background:rgba(56,189,248,0.15); color:#7dd3fc; border-color:rgba(56,189,248,0.42); }
+    tr.row-exam td { background:rgba(251,191,36,0.06); }
+    tr.row-break td { background:rgba(167,139,250,0.07); }
+    tr.row-rev td { background:rgba(56,189,248,0.06); }
+    tr.row-exam:hover td { background:rgba(251,191,36,0.11); }
+    tr.row-break:hover td { background:rgba(167,139,250,0.12); }
+    tr.row-rev:hover td { background:rgba(56,189,248,0.10); }
+    .toolbar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; align-items:center; }
+    .fbtn { cursor:pointer; background:rgba(30,41,59,0.75); color:var(--text); border:1px solid var(--border); border-radius:9px; padding:7px 13px; font-size:0.81rem; font-weight:600; font-family:inherit; }
+    .fbtn:hover, .fbtn.active { border-color:var(--accent); background:rgba(56,189,248,0.16); color:var(--accent); }
     .date-cell { white-space:nowrap; font-size:0.79rem; color:#bae6fd; font-weight:600; line-height:1.45; }
     .date-sub { display:block; font-size:0.71rem; color:var(--muted); font-weight:500; }
     .num { text-align:center; font-variant-numeric:tabular-nums; white-space:nowrap; font-weight:700; }
@@ -83,6 +95,7 @@
         </select>
       </div>
       <label class="calc-chk"><input type="checkbox" id="calcBreaks" checked /> Skip 4 recharge weeks</label>
+      <label class="calc-chk"><input type="checkbox" id="calcSprints" /> Include +80h R1–R4 sprints</label>
       <div class="calc-out">
         <div class="lbl">Projected Finish Date</div>
         <div class="val" id="calcDate">—</div>
@@ -90,13 +103,20 @@
       </div>
     </section>
     <div class="ok-banner">
-      <strong>🎉 ALL 7+ GAPS FIXED END-TO-END:</strong>
-      <b>Terraform</b> (20h → <b>40h</b>) · <b>Python &amp; Boto3</b> (14h → <b>36h</b>) · <b>Vault &amp; ESO</b> (12h → <b>24h</b>) · <b>3-Pillar Observability</b> (17h → <b>44h</b> + 8h SRE/FinOps) · <b>Argo CD GitOps</b> (10h → <b>22h</b>) · <b>DB Ops</b> (8h → <b>20h</b>) · <b>AWS</b> (72h → <b>100h</b>) · <b>Networking/CIDR</b> (8h → <b>16h</b>) · <b>CKA</b> (<b>106h total</b>) · <b>OpenShift 4</b> (80h → <b>100h / 5 wks EX280-ready!</b>). Plus a full <b>20h Buffer Week (W43)</b>!
+      <strong>🎉 FULL 2027 CALENDAR ACCOUNTED FOR (Dec 28, 2026 – Dec 31, 2027):</strong>
+      <b>960h Core</b> (includes <b>144h built-in spaced revision</b>: D+1 60h · D+7/30 48h · D+90 20h · Q&amp;A 16h) + <b>4 Free Recharge Weeks</b> (28 days) + <b>Dec 27–31 Celebration</b> (5 days) + <b>4 Cert Targets</b> (<b>AZ-104 Feb 21</b> · <b>CKA Apr 11</b> · <b>AWS May 23</b> · <b>EX280 Dec 26+</b>) + <b>4 Optional Mega-Recaps</b> (R1–R4 = +80h).
+    </div>
+    <div class="toolbar">
+      <button class="fbtn active" data-f="all">All Timeline</button>
+      <button class="fbtn" data-f="tool">Tools &amp; Core (960h)</button>
+      <button class="fbtn" data-f="exam">🎯 Exams &amp; Certs (4)</button>
+      <button class="fbtn" data-f="break">🏖️ Free / Recharge (33d)</button>
+      <button class="fbtn" data-f="rev">🔁 Revision &amp; Sprints (R1–R4)</button>
     </div>
     <div class="tbl-wrap">
       <table>
         <thead>
-          <tr><th>Phase / Week</th><th>Exact Calendar Dates</th><th>Tool / Domain</th><th style="text-align:center">Planned Hrs</th><th style="text-align:center">Needed Hrs</th><th style="text-align:center">Surplus</th><th>Status</th><th>What Changed / Scope</th></tr>
+          <tr><th>Phase / Week</th><th>Exact Calendar Dates</th><th>Item / Milestone</th><th style="text-align:center">Planned Hrs</th><th style="text-align:center">Needed Hrs</th><th style="text-align:center">Surplus</th><th>Status</th><th>Scope / Notes</th></tr>
         </thead>
         <tbody id="rows"></tbody>
       </table>
@@ -160,9 +180,35 @@
       return BREAK_RANGES.some(([a, b]) => iso >= a && iso <= b);
     }
 
+    // Non-core calendar events: Exams, Free/Recharge Periods & Revision / Optional Sprints
+    // [sortDate, kind, label, dateHtml, name, href, plannedHrs, badgeText, note]
+    const EVENTS = [
+      ["2026-12-28", "rev", "Built-In · W01–W48", "Every week inside 960h<span class=\"date-sub\">D+1 · D+7/30 · D+90 · Q&amp;A</span>", "🔁 Spaced Recap (Built-In Revision)", "recap-plan.html", 144, "🔁 Built-In", "144h already INSIDE the 960h core (D+1 60h, D+7/30 48h, D+90 20h, Q&A 16h) — not double-counted."],
+      ["2027-02-21", "exam", "Exam #1 · W08", "Sun Feb 21, 2027<span class=\"date-sub\">Prep: W04–W08 (100h)</span>", "🎯 Microsoft AZ-104 Exam", "08-Certifications/README.md", 0, "🎯 Exam Day", "Required target: ≥85% on timed mocks before booking. Nightly teardown keeps Azure bill $0."],
+      ["2027-04-11", "exam", "Exam #2 · W15", "Sun Apr 11, 2027<span class=\"date-sub\">Prep: W10–W15 (106h)</span>", "🎯 CKA (Kubernetes Administrator) Exam", "08-Certifications/README.md", 0, "🎯 Exam Day", "7 full weeks before June 1! Gate: killer.sh ≥85–90%, etcd restore <6 min."],
+      ["2027-04-12", "rev", "Sprint R1 · Opt.", "After W15 (Mid Apr)<span class=\"date-sub\">Optional +20h extra</span>", "🏁 R1 · Foundations + AZ-104 + CKA Recap", "recap-plan.html", 20, "🔁 Optional", "Cross-stack cold drill: CIDR split + Linux lsof +L1 + Entra RBAC + etcd restore & crictl fix."],
+      ["2027-05-23", "exam", "Exam #3 · W21", "Sun May 23, 2027<span class=\"date-sub\">Prep: W16–W21 (100h)</span>", "🎯 AWS SAA-C03 Exam (Optional)", "08-Certifications/README.md", 0, "🎯 Optional", "All 3 cloud/K8s certs locked before June 1! W22 (May 24–30) serves as retake/buffer cushion."],
+      ["2027-05-30", "rev", "Sprint R2 · Opt.", "After W22 (Late May)<span class=\"date-sub\">Optional +20h extra</span>", "🏁 R2 · AWS + DB Ops + Pre-June Lock", "recap-plan.html", 20, "🔁 Optional", "Deploy Multi-AZ VPC + ALB + RDS restore drill + verify all 3 certs before June 1."],
+      ["2027-06-14", "break", "Free · Break #1", "Mon Jun 14 – Sun Jun 20, 2027<span class=\"date-sub\">7 free days (0h study)</span>", "🏖️ Recharge Week #1 (Post-W24)", "viewer.html?file=01-Roadmap/5-month-master-plan.md", 0, "🏖️ Free Period", "Guilt-free rest after Foundations + AZ-104 + CKA + AWS + Nginx + GitLab/Maven."],
+      ["2027-07-26", "break", "Free · Break #2", "Mon Jul 26 – Sun Aug 01, 2027<span class=\"date-sub\">7 free days (0h study)</span>", "🏖️ Recharge Week #2 (Post-W29)", "viewer.html?file=01-Roadmap/5-month-master-plan.md", 0, "🏖️ Free Period", "Rest after Terraform (40h), Jenkins, Trivy/cosign, GitHub Actions OIDC & Ansible."],
+      ["2027-10-03", "rev", "Sprint R3 · Opt.", "After W38 (Early Oct)<span class=\"date-sub\">Optional +20h extra</span>", "🏁 R3 · TF + OIDC + Vault + GitOps + Obs", "recap-plan.html", 20, "🔁 Optional", "End-to-end reusable for_each TF via OIDC + Vault/ESO + Argo CD + Flask → OTel/Loki/Prom SLO."],
+      ["2027-10-04", "break", "Free · Break #3", "Mon Oct 04 – Sun Oct 10, 2027<span class=\"date-sub\">7 free days (0h study)</span>", "🏖️ Recharge Week #3 (Post-W38)", "viewer.html?file=01-Roadmap/5-month-master-plan.md", 0, "🏖️ Free Period", "Rest after DevSecOps, Vault/ESO, GitOps, Python/Boto3, Flask & 3-Pillar Observability."],
+      ["2027-11-15", "break", "Free · Break #4", "Mon Nov 15 – Sun Nov 21, 2027<span class=\"date-sub\">7 free days (0h study)</span>", "🏖️ Recharge Week #4 (Post-W43)", "viewer.html?file=01-Roadmap/5-month-master-plan.md", 0, "🏖️ Free Period", "Rest after GenAI/RAG, 4 recorded mocks, System Design, interviews & before OpenShift 4."],
+      ["2027-12-26", "exam", "Exam #4 · W48", "Sun Dec 26, 2027+<span class=\"date-sub\">Prep: W44–W48 (100h)</span>", "🎯 Red Hat EX280 OpenShift 4 (Optional)", "08-Certifications/README.md", 0, "🎯 Optional", "EX280-ready after 5-week OpenShift sprint, OCP-1 capstone & 2 timed mocks."],
+      ["2027-12-26", "rev", "Sprint R4 · Opt.", "After W48 (Late Dec)<span class=\"date-sub\">Optional +20h extra</span>", "🏁 R4 · Grand All-Stack Simulation", "recap-plan.html", 20, "🔁 Optional", "Timed 4-hr drill across all 35 skills: broken K8s + restricted-v2 OpenShift Route + 60m mock."],
+      ["2027-12-27", "break", "Free · Finale", "Mon Dec 27 – Fri Dec 31, 2027<span class=\"date-sub\">5 free days (0h study)</span>", "🎉 Year-End Celebration & Rest", "viewer.html?file=01-Roadmap/5-month-master-plan.md", 0, "🎉 Free Period", "Plan complete! 48 study wks (960h) + 4 recharge wks (28d) + 5 celebration days = full year."]
+    ];
+
+    function firstIsoForWk(wkLabel) {
+      const m = wkLabel.match(/W\d+/);
+      return m && WK_START[m[0]] ? WK_START[m[0]] : "2027-12-31";
+    }
+
     function runCalc() {
       const startVal = document.getElementById("calcStart").value || "2026-12-28";
-      const hrs = Math.max(1, Number(document.getElementById("calcHrs").value) || 1);
+      const baseHrs = Math.max(1, Number(document.getElementById("calcHrs").value) || 1);
+      const addSprints = document.getElementById("calcSprints").checked;
+      const hrs = baseHrs + (addSprints ? 80 : 0);
       const mode = document.getElementById("calcMode").value;
       const skipBreaks = document.getElementById("calcBreaks").checked;
       let cur = parseD(startVal);
@@ -183,10 +229,10 @@
       }
       const calDays = Math.round((cur - parseD(startVal)) / 86400000) + 1;
       document.getElementById("calcDate").textContent = cur.toLocaleDateString("en-US", { timeZone:"UTC", weekday:"short", month:"short", day:"2-digit", year:"numeric" });
-      document.getElementById("calcDtl").textContent = `${studyDays} study days (${(calDays/7).toFixed(1)} wks)${breakDays ? ` · +${breakDays} recharge days` : ""}`;
+      document.getElementById("calcDtl").textContent = `${hrs}h total · ${studyDays} study days (${(calDays/7).toFixed(1)} wks)${breakDays ? ` · +${breakDays} recharge days` : ""}${addSprints ? " · incl. R1–R4" : ""}`;
     }
 
-    ["calcStart","calcHrs","calcMode","calcBreaks"].forEach(id => {
+    ["calcStart","calcHrs","calcMode","calcBreaks","calcSprints"].forEach(id => {
       document.getElementById(id).addEventListener("input", runCalc);
       document.getElementById(id).addEventListener("change", runCalc);
     });
@@ -195,25 +241,70 @@
     const sumP = DATA.reduce((s,r)=>s+r[3],0);
     const sumR = DATA.reduce((s,r)=>s+r[4],0);
     document.getElementById("kpis").innerHTML = `
-      <div class="kpi"><div class="kpi-l">Total Planned (Verified)</div><div class="kpi-v" style="color:var(--accent)">${sumP} hrs</div><div class="kpi-n">48 wks × 20 hrs/wk</div></div>
-      <div class="kpi"><div class="kpi-l">Practical 5-YOE Needed</div><div class="kpi-v" style="color:var(--ok)">${sumR} hrs</div><div class="kpi-n">+${sumP-sumR} hrs built-in buffer!</div></div>
-      <div class="kpi"><div class="kpi-l">Under-Allocated Areas</div><div class="kpi-v" style="color:var(--ok)">0 / ${DATA.length}</div><div class="kpi-n">Every single gap closed</div></div>
-      <div class="kpi"><div class="kpi-l">Big Upgrades</div><div class="kpi-v" style="color:var(--warn)">TF · Py · Obs</div><div class="kpi-n">40h · 36h · 44h (+106h CKA)</div></div>
+      <div class="kpi"><div class="kpi-l">Core Study Plan</div><div class="kpi-v" style="color:var(--accent)">${sumP} hrs</div><div class="kpi-n">48 wks × 20h · +${sumP-sumR}h buffer</div></div>
+      <div class="kpi"><div class="kpi-l">Built-In Revision</div><div class="kpi-v" style="color:#7dd3fc">144 hrs</div><div class="kpi-n">Inside 960h (D+1/7/30/90 + Q&amp;A)</div></div>
+      <div class="kpi"><div class="kpi-l">Optional R1–R4 Sprints</div><div class="kpi-v" style="color:var(--ok)">+80 hrs</div><div class="kpi-n">1,040h grand total if taken</div></div>
+      <div class="kpi"><div class="kpi-l">Free / Recharge Days</div><div class="kpi-v" style="color:#ddd6fe">33 days</div><div class="kpi-n">4 break wks (28d) + Dec 27–31</div></div>
+      <div class="kpi"><div class="kpi-l">Cert / Exam Targets</div><div class="kpi-v" style="color:var(--warn)">4 Exams</div><div class="kpi-n">AZ-104 · CKA · AWS · EX280</div></div>
     `;
-    document.getElementById("rows").innerHTML = DATA.map(([wk,name,href,pl,rl,st,note])=>{
-      const sur = pl - rl;
-      const pct = Math.min(100, Math.round((pl/rl)*100));
-      return `<tr>
-        <td style="white-space:nowrap;color:var(--muted);font-size:0.8rem">${wk}</td>
-        <td class="date-cell">${rowDatesHtml(wk, name, pl)}</td>
-        <td><a class="tool-link" href="${href}">${name}</a></td>
-        <td class="num">${pl} h<div class="bar"><i style="width:${pct}%"></i></div></td>
-        <td class="num" style="color:#cbd5e1">${rl} h</td>
-        <td class="num" style="color:var(--ok)">+${sur} h</td>
-        <td><span class="badge">✅ Enough</span></td>
-        <td style="font-size:0.82rem;color:#cbd5e1">${note}</td>
-      </tr>`;
-    }).join("");
+
+    const COMBINED = [
+      ...DATA.map(([wk,name,href,pl,rl,st,note]) => ({
+        sort: firstIsoForWk(wk),
+        kind: "tool",
+        wk,
+        dateHtml: rowDatesHtml(wk, name, pl),
+        name,
+        href,
+        pl,
+        rl,
+        sur: pl - rl,
+        badge: "✅ Enough",
+        badgeCls: "",
+        note
+      })),
+      ...EVENTS.map(([sort,kind,wk,dateHtml,name,href,pl,badge,note]) => ({
+        sort, kind, wk, dateHtml, name, href, pl, rl: null, sur: null,
+        badge,
+        badgeCls: kind === "exam" ? "exam" : kind === "break" ? "brk" : "rev",
+        note
+      }))
+    ].sort((a, b) => a.sort.localeCompare(b.sort) || (a.kind === "tool" ? -1 : 1));
+
+    let curF = "all";
+    function renderTable() {
+      const list = COMBINED.filter(r => curF === "all" || r.kind === curF);
+      document.getElementById("rows").innerHTML = list.map(r => {
+        const pct = r.rl ? Math.min(100, Math.round((r.pl / r.rl) * 100)) : 0;
+        const hrsCell = r.kind === "tool"
+          ? `${r.pl} h<div class="bar"><i style="width:${pct}%"></i></div>`
+          : (r.pl ? (r.wk.startsWith("Built-In") ? `${r.pl} h*` : `+${r.pl} h`) : "0 h");
+        const neededCell = r.rl !== null ? `${r.rl} h` : (r.kind === "exam" ? "Exam" : r.kind === "break" ? "Rest" : (r.wk.startsWith("Built-In") ? "Core" : "Opt."));
+        const surCell = r.sur !== null ? `+${r.sur} h` : "—";
+        const rowCls = r.kind === "tool" ? "" : `row-${r.kind}`;
+        const linkHref = r.href.endsWith(".md") && !r.href.startsWith("viewer.html") ? `viewer.html?file=${encodeURIComponent(r.href)}` : r.href;
+        return `<tr class="${rowCls}">
+          <td style="white-space:nowrap;color:var(--muted);font-size:0.8rem">${r.wk}</td>
+          <td class="date-cell">${r.dateHtml}</td>
+          <td><a class="tool-link" href="${linkHref}">${r.name}</a></td>
+          <td class="num">${hrsCell}</td>
+          <td class="num" style="color:#cbd5e1">${neededCell}</td>
+          <td class="num" style="color:var(--ok)">${surCell}</td>
+          <td><span class="badge ${r.badgeCls}">${r.badge}</span></td>
+          <td style="font-size:0.82rem;color:#cbd5e1">${r.note}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    document.querySelectorAll(".fbtn[data-f]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".fbtn[data-f]").forEach(x => x.classList.remove("active"));
+        btn.classList.add("active");
+        curF = btn.dataset.f;
+        renderTable();
+      });
+    });
+    renderTable();
 
     (function initFullPage() {
       const FP_KEY = "md2027_fullpage_v1";
