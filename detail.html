@@ -263,6 +263,7 @@
   <script src="data/q-containers-sec.js"></script>
   <script src="data/q-obs-ai.js"></script>
   <script src="data/yt-resources.js"></script>
+  <script src="data/week-notes.js"></script>
   <script>
     const WEEK_DATES = {
       W01:"Mon Dec 28, 2026 – Sun Jan 03, 2027",
@@ -334,7 +335,8 @@
       "hardware": { name:"Hardware & RAID", cat:"Foundations", weeks:["W01"], logo:"https://cdn.simpleicons.org/intel/38BDF8", emoji:"🖥️",
         analogy:"Every cloud VM SKU is still a physical box in someone's rack. Once you feel IOPS, RAM pressure, and RAID trade-offs in your bones, right-sizing EC2/Azure VMs becomes instant instinct.",
         snap:[["RAID 0","Fastest · 0 fault tolerance"],["RAID 1","Mirror · 50% usable"],["RAID 5","Min 3 disks · write penalty"],["RAID 10","Best for prod DBs"]],
-        quiz:["Why does a cloud database suffer massive latency spikes even when disk throughput (MB/s) looks low?", "Random small reads/writes exhaust IOPS (not bandwidth). Throughput measures pipe width; IOPS measures how many trips per second the storage subsystem can complete."] },
+        quiz:["Why does a cloud database suffer massive latency spikes even when disk throughput (MB/s) looks low?", "Random small reads/writes exhaust IOPS (not bandwidth). Throughput measures pipe width; IOPS measures how many trips per second the storage subsystem can complete."],
+        doc:"02-Foundations/01-Hardware-and-Networking/hardware-notes.md" },
 
       "networking": { name:"Networking & CIDR", cat:"Foundations", weeks:["W01"], logo:"https://cdn.simpleicons.org/cloudflare/F38020", emoji:"🌐",
         analogy:"Networking is the postal system of the cloud — nearly every scary production outage comes down to a wrong address (DNS/CIDR), a locked gate (SG/NACL/NSG), or a backed-up highway (timeout/TLS/NAT).",
@@ -716,6 +718,31 @@
       </div>`;
     }
 
+    function renderWeekNotesCard(wkList, hideIfEmpty = false) {
+      const wn = window.WEEK_NOTES || {};
+      const items = [];
+      wkList.forEach(w => {
+        (wn[w] || []).forEach(entry => items.push({ wk: w, ...entry }));
+      });
+      if (!items.length) {
+        if (hideIfEmpty) return "";
+        return `<div class="box" id="notes">
+          <h2>📝 My Study Notes &amp; Progress (${wkList.join("–")})</h2>
+          <p class="muted">No notes logged yet for ${wkList.join(", ")}. Add Markdown files and register them in <code>data/week-notes.js</code> to get one-click links here.</p>
+        </div>`;
+      }
+      const cards = items.map(it =>
+        `<a class="res-card" href="viewer.html?file=${encodeURIComponent(it.file)}">
+          <div class="res-type">${wkList.length > 1 ? `${it.wk} · ` : ""}${it.type}</div>
+          <div class="res-title">${it.title} →</div>
+        </a>`
+      ).join("");
+      return `<div class="box" id="notes">
+        <h2>📝 My Study Notes &amp; Progress (${items.length})</h2>
+        <div class="res-grid">${cards}</div>
+      </div>`;
+    }
+
     if (weekParam && WEEK_DATES[weekParam]) {
         const d = splitWeekDates(weekParam);
         const mo = WEEK_MONTH[weekParam] || 1;
@@ -744,12 +771,14 @@
             </div>
             <div class="jump-bar">
               <a href="#schedule">📆 Week Schedule</a>
+              <a href="#notes">📝 My Notes</a>
               <a href="#concepts">🧠 Concepts</a>
               <a href="#gotchas">⚠️ Gotchas</a>
               <a href="#checks">✅ Exit Checks</a>
             </div>
           </div>
           ${renderWeekScheduleCard([weekParam], conceptsMd)}
+          ${renderWeekNotesCard([weekParam])}
           <div class="box">
             <h2>🛠️ Clickable Topics This Week (${matching.length})</h2>
             ${matching.map(([s, t]) => `<a class="week-chip" href="detail.html?topic=${s}">${t.emoji} ${t.name}</a>`).join("") || "<span class='muted'>Review &amp; Execution Week</span>"}
@@ -835,6 +864,7 @@
           </div>
         </div>
         ${renderWeekScheduleCard(t.weeks, conceptsMd, topicSlug)}
+        ${renderWeekNotesCard(t.weeks, true)}
         ${t.analogy ? `<div class="story" id="story"><div class="story-label">💡 The Mental Model — Why Senior Engineers Care</div><p class="story-text">${t.analogy}</p></div>` : ""}
         ${snapHtml}
         ${quizHtml}
