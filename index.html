@@ -394,7 +394,7 @@
     <h2>🏆 Portfolio Projects (8 AWS + 8 Azure + AI + OpenShift Capstones)</h2>
     <div class="proj-grid" id="projGrid"></div>
 
-    <footer>Progress is saved locally in your browser (<code>localStorage</code>). Mirror milestones in Git daily.</footer>
+    <footer>Progress is saved locally in your browser (<code>localStorage</code>). Mirror milestones in Git daily. · <span id="lastUpdated">Last updated: Dec 30, 2026 · 03:20 AM IST</span></footer>
   </div>
 
   <script src="data/week-notes.js"></script>
@@ -774,6 +774,24 @@
       box.querySelector("#twPrev").onclick = () => { if (idx > 0) renderThisWeek(idx - 1); };
       box.querySelector("#twNext").onclick = () => { if (idx < WEEKS.length - 1) renderThisWeek(idx + 1); };
     }
+
+    (async function loadLastUpdated() {
+      try {
+        const r = await fetch("https://api.github.com/repos/imranshs08/multicloud-devops-2027/commits/main");
+        if (!r.ok) return;
+        const data = await r.json();
+        const iso = data && data.commit && data.commit.committer && data.commit.committer.date;
+        if (!iso) return;
+        const d = new Date(iso);
+        const txt = d.toLocaleString("en-IN", {
+          timeZone: "Asia/Kolkata",
+          day: "2-digit", month: "short", year: "numeric",
+          hour: "2-digit", minute: "2-digit", hour12: true
+        });
+        const el = document.getElementById("lastUpdated");
+        if (el) el.textContent = `Last updated: ${txt} IST (${data.sha.slice(0, 7)})`;
+      } catch (e) {}
+    })();
 
     renderThisWeek(currentWkIdx);
     renderStack();
