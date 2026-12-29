@@ -857,18 +857,17 @@
             <a href="#schedule">📆 Week Dates</a>
             ${renderWeekNotesCard(t.weeks, true) ? `<a href="#notes">📝 My Notes</a>` : ""}
             <a href="#story">💡 Mental Model</a>
-            <a href="#quiz">🎤 Interview Q</a>
             <a href="#courses">🎥 YouTube Videos</a>
             <a href="#concepts">🧠 Concepts</a>
             <a href="#gotchas">⚠️ Gotchas</a>
             <a href="#checks">✅ Exit Checks</a>
+            <a href="#quiz">🎤 Interview Q</a>
           </div>
         </div>
         ${renderWeekScheduleCard(t.weeks, conceptsMd, topicSlug)}
         ${renderWeekNotesCard(t.weeks, true)}
         ${t.analogy ? `<div class="story" id="story"><div class="story-label">💡 The Mental Model — Why Senior Engineers Care</div><p class="story-text">${t.analogy}</p></div>` : ""}
         ${snapHtml}
-        ${quizHtml}
         <div class="box" id="courses">
           <h2>🎥 Best Free YouTube Videos &amp; Playlists</h2>
           <div style="margin-bottom:12px">${t.weeks.map(w => `<a class="week-chip" href="detail.html?week=${w}">📅 ${w} · ${WEEK_DATES[w]}</a>`).join("")}</div>
@@ -877,6 +876,7 @@
         </div>
         ${projectsHtml}
         ${weekBody}
+        ${quizHtml}
         <div class="nav-row">${prevNextTopic(topicSlug)}</div>`;
       wireInteractive();
       if (qaBank.length) wireQuizDeck(topicSlug, qaBank);
