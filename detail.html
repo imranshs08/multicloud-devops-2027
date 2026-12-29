@@ -855,6 +855,7 @@
           </div>
           <div class="jump-bar">
             <a href="#schedule">📆 Week Dates</a>
+            ${renderWeekNotesCard(t.weeks, true) ? `<a href="#notes">📝 My Notes</a>` : ""}
             <a href="#story">💡 Mental Model</a>
             <a href="#quiz">🎤 Interview Q</a>
             <a href="#courses">🎥 YouTube Videos</a>
