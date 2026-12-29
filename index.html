@@ -32,29 +32,44 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 22px 26px;
+      padding: 20px 24px;
       backdrop-filter: blur(14px);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
-    h1 { font-size: clamp(1.18rem, 2.2vw, 1.78rem); letter-spacing: -0.02em; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hero-top {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .hero-pill {
+      flex-shrink: 0; font-size: 0.78rem; font-weight: 700; color: #bae6fd;
+      background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.34);
+      padding: 6px 12px; border-radius: 999px; white-space: nowrap;
+    }
+    h1 { font-size: clamp(1.18rem, 2.15vw, 1.78rem); letter-spacing: -0.02em; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     @media (max-width: 720px) { h1 { white-space: normal; } }
-    .sub { color: var(--muted); margin-top: 6px; font-size: 0.9rem; }
-    .link-groups { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
-    .link-row { display: flex; align-items: center; gap: 7px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
+    .sub { color: var(--muted); margin-top: 4px; font-size: 0.88rem; }
+    .link-groups {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 11px; margin-top: 15px;
+    }
+    @media (max-width: 1080px) { .link-groups { grid-template-columns: 1fr; } }
+    .link-col {
+      background: rgba(15,23,42,0.52); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px;
+    }
     .link-lbl {
-      flex-shrink: 0; min-width: 98px;
-      font-size: 0.67rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+      display: block; margin-bottom: 7px;
+      font-size: 0.66rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
       color: var(--muted);
     }
+    .link-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .link-row a {
-      flex-shrink: 0;
       text-decoration: none;
       color: var(--text);
       border: 1px solid var(--border);
-      background: rgba(30,41,59,0.65);
-      padding: 6px 11px;
-      border-radius: 9px;
-      font-size: 0.8rem;
+      background: rgba(30,41,59,0.68);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
       font-weight: 500;
       white-space: nowrap;
       transition: 0.15s ease;
@@ -62,15 +77,18 @@
     .link-row a:hover { border-color: var(--accent); color: var(--accent); }
     .kpis {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-      gap: 14px;
-      margin-bottom: 20px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
     }
+    @media (max-width: 960px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .kpis { grid-template-columns: 1fr; } }
     .card {
+      display: flex; flex-direction: column; justify-content: space-between;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px 18px;
+      padding: 15px 18px;
       backdrop-filter: blur(10px);
     }
     .kpi-label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; }
@@ -232,15 +250,19 @@
     .tool-name { font-weight: 600; font-size: 0.86rem; line-height: 1.2; }
     .tool-week { color: var(--muted); font-size: 0.72rem; margin-top: 2px; }
     .this-week {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px;
       background: linear-gradient(135deg, rgba(56,189,248,0.12), rgba(129,140,248,0.10));
       border: 1px solid rgba(56,189,248,0.38);
       border-radius: 16px;
-      padding: 20px 22px;
-      margin-bottom: 22px;
+      padding: 18px 22px;
+      margin-bottom: 20px;
       backdrop-filter: blur(12px);
     }
+    .tw-main { flex: 1; min-width: 280px; }
+    .tw-side { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 12px; flex-shrink: 0; }
+    @media (max-width: 820px) { .tw-side { align-items: flex-start; width: 100%; } }
     .tw-top {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
     }
     .tw-badge {
       display: inline-flex; align-items: center; gap: 8px;
@@ -276,35 +298,46 @@
 <body>
   <div class="wrap">
     <header>
-      <h1>🚀 Multi-Cloud, DevOps &amp; OpenShift 4 — 2027 Command Center</h1>
-      <p class="sub"><b>AZ-104 (Feb 21) → CKA (Apr 11 · &lt; June!) → AWS (May 23) → OpenShift 4 (Dec 26)</b> · Mon–Fri <b>08–10 AM</b> · Sat–Sun <b>08–10 AM &amp; 08–11 PM</b></p>
+      <div class="hero-top">
+        <div>
+          <h1>🚀 Multi-Cloud, DevOps &amp; OpenShift 4 — 2027 Command Center</h1>
+          <p class="sub"><b>AZ-104 (Feb 21) → CKA (Apr 11 · &lt; June!) → AWS (May 23) → OpenShift 4 (Dec 26)</b> · Mon–Fri <b>08–10 AM</b> · Sat–Sun <b>08–10 AM &amp; 08–11 PM</b></p>
+        </div>
+        <div class="hero-pill">Dec 28, 2026 – Dec 26, 2027 · 48 Wks · 960h</div>
+      </div>
       <div class="link-groups">
-        <div class="link-row">
+        <div class="link-col">
           <span class="link-lbl">Plan &amp; Labs</span>
-          <a href="viewer.html?file=01-Roadmap/5-month-master-plan.md">📅 48-Wk Plan</a>
-          <a href="hours-audit.html" style="border-color:rgba(251,191,36,0.45);color:#fbbf24;">⏳ Hours &amp; Dates Audit</a>
-          <a href="recap-plan.html" style="border-color:rgba(167,139,250,0.45);color:#c4b5fd;">🔁 Spaced Recap</a>
-          <a href="labs-phase1.html" style="border-color:rgba(52,211,153,0.45);color:#34d399;">🛠️ Phase 1 Labs ($0)</a>
-          <a href="viewer.html?file=01-Roadmap/daily-time-blocks.md">⏱️ Daily 2h/5h</a>
-          <a href="viewer.html?file=01-Roadmap/syllabus-tracker.md">✅ Syllabus Tracker</a>
+          <div class="link-row">
+            <a href="viewer.html?file=01-Roadmap/5-month-master-plan.md">📅 48-Wk Plan</a>
+            <a href="hours-audit.html" style="border-color:rgba(251,191,36,0.45);color:#fbbf24;">⏳ Hours &amp; Dates Audit</a>
+            <a href="recap-plan.html" style="border-color:rgba(167,139,250,0.45);color:#c4b5fd;">🔁 Spaced Recap</a>
+            <a href="labs-phase1.html" style="border-color:rgba(52,211,153,0.45);color:#34d399;">🛠️ Phase 1 Labs ($0)</a>
+            <a href="viewer.html?file=01-Roadmap/daily-time-blocks.md">⏱️ Daily 2h/5h</a>
+            <a href="viewer.html?file=01-Roadmap/syllabus-tracker.md">✅ Syllabus Tracker</a>
+          </div>
         </div>
-        <div class="link-row">
+        <div class="link-col">
           <span class="link-lbl">Study &amp; Notes</span>
-          <a href="viewer.html?file=01-Roadmap/weekly-must-know-concepts.md">🧠 Weekly Must-Knows</a>
-          <a href="viewer.html?file=01-Roadmap/35-topics-short-notes.md">📝 35 Short Notes</a>
-          <a href="viewer.html?file=01-Roadmap/interview-memory-short-notes.md">💡 Memory Hooks</a>
-          <a href="viewer.html?file=01-Roadmap/course-resources-guide.md">🎥 YouTube Guide</a>
-          <a href="viewer.html?file=01-Roadmap/video-duration-audit.md">🎬 Video Audit (127)</a>
+          <div class="link-row">
+            <a href="viewer.html?file=01-Roadmap/weekly-must-know-concepts.md">🧠 Weekly Must-Knows</a>
+            <a href="viewer.html?file=01-Roadmap/35-topics-short-notes.md">📝 35 Short Notes</a>
+            <a href="viewer.html?file=01-Roadmap/interview-memory-short-notes.md">💡 Memory Hooks</a>
+            <a href="viewer.html?file=01-Roadmap/course-resources-guide.md">🎥 YouTube Guide</a>
+            <a href="viewer.html?file=01-Roadmap/video-duration-audit.md">🎬 Video Audit (127)</a>
+          </div>
         </div>
-        <div class="link-row">
+        <div class="link-col">
           <span class="link-lbl">Career &amp; PDFs</span>
-          <a href="viewer.html?file=07-Projects-Portfolio/README.md">🏆 18 Projects</a>
-          <a href="viewer.html?file=08-Certifications/README.md">🎓 Certs</a>
-          <a href="viewer.html?file=09-Interview-Prep/README.md">🎤 Interview Prep</a>
-          <a href="viewer.html?file=10-Career-and-SoftSkills/README.md">💼 Career &amp; Jobs</a>
-          <a href="print/MultiCloud-DevOps-OpenShift-2027-Master-Workbook-BW.pdf" target="_blank" rel="noopener">🖨️ Workbook PDF</a>
-          <a href="print/MultiCloud-DevOps-2027-Bookmark-Color.pdf" download="MultiCloud-DevOps-2027-Bookmark-Color.pdf" target="_blank" rel="noopener" style="border-color:rgba(56,189,248,0.45);color:#38bdf8;">🔖 Bookmarks</a>
-          <a href="print/MultiCloud-DevOps-2027-Visual-Interview-Playbook.pdf" target="_blank" rel="noopener" style="border-color:rgba(52,211,153,0.45);color:#34d399;">🎨 Sketchnotes</a>
+          <div class="link-row">
+            <a href="viewer.html?file=07-Projects-Portfolio/README.md">🏆 18 Projects</a>
+            <a href="viewer.html?file=08-Certifications/README.md">🎓 Certs</a>
+            <a href="viewer.html?file=09-Interview-Prep/README.md">🎤 Interview Prep</a>
+            <a href="viewer.html?file=10-Career-and-SoftSkills/README.md">💼 Career &amp; Jobs</a>
+            <a href="print/MultiCloud-DevOps-OpenShift-2027-Master-Workbook-BW.pdf" target="_blank" rel="noopener">🖨️ Workbook PDF</a>
+            <a href="print/MultiCloud-DevOps-2027-Bookmark-Color.pdf" download="MultiCloud-DevOps-2027-Bookmark-Color.pdf" target="_blank" rel="noopener" style="border-color:rgba(56,189,248,0.45);color:#38bdf8;">🔖 Bookmarks</a>
+            <a href="print/MultiCloud-DevOps-2027-Visual-Interview-Playbook.pdf" target="_blank" rel="noopener" style="border-color:rgba(52,211,153,0.45);color:#34d399;">🎨 Sketchnotes</a>
+          </div>
         </div>
       </div>
     </header>
@@ -453,7 +486,7 @@
     function updateCountdown() {
       const now = new Date();
       const start = new Date("2026-12-28T00:00:00");
-      const end = new Date("2027-11-28T23:59:59");
+      const end = new Date("2027-12-26T23:59:59");
       const dayMs = 86400000;
       const el = document.getElementById("countdown");
       const note = document.getElementById("countdownNote");
@@ -464,7 +497,7 @@
       } else if (now <= end) {
         const d = Math.ceil((end - now) / dayMs);
         el.textContent = `${d} days left`;
-        note.textContent = "Until November 28, 2027 finish line";
+        note.textContent = "Until December 26, 2027 finish line";
       } else {
         el.textContent = "Complete 🎉";
         note.textContent = "Maintenance & offer pipeline mode";
@@ -721,19 +754,20 @@
         : `<span class="meta">Review, Mocks, System Design &amp; Job Applications Sprint</span>`;
 
       box.innerHTML = `
-        <div class="tw-top">
-          <div class="tw-badge">${statusLabel} · <span class="tag ${m}" style="margin:0">${id}</span></div>
+        <div class="tw-main">
+          <div class="tw-top">
+            <div class="tw-badge">${statusLabel} · <span class="tag ${m}" style="margin:0">${id}</span></div>
+          </div>
+          <div class="tw-title">📌 Topics in ${id}: ${title}</div>
+          <div class="meta"><b>${dates}</b> · Gate: ${gate} · Slots: Mon–Fri 08–10 AM · Sat–Sun 08–10 AM &amp; 08–11 PM</div>
+          <div class="tw-chips">${chipsHtml}</div>
+        </div>
+        <div class="tw-side">
           <div style="display:flex;gap:6px">
             <button class="btn" id="twPrev" ${idx === 0 ? "disabled" : ""}>← Prev</button>
             <button class="btn" id="twNext" ${idx === WEEKS.length - 1 ? "disabled" : ""}>Next →</button>
           </div>
-        </div>
-        <div class="tw-title">📌 Topics in ${id}: ${title}</div>
-        <div class="meta"><b>${dates}</b> · Gate: ${gate} · Slots: Mon–Fri 08–10 AM · Sat–Sun 08–10 AM &amp; 08–11 PM</div>
-        <div class="tw-chips">${chipsHtml}</div>
-        <div class="tw-actions">
           <a class="tw-cta" href="detail.html?week=${id}">Open ${id} Full Details &amp; Must-Knows →</a>
-          <span class="meta">Click any topic chip above to open only its details.</span>
         </div>`;
 
       box.querySelector("#twPrev").onclick = () => { if (idx > 0) renderThisWeek(idx - 1); };
