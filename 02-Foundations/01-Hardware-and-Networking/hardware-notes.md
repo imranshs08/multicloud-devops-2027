@@ -1,6 +1,6 @@
 # Hardware & RAID — SRE Study Note
 
-> **Week:** W01 · **Date:** 2026-12-30 · **Domain:** Foundations / Hardware & Cloud Sizing · **Progress:** 9 / 11 resources completed (IOPS & RAID pending)
+> **Week:** W01 · **Date:** 2026-12-30 · **Domain:** Foundations / Hardware & Cloud Sizing · **Progress:** 11 / 11 resources completed ✅
 
 ---
 
@@ -9,7 +9,7 @@ Every cloud VM SKU (`m6i.xlarge`, `r7g.2xlarge`, `Standard_D4s_v5`) is still a p
 
 ---
 
-## 2. Completed Topics (9 / 11)
+## 2. Completed Topics (11 / 11 ✅)
 
 ### 2.1 CompTIA A+ 220-1201 Core Hardware Foundations (11 Targeted Videos)
 - **Status:** ✅ Completed (`2026-12-30`)
@@ -154,17 +154,27 @@ Every cloud VM SKU (`m6i.xlarge`, `r7g.2xlarge`, `Standard_D4s_v5`) is still a p
 
 ---
 
-## 3. Pending Topics (2 / 11)
-
-### 3.1 IOPS, Throughput & Latency (Cloud Storage)
-- **Status:** ⬜ Pending
+### 2.10 IOPS, Throughput & Latency (Cloud Storage)
+- **Status:** ✅ Completed (`2026-12-30`)
 - **Resource:** [John Savill — IOPS, Throughput & Latency Explained](https://www.youtube.com/watch?v=HovW_gov6Qc)
-- **Notes to add after watching:** IOPS vs MB/s formula (`Throughput = IOPS × Block Size`), queue depth impact, AWS `gp2` (3 IOPS/GB) vs `gp3` (decoupled) vs `io2`, Azure Managed Disks bursting & throttling.
+- **Core Formula:** `Throughput (MB/s) = IOPS × Block Size`
+  - **IOPS** = I/O operations per second (matters for small random DB reads/writes, e.g., 4 KB–16 KB).
+  - **Throughput** = MB/s moved sequentially (matters for backups, log shipping, video/analytics).
+  - **Latency** = time for a single I/O request to complete (ms/μs); spikes when **queue depth** exceeds disk capacity or throttles.
+- **Cloud Disk Bridge:**
+  - **AWS EBS:** `gp3` decouples IOPS & throughput from disk size (3,000 IOPS & 125 MB/s baseline free, unlike legacy `gp2`'s 3 IOPS/GB burst-credit trap); `io2` for mission-critical sub-ms/high-durability DBs.
+  - **Azure Managed Disks:** Disk size sets tier limits (`Premium SSD`, `Standard SSD`, `Ultra Disk`); watch credit-based bursting and VM-level uncached IOPS/throughput caps!
 
-### 3.2 RAID 0, 1, 5, 6 & 10
-- **Status:** ⬜ Pending
+### 2.11 RAID 0, 1, 5, 6 & 10
+- **Status:** ✅ Completed (`2026-12-30`)
 - **Resource:** [Gagan Singh — RAID 0, 1, 5, 6 & 10 Explained](https://www.youtube.com/watch?v=auM38-4pMDo)
-- **Notes to add after watching:** Usable capacity, fault tolerance, read/write penalties (RAID 5 = 4×, RAID 6 = 6×), rebuild risk on large disks, why RAID 10 wins for write-heavy databases, RAID ≠ backup.
+- **Quick Comparison:**
+  - **RAID 0 (Striping):** 100% usable · **0 fault tolerance** · fastest read/write (any single disk failure loses everything).
+  - **RAID 1 (Mirroring):** 50% usable · survives **1 disk loss** per pair · great for OS/boot volumes.
+  - **RAID 5 (Striping + 1 Parity):** `(N-1)/N` usable · min 3 disks · survives 1 disk · **4× write penalty** (slow random writes + risky large-disk rebuild).
+  - **RAID 6 (Striping + 2 Parity):** `(N-2)/N` usable · min 4 disks · survives 2 disks · **6× write penalty** (good for read-heavy archives).
+  - **RAID 10 (Stripe of Mirrors):** 50% usable · min 4 disks · fast read/write, fast rebuild · **gold standard for production OLTP databases**.
+- **Golden Rule:** **RAID is NOT a backup** — it protects against disk failure, not accidental `DROP TABLE`, ransomware, or region outage!
 
 ---
 

@@ -8,13 +8,13 @@ window.WEEK_NOTES = {
       url: "labs-phase1.html#w01"
     },
     {
-      type: "✅ Progress Log · 9 / 11",
+      type: "✅ Progress Log · 11 / 11",
       title: "W01 Hardware & Networking Tracker",
       file: "02-Foundations/01-Hardware-and-Networking/README.md"
     },
     {
       type: "📝 SRE Study Notes",
-      title: "Hardware & RAID Notes (9 Done · 2 Pending)",
+      title: "Hardware & RAID Notes (11/11 Done ✅)",
       file: "02-Foundations/01-Hardware-and-Networking/hardware-notes.md"
     }
   ],
@@ -37,5 +37,5 @@ window.WEEK_NOTES = {
 // Repo-tracked topic status shown as green ("done") or amber ("in-progress") on index.html
 // Change a topic to { status: "done" } once finished & committed so it shows green on every device!
 window.TOPIC_STATUS = {
-  "hardware": { status: "in-progress", label: "9/11" }
+  "hardware": { status: "done", label: "11/11" }
 };

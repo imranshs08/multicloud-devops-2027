@@ -2,7 +2,7 @@
 
 > **Phase 1 · Week W01 (`Dec 28, 2026 – Jan 03, 2027`)** · **Last Updated:** `2026-12-30`
 
-## Hardware & RAID Resource Tracker (9 / 11 Completed)
+## Hardware & RAID Resource Tracker (11 / 11 Completed ✅)
 
 | # | Status | Category | Duration | Resource | Date Logged |
 |---|--------|----------|----------|----------|-------------|
@@ -15,18 +15,18 @@
 | 7 | ✅ Done | Cloud · NUMA in K8s/Docker | `10:11` | [Krish Dinesh — NUMA Performance for Docker & Kubernetes](https://www.youtube.com/watch?v=OXDjFqi6haQ) | 2026-12-30 |
 | 8 | ✅ Done | Boot · MBR vs GPT Disks | `13:18` | [Chris Titus Tech — UEFI vs Legacy BIOS & GPT vs MBR](https://www.youtube.com/watch?v=4Byg1MReCKI) | 2026-12-30 |
 | 9 | ✅ Done | Storage · HDD vs SATA vs NVMe | `6:53` | [TechSpot — Real-World Performance: NVMe vs SATA vs HDD](https://www.youtube.com/watch?v=S4zdft1HDbY) | 2026-12-30 |
-| 10 | ⬜ Pending | Cloud · IOPS/Throughput/Latency | `13:07` | [John Savill — IOPS, Throughput & Latency Explained](https://www.youtube.com/watch?v=HovW_gov6Qc) | — |
-| 11 | ⬜ Pending | RAID · 0, 1, 5, 6 & 10 | `4:19` | [Gagan Singh — RAID 0, 1, 5, 6 & 10 Explained](https://www.youtube.com/watch?v=auM38-4pMDo) | — |
+| 10 | ✅ Done | Cloud · IOPS/Throughput/Latency | `13:07` | [John Savill — IOPS, Throughput & Latency Explained](https://www.youtube.com/watch?v=HovW_gov6Qc) | 2026-12-30 |
+| 11 | ✅ Done | RAID · 0, 1, 5, 6 & 10 | `4:19` | [Gagan Singh — RAID 0, 1, 5, 6 & 10 Explained](https://www.youtube.com/watch?v=auM38-4pMDo) | 2026-12-30 |
 
-> **Verified Watch Time:** **3h 16m 34s** total (**2h 59m 08s** done · **`17m 26s` remaining!**) — `2h 11m` at 1.5× speed.
+> **Verified Watch Time:** **3h 16m 34s** total (**3h 16m 34s** done · **`0m` remaining! ✅**) — `2h 11m` at 1.5× speed.
 
 ### Professor Messer A+ 220-1201 Watch List (11 of 63 Targeted)
 - Watch only: `#31–32` (3.3 Memory), `#33–34` (3.4 Storage & RAID), `#39–42` (3.5 BIOS, HSM/TPM, CPU), `#54–55` (4.1 Virtualization), `#59` (5.2 Storage Troubleshooting).
 - Skipped 52 non-cloud/server videos (laptops, mobile, displays, cables, printers, power/cooling/mobo form factors).
 
 ## Study Notes
-- [hardware-notes.md](hardware-notes.md) — SRE notes for all 9 completed topics (+ pending stubs for IOPS/Throughput/Latency and RAID 0/1/5/6/10).
+- [hardware-notes.md](hardware-notes.md) — Complete SRE notes for all 11 completed Hardware & RAID topics.
 
 ## Next Up in W01
-1. Finish Hardware & RAID items `#10` and `#11`, then check off the Hardware line in [syllabus-tracker.md](../../01-Roadmap/syllabus-tracker.md).
+1. Complete Hardware & RAID labs (`1.1`, `1.2`, `1.3`, `1.6`) in [labs-phase1.html](../../labs-phase1.html) *(and mark them checked)*.
 2. Move to **Networking & CIDR Subnetting** (18 videos in [course-resources-guide.md](../../01-Roadmap/course-resources-guide.md)).

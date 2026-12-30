@@ -34,7 +34,7 @@
 ---
 
 ## 1. Foundations — Hardware & Networking (W01)
-- [ ] Hardware: CPU/vCPU, RAM/ECC/Swap, HDD/SSD/NVMe & IOPS, BIOS/UEFI, RAID 0/1/5/10, NICs
+- [x] Hardware: CPU/vCPU, RAM/ECC/Swap, HDD/SSD/NVMe & IOPS, BIOS/UEFI, RAID 0/1/5/10, NICs
 - [ ] Networking: OSI & TCP/IP, IPv4/IPv6, **CIDR Subnetting**, TCP vs UDP, DNS, DHCP, NAT/PAT, Routing, HTTP/HTTPS/TLS, Core Ports
 
 ## 2. Linux — 21 Modules / 70+ Commands (W01–W03)

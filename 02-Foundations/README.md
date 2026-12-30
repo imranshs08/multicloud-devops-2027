@@ -9,7 +9,7 @@
 - [ ] Calendar locked: **Mon–Fri 08:00–10:00 AM** + **Sat & Sun 08:00–10:00 AM & 08:00–11:00 PM** (`20 hrs/wk`)
 
 ## Module Subfolders (Create notes as you progress!)
-- `01-Hardware-and-Networking/` — **W01** ([Progress Log · 9/11](01-Hardware-and-Networking/README.md) · [Hardware & RAID Notes](01-Hardware-and-Networking/hardware-notes.md)) · CPU/RAM/NVMe/RAID/BIOS + OSI/CIDR/TCP/DNS/TLS
+- `01-Hardware-and-Networking/` — **W01** ([Progress Log · 11/11 ✅](01-Hardware-and-Networking/README.md) · [Hardware & RAID Notes](01-Hardware-and-Networking/hardware-notes.md)) · CPU/RAM/NVMe/RAID/BIOS + OSI/CIDR/TCP/DNS/TLS
 - `02-Linux/` — **W02–W03** (21 modules / 70+ commands + disk/inode/logrotate/systemd labs) · polish in **W23**
 - `03-Git-and-GitHub/` — **W03** (9 modules + branching/rebase/cherry-pick/rulesets)
 - `04-Nginx/` — **W23** (Reverse proxy, TLS, rate limiting, `X-Forwarded-For`, zero-downtime reload)
