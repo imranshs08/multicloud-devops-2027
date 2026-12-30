@@ -37,3 +37,4 @@
 2. **Protect Sunday Night Sleep:** Keep `20 hrs/wk`, but whenever possible shift Sat/Sun's 3-hr block earlier (`03:00–06:00 PM` or `05:00–08:00 PM`) so Sunday finishes before `08:30 PM` ahead of Monday `08:00 AM`.
 3. **Nightly Teardown (Not Just Sunday):** Run `terraform destroy` or `az group delete -n rg-lab-wXX --yes --no-wait` at **`09:55 AM` every session** — use Sunday's Kill-Switch as a `$0` audit.
 4. **July+ Calibration Interviews:** Once `AZ-104`, `CKA`, `AWS`, and `Terraform (W26)` are done, take **1–2 low-pressure calibration interviews/month** starting July so you walk into `W41` battle-tested.
+5. **Zero-Skip Carry-Forward Rule:** Anything unfinished (videos, labs, revision, English, or daily action tasks) **never gets skipped** — it automatically carries forward to the next day's queue in the Desktop App (`CARRIED` badge) until completed.

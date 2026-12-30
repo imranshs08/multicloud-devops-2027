@@ -1068,6 +1068,7 @@ namespace DevOps2027Tracker
             if (date.Date == DateTime.Today)
             {
                 log = BuildDefaultTodayLog();
+                CarryForwardTasksFromPreviousDays(date, log);
                 State.DailyLogs[key] = log;
                 try { File.WriteAllText(StatePath, _json.Serialize(State), new UTF8Encoding(false)); } catch { }
                 return log;
@@ -1306,6 +1307,93 @@ namespace DevOps2027Tracker
             return log;
         }
 
+        private void CarryForwardTasksFromPreviousDays(DateTime today, DailyLog todayLog)
+        {
+            if (State.DailyLogs == null || todayLog == null) return;
+            if (todayLog.Tasks == null) todayLog.Tasks = new List<DailyTask>();
+            HashSet<string> existing = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < todayLog.Tasks.Count; i++)
+            {
+                string norm = Regex.Replace(todayLog.Tasks[i].Text ?? "", @"^\[Carried[^\]]*\]\s*", "").Trim();
+                existing.Add(norm);
+            }
+
+            // Look back up to 7 days for unfinished tasks — nothing is skipped!
+            for (int back = 1; back <= 7; back++)
+            {
+                DateTime prev = today.AddDays(-back);
+                string pk = prev.ToString("yyyy-MM-dd");
+                DailyLog pLog;
+                if (!State.DailyLogs.TryGetValue(pk, out pLog) || pLog == null || pLog.Tasks == null) continue;
+                int added = 0;
+                for (int i = 0; i < pLog.Tasks.Count; i++)
+                {
+                    DailyTask pt = pLog.Tasks[i];
+                    if (pt.Done || string.IsNullOrWhiteSpace(pt.Text)) continue;
+                    string clean = Regex.Replace(pt.Text, @"^\[Carried[^\]]*\]\s*", "").Trim();
+                    if (existing.Contains(clean)) continue;
+                    existing.Add(clean);
+                    todayLog.Tasks.Insert(added++, new DailyTask
+                    {
+                        Id = "cf_" + pk + "_" + pt.Id,
+                        Slot = "Carry-Over",
+                        Text = "[Carried " + prev.ToString("MM/dd") + "] " + clean,
+                        Done = false
+                    });
+                }
+                if (added > 0) break; // Pull unfinished tasks from most recent incomplete day (avoids snowballing duplicates)
+            }
+        }
+
+        public List<VideoItem> GetCarryOverVideos(WeekDef wk, int dayIdx)
+        {
+            List<VideoItem> carried = new List<VideoItem>();
+            HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            string dummy;
+
+            // Include unwatched videos from earlier days of the current week
+            for (int d = 0; d < dayIdx; d++)
+            {
+                List<VideoItem> earlier = GetVideosForDay(wk, d, out dummy);
+                for (int i = 0; i < earlier.Count; i++)
+                {
+                    VideoItem v = earlier[i];
+                    if (!IsVideoWatched(v) && seen.Add(v.Url)) carried.Add(v);
+                }
+            }
+
+            // Include unwatched videos from any earlier weeks (only for topics already scheduled before wk)
+            int wkIdx = Catalog.Weeks.FindIndex(w => w.Id == wk.Id);
+            for (int w = 0; w < wkIdx; w++)
+            {
+                WeekDef pw = Catalog.Weeks[w];
+                for (int d = 0; d < 7; d++)
+                {
+                    List<VideoItem> earlier = GetVideosForDay(pw, d, out dummy);
+                    for (int i = 0; i < earlier.Count; i++)
+                    {
+                        VideoItem v = earlier[i];
+                        if (!IsVideoWatched(v) && seen.Add(v.Url)) carried.Add(v);
+                    }
+                }
+            }
+            return carried;
+        }
+
+        public List<string> GetYesterdayOpenPillars(out string yestLabel)
+        {
+            List<string> open = new List<string>();
+            DateTime y = DateTime.Today.AddDays(-1);
+            yestLabel = y.ToString("ddd MMM dd");
+            DailyLog yLog;
+            if (State.DailyLogs == null || !State.DailyLogs.TryGetValue(y.ToString("yyyy-MM-dd"), out yLog) || yLog == null)
+                return open;
+            if (!yLog.LabDone) open.Add("Hands-On Lab");
+            if (!yLog.RevDone) open.Add("Revision / Recall");
+            if (!yLog.EnglishDone) open.Add("English & Speaking");
+            return open;
+        }
+
         public List<VideoItem> GetVideosForDay(WeekDef wk, int dayIdx, out string dayFocus)
         {
             List<VideoItem> outList = new List<VideoItem>();
@@ -1471,7 +1559,11 @@ namespace DevOps2027Tracker
         {
             WeekDef wk = CurrentWeek();
             string dummy;
-            List<VideoItem> list = GetVideosForDay(wk, TodayDayIndex(wk), out dummy);
+            int todayIdx = TodayDayIndex(wk);
+            // Zero-skip: surface oldest carried-over unwatched video FIRST!
+            List<VideoItem> carried = GetCarryOverVideos(wk, todayIdx);
+            if (carried.Count > 0) return carried[0];
+            List<VideoItem> list = GetVideosForDay(wk, todayIdx, out dummy);
             for (int i = 0; i < list.Count; i++)
             {
                 if (!IsVideoWatched(list[i])) return list[i];
@@ -1484,8 +1576,10 @@ namespace DevOps2027Tracker
             DailyLog log = EnsureTodayLog();
             WeekDef wk = CurrentWeek();
             string dummy;
-            List<VideoItem> vids = GetVideosForDay(wk, TodayDayIndex(wk), out dummy);
-            total = vids.Count + 3 + log.Tasks.Count; // Videos + Lab + Revision + English + Custom Tasks
+            int tIdx = TodayDayIndex(wk);
+            List<VideoItem> vids = GetVideosForDay(wk, tIdx, out dummy);
+            List<VideoItem> carried = GetCarryOverVideos(wk, tIdx);
+            total = vids.Count + carried.Count + 3 + log.Tasks.Count; // Videos + Carry-Over + Lab + Revision + English + Tasks
             done = 0;
             for (int i = 0; i < vids.Count; i++) if (IsVideoWatched(vids[i])) done++;
             if (log.LabDone) done++;
@@ -2352,10 +2446,29 @@ namespace DevOps2027Tracker
             DateTime viewDate = DateTime.Parse(wk.StartIso).AddDays(_viewDayIdx);
             string dayFocus;
             List<VideoItem> dayVids = _eng.GetVideosForDay(wk, _viewDayIdx, out dayFocus);
+            List<VideoItem> carriedVids = _eng.GetCarryOverVideos(wk, _viewDayIdx);
+            int totalWithCarry = dayVids.Count + carriedVids.Count;
             int vDone = 0;
             for (int i = 0; i < dayVids.Count; i++) if (_eng.IsVideoWatched(dayVids[i])) vDone++;
 
-            Border vidBox = new Border { Background = Theme.Panel, BorderBrush = Theme.BlueBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(16, 14, 16, 14), Margin = new Thickness(0, 0, 0, 12) };
+            // Zero-skip carry-over banner for yesterday's unfinished pillars (when viewing Today)
+            if (_viewDayIdx == todayIdx)
+            {
+                string yLbl;
+                List<string> yOpen = _eng.GetYesterdayOpenPillars(out yLbl);
+                if (yOpen.Count > 0)
+                {
+                    Border yBan = new Border { Background = Theme.BrushArgb(255, 45, 34, 14), BorderBrush = Theme.Warn, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(13, 8, 13, 8), Margin = new Thickness(0, 0, 0, 10) };
+                    yBan.Child = new TextBlock
+                    {
+                        Text = "↩ CARRIED FROM " + yLbl.ToUpperInvariant() + " (NO SKIP):  " + string.Join("  ·  ", yOpen.ToArray()) + " — finish these before marking today 100%!",
+                        FontSize = 11.5, FontWeight = FontWeights.SemiBold, Foreground = Theme.Warn, TextWrapping = TextWrapping.Wrap
+                    };
+                    sp.Children.Add(yBan);
+                }
+            }
+
+            Border vidBox = new Border { Background = Theme.Panel, BorderBrush = carriedVids.Count > 0 ? Theme.Warn : Theme.BlueBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(16, 14, 16, 14), Margin = new Thickness(0, 0, 0, 12) };
             StackPanel vs = new StackPanel();
 
             Grid vHead = new Grid { Margin = new Thickness(0, 0, 0, 8) };
@@ -2363,7 +2476,8 @@ namespace DevOps2027Tracker
             vHead.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
             StackPanel vhl = new StackPanel();
-            vhl.Children.Add(new TextBlock { Text = "DAY-WISE YOUTUBE VIDEOS  ·  " + viewDate.ToString("ddd MMM dd").ToUpperInvariant() + (_viewDayIdx == todayIdx ? " (TODAY)" : "") + "  ·  " + vDone + " / " + dayVids.Count + " WATCHED", FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Theme.Sky });
+            string carrySuffix = carriedVids.Count > 0 ? ("  ·  +" + carriedVids.Count + " CARRIED") : "";
+            vhl.Children.Add(new TextBlock { Text = "DAY-WISE YOUTUBE VIDEOS  ·  " + viewDate.ToString("ddd MMM dd").ToUpperInvariant() + (_viewDayIdx == todayIdx ? " (TODAY)" : "") + "  ·  " + vDone + " / " + totalWithCarry + " WATCHED" + carrySuffix, FontSize = 11, FontWeight = FontWeights.Bold, Foreground = carriedVids.Count > 0 ? Theme.Warn : Theme.Sky });
             vhl.Children.Add(new TextBlock { Text = dayFocus, FontSize = 12, Foreground = Theme.Muted, Margin = new Thickness(0, 2, 0, 0) });
             vHead.Children.Add(vhl);
 
@@ -2407,7 +2521,45 @@ namespace DevOps2027Tracker
             resRow.Children.Add(wkWebBtn);
             vs.Children.Add(resRow);
 
-            if (dayVids.Count == 0)
+            if (carriedVids.Count > 0)
+            {
+                vs.Children.Add(new TextBlock { Text = "CARRIED FORWARD FROM EARLIER DAYS (" + carriedVids.Count + " — ZERO SKIP, WATCH FIRST!)", FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = Theme.Warn, Margin = new Thickness(0, 2, 0, 6) });
+                for (int i = 0; i < carriedVids.Count; i++)
+                {
+                    VideoItem v = carriedVids[i];
+                    Border vr = new Border { Background = Theme.BrushArgb(255, 42, 32, 14), BorderBrush = Theme.Warn, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(9), Padding = new Thickness(12, 8, 10, 8), Margin = new Thickness(0, 0, 0, 6) };
+                    Grid vg = new Grid();
+                    vg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                    vg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                    vg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                    CheckBox vcb = new CheckBox { IsChecked = false, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 11, 0), Cursor = Cursors.Hand };
+                    VideoItem capV = v;
+                    vcb.Click += delegate { _eng.ToggleVideo(capV); };
+                    vg.Children.Add(vcb);
+
+                    StackPanel vl = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Cursor = Cursors.Hand };
+                    vl.Children.Add(new TextBlock { Text = "CARRIED  ·  " + v.Topic.ToUpperInvariant() + "  ·  " + v.Label, FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = Theme.Warn });
+                    vl.Children.Add(new TextBlock { Text = v.Title, FontSize = 12.5, FontWeight = FontWeights.SemiBold, Foreground = Theme.Text, TextWrapping = TextWrapping.Wrap });
+                    vl.MouseLeftButtonUp += delegate { TrackerEngine.OpenUrl(capV.Url); };
+                    Grid.SetColumn(vl, 1);
+                    vg.Children.Add(vl);
+
+                    Button wBtn = Theme.ActionButton("Catch Up ↗", Theme.Card, Theme.Warn, Theme.Warn, 11, 5, 11);
+                    wBtn.VerticalAlignment = VerticalAlignment.Center;
+                    wBtn.Margin = new Thickness(8, 0, 0, 0);
+                    wBtn.Click += delegate { TrackerEngine.OpenUrl(capV.Url); };
+                    Grid.SetColumn(wBtn, 2);
+                    vg.Children.Add(wBtn);
+
+                    vr.Child = vg;
+                    vs.Children.Add(vr);
+                }
+                if (dayVids.Count > 0)
+                    vs.Children.Add(new TextBlock { Text = "TODAY'S SCHEDULED QUEUE", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, Margin = new Thickness(0, 6, 0, 5) });
+            }
+
+            if (dayVids.Count == 0 && carriedVids.Count == 0)
             {
                 vs.Children.Add(new TextBlock { Text = "No videos scheduled for this day — focus on labs, mocks & review!", FontSize = 12, Foreground = Theme.Muted, Margin = new Thickness(0, 4, 0, 2) });
             }
@@ -2516,7 +2668,7 @@ namespace DevOps2027Tracker
             // Task Checklist Card
             Border listBox = new Border { Background = Theme.Panel, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(16, 14, 16, 14), Margin = new Thickness(0, 0, 0, 12) };
             StackPanel ls = new StackPanel();
-            ls.Children.Add(new TextBlock { Text = "TODAY'S ACTION CHECKLIST (AUTO-RESETS EACH DAY)", FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, Margin = new Thickness(0, 0, 0, 10) });
+            ls.Children.Add(new TextBlock { Text = "TODAY'S ACTION CHECKLIST (ZERO-SKIP · UNFINISHED TASKS CARRY FORWARD)", FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, Margin = new Thickness(0, 0, 0, 10) });
 
             for (int i = 0; i < log.Tasks.Count; i++)
             {
