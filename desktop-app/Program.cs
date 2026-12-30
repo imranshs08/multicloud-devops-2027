@@ -78,6 +78,7 @@ namespace DevOps2027Tracker
         public double WidgetTop { get; set; }
         public bool WidgetTopmost { get; set; }
         public double DocFontSize { get; set; }
+        public double UiScale { get; set; }
         public bool SlotReminders { get; set; }
 
         public ProgressState()
@@ -94,6 +95,7 @@ namespace DevOps2027Tracker
             WidgetTop = -1;
             WidgetTopmost = false;
             DocFontSize = 13.5;
+            UiScale = 1.20;
             SlotReminders = true;
         }
     }
@@ -1345,6 +1347,7 @@ namespace DevOps2027Tracker
         private readonly TrackerEngine _eng;
         private readonly AppHost _host;
         private readonly StackPanel _body;
+        private Border _outer;
         private Button _pinBtn;
 
         public WidgetWindow(TrackerEngine eng, AppHost host)
@@ -1353,8 +1356,7 @@ namespace DevOps2027Tracker
             _host = host;
 
             Title = "DevOps 2027 Widget";
-            Width = 318;
-            SizeToContent = SizeToContent.Height;
+            SizeToContent = SizeToContent.WidthAndHeight;
             WindowStyle = WindowStyle.None;
             AllowsTransparency = true;
             Background = System.Windows.Media.Brushes.Transparent;
@@ -1363,12 +1365,15 @@ namespace DevOps2027Tracker
             Topmost = _eng.State.WidgetTopmost;
 
             Border outer = new Border();
+            _outer = outer;
+            outer.Width = 318;
             outer.Margin = new Thickness(10);
             outer.CornerRadius = new CornerRadius(16);
             outer.Background = Theme.BrushArgb(238, 13, 21, 38);
             outer.BorderBrush = Theme.BrushArgb(150, 56, 189, 248);
             outer.BorderThickness = new Thickness(1);
             outer.Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 18, ShadowDepth = 4, Opacity = 0.55 };
+            ApplyScale();
             outer.MouseLeftButtonDown += delegate(object s, MouseButtonEventArgs e)
             {
                 if (e.ButtonState == MouseButtonState.Pressed)
@@ -1388,6 +1393,7 @@ namespace DevOps2027Tracker
             Loaded += delegate
             {
                 Rect work = SystemParameters.WorkArea;
+                double w = ActualWidth > 0 ? ActualWidth : 380;
                 if (_eng.State.WidgetLeft >= 0 && _eng.State.WidgetTop >= 0 &&
                     _eng.State.WidgetLeft < work.Right - 60 && _eng.State.WidgetTop < work.Bottom - 60)
                 {
@@ -1396,12 +1402,21 @@ namespace DevOps2027Tracker
                 }
                 else
                 {
-                    Left = work.Right - Width - 16;
+                    Left = work.Right - w - 16;
                     Top = work.Top + 16;
                 }
             };
 
             Render();
+        }
+
+        public void ApplyScale()
+        {
+            double s = _eng.State.UiScale;
+            if (s < 0.85 || s > 1.75) s = 1.20;
+            // Keep widget slightly more compact than full dashboard at high zooms
+            double ws = Math.Min(1.38, Math.Max(0.95, s * 0.96));
+            if (_outer != null) _outer.LayoutTransform = new ScaleTransform(ws, ws);
         }
 
         public void Render()
@@ -1628,6 +1643,8 @@ namespace DevOps2027Tracker
         private string _docFind = "";
         private bool _docMaximized = false;
         private Border _headerBox;
+        private Grid _rootGrid;
+        private Button _scalePctBtn;
         private ScrollViewer _bodyScroll;
         private readonly Grid _kpiRow = new Grid();
         private readonly WrapPanel _tabBar = new WrapPanel();
@@ -1667,7 +1684,8 @@ namespace DevOps2027Tracker
 
         private void BuildShell()
         {
-            Grid root = new Grid { Margin = new Thickness(18, 16, 18, 14) };
+            Grid root = new Grid { Margin = new Thickness(16, 14, 16, 12) };
+            _rootGrid = root;
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Header
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // KPIs
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Tabs
@@ -1702,6 +1720,21 @@ namespace DevOps2027Tracker
             hg.Children.Add(hLeft);
 
             StackPanel hRight = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            Button bZoomOut = Theme.ActionButton("A−", Theme.Card, Theme.Border, Theme.Text, 8, 5, 11.5);
+            bZoomOut.Margin = new Thickness(0, 0, 3, 0);
+            bZoomOut.ToolTip = "Decrease app UI size (Ctrl −)";
+            bZoomOut.Click += delegate { ChangeUiScale(-0.10); };
+
+            _scalePctBtn = Theme.ActionButton(GetScalePctText(), Theme.PanelSoft, Theme.Border, Theme.Muted, 7, 5, 11);
+            _scalePctBtn.Margin = new Thickness(0, 0, 3, 0);
+            _scalePctBtn.ToolTip = "Reset app UI size to 120% (Ctrl 0)";
+            _scalePctBtn.Click += delegate { SetUiScale(1.20); };
+
+            Button bZoomIn = Theme.ActionButton("A+", Theme.Card, Theme.Border, Theme.Text, 8, 5, 11.5);
+            bZoomIn.Margin = new Thickness(0, 0, 10, 0);
+            bZoomIn.ToolTip = "Increase app UI size (Ctrl +)";
+            bZoomIn.Click += delegate { ChangeUiScale(0.10); };
+
             Button bWidget = Theme.ActionButton("📌 Show Widget", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 11, 6, 12);
             bWidget.Margin = new Thickness(0, 0, 7, 0);
             bWidget.Click += delegate { _host.ShowWidget(); };
@@ -1710,6 +1743,9 @@ namespace DevOps2027Tracker
             bWeb.Click += delegate { WebTabsUI.OpenEdgeAppMode(Catalog.WebBase); };
             Button bRef = Theme.ActionButton("↻ Refresh", Theme.Card, Theme.Border, Theme.Text, 11, 6, 12);
             bRef.Click += delegate { _eng.RefreshRepo(true); };
+            hRight.Children.Add(bZoomOut);
+            hRight.Children.Add(_scalePctBtn);
+            hRight.Children.Add(bZoomIn);
             hRight.Children.Add(bWidget);
             hRight.Children.Add(bWeb);
             hRight.Children.Add(bRef);
@@ -1750,6 +1786,47 @@ namespace DevOps2027Tracker
             root.Children.Add(ftr);
 
             Content = root;
+            ApplyUiScale();
+
+            PreviewKeyDown += delegate(object s, KeyEventArgs ke)
+            {
+                if ((Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
+                {
+                    if (ke.Key == Key.OemPlus || ke.Key == Key.Add) { ChangeUiScale(0.10); ke.Handled = true; }
+                    else if (ke.Key == Key.OemMinus || ke.Key == Key.Subtract) { ChangeUiScale(-0.10); ke.Handled = true; }
+                    else if (ke.Key == Key.D0 || ke.Key == Key.NumPad0) { SetUiScale(1.20); ke.Handled = true; }
+                }
+            };
+        }
+
+        private string GetScalePctText()
+        {
+            double s = _eng.State.UiScale;
+            if (s < 0.85 || s > 1.75) s = 1.20;
+            return Math.Round(s * 100) + "%";
+        }
+
+        private void ChangeUiScale(double delta)
+        {
+            double s = _eng.State.UiScale;
+            if (s < 0.85 || s > 1.75) s = 1.20;
+            SetUiScale(Math.Round((s + delta) * 100) / 100.0);
+        }
+
+        private void SetUiScale(double val)
+        {
+            _eng.State.UiScale = Math.Max(0.90, Math.Min(1.60, val));
+            ApplyUiScale();
+            _eng.SaveState();
+        }
+
+        public void ApplyUiScale()
+        {
+            double s = _eng.State.UiScale;
+            if (s < 0.85 || s > 1.75) s = 1.20;
+            if (_rootGrid != null) _rootGrid.LayoutTransform = new ScaleTransform(s, s);
+            if (_scalePctBtn != null) _scalePctBtn.Content = Math.Round(s * 100) + "%";
+            if (_host != null) _host.ApplyWidgetScale();
         }
 
         public void RefreshTimerOnly()
@@ -2929,6 +3006,11 @@ namespace DevOps2027Tracker
             if (_focusTick != null) _focusTick.Stop();
             _timerSeconds = _timerPresetMins * 60;
             if (_widget != null) _widget.Render();
+        }
+
+        public void ApplyWidgetScale()
+        {
+            if (_widget != null) _widget.ApplyScale();
         }
 
         public void NotifyBalloon(string title, string text)
