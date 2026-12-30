@@ -1,0 +1,85 @@
+# Networking & CIDR — Mastery Tracker & Resource Checklist
+
+> **Domain:** Foundations · **Weeks:** `W01` · **Topic Page:** [detail.html?topic=networking](../../detail.html?topic=networking) · **Last Synced:** `2026-12-30`
+
+## Mastery Scorecard (Auto-Synced w/ Desktop App)
+| Pillar | Done / Total | Status | Standard |
+|--------|--------------|--------|----------|
+| **🎥 Videos / Playlists** | **0 / 18** | ⬜ Pending | Auto-updates via `Sync Trackers Now` / `Commit & Push` |
+| **📝 Deep Visual Notes** | **0 / 10 gates** | ⬜ Pending | Create `networking-notes.md` + `images/` per [notes-template.md](../../01-Roadmap/notes-template.md) |
+| **🎤 Senior 5-YOE Q&A Bank** | **0 / 22** | ⬜ Pending | Drill cold in Desktop App `Q&A Bank` tab |
+| **🛠️ Hands-On Labs** | **0 / 2** | ⬜ Pending | Zero-skip — finish & clean up every lab |
+
+## 🎯 Watch / Skip Strategy (Verified Audit)
+- **Watch:** Verified watch time: 3h 40m for the 16 direct cards alone, 6h 09m for Messer 24 + 5 unique cards (recommended zero-overlap, 4h 06m at 1.5x), or 8h 12m if adding NetworkChuck's 9 subnetting vids (2h 03m). In Professor Messer N10-009 (87 vids, 12h 55m total), watch ONLY 24 videos (4h 52m): #2–4 (1.1–1.2 OSI/Devices), #7–8 (1.4 IP/Ports), #20–26 (1.7 Binary/Subnetting/CIDR), #32–36 (2.1–2.2 Routing/NAT/VLANs), #54–55, #57–60 (3.4–3.5 DHCP/DNS/NTP/VPN), #85 (5.5 CLI Tools). Don't re-watch the 11 Messer cards listed below!
+- **Skip:** SKIP 63 N10-009 videos (saves 8h 03m): Fiber/Copper cabling & connectors (#12–17), Wireless/RF (#11, #39–42, #83), Power/HVAC (#44–45), Physical tools (#86), Social Engineering/Malware/Compliance (#65, #72–73). Optional bonus if curious: #31 IPv6 (13:50), #81 Routing/IP Issues (9:37).
+
+## Resource Tracker (0 / 18 Completed)
+
+| # | Status | Category | Duration | Resource | Date Logged |
+|---|--------|----------|----------|----------|-------------|
+| 1 | ⬜ Pending | Full Course · Watch 24 of 87 | `4h 52m` | [Professor Messer — CompTIA Network+ N10-009 Playlist](https://www.youtube.com/playlist?list=PLG49S3nxzAnl_tQe3kvnmeMid0mjF8Le8) | — |
+| 2 | ⬜ Pending | CIDR · Subnetting (9 Lessons) | `2h 03m` | [NetworkChuck — You Suck at Subnetting Playlist](https://www.youtube.com/playlist?list=PLIhvC56v63IKrRHh3gvZZBAGvsvOhwrRF) | — |
+| 3 | ⬜ Pending | L1–L7 · OSI Model (Messer #02) | `13:51` | [Professor Messer — Understanding the OSI Model (1.1)](https://www.youtube.com/watch?v=AYgXr1dynKU) | — |
+| 4 | ⬜ Pending | Devices · Switch/Router/FW/LB (Messer #03) | `14:31` | [Professor Messer — Networking Devices (1.2)](https://www.youtube.com/watch?v=iqjj4ZSPV08) | — |
+| 5 | ⬜ Pending | Ports & Protocols (Messer #08) | `20:22` | [Professor Messer — Common Ports (1.4)](https://www.youtube.com/watch?v=jX1pobYmZdE) | — |
+| 6 | ⬜ Pending | IPv4 · Seven-Second Subnetting (Messer #26) | `17:02` | [Professor Messer — Seven Second Subnetting (1.7)](https://www.youtube.com/watch?v=I3LBYMXBhus) | — |
+| 7 | ⬜ Pending | L4 · TCP 3-Way vs UDP (Unique) | `40:29` | [Hussein Nasser — TCP vs UDP Crash Course (40m)](https://www.youtube.com/watch?v=qqRYkcta6IE) | — |
+| 8 | ⬜ Pending | L3 · NAT / SNAT / DNAT / PAT (Messer #35) | `7:02` | [Professor Messer — Network Address Translation (2.1)](https://www.youtube.com/watch?v=UILwCNOC5EI) | — |
+| 9 | ⬜ Pending | L2 · VLANs & Trunking (Messer #36) | `12:29` | [Professor Messer — VLANs and Trunking (2.2)](https://www.youtube.com/watch?v=ATbzbST_OIw) | — |
+| 10 | ⬜ Pending | Services · DHCP (DORA) (Messer #54) | `8:50` | [Professor Messer — DHCP Overview (3.4)](https://www.youtube.com/watch?v=b7fiXM3vO18) | — |
+| 11 | ⬜ Pending | Services · DNS Recursion (Messer #57) | `16:54` | [Professor Messer — An Overview of DNS (3.4)](https://www.youtube.com/watch?v=S4s3vgm4h84) | — |
+| 12 | ⬜ Pending | Services · DNS Records & TTL (Messer #58) | `9:04` | [Professor Messer — DNS Records: A/CNAME/MX/TXT/NS (3.4)](https://www.youtube.com/watch?v=qAyVND44jaE) | — |
+| 13 | ⬜ Pending | Services · NTP Time Sync (Messer #59) | `5:01` | [Professor Messer — Time Protocols (3.4)](https://www.youtube.com/watch?v=9MwHexC3Fkc) | — |
+| 14 | ⬜ Pending | L7 · HTTP/1.1 vs HTTP/2 vs HTTP/3 (Unique) | `7:37` | [ByteByteGo — HTTP 1 vs HTTP 2 vs HTTP 3 (7m)](https://www.youtube.com/watch?v=UMwQjFzTQXw) | — |
+| 15 | ⬜ Pending | Prod Debug · 502 vs 504 (Unique) | `5:31` | [Systems & DevOps Guru — Nginx 502 vs 504 Troubleshooting](https://www.youtube.com/watch?v=5XDMErJpalg) | — |
+| 16 | ⬜ Pending | Security · TLS 1.3 Handshake (Unique) | `17:38` | [Practical Networking — TLS 1.3 Handshake Deep Dive (17m)](https://www.youtube.com/watch?v=JA0vaIb4158) | — |
+| 17 | ⬜ Pending | Security · mTLS (Mutual TLS) (Unique) | `5:49` | [ByteMonk — What is mTLS? Microservices Security (5m)](https://www.youtube.com/watch?v=uWmZZyaHFEY) | — |
+| 18 | ⬜ Pending | CLI · Troubleshooting Tools (Messer #85) | `17:59` | [Professor Messer — Network Command Line Tools (5.5)](https://www.youtube.com/watch?v=iYojIK1173k) | — |
+
+## Deep Study Notes (10-Point Gold-Standard Gate)
+- Target file: `networking-notes.md` + `images/<slug>.svg` + `images/<slug>.png` *(1280px dark #0b1120 theme)*
+- Follow the mandatory rubric in [01-Roadmap/notes-template.md](../../01-Roadmap/notes-template.md) (gold example: [hardware-notes.md](../../02-Foundations/01-Hardware-and-Networking/hardware-notes.md)):
+  - [ ] 1. Plain-English Definition · 2. Real-World Analogy · 3. 2–5 Dark-Mode Diagrams · 4. Deep Internals & Exact Numbers · 5. 2–3 Worked Math Examples
+  - [ ] 6. Runnable Code/Config/YAML/CLI · 7. Multi-Cloud & SRE Bridge · 8. Security/HA/Cost · 9. 2 Incident Playbooks · 10. 5–7 Senior 5-YOE Q&As w/ Model Answers
+
+## Phase 1 Local Labs (WSL2 Ubuntu · `$0`)
+> Open [labs-phase1.html](../../labs-phase1.html) or the Desktop App's **`Phase 1 Labs ($0)`** tab for copy-paste commands & cleanup.
+
+| Step | Status | Lab Task |
+|------|--------|----------|
+| `w1_4` | ⬜ Pending | 1.4 Verify CIDR subnet math + AWS/Azure 5-reserved-IP rule |
+| `w1_5` | ⬜ Pending | 1.5 Trace IP, listening sockets, DNS, HTTP timings & TLS 1.3 |
+
+## Senior 5-YOE Q&A Bank Checklist (0 / 22 Mastered)
+> Full model answers live in the Desktop App (**`Q&A Bank`** tab) and [detail.html?topic=networking#quiz](../../detail.html?topic=networking#quiz).
+
+| # | Status | Question |
+|---|--------|----------|
+| 1 | ⬜ Pending | How many usable IPs are in a /28 subnet in AWS/Azure? |
+| 2 | ⬜ Pending | Walk through every step of 'curl https://api.example.com'. |
+| 3 | ⬜ Pending | HTTP 502 vs 503 vs 504? |
+| 4 | ⬜ Pending | HTTP 401 vs 403? |
+| 5 | ⬜ Pending | TCP vs UDP — real DevOps examples? |
+| 6 | ⬜ Pending | What is TIME_WAIT and why does high churn exhaust ports? |
+| 7 | ⬜ Pending | How does keepalive cut latency and port exhaustion? |
+| 8 | ⬜ Pending | DNS A vs AAAA vs CNAME vs ALIAS vs TXT vs MX? |
+| 9 | ⬜ Pending | Why is a low DNS TTL dangerous AND useful? |
+| 10 | ⬜ Pending | SNAT vs DNAT vs PAT? |
+| 11 | ⬜ Pending | What is MTU mismatch / Path MTU black hole? |
+| 12 | ⬜ Pending | How do you diagnose MTU black hole? |
+| 13 | ⬜ Pending | TLS 1.2 vs TLS 1.3 key wins? |
+| 14 | ⬜ Pending | What is mTLS and where is it used? |
+| 15 | ⬜ Pending | L4 vs L7 load balancing? |
+| 16 | ⬜ Pending | Explain longest-prefix match in routing tables. |
+| 17 | ⬜ Pending | What is asymmetric routing and why do firewalls drop it? |
+| 18 | ⬜ Pending | HTTP/2 vs HTTP/1.1? |
+| 19 | ⬜ Pending | Explain DHCP DORA. |
+| 20 | ⬜ Pending | Which command checks listening ports & owning PIDs on modern Linux? |
+| 21 | ⬜ Pending | What does DNS negative caching mean during an incident? |
+| 22 | ⬜ Pending | CORS error in browser but curl works — why? |
+
+## Zero-Skip Next Steps
+1. Watch the targeted resources above (check them off in the Desktop App so auto-sync flips rows to `✅ Done`).
+2. Write `networking-notes.md` passing all 10 rubric gates (with custom `images/` diagrams).
+3. Complete all labs/exit gates, master all 22 Q&As cold, then check off **Networking & CIDR** in [syllabus-tracker.md](../../01-Roadmap/syllabus-tracker.md).
