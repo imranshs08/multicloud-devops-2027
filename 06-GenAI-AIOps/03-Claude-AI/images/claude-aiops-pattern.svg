@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="540" viewBox="0 0 1280 540">
+  <defs>
+    <style>
+      .bg{fill:#0b1120}.t{font-family:'Segoe UI',Arial,sans-serif;fill:#f8fafc;font-weight:700}
+      .h{font-family:'Segoe UI',Arial,sans-serif;font-weight:800}.m{font-family:'Segoe UI',Arial,sans-serif;fill:#cbd5e1;font-weight:500}
+      .s{font-family:'Segoe UI',Arial,sans-serif;fill:#94a3b8;font-weight:500}.c{font-family:'Consolas',monospace;fill:#bae6fd;font-weight:700}
+    </style>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#34d399"/></marker>
+  </defs>
+  <rect width="1280" height="540" class="bg"/>
+  <text x="640" y="46" text-anchor="middle" class="t" font-size="28">Claude API &amp; Bedrock Production DevOps Integration Pattern</text>
+  <text x="640" y="74" text-anchor="middle" class="s" font-size="14">Analogy: Senior staff SRE sitting on Slack — give them structured runbooks, prompt caching &amp; read-only tools, NOT root SSH!</text>
+
+  <rect x="44" y="116" width="268" height="220" fill="#13263e" stroke="#38bdf8" stroke-width="2" rx="12"/>
+  <text x="178" y="150" text-anchor="middle" fill="#bae6fd" class="h" font-size="17">1. SRE Triggers</text>
+  <text x="178" y="182" text-anchor="middle" class="c" font-size="12">Alertmanager / PagerDuty</text>
+  <text x="178" y="210" text-anchor="middle" class="c" font-size="12">GitHub PR Diff / IaC Review</text>
+  <text x="178" y="238" text-anchor="middle" class="c" font-size="12">Incident Slack Command</text>
+  <text x="178" y="272" text-anchor="middle" class="m" font-size="12">Scrub PII / secrets first!</text>
+  <text x="178" y="298" text-anchor="middle" class="s" font-size="11.5">Bound input token length!</text>
+
+  <line x1="314" y1="226" x2="360" y2="226" stroke="#38bdf8" stroke-width="3" marker-end="url(#ar)"/>
+
+  <rect x="364" y="116" width="290" height="220" fill="#1e1b4b" stroke="#818cf8" stroke-width="2" rx="12"/>
+  <text x="509" y="150" text-anchor="middle" fill="#c7d2fe" class="h" font-size="17">2. Anthropic / AWS Bedrock</text>
+  <text x="509" y="182" text-anchor="middle" class="c" font-size="12">Messages API + Prompt Cache</text>
+  <text x="509" y="210" text-anchor="middle" class="m" font-size="12">• <tspan fill="#6ee7b7">Haiku:</tspan> fast triage &amp; routing</text>
+  <text x="509" y="236" text-anchor="middle" class="m" font-size="12">• <tspan fill="#bae6fd">Sonnet:</tspan> PR code, Terraform, RCA</text>
+  <text x="509" y="262" text-anchor="middle" class="m" font-size="12">• <tspan fill="#fcd34d">Opus:</tspan> complex arch &amp; audits</text>
+  <text x="509" y="298" text-anchor="middle" class="s" font-size="11.5">Bedrock = Private VPC + IAM!</text>
+
+  <line x1="656" y1="226" x2="702" y2="226" stroke="#34d399" stroke-width="3" marker-end="url(#ag)"/>
+
+  <rect x="706" y="116" width="268" height="220" fill="#064e3b" stroke="#34d399" stroke-width="2" rx="12"/>
+  <text x="840" y="150" text-anchor="middle" fill="#6ee7b7" class="h" font-size="17">3. Structured Tool Use</text>
+  <text x="840" y="182" text-anchor="middle" class="c" font-size="12">JSON Schema / Tool Calling</text>
+  <text x="840" y="212" text-anchor="middle" class="m" font-size="12">Validates severity, root_cause,</text>
+  <text x="840" y="236" text-anchor="middle" class="m" font-size="12">runbook_url, safe_cmd[]</text>
+  <text x="840" y="268" text-anchor="middle" fill="#a7f3d0" class="c" font-size="12">MCP Read-Only Servers</text>
+  <text x="840" y="298" text-anchor="middle" class="s" font-size="11.5">Retry 429 w/ exponential backoff!</text>
+
+  <line x1="976" y1="226" x2="1022" y2="226" stroke="#34d399" stroke-width="3" marker-end="url(#ag)"/>
+
+  <rect x="1026" y="116" width="210" height="220" fill="#11192a" stroke="#fbbf24" stroke-width="2" rx="12"/>
+  <text x="1131" y="150" text-anchor="middle" fill="#fcd34d" class="h" font-size="17">4. Human-in-the-Loop</text>
+  <text x="1131" y="184" text-anchor="middle" class="c" font-size="12">Slack Summary Card</text>
+  <text x="1131" y="214" text-anchor="middle" class="m" font-size="12">Engineer approves PR</text>
+  <text x="1131" y="238" text-anchor="middle" class="m" font-size="12">or rollback command</text>
+  <text x="1131" y="272" text-anchor="middle" fill="#6ee7b7" class="c" font-size="12">Log token cost + latency</text>
+  <text x="1131" y="298" text-anchor="middle" class="s" font-size="11.5">Hard daily spend budget!</text>
+
+  <rect x="44" y="368" width="1192" height="136" fill="#0f172a" stroke="#fbbf24" stroke-width="1.5" rx="12"/>
+  <text x="640" y="400" text-anchor="middle" fill="#fcd34d" class="h" font-size="16">Cost Control &amp; Enterprise Security Rules (Zero Surprises!)</text>
+  <text x="72" y="432" class="m" font-size="13">• <tspan fill="#6ee7b7">Prompt Caching</tspan> (`cache_control: ephemeral`) cuts repeated system-prompt / runbook input token bills by up to <tspan fill="#6ee7b7">~90%</tspan> &amp; lowers TTFT latency!</text>
+  <text x="72" y="458" class="m" font-size="13">• Prefer <tspan fill="#bae6fd">AWS Bedrock</tspan> or <tspan fill="#bae6fd">GCP Vertex AI</tspan> in enterprise orgs: inherits IAM, PrivateLink, CloudTrail audit logs &amp; zero training-on-data contracts.</text>
+  <text x="72" y="484" class="m" font-size="13">• Store <tspan fill="#bae6fd" font-family="Consolas">ANTHROPIC_API_KEY</tspan> in Secrets Manager / Vault — set workspace spend limits &amp; circuit breakers for alert-storm loops!</text>
+</svg>

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="540" viewBox="0 0 1280 540">
+  <defs>
+    <style>
+      .bg{fill:#0b1120}.t{font-family:'Segoe UI',Arial,sans-serif;fill:#f8fafc;font-weight:700}
+      .h{font-family:'Segoe UI',Arial,sans-serif;font-weight:800}.m{font-family:'Segoe UI',Arial,sans-serif;fill:#cbd5e1;font-weight:500}
+      .s{font-family:'Segoe UI',Arial,sans-serif;fill:#94a3b8;font-weight:500}.c{font-family:'Consolas',monospace;fill:#bae6fd;font-weight:700}
+    </style>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#34d399"/></marker>
+  </defs>
+  <rect width="1280" height="540" class="bg"/>
+  <text x="640" y="46" text-anchor="middle" class="t" font-size="28">Google Gemini API — Long-Context, Multimodal &amp; Structured SRE Output</text>
+  <text x="640" y="74" text-anchor="middle" class="s" font-size="14">Analogy: Giant reading table (1M+ token context) — drop entire log dumps, Grafana screenshots &amp; YAML configs together for instant RCA!</text>
+
+  <rect x="44" y="116" width="268" height="220" fill="#13263e" stroke="#38bdf8" stroke-width="2" rx="12"/>
+  <text x="178" y="150" text-anchor="middle" fill="#bae6fd" class="h" font-size="17">1. Multimodal Inputs</text>
+  <text x="178" y="182" text-anchor="middle" class="c" font-size="12">Logs + Terraform + K8s YAML</text>
+  <text x="178" y="210" text-anchor="middle" class="c" font-size="12">Grafana / Arch PNG Diagrams</text>
+  <text x="178" y="238" text-anchor="middle" class="c" font-size="12">PDF Runbooks / Incident Audio</text>
+  <text x="178" y="272" text-anchor="middle" class="m" font-size="12">Up to 1M–2M token window!</text>
+  <text x="178" y="298" text-anchor="middle" class="s" font-size="11.5">Still prefer RAG for 100s GB!</text>
+
+  <line x1="314" y1="226" x2="360" y2="226" stroke="#38bdf8" stroke-width="3" marker-end="url(#ar)"/>
+
+  <rect x="364" y="116" width="290" height="220" fill="#1e1b4b" stroke="#818cf8" stroke-width="2" rx="12"/>
+  <text x="509" y="150" text-anchor="middle" fill="#c7d2fe" class="h" font-size="17">2. Gemini SDK (google-genai)</text>
+  <text x="509" y="182" text-anchor="middle" class="c" font-size="12">Model Tier Routing</text>
+  <text x="509" y="212" text-anchor="middle" class="m" font-size="12">• <tspan fill="#6ee7b7">Flash / Lite:</tspan> high-vol cheap triage</text>
+  <text x="509" y="238" text-anchor="middle" class="m" font-size="12">• <tspan fill="#bae6fd">Pro:</tspan> deep RCA, multi-file code</text>
+  <text x="509" y="266" text-anchor="middle" class="c" font-size="12">Context Caching (save $$!)</text>
+  <text x="509" y="298" text-anchor="middle" class="s" font-size="11.5">Vertex AI = enterprise IAM/VPC!</text>
+
+  <line x1="656" y1="226" x2="702" y2="226" stroke="#34d399" stroke-width="3" marker-end="url(#ag)"/>
+
+  <rect x="706" y="116" width="268" height="220" fill="#064e3b" stroke="#34d399" stroke-width="2" rx="12"/>
+  <text x="840" y="150" text-anchor="middle" fill="#6ee7b7" class="h" font-size="17">3. Structured JSON Output</text>
+  <text x="840" y="182" text-anchor="middle" class="c" font-size="12">response_mime_type=json</text>
+  <text x="840" y="210" text-anchor="middle" class="c" font-size="12">response_schema (Pydantic!)</text>
+  <text x="840" y="242" text-anchor="middle" class="m" font-size="12">Zero brittle regex parsing!</text>
+  <text x="840" y="268" text-anchor="middle" class="m" font-size="12">Guaranteed schema for</text>
+  <text x="840" y="292" text-anchor="middle" class="m" font-size="12">CI gates &amp; Jira tickets</text>
+
+  <line x1="976" y1="226" x2="1022" y2="226" stroke="#34d399" stroke-width="3" marker-end="url(#ag)"/>
+
+  <rect x="1026" y="116" width="210" height="220" fill="#11192a" stroke="#fbbf24" stroke-width="2" rx="12"/>
+  <text x="1131" y="150" text-anchor="middle" fill="#fcd34d" class="h" font-size="17">4. Ops Automation</text>
+  <text x="1131" y="184" text-anchor="middle" class="c" font-size="12">Postmortem Drafts</text>
+  <text x="1131" y="214" text-anchor="middle" class="c" font-size="12">Log Anomaly Tagging</text>
+  <text x="1131" y="244" text-anchor="middle" class="c" font-size="12">Architecture Review</text>
+  <text x="1131" y="274" text-anchor="middle" fill="#6ee7b7" class="m" font-size="12">Fallback to Claude /</text>
+  <text x="1131" y="298" text-anchor="middle" fill="#6ee7b7" class="m" font-size="12">open-weight on 503!</text>
+
+  <rect x="44" y="368" width="1192" height="136" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" rx="12"/>
+  <text x="640" y="400" text-anchor="middle" fill="#bae6fd" class="h" font-size="16">Multi-Provider SRE Gateway &amp; Token FinOps Rules</text>
+  <text x="72" y="432" class="m" font-size="13">• Long-Context (<tspan fill="#fcd34d">dump 500k tokens every call</tspan>) costs far more than <tspan fill="#6ee7b7">RAG + Top-5 chunks</tspan> — use long-context for one-shot audits, RAG for high-QPS chat!</text>
+  <text x="72" y="458" class="m" font-size="13">• Put an internal <tspan fill="#bae6fd" font-family="Consolas">LiteLLM / Gateway</tspan> in front of Gemini + Claude + OpenAI for <tspan fill="#6ee7b7">retries, failover, cost dashboards &amp; API-key rotation</tspan>.</text>
+  <text x="72" y="484" class="m" font-size="13">• Always set <tspan fill="#bae6fd" font-family="Consolas">temperature=0.0</tspan> for deterministic triage/JSON classification · never commit <tspan fill="#fca5a5" font-family="Consolas">GEMINI_API_KEY</tspan> to Git or client JS!</text>
+</svg>

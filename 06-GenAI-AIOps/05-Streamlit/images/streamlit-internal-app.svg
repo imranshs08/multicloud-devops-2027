@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="540" viewBox="0 0 1280 540">
+  <defs>
+    <style>
+      .bg{fill:#0b1120}.t{font-family:'Segoe UI',Arial,sans-serif;fill:#f8fafc;font-weight:700}
+      .h{font-family:'Segoe UI',Arial,sans-serif;font-weight:800}.m{font-family:'Segoe UI',Arial,sans-serif;fill:#cbd5e1;font-weight:500}
+      .s{font-family:'Segoe UI',Arial,sans-serif;fill:#94a3b8;font-weight:500}.c{font-family:'Consolas',monospace;fill:#bae6fd;font-weight:700}
+    </style>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#34d399"/></marker>
+  </defs>
+  <rect width="1280" height="540" class="bg"/>
+  <text x="640" y="46" text-anchor="middle" class="t" font-size="28">Streamlit Internal DevOps &amp; AIOps Dashboard Architecture</text>
+  <text x="640" y="74" text-anchor="middle" class="s" font-size="14">Analogy: Pure-Python cockpit builder — turns Boto3/RAG scripts into interactive internal web apps in 60 lines without writing React!</text>
+
+  <rect x="44" y="116" width="248" height="220" fill="#13263e" stroke="#38bdf8" stroke-width="2" rx="12"/>
+  <text x="168" y="150" text-anchor="middle" fill="#bae6fd" class="h" font-size="17">1. Auth Proxy (OIDC)</text>
+  <text x="168" y="182" text-anchor="middle" class="c" font-size="12">oauth2-proxy / ALB OIDC</text>
+  <text x="168" y="210" text-anchor="middle" class="m" font-size="12">Terminates HTTPS :443</text>
+  <text x="168" y="236" text-anchor="middle" class="m" font-size="12">Enables <tspan fill="#fcd34d">WebSocket Upgrade</tspan></text>
+  <text x="168" y="262" text-anchor="middle" fill="#6ee7b7" class="c" font-size="12">/_stcore/stream (WSS!)</text>
+  <text x="168" y="298" text-anchor="middle" class="s" font-size="11.5">Never expose :8501 publicly!</text>
+
+  <line x1="294" y1="226" x2="340" y2="226" stroke="#38bdf8" stroke-width="3" marker-end="url(#ar)"/>
+
+  <rect x="344" y="116" width="322" height="220" fill="#1e1b4b" stroke="#818cf8" stroke-width="2" rx="12"/>
+  <text x="505" y="150" text-anchor="middle" fill="#c7d2fe" class="h" font-size="17">2. Streamlit Container (:8501)</text>
+  <text x="505" y="182" text-anchor="middle" class="c" font-size="12">Reruns Python script per click!</text>
+  <text x="505" y="212" text-anchor="middle" class="m" font-size="12">• <tspan fill="#6ee7b7" font-family="Consolas">@st.cache_data(ttl=300)</tspan> (data)</text>
+  <text x="505" y="238" text-anchor="middle" class="m" font-size="12">• <tspan fill="#6ee7b7" font-family="Consolas">@st.cache_resource</tspan> (DB/LLM client)</text>
+  <text x="505" y="264" text-anchor="middle" class="m" font-size="12">• <tspan fill="#fcd34d" font-family="Consolas">st.session_state</tspan> (chat history)</text>
+  <text x="505" y="298" text-anchor="middle" class="s" font-size="11.5">Health probe: /_stcore/health</text>
+
+  <line x1="668" y1="226" x2="714" y2="226" stroke="#34d399" stroke-width="3" marker-end="url(#ag)"/>
+
+  <rect x="718" y="116" width="256" height="220" fill="#064e3b" stroke="#34d399" stroke-width="2" rx="12"/>
+  <text x="846" y="150" text-anchor="middle" fill="#6ee7b7" class="h" font-size="17">3. Cloud &amp; AI Backends</text>
+  <text x="846" y="184" text-anchor="middle" class="c" font-size="12">Boto3 / Azure Cost APIs</text>
+  <text x="846" y="212" text-anchor="middle" class="c" font-size="12">Prometheus / Loki APIs</text>
+  <text x="846" y="240" text-anchor="middle" class="c" font-size="12">RAG / Claude / Gemini</text>
+  <text x="846" y="274" text-anchor="middle" class="m" font-size="12">Secrets via ESO / Env!</text>
+  <text x="846" y="298" text-anchor="middle" class="s" font-size="11.5">Never share secrets in code!</text>
+
+  <line x1="976" y1="226" x2="1022" y2="226" stroke="#34d399" stroke-width="3" marker-end="url(#ag)"/>
+
+  <rect x="1026" y="116" width="210" height="220" fill="#11192a" stroke="#fbbf24" stroke-width="2" rx="12"/>
+  <text x="1131" y="150" text-anchor="middle" fill="#fcd34d" class="h" font-size="17">4. Scaling Rule</text>
+  <text x="1131" y="184" text-anchor="middle" class="c" font-size="12">Sticky Sessions!</text>
+  <text x="1131" y="214" text-anchor="middle" class="m" font-size="12">(SessionAffinity / ALB</text>
+  <text x="1131" y="238" text-anchor="middle" class="m" font-size="12">cookie stickiness!)</text>
+  <text x="1131" y="274" text-anchor="middle" class="s" font-size="11.5">Great for 5–100 internal</text>
+  <text x="1131" y="296" text-anchor="middle" class="s" font-size="11.5">users (not 100k public!)</text>
+
+  <rect x="44" y="368" width="1192" height="136" fill="#0f172a" stroke="#fbbf24" stroke-width="1.5" rx="12"/>
+  <text x="640" y="400" text-anchor="middle" fill="#fcd34d" class="h" font-size="16">Top 3 Production Streamlit Gotchas Behind Kubernetes Ingress</text>
+  <text x="72" y="432" class="m" font-size="13">• <tspan fill="#fca5a5">"Please wait..." forever:</tspan> Nginx/Ingress stripped WebSocket headers! Fix with <tspan fill="#bae6fd" font-family="Consolas">Upgrade $http_upgrade; Connection "upgrade";</tspan>.</text>
+  <text x="72" y="458" class="m" font-size="13">• <tspan fill="#fca5a5">Slow AWS bill / rate limits:</tspan> Every UI click reruns the entire Python script! Wrap cloud calls in <tspan fill="#6ee7b7" font-family="Consolas">@st.cache_data(ttl=300)</tspan>.</text>
+  <text x="72" y="484" class="m" font-size="13">• <tspan fill="#fca5a5">Chat resets randomly:</tspan> Multiple replicas without <tspan fill="#bae6fd">sticky sessions</tspan> drop users onto a fresh pod without their in-memory WebSocket state!</text>
+</svg>

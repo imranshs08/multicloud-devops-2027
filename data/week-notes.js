@@ -340,40 +340,6 @@ window.WEEK_NOTES = {
                     "file":  "03-AWS/01-AWS-Core/aws-notes.md"
                 }
             ],
-    "W39":  [
-                {
-                    "title":  "LLMs \u0026 RAG — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "06-GenAI-AIOps/01-RAG-MCP/README.md",
-                    "type":  "⬜ Tracker · LLMs \u0026 RAG"
-                },
-                {
-                    "title":  "Hugging Face — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "06-GenAI-AIOps/02-HuggingFace/README.md",
-                    "type":  "⬜ Tracker · Hugging Face"
-                }
-            ],
-    "W40":  [
-                {
-                    "title":  "LLMs \u0026 RAG — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "06-GenAI-AIOps/01-RAG-MCP/README.md",
-                    "type":  "⬜ Tracker · LLMs \u0026 RAG"
-                },
-                {
-                    "title":  "Claude AI — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "06-GenAI-AIOps/03-Claude-AI/README.md",
-                    "type":  "⬜ Tracker · Claude AI"
-                },
-                {
-                    "title":  "Google Gemini — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "06-GenAI-AIOps/04-Gemini-AI/README.md",
-                    "type":  "⬜ Tracker · Google Gemini"
-                },
-                {
-                    "title":  "Streamlit — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "06-GenAI-AIOps/05-Streamlit/README.md",
-                    "type":  "⬜ Tracker · Streamlit"
-                }
-            ],
     "W41":  [
                 {
                     "title":  "Interview Prep \u0026 Mock Rubric",
@@ -408,41 +374,6 @@ window.WEEK_NOTES = {
                     "title":  "Career, Resume \u0026 Job Outreach Hub",
                     "file":  "10-Career-and-SoftSkills/README.md",
                     "type":  "💼 Career \u0026 Apps"
-                }
-            ],
-    "W44":  [
-                {
-                    "title":  "Red Hat OpenShift — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "11-OpenShift/01-OpenShift-EX280/README.md",
-                    "type":  "⬜ Tracker · Red Hat OpenShift"
-                }
-            ],
-    "W45":  [
-                {
-                    "title":  "Red Hat OpenShift — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "11-OpenShift/01-OpenShift-EX280/README.md",
-                    "type":  "⬜ Tracker · Red Hat OpenShift"
-                }
-            ],
-    "W46":  [
-                {
-                    "title":  "Red Hat OpenShift — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "11-OpenShift/01-OpenShift-EX280/README.md",
-                    "type":  "⬜ Tracker · Red Hat OpenShift"
-                }
-            ],
-    "W47":  [
-                {
-                    "title":  "Red Hat OpenShift — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "11-OpenShift/01-OpenShift-EX280/README.md",
-                    "type":  "⬜ Tracker · Red Hat OpenShift"
-                }
-            ],
-    "W48":  [
-                {
-                    "title":  "Red Hat OpenShift — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "11-OpenShift/01-OpenShift-EX280/README.md",
-                    "type":  "⬜ Tracker · Red Hat OpenShift"
                 }
             ],
     "W23":  [
@@ -724,6 +655,150 @@ window.WEEK_NOTES = {
                 {
                     "title":  "Jaeger Tracing Field Manual (10/10 Gates)",
                     "file":  "05-DevOps-Tools/17-Jaeger-Tracing/jaeger-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                }
+            ],
+    "W39":  [
+                {
+                    "title":  "LLMs \u0026 RAG — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "06-GenAI-AIOps/01-RAG-MCP/README.md",
+                    "type":  "⬜ Tracker · LLMs \u0026 RAG"
+                },
+                {
+                    "title":  "Hugging Face — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "06-GenAI-AIOps/02-HuggingFace/README.md",
+                    "type":  "⬜ Tracker · Hugging Face"
+                },
+                {
+                    "title":  "RAG \u0026 MCP Field Manual (10/10 Gates)",
+                    "file":  "06-GenAI-AIOps/01-RAG-MCP/rag-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                },
+                {
+                    "title":  "Hugging Face Hub Field Manual (10/10 Gates)",
+                    "file":  "06-GenAI-AIOps/02-HuggingFace/huggingface-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                },
+                {
+                    "title":  "Claude AI / Bedrock Field Manual (10/10 Gates)",
+                    "file":  "06-GenAI-AIOps/03-Claude-AI/claude-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                },
+                {
+                    "title":  "Google Gemini API Field Manual (10/10 Gates)",
+                    "file":  "06-GenAI-AIOps/04-Gemini-AI/gemini-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                },
+                {
+                    "title":  "Streamlit Field Manual (10/10 Gates)",
+                    "file":  "06-GenAI-AIOps/05-Streamlit/streamlit-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                }
+            ],
+    "W40":  [
+                {
+                    "title":  "LLMs \u0026 RAG — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "06-GenAI-AIOps/01-RAG-MCP/README.md",
+                    "type":  "⬜ Tracker · LLMs \u0026 RAG"
+                },
+                {
+                    "title":  "Claude AI — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "06-GenAI-AIOps/03-Claude-AI/README.md",
+                    "type":  "⬜ Tracker · Claude AI"
+                },
+                {
+                    "title":  "Google Gemini — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "06-GenAI-AIOps/04-Gemini-AI/README.md",
+                    "type":  "⬜ Tracker · Google Gemini"
+                },
+                {
+                    "title":  "Streamlit — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "06-GenAI-AIOps/05-Streamlit/README.md",
+                    "type":  "⬜ Tracker · Streamlit"
+                },
+                {
+                    "title":  "RAG \u0026 MCP Field Manual (10/10 Gates)",
+                    "file":  "06-GenAI-AIOps/01-RAG-MCP/rag-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                },
+                {
+                    "title":  "Hugging Face Hub Field Manual (10/10 Gates)",
+                    "file":  "06-GenAI-AIOps/02-HuggingFace/huggingface-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                },
+                {
+                    "title":  "Claude AI / Bedrock Field Manual (10/10 Gates)",
+                    "file":  "06-GenAI-AIOps/03-Claude-AI/claude-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                },
+                {
+                    "title":  "Google Gemini API Field Manual (10/10 Gates)",
+                    "file":  "06-GenAI-AIOps/04-Gemini-AI/gemini-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                },
+                {
+                    "title":  "Streamlit Field Manual (10/10 Gates)",
+                    "file":  "06-GenAI-AIOps/05-Streamlit/streamlit-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                }
+            ],
+    "W44":  [
+                {
+                    "title":  "Red Hat OpenShift — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "11-OpenShift/01-OpenShift-EX280/README.md",
+                    "type":  "⬜ Tracker · Red Hat OpenShift"
+                },
+                {
+                    "title":  "Red Hat OpenShift 4 Field Manual (10/10 Gates)",
+                    "file":  "11-OpenShift/01-OpenShift-EX280/openshift-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                }
+            ],
+    "W45":  [
+                {
+                    "title":  "Red Hat OpenShift — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "11-OpenShift/01-OpenShift-EX280/README.md",
+                    "type":  "⬜ Tracker · Red Hat OpenShift"
+                },
+                {
+                    "title":  "Red Hat OpenShift 4 Field Manual (10/10 Gates)",
+                    "file":  "11-OpenShift/01-OpenShift-EX280/openshift-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                }
+            ],
+    "W46":  [
+                {
+                    "title":  "Red Hat OpenShift — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "11-OpenShift/01-OpenShift-EX280/README.md",
+                    "type":  "⬜ Tracker · Red Hat OpenShift"
+                },
+                {
+                    "title":  "Red Hat OpenShift 4 Field Manual (10/10 Gates)",
+                    "file":  "11-OpenShift/01-OpenShift-EX280/openshift-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                }
+            ],
+    "W47":  [
+                {
+                    "title":  "Red Hat OpenShift — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "11-OpenShift/01-OpenShift-EX280/README.md",
+                    "type":  "⬜ Tracker · Red Hat OpenShift"
+                },
+                {
+                    "title":  "Red Hat OpenShift 4 Field Manual (10/10 Gates)",
+                    "file":  "11-OpenShift/01-OpenShift-EX280/openshift-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                }
+            ],
+    "W48":  [
+                {
+                    "title":  "Red Hat OpenShift — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "11-OpenShift/01-OpenShift-EX280/README.md",
+                    "type":  "⬜ Tracker · Red Hat OpenShift"
+                },
+                {
+                    "title":  "Red Hat OpenShift 4 Field Manual (10/10 Gates)",
+                    "file":  "11-OpenShift/01-OpenShift-EX280/openshift-notes.md",
                     "type":  "📝 Deep SRE Notes"
                 }
             ]

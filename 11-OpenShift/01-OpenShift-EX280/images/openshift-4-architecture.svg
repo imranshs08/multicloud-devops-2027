@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="540" viewBox="0 0 1280 540">
+  <defs>
+    <style>
+      .bg{fill:#0b1120}.t{font-family:'Segoe UI',Arial,sans-serif;fill:#f8fafc;font-weight:700}
+      .h{font-family:'Segoe UI',Arial,sans-serif;font-weight:800}.m{font-family:'Segoe UI',Arial,sans-serif;fill:#cbd5e1;font-weight:500}
+      .s{font-family:'Segoe UI',Arial,sans-serif;fill:#94a3b8;font-weight:500}.c{font-family:'Consolas',monospace;fill:#bae6fd;font-weight:700}
+    </style>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#34d399"/></marker>
+  </defs>
+  <rect width="1280" height="540" class="bg"/>
+  <text x="640" y="46" text-anchor="middle" class="t" font-size="28">Red Hat OpenShift 4 (EX280) Architecture — Enterprise Kubernetes</text>
+  <text x="640" y="74" text-anchor="middle" class="s" font-size="14">Analogy: Upstream K8s is a Linux kernel; OpenShift 4 is Red Hat Enterprise Linux — hardened, batteries-included, Operator-driven!</text>
+
+  <rect x="44" y="114" width="268" height="222" fill="#3b1d2e" stroke="#f87171" stroke-width="2" rx="12"/>
+  <text x="178" y="148" text-anchor="middle" fill="#fca5a5" class="h" font-size="17">1. Control Plane (3×)</text>
+  <text x="178" y="180" text-anchor="middle" class="c" font-size="12">RHCOS (Immutable OS!)</text>
+  <text x="178" y="208" text-anchor="middle" class="c" font-size="12">etcd + kube-apiserver</text>
+  <text x="178" y="236" text-anchor="middle" class="c" font-size="12">Integrated OAuth Server</text>
+  <text x="178" y="264" text-anchor="middle" class="m" font-size="12">ClusterVersionOperator</text>
+  <text x="178" y="298" text-anchor="middle" class="s" font-size="11.5">Day-2 OS updates via MCO!</text>
+
+  <line x1="314" y1="225" x2="360" y2="225" stroke="#38bdf8" stroke-width="3" marker-end="url(#ar)"/>
+
+  <rect x="364" y="114" width="286" height="222" fill="#1e1b4b" stroke="#818cf8" stroke-width="2" rx="12"/>
+  <text x="507" y="148" text-anchor="middle" fill="#c7d2fe" class="h" font-size="17">2. OpenShift Additions</text>
+  <text x="507" y="180" text-anchor="middle" class="m" font-size="12.5">• <tspan fill="#6ee7b7" font-family="Consolas">Project</tspan> (= K8s Namespace + RBAC)</text>
+  <text x="507" y="206" text-anchor="middle" class="m" font-size="12.5">• <tspan fill="#6ee7b7" font-family="Consolas">Route</tspan> (HAProxy Ingress + TLS!)</text>
+  <text x="507" y="232" text-anchor="middle" class="m" font-size="12.5">• <tspan fill="#fcd34d" font-family="Consolas">SCC</tspan> (restricted-v2 non-root UID!)</text>
+  <text x="507" y="258" text-anchor="middle" class="m" font-size="12.5">• <tspan fill="#bae6fd" font-family="Consolas">Internal Registry</tspan> + ImageStreams</text>
+  <text x="507" y="298" text-anchor="middle" class="s" font-size="11.5">OperatorHub + OLM + Web Console!</text>
+
+  <line x1="652" y1="225" x2="698" y2="225" stroke="#34d399" stroke-width="3" marker-end="url(#ag)"/>
+
+  <rect x="702" y="114" width="276" height="222" fill="#064e3b" stroke="#34d399" stroke-width="2" rx="12"/>
+  <text x="840" y="148" text-anchor="middle" fill="#6ee7b7" class="h" font-size="17">3. Worker &amp; Infra Nodes</text>
+  <text x="840" y="180" text-anchor="middle" class="c" font-size="12">OVN-Kubernetes CNI</text>
+  <text x="840" y="208" text-anchor="middle" class="c" font-size="12">HAProxy Router Pods</text>
+  <text x="840" y="236" text-anchor="middle" class="c" font-size="12">Prometheus / LokiStack</text>
+  <text x="840" y="264" text-anchor="middle" class="c" font-size="12">OpenShift GitOps (Argo CD)</text>
+  <text x="840" y="298" text-anchor="middle" class="s" font-size="11.5">MachineSets / autoscaling!</text>
+
+  <line x1="980" y1="225" x2="1026" y2="225" stroke="#34d399" stroke-width="3" marker-end="url(#ag)"/>
+
+  <rect x="1030" y="114" width="206" height="222" fill="#11192a" stroke="#fbbf24" stroke-width="2" rx="12"/>
+  <text x="1133" y="148" text-anchor="middle" fill="#fcd34d" class="h" font-size="17">4. EX280 CLI (`oc`)</text>
+  <text x="1133" y="184" text-anchor="middle" class="c" font-size="12">oc new-project</text>
+  <text x="1133" y="210" text-anchor="middle" class="c" font-size="12">oc expose svc (Route)</text>
+  <text x="1133" y="236" text-anchor="middle" class="c" font-size="12">oc adm policy add-scc</text>
+  <text x="1133" y="262" text-anchor="middle" class="c" font-size="12">oc get co / mcp / csr</text>
+  <text x="1133" y="298" text-anchor="middle" class="s" font-size="11.5">oc is a superset of kubectl!</text>
+
+  <rect x="44" y="368" width="1192" height="136" fill="#0f172a" stroke="#f87171" stroke-width="1.5" rx="12"/>
+  <text x="640" y="400" text-anchor="middle" fill="#fca5a5" class="h" font-size="16">Route TLS Modes &amp; The #1 OpenShift Container Failure (Random UID!)</text>
+  <text x="72" y="432" class="m" font-size="13">• <tspan fill="#6ee7b7">Edge</tspan> (TLS ends at Router) · <tspan fill="#bae6fd">Passthrough</tspan> (encrypted straight to Pod) · <tspan fill="#fcd34d">Re-encrypt</tspan> (Router terminates → re-encrypts to Pod mTLS!).</text>
+  <text x="72" y="458" class="m" font-size="13">• <tspan fill="#fca5a5">Permission Denied on /var/log or /app:</tspan> <tspan fill="#bae6fd" font-family="Consolas">restricted-v2</tspan> SCC runs every container as a <tspan fill="#fcd34d">random non-root UID (e.g. 1000670000) in group 0!</tspan></text>
+  <text x="72" y="484" class="m" font-size="13">• Fix in Dockerfile (BEST — never grant `anyuid`!): <tspan fill="#6ee7b7" font-family="Consolas">chgrp -R 0 /app &amp;&amp; chmod -R g=u /app</tspan> · Managed Cloud: <tspan fill="#bae6fd">ROSA (AWS) · ARO (Azure)</tspan>.</text>
+</svg>

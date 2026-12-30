@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="540" viewBox="0 0 1280 540">
+  <defs>
+    <style>
+      .bg{fill:#0b1120}.t{font-family:'Segoe UI',Arial,sans-serif;fill:#f8fafc;font-weight:700}
+      .h{font-family:'Segoe UI',Arial,sans-serif;font-weight:800}.m{font-family:'Segoe UI',Arial,sans-serif;fill:#cbd5e1;font-weight:500}
+      .s{font-family:'Segoe UI',Arial,sans-serif;fill:#94a3b8;font-weight:500}.c{font-family:'Consolas',monospace;fill:#bae6fd;font-weight:700}
+    </style>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#34d399"/></marker>
+  </defs>
+  <rect width="1280" height="540" class="bg"/>
+  <text x="640" y="46" text-anchor="middle" class="t" font-size="28">Hugging Face Hub &amp; Open-Weight Model Serving on Kubernetes</text>
+  <text x="640" y="74" text-anchor="middle" class="s" font-size="14">Analogy: GitHub + Docker Hub for AI — pull safetensors weights &amp; embeddings once, cache on PVC, serve privately inside your VPC!</text>
+
+  <rect x="44" y="116" width="268" height="220" fill="#13263e" stroke="#38bdf8" stroke-width="2" rx="12"/>
+  <text x="178" y="150" text-anchor="middle" fill="#bae6fd" class="h" font-size="17">1. HF Hub Registry</text>
+  <text x="178" y="182" text-anchor="middle" class="c" font-size="12">Models (BGE, Llama, Qwen)</text>
+  <text x="178" y="210" text-anchor="middle" class="c" font-size="12">Datasets + Eval Cards</text>
+  <text x="178" y="242" text-anchor="middle" fill="#6ee7b7" class="m" font-size="12">Prefer .safetensors</text>
+  <text x="178" y="266" text-anchor="middle" fill="#fca5a5" class="m" font-size="12">(Avoid .bin pickle RCE!)</text>
+  <text x="178" y="298" text-anchor="middle" class="s" font-size="11.5">Pin exact commit SHA!</text>
+
+  <line x1="314" y1="226" x2="360" y2="226" stroke="#38bdf8" stroke-width="3" marker-end="url(#ar)"/>
+
+  <rect x="364" y="116" width="276" height="220" fill="#1e1b4b" stroke="#818cf8" stroke-width="2" rx="12"/>
+  <text x="502" y="150" text-anchor="middle" fill="#c7d2fe" class="h" font-size="17">2. Local / S3 Model Cache</text>
+  <text x="502" y="184" text-anchor="middle" class="c" font-size="12">HF_HOME=/models (PVC/S3)</text>
+  <text x="502" y="214" text-anchor="middle" class="m" font-size="12">Bake or pre-sync weights</text>
+  <text x="502" y="238" text-anchor="middle" class="m" font-size="12">(never re-download 15 GB</text>
+  <text x="502" y="260" text-anchor="middle" class="m" font-size="12">on every pod scale-out!)</text>
+  <text x="502" y="298" text-anchor="middle" class="s" font-size="11.5">Mirror to air-gapped VPC!</text>
+
+  <line x1="642" y1="226" x2="688" y2="226" stroke="#34d399" stroke-width="3" marker-end="url(#ag)"/>
+
+  <rect x="692" y="116" width="286" height="220" fill="#064e3b" stroke="#34d399" stroke-width="2" rx="12"/>
+  <text x="835" y="150" text-anchor="middle" fill="#6ee7b7" class="h" font-size="17">3. Serving Engine (GPU/CPU)</text>
+  <text x="835" y="182" text-anchor="middle" class="c" font-size="12">vLLM / TGI (OpenAI API)</text>
+  <text x="835" y="210" text-anchor="middle" class="c" font-size="12">Quantization: FP16 → INT4</text>
+  <text x="835" y="240" text-anchor="middle" class="m" font-size="12">SentenceTransformers for</text>
+  <text x="835" y="264" text-anchor="middle" class="m" font-size="12">fast CPU embeddings!</text>
+  <text x="835" y="298" text-anchor="middle" class="s" font-size="11.5">PagedAttention + batching!</text>
+
+  <line x1="980" y1="226" x2="1026" y2="226" stroke="#34d399" stroke-width="3" marker-end="url(#ag)"/>
+
+  <rect x="1030" y="116" width="206" height="220" fill="#11192a" stroke="#fbbf24" stroke-width="2" rx="12"/>
+  <text x="1133" y="150" text-anchor="middle" fill="#fcd34d" class="h" font-size="17">4. Private Consumer</text>
+  <text x="1133" y="184" text-anchor="middle" class="c" font-size="12">RAG / Incident Bot</text>
+  <text x="1133" y="214" text-anchor="middle" class="m" font-size="12">Data NEVER leaves</text>
+  <text x="1133" y="238" text-anchor="middle" class="m" font-size="12">your AWS/Azure VPC</text>
+  <text x="1133" y="272" text-anchor="middle" fill="#6ee7b7" class="c" font-size="12">HIPAA / SOC2 / Bank</text>
+  <text x="1133" y="298" text-anchor="middle" class="s" font-size="11.5">Scale-to-zero GPUs!</text>
+
+  <rect x="44" y="368" width="1192" height="136" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" rx="12"/>
+  <text x="640" y="400" text-anchor="middle" fill="#bae6fd" class="h" font-size="16">VRAM Sizing Rule of Thumb (Instant Interview Math!)</text>
+  <text x="72" y="432" class="m" font-size="13">• <tspan fill="#6ee7b7" font-family="Consolas">FP16 (2 bytes/param):</tspan> 8B model ≈ <tspan fill="#fcd34d">16 GB weights + ~4 GB KV-cache = ~20 GB VRAM</tspan> (fits 1× L4 24GB or A10G!).</text>
+  <text x="72" y="458" class="m" font-size="13">• <tspan fill="#6ee7b7" font-family="Consolas">INT4 / AWQ (0.5 bytes/param):</tspan> 8B model ≈ <tspan fill="#6ee7b7">~5–6 GB VRAM</tspan> (4× smaller! runs even on cheap laptop/T4 GPUs).</text>
+  <text x="72" y="484" class="m" font-size="13">• Check <tspan fill="#fca5a5">model license</tspan> before prod (Apache 2.0 / MIT = commercial OK · NC/Research = NO commercial!) + scan weights with Trivy/ProtectAI.</text>
+</svg>
