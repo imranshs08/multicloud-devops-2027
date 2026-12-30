@@ -27,11 +27,32 @@ using IOPath = System.IO.Path;
 
 namespace DevOps2027Tracker
 {
+    public class DailyTask
+    {
+        public string Id { get; set; }
+        public string Slot { get; set; }
+        public string Text { get; set; }
+        public bool Done { get; set; }
+    }
+
+    public class DailyLog
+    {
+        public List<DailyTask> Tasks { get; set; }
+        public string Note { get; set; }
+
+        public DailyLog()
+        {
+            Tasks = new List<DailyTask>();
+            Note = "";
+        }
+    }
+
     public class ProgressState
     {
         public Dictionary<string, bool> Weeks { get; set; }
         public Dictionary<string, bool> Topics { get; set; }
         public Dictionary<string, bool> Projects { get; set; }
+        public Dictionary<string, DailyLog> DailyLogs { get; set; }
         public double WidgetLeft { get; set; }
         public double WidgetTop { get; set; }
         public bool WidgetTopmost { get; set; }
@@ -41,6 +62,7 @@ namespace DevOps2027Tracker
             Weeks = new Dictionary<string, bool>();
             Topics = new Dictionary<string, bool>();
             Projects = new Dictionary<string, bool>();
+            DailyLogs = new Dictionary<string, DailyLog>();
             WidgetLeft = -1;
             WidgetTop = -1;
             WidgetTopmost = false;
@@ -453,6 +475,7 @@ namespace DevOps2027Tracker
                         if (st.Weeks == null) st.Weeks = new Dictionary<string, bool>();
                         if (st.Topics == null) st.Topics = new Dictionary<string, bool>();
                         if (st.Projects == null) st.Projects = new Dictionary<string, bool>();
+                        if (st.DailyLogs == null) st.DailyLogs = new Dictionary<string, DailyLog>();
                         return st;
                     }
                 }
@@ -705,6 +728,97 @@ namespace DevOps2027Tracker
             return c;
         }
 
+        public static string TodayKey()
+        {
+            return DateTime.Today.ToString("yyyy-MM-dd");
+        }
+
+        public DailyLog EnsureTodayLog()
+        {
+            string key = TodayKey();
+            DailyLog log;
+            if (State.DailyLogs.TryGetValue(key, out log) && log != null)
+            {
+                if (log.Tasks == null) log.Tasks = new List<DailyTask>();
+                if (log.Note == null) log.Note = "";
+                return log;
+            }
+            log = BuildDefaultTodayLog();
+            State.DailyLogs[key] = log;
+            try
+            {
+                string raw = _json.Serialize(State);
+                File.WriteAllText(StatePath, raw, new UTF8Encoding(false));
+            }
+            catch { }
+            return log;
+        }
+
+        private DailyLog BuildDefaultTodayLog()
+        {
+            DailyLog log = new DailyLog();
+            WeekDef wk = CurrentWeek();
+            DayOfWeek dow = DateTime.Today.DayOfWeek;
+            if (dow == DayOfWeek.Saturday)
+            {
+                log.Tasks.Add(new DailyTask { Id = "t1", Slot = "08:00–10:00", Text = "Morning Build Sprint: " + wk.Title });
+                log.Tasks.Add(new DailyTask { Id = "t2", Slot = "20:00–22:30", Text = "Evening Hands-On Lab & Git Push (" + wk.Gate + ")" });
+                log.Tasks.Add(new DailyTask { Id = "t3", Slot = "22:30–23:00", Text = "Cloud $0 Kill-Switch & Local Lab Cleanup" });
+            }
+            else if (dow == DayOfWeek.Sunday)
+            {
+                log.Tasks.Add(new DailyTask { Id = "t1", Slot = "08:00–09:00", Text = "D+7 / D+30 Spaced Recap (30m Q&A + 30m Blank-File Drill)" });
+                log.Tasks.Add(new DailyTask { Id = "t2", Slot = "09:00–10:00", Text = "Break-Fix / Timed Mock Drill (" + wk.Id + ")" });
+                log.Tasks.Add(new DailyTask { Id = "t3", Slot = "20:00–22:15", Text = "Weak-Spot Review & 22-Q&A Interview Snap Check" });
+                log.Tasks.Add(new DailyTask { Id = "t4", Slot = "22:15–23:00", Text = "Weekly Scorecard, Update Tracker & Set Monday Goal" });
+            }
+            else
+            {
+                if (wk.Id == "W01" && InProgressSkills() > 0)
+                {
+                    log.Tasks.Add(new DailyTask { Id = "t1", Slot = "08:00–08:20", Text = "Finish Hardware & RAID last 2 videos (IOPS 13:07 + RAID 4:19)" });
+                    log.Tasks.Add(new DailyTask { Id = "t2", Slot = "08:20–09:00", Text = "Start Networking & CIDR videos (Messer N10-009 zero-overlap)" });
+                }
+                else
+                {
+                    log.Tasks.Add(new DailyTask { Id = "t1", Slot = "08:00–09:00", Text = "Watch today's scoped video module (" + wk.Id + ": " + wk.Title + ")" });
+                }
+                log.Tasks.Add(new DailyTask { Id = "t3", Slot = "09:00–09:45", Text = "Hands-on lab — type every command & run cleanup" });
+                log.Tasks.Add(new DailyTask { Id = "t4", Slot = "09:45–10:00", Text = "D+1 Active Recall (close notes, answer 3 Q&As aloud) & log notes" });
+            }
+            return log;
+        }
+
+        public void GetTodayCounts(out int done, out int total)
+        {
+            DailyLog log = EnsureTodayLog();
+            total = log.Tasks.Count;
+            done = 0;
+            for (int i = 0; i < log.Tasks.Count; i++) if (log.Tasks[i].Done) done++;
+        }
+
+        public int DailyStreak()
+        {
+            int streak = 0;
+            DateTime d = DateTime.Today;
+            for (int i = 0; i < 365; i++)
+            {
+                string k = d.ToString("yyyy-MM-dd");
+                DailyLog log;
+                if (State.DailyLogs.TryGetValue(k, out log) && log != null && log.Tasks != null && log.Tasks.Any(t => t.Done))
+                {
+                    streak++;
+                    d = d.AddDays(-1);
+                }
+                else
+                {
+                    if (i == 0) { d = d.AddDays(-1); continue; }
+                    break;
+                }
+            }
+            return streak;
+        }
+
         public WeekDef CurrentWeek()
         {
             DateTime today = DateTime.Today;
@@ -926,9 +1040,12 @@ namespace DevOps2027Tracker
             _body.Children.Add(pills);
 
             // Compact progress bars
+            int td, tt;
+            _eng.GetTodayCounts(out td, out tt);
             int ds = _eng.DoneSkills(); int ip = _eng.InProgressSkills();
             int dw = _eng.DoneWeeks();
             int dp = _eng.DoneProjects();
+            AddMiniBar("Today's Work", td + " / " + tt + " done", tt > 0 ? (td * 100.0 / tt) : 0, Theme.Warn);
             AddMiniBar("Skills", ds + " / 35" + (ip > 0 ? "  ·  " + ip + " active" : ""), ds * 100.0 / 35.0, Theme.Green);
             AddMiniBar("Weeks", dw + " / 48", dw * 100.0 / 48.0, Theme.Sky);
             AddMiniBar("Projects", dp + " / 18", dp * 100.0 / 18.0, Theme.Indigo);
@@ -1000,7 +1117,7 @@ namespace DevOps2027Tracker
     {
         private readonly TrackerEngine _eng;
         private readonly AppHost _host;
-        private string _activeTab = "overview";
+        private string _activeTab = "today";
         private string _skillFilter = "all";
         private string _weekQuery = "";
         private readonly Grid _kpiRow = new Grid();
@@ -1178,7 +1295,10 @@ namespace DevOps2027Tracker
         private void RenderTabs()
         {
             _tabBar.Children.Clear();
+            int td, tt;
+            _eng.GetTodayCounts(out td, out tt);
             string[][] tabs = new string[][] {
+                new string[] { "today", "Today's Work (" + td + "/" + tt + ")" },
                 new string[] { "overview", "Overview" },
                 new string[] { "skills", "35 Skills (" + _eng.DoneSkills() + "/35)" },
                 new string[] { "weeks", "48 Weeks (" + _eng.DoneWeeks() + "/48)" },
@@ -1206,11 +1326,181 @@ namespace DevOps2027Tracker
 
         private void RenderActiveTab(WeekDef curWk)
         {
-            if (_activeTab == "overview") _content.Content = BuildOverview(curWk);
+            if (_activeTab == "today") _content.Content = BuildTodayWork(curWk);
+            else if (_activeTab == "overview") _content.Content = BuildOverview(curWk);
             else if (_activeTab == "skills") _content.Content = BuildSkills();
             else if (_activeTab == "weeks") _content.Content = BuildWeeks();
             else if (_activeTab == "projects") _content.Content = BuildProjects();
             else _content.Content = BuildNotesAndGit();
+        }
+
+        private UIElement BuildTodayWork(WeekDef wk)
+        {
+            DailyLog log = _eng.EnsureTodayLog();
+            int td, tt;
+            _eng.GetTodayCounts(out td, out tt);
+            int streak = _eng.DailyStreak();
+            bool inSlot;
+            string slotTxt = TrackerEngine.StudySlotStatus(out inSlot);
+            bool isWeekend = (DateTime.Today.DayOfWeek == DayOfWeek.Saturday || DateTime.Today.DayOfWeek == DayOfWeek.Sunday);
+            int dayHrs = isWeekend ? 5 : 2;
+            double pct = tt > 0 ? (td * 100.0 / tt) : 0;
+
+            StackPanel sp = new StackPanel();
+
+            // Today Header Hero
+            Border hero = new Border();
+            hero.Background = Theme.BrushArgb(255, 16, 30, 52);
+            hero.BorderBrush = Theme.BlueBorder;
+            hero.BorderThickness = new Thickness(1);
+            hero.CornerRadius = new CornerRadius(14);
+            hero.Padding = new Thickness(18, 15, 18, 15);
+            hero.Margin = new Thickness(0, 0, 0, 12);
+
+            StackPanel hs = new StackPanel();
+            Grid hTop = new Grid();
+            hTop.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            hTop.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            StackPanel hl = new StackPanel();
+            hl.Children.Add(new TextBlock { Text = "TODAY'S WORK  ·  " + DateTime.Today.ToString("dddd, MMM dd, yyyy").ToUpperInvariant() + "  ·  " + wk.Id + " (" + wk.Phase + ")", FontSize = 11, FontWeight = FontWeights.Bold, Foreground = inSlot ? Theme.Green : Theme.Sky });
+            hl.Children.Add(new TextBlock { Text = wk.Title, FontSize = 18, FontWeight = FontWeights.Bold, Foreground = Theme.Text, Margin = new Thickness(0, 4, 0, 2) });
+            hl.Children.Add(new TextBlock { Text = (inSlot ? "● " : "○ ") + slotTxt + "   ·   Target: " + dayHrs + " hrs today   ·   Exit Gate: " + wk.Gate, FontSize = 12, Foreground = Theme.Muted });
+            hTop.Children.Add(hl);
+
+            Border streakBadge = new Border { Background = Theme.GreenBg, BorderBrush = Theme.GreenBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 8, 14, 8), VerticalAlignment = VerticalAlignment.Center };
+            StackPanel sbPanel = new StackPanel();
+            sbPanel.Children.Add(new TextBlock { Text = td + " / " + tt + " DONE", FontSize = 14, FontWeight = FontWeights.ExtraBold, Foreground = Theme.GreenText, HorizontalAlignment = System.Windows.HorizontalAlignment.Center });
+            sbPanel.Children.Add(new TextBlock { Text = "Streak: " + streak + " day" + (streak == 1 ? "" : "s"), FontSize = 10.5, Foreground = Theme.BlueText, HorizontalAlignment = System.Windows.HorizontalAlignment.Center });
+            streakBadge.Child = sbPanel;
+            Grid.SetColumn(streakBadge, 1);
+            hTop.Children.Add(streakBadge);
+            hs.Children.Add(hTop);
+
+            Border pb = Theme.ProgressBar(pct, Theme.Green, 8);
+            pb.Margin = new Thickness(0, 12, 0, 10);
+            hs.Children.Add(pb);
+
+            // Schedule time-block pills for today
+            WrapPanel blocks = new WrapPanel();
+            if (isWeekend)
+            {
+                blocks.Children.Add(TimeBlockPill("08:00–10:00 AM", "Morning Build / Recap (2h)", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText));
+                blocks.Children.Add(TimeBlockPill("08:00–10:30 PM", DateTime.Today.DayOfWeek == DayOfWeek.Sunday ? "Weak-Spot + 22 Q&A (2.5h)" : "Build Sprint & Push (2.5h)", Theme.Card, Theme.Indigo, Theme.Text));
+                blocks.Children.Add(TimeBlockPill("10:30–11:00 PM", DateTime.Today.DayOfWeek == DayOfWeek.Sunday ? "Scorecard & Next Week (0.5h)" : "Cloud $0 Kill-Switch (0.5h)", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText));
+            }
+            else
+            {
+                blocks.Children.Add(TimeBlockPill("08:00–09:00 AM", "YouTube Module (60m)", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText));
+                blocks.Children.Add(TimeBlockPill("09:00–09:45 AM", "Hands-On Lab (45m)", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText));
+                blocks.Children.Add(TimeBlockPill("09:45–10:00 AM", "D+1 Active Recall (15m)", Theme.Card, Theme.Warn, Theme.Warn));
+            }
+            hs.Children.Add(blocks);
+            hero.Child = hs;
+            sp.Children.Add(hero);
+
+            // Task Checklist Card
+            Border listBox = new Border { Background = Theme.Panel, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(16, 14, 16, 14), Margin = new Thickness(0, 0, 0, 12) };
+            StackPanel ls = new StackPanel();
+            ls.Children.Add(new TextBlock { Text = "TODAY'S ACTION CHECKLIST (AUTO-RESETS EACH DAY)", FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, Margin = new Thickness(0, 0, 0, 10) });
+
+            for (int i = 0; i < log.Tasks.Count; i++)
+            {
+                DailyTask t = log.Tasks[i];
+                Border row = new Border { Background = t.Done ? Theme.GreenBg : Theme.PanelSoft, BorderBrush = t.Done ? Theme.GreenBorder : Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(9), Padding = new Thickness(12, 9, 10, 9), Margin = new Thickness(0, 0, 0, 7) };
+                Grid rg = new Grid();
+                rg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                rg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                rg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                CheckBox cb = new CheckBox { IsChecked = t.Done, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 11, 0), Cursor = Cursors.Hand };
+                DailyTask cap = t;
+                cb.Click += delegate { cap.Done = (cb.IsChecked == true); _eng.SaveState(); };
+                rg.Children.Add(cb);
+
+                StackPanel tl = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+                if (!string.IsNullOrEmpty(t.Slot))
+                {
+                    tl.Children.Add(new TextBlock { Text = t.Slot, FontSize = 10, FontWeight = FontWeights.Bold, Foreground = t.Done ? Theme.GreenText : Theme.Sky });
+                }
+                tl.Children.Add(new TextBlock { Text = t.Text, FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = t.Done ? Theme.GreenText : Theme.Text, TextWrapping = TextWrapping.Wrap, TextDecorations = t.Done ? TextDecorations.Strikethrough : null });
+                Grid.SetColumn(tl, 1);
+                rg.Children.Add(tl);
+
+                Button del = Theme.ActionButton("✕", Theme.BrushArgb(70, 30, 41, 59), Theme.Border, Theme.Muted, 7, 3, 10.5);
+                del.VerticalAlignment = VerticalAlignment.Center;
+                del.Click += delegate { log.Tasks.Remove(cap); _eng.SaveState(); };
+                Grid.SetColumn(del, 2);
+                rg.Children.Add(del);
+
+                row.Child = rg;
+                ls.Children.Add(row);
+            }
+
+            // Add custom task row
+            Grid addRow = new Grid { Margin = new Thickness(0, 6, 0, 0) };
+            addRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(110) });
+            addRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            addRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            TextBox slotIn = new TextBox { Text = "Extra", Background = Theme.PanelSoft, Foreground = Theme.Sky, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), Padding = new Thickness(8, 6, 8, 6), FontSize = 12, Margin = new Thickness(0, 0, 6, 0), CaretBrush = Theme.Sky };
+            TextBox taskIn = new TextBox { Background = Theme.PanelSoft, Foreground = Theme.Text, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), Padding = new Thickness(10, 6, 10, 6), FontSize = 12.5, Margin = new Thickness(0, 0, 7, 0), CaretBrush = Theme.Sky };
+            Grid.SetColumn(taskIn, 1);
+            Button addBtn = Theme.ActionButton("+ Add Task", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 12, 6, 12);
+            addBtn.Click += delegate
+            {
+                string txt = taskIn.Text.Trim();
+                if (string.IsNullOrEmpty(txt)) return;
+                log.Tasks.Add(new DailyTask { Id = Guid.NewGuid().ToString("N").Substring(0, 6), Slot = slotIn.Text.Trim(), Text = txt, Done = false });
+                _eng.SaveState();
+            };
+            taskIn.KeyDown += delegate(object s, KeyEventArgs e)
+            {
+                if (e.Key == Key.Enter) addBtn.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            };
+            Grid.SetColumn(addBtn, 2);
+            addRow.Children.Add(slotIn);
+            addRow.Children.Add(taskIn);
+            addRow.Children.Add(addBtn);
+            ls.Children.Add(addRow);
+            listBox.Child = ls;
+            sp.Children.Add(listBox);
+
+            // Daily 60-Second Log Note
+            Border noteBox = new Border { Background = Theme.Panel, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(16, 14, 16, 14), Margin = new Thickness(0, 0, 0, 12) };
+            StackPanel ns = new StackPanel();
+            ns.Children.Add(new TextBlock { Text = "60-SECOND DAILY WIN / FOCUS LOG  (" + TrackerEngine.TodayKey() + ")", FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, Margin = new Thickness(0, 0, 0, 7) });
+            TextBox noteIn = new TextBox { Text = log.Note, AcceptsReturn = true, Height = 64, TextWrapping = TextWrapping.Wrap, Background = Theme.PanelSoft, Foreground = Theme.Text, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), Padding = new Thickness(10, 8, 10, 8), FontSize = 12.5, CaretBrush = Theme.Sky };
+            ns.Children.Add(noteIn);
+            StackPanel nBar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
+            TextBlock savedLbl = new TextBlock { FontSize = 11.5, Foreground = Theme.GreenText, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) };
+            Button saveNoteBtn = Theme.ActionButton("Save Daily Log", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 12, 6, 11.5);
+            saveNoteBtn.Click += delegate
+            {
+                log.Note = noteIn.Text.Trim();
+                _eng.SaveState();
+                savedLbl.Text = "Saved to progress.json!";
+            };
+            nBar.Children.Add(saveNoteBtn);
+            nBar.Children.Add(savedLbl);
+            Button openLab = Theme.ActionButton("Open Phase 1 Labs ↗", Theme.Card, Theme.Border, Theme.Sky, 12, 6, 11.5);
+            openLab.Margin = new Thickness(8, 0, 0, 0);
+            openLab.Click += delegate { TrackerEngine.OpenUrl(Catalog.WebBase + "labs-phase1.html"); };
+            nBar.Children.Add(openLab);
+            ns.Children.Add(nBar);
+            noteBox.Child = ns;
+            sp.Children.Add(noteBox);
+
+            return sp;
+        }
+
+        private Border TimeBlockPill(string time, string desc, MediaBrush bg, MediaBrush bd, MediaBrush fg)
+        {
+            Border b = new Border { Background = bg, BorderBrush = bd, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 5, 10, 5), Margin = new Thickness(0, 0, 7, 5) };
+            StackPanel p = new StackPanel();
+            p.Children.Add(new TextBlock { Text = time, FontSize = 10, FontWeight = FontWeights.ExtraBold, Foreground = fg });
+            p.Children.Add(new TextBlock { Text = desc, FontSize = 10.5, Foreground = Theme.Text });
+            b.Child = p;
+            return b;
         }
 
         private UIElement BuildOverview(WeekDef wk)
