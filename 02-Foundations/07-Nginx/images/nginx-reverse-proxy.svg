@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="540" viewBox="0 0 1280 540">
+  <defs><style>.bg{fill:#0b1120}.t{font-family:'Segoe UI',Arial,sans-serif;fill:#f8fafc;font-weight:700}.m{font-family:'Segoe UI',Arial,sans-serif;fill:#cbd5e1;font-weight:500}.s{font-family:'Segoe UI',Arial,sans-serif;fill:#94a3b8;font-weight:500}.c{font-family:'Consolas',monospace;fill:#bae6fd;font-weight:700}</style><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker></defs>
+  <rect width="1280" height="540" class="bg"/>
+  <text x="640" y="48" text-anchor="middle" class="t" font-size="29">Nginx Reverse Proxy, Load Balancing &amp; Zero-Downtime Reload</text>
+  <text x="640" y="76" text-anchor="middle" class="s" font-size="14">Analogy: Front desk concierge — checks TLS, blocks spammers (rate limit), forwards clean requests to healthy rooms</text>
+  <rect x="44" y="122" width="190" height="160" fill="#2e2a55" stroke="#818cf8" stroke-width="2" rx="12"/><text x="139" y="182" text-anchor="middle" class="t" font-size="17">Clients</text><text x="139" y="210" text-anchor="middle" class="c" font-size="12">HTTPS :443</text><text x="139" y="234" text-anchor="middle" class="s" font-size="11.5">Browser / Mobile / API</text>
+  <line x1="236" y1="202" x2="294" y2="202" stroke="#38bdf8" stroke-width="3" marker-end="url(#a)"/>
+  <rect x="298" y="106" width="440" height="192" fill="#13263e" stroke="#38bdf8" stroke-width="2.5" rx="14"/>
+  <text x="518" y="142" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI,Arial" font-weight="800" font-size="19">Nginx (Event-Driven · Epoll)</text>
+  <text x="518" y="172" text-anchor="middle" class="m" font-size="13">TLS 1.3 Termination · gzip/brotli · limit_req (429!)</text>
+  <text x="518" y="198" text-anchor="middle" class="c" font-size="12.5">proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;</text>
+  <text x="518" y="224" text-anchor="middle" class="c" font-size="12.5">proxy_read_timeout 60s;  keepalive 32;</text>
+  <text x="518" y="262" text-anchor="middle" fill="#6ee7b7" font-family="Consolas,monospace" font-weight="700" font-size="13">nginx -t &amp;&amp; nginx -s reload  (0 dropped conns!)</text>
+  <line x1="740" y1="202" x2="798" y2="202" stroke="#38bdf8" stroke-width="3" marker-end="url(#a)"/>
+  <rect x="802" y="112" width="434" height="54" fill="#064e3b" stroke="#34d399" rx="9"/><text x="1019" y="144" text-anchor="middle" class="c" font-size="13">upstream backend  →  10.10.4.11:8080 (healthy)</text>
+  <rect x="802" y="176" width="434" height="54" fill="#064e3b" stroke="#34d399" rx="9"/><text x="1019" y="208" text-anchor="middle" class="c" font-size="13">upstream backend  →  10.10.4.12:8080 (healthy)</text>
+  <rect x="802" y="240" width="434" height="54" fill="#3b1d23" stroke="#f87171" rx="9"/><text x="1019" y="272" text-anchor="middle" fill="#fca5a5" font-family="Consolas,monospace" font-weight="700" font-size="13">10.10.4.13:8080  (max_fails → passive eject!)</text>
+  <rect x="44" y="330" width="1192" height="170" fill="#11192a" stroke="#fbbf24" stroke-width="2" rx="14"/>
+  <text x="640" y="366" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI,Arial" font-weight="800" font-size="18">Why Nginx Beats Old Apache Prefork + Top Prod Fixes</text>
+  <text x="72" y="402" class="m" font-size="13">• <tspan fill="#6ee7b7" font-family="Consolas">1 master + N worker processes</tspan> handle 10,000+ concurrent connections asynchronously (solves C10K problem!)</text>
+  <text x="72" y="432" class="m" font-size="13">• <tspan fill="#fca5a5" font-family="Consolas">502 Bad Gateway</tspan> (backend crashed/port) · <tspan fill="#fcd34d" font-family="Consolas">504 Timeout</tspan> (slow upstream) · <tspan fill="#bae6fd" font-family="Consolas">413 Too Large</tspan> (bump client_max_body_size)</text>
+  <text x="72" y="462" class="m" font-size="13">• Log rotation: <tspan fill="#bae6fd" font-family="Consolas">kill -USR1 $(cat /run/nginx.pid)</tspan> reopens log files without dropping a single request!</text>
+</svg>

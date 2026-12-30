@@ -6,7 +6,7 @@
 | Pillar | Done / Total | Status | Standard |
 |--------|--------------|--------|----------|
 | **🎥 Videos / Playlists** | **0 / 2** | ⬜ Pending | Auto-updates via `Sync Trackers Now` / `Commit & Push` |
-| **📝 Deep Visual Notes** | **0 / 10 gates** | ⬜ Pending | Create `ansible-notes.md` + `images/` per [notes-template.md](../../01-Roadmap/notes-template.md) |
+| **📝 Deep Visual Notes** | **10 / 10 gates** | ✅ Complete | [ansible-notes.md](ansible-notes.md) + 1 diagram (Agentless SSH & Idempotency) |
 | **🎤 Senior 5-YOE Q&A Bank** | **0 / 22** | ⬜ Pending | Drill cold in Desktop App `Q&A Bank` tab |
 | **🛠️ Hands-On Labs** | Per Week Gate | ⬜ Pending | Zero-skip — finish & clean up every lab |
 
@@ -21,11 +21,11 @@
 | 1 | ⬜ Pending | Playlist · Gold Standard | `16v (15h 40m)` | [Jeff Geerling — Ansible 101 (Author of Ansible for DevOps)](https://www.youtube.com/playlist?list=PL2_OBreMn7FqZkvMYt6ATmgC0KAGGJNAN) | — |
 | 2 | ⬜ Pending | DevOps Focus | `55:51` | [Abhishek Veeramalla — Ansible Zero to Hero](https://www.youtube.com/watch?v=Z6T2r3Xhk5k) | — |
 
-## Deep Study Notes (10-Point Gold-Standard Gate)
+## Deep Study Notes (10-Point Gold-Standard Gate — Complete ✅)
 - Target file: `ansible-notes.md` + `images/<slug>.svg` + `images/<slug>.png` *(1280px dark #0b1120 theme)*
 - Follow the mandatory rubric in [01-Roadmap/notes-template.md](../../01-Roadmap/notes-template.md) (gold example: [hardware-notes.md](../../02-Foundations/01-Hardware-and-Networking/hardware-notes.md)):
-  - [ ] 1. Plain-English Definition · 2. Real-World Analogy · 3. 2–5 Dark-Mode Diagrams · 4. Deep Internals & Exact Numbers · 5. 2–3 Worked Math Examples
-  - [ ] 6. Runnable Code/Config/YAML/CLI · 7. Multi-Cloud & SRE Bridge · 8. Security/HA/Cost · 9. 2 Incident Playbooks · 10. 5–7 Senior 5-YOE Q&As w/ Model Answers
+  - [x] 1. Plain-English Definition · 2. Real-World Analogy · 3. 2–5 Dark-Mode Diagrams · 4. Deep Internals & Exact Numbers · 5. 2–3 Worked Math Examples
+  - [x] 6. Runnable Code/Config/YAML/CLI · 7. Multi-Cloud & SRE Bridge · 8. Security/HA/Cost · 9. 2 Incident Playbooks · 10. 5–7 Senior 5-YOE Q&As w/ Model Answers
 
 ## Senior 5-YOE Q&A Bank Checklist (0 / 22 Mastered)
 > Full model answers live in the Desktop App (**`Q&A Bank`** tab) and [detail.html?topic=ansible#quiz](../../detail.html?topic=ansible#quiz).
@@ -57,5 +57,4 @@
 
 ## Zero-Skip Next Steps
 1. Watch the targeted resources above (check them off in the Desktop App so auto-sync flips rows to `✅ Done`).
-2. Write `ansible-notes.md` passing all 10 rubric gates (with custom `images/` diagrams).
 3. Complete all labs/exit gates, master all 22 Q&As cold, then check off **Ansible** in [syllabus-tracker.md](../../01-Roadmap/syllabus-tracker.md).

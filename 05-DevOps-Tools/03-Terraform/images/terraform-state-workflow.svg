@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="600" viewBox="0 0 1280 600">
+  <defs><style>.bg{fill:#0b1120}.t{font-family:'Segoe UI',Arial,sans-serif;fill:#f8fafc;font-weight:700}.m{font-family:'Segoe UI',Arial,sans-serif;fill:#cbd5e1;font-weight:500}.s{font-family:'Segoe UI',Arial,sans-serif;fill:#94a3b8;font-weight:500}.c{font-family:'Consolas',monospace;fill:#bae6fd;font-weight:700}</style><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#34d399"/></marker></defs>
+  <rect width="1280" height="600" class="bg"/>
+  <text x="640" y="48" text-anchor="middle" class="t" font-size="29">Terraform Workflow, Remote State Locking &amp; Modules</text>
+  <text x="640" y="76" text-anchor="middle" class="s" font-size="14">Analogy: Architect's blueprint (*.tf) + live building registry (tfstate) — NEVER commit tfstate to Git (contains secrets!)</text>
+  <rect x="44" y="114" width="194" height="114" fill="#1e293b" stroke="#64748b" rx="12"/><text x="141" y="156" text-anchor="middle" class="c" font-size="16">terraform init</text><text x="141" y="184" text-anchor="middle" class="s" font-size="12">Downloads providers</text><text x="141" y="204" text-anchor="middle" class="s" font-size="12">&amp; configures backend</text>
+  <line x1="240" y1="171" x2="268" y2="171" stroke="#34d399" stroke-width="3" marker-end="url(#a)"/>
+  <rect x="270" y="114" width="194" height="114" fill="#13263e" stroke="#38bdf8" rx="12"/><text x="367" y="156" text-anchor="middle" class="c" font-size="16">validate + fmt</text><text x="367" y="184" text-anchor="middle" class="s" font-size="12">Syntax + tflint</text><text x="367" y="204" text-anchor="middle" class="s" font-size="12">+ checkov policy scan</text>
+  <line x1="466" y1="171" x2="494" y2="171" stroke="#34d399" stroke-width="3" marker-end="url(#a)"/>
+  <rect x="496" y="114" width="224" height="114" fill="#3a2c12" stroke="#fbbf24" stroke-width="2" rx="12"/><text x="608" y="156" text-anchor="middle" fill="#fcd34d" font-family="Consolas,monospace" font-weight="700" font-size="16">plan -out=tfplan</text><text x="608" y="184" text-anchor="middle" class="s" font-size="12">Dry-run diff (+ / ~ / −)</text><text x="608" y="204" text-anchor="middle" class="s" font-size="12">Posted on PR review!</text>
+  <line x1="722" y1="171" x2="750" y2="171" stroke="#34d399" stroke-width="3" marker-end="url(#a)"/>
+  <rect x="752" y="114" width="224" height="114" fill="#064e3b" stroke="#34d399" stroke-width="2" rx="12"/><text x="864" y="156" text-anchor="middle" fill="#6ee7b7" font-family="Consolas,monospace" font-weight="700" font-size="16">apply tfplan</text><text x="864" y="184" text-anchor="middle" class="s" font-size="12">Acquires state lock</text><text x="864" y="204" text-anchor="middle" class="s" font-size="12">Executes exact plan</text>
+  <line x1="978" y1="171" x2="1006" y2="171" stroke="#34d399" stroke-width="3" marker-end="url(#a)"/>
+  <rect x="1008" y="114" width="228" height="114" fill="#2e2a55" stroke="#818cf8" stroke-width="2" rx="12"/><text x="1122" y="156" text-anchor="middle" fill="#c7d2fe" font-family="Segoe UI,Arial" font-weight="700" font-size="16">Remote State</text><text x="1122" y="184" text-anchor="middle" class="s" font-size="12">S3 (use_lockfile / DDB)</text><text x="1122" y="204" text-anchor="middle" class="s" font-size="12">Azure Blob (native lease!)</text>
+  <rect x="44" y="262" width="586" height="296" fill="#11192a" stroke="#38bdf8" stroke-width="2" rx="14"/>
+  <text x="337" y="298" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI,Arial" font-weight="800" font-size="18">for_each vs count (Massive Outage Trap!)</text>
+  <text x="68" y="336" fill="#fca5a5" font-family="Consolas,monospace" font-weight="700" font-size="13">count = 3   →  [0], [1], [2]</text>
+  <text x="68" y="362" class="s" font-size="12.5">Deleting index [0] shifts [1]→[0], [2]→[1] —</text>
+  <text x="68" y="384" fill="#fca5a5" font-family="Segoe UI,Arial" font-weight="700" font-size="12.5">DESTROYS &amp; RECREATES production subnets/VMs!</text>
+  <text x="68" y="428" fill="#6ee7b7" font-family="Consolas,monospace" font-weight="700" font-size="13">for_each = toset(["a","b","c"])</text>
+  <text x="68" y="454" class="s" font-size="12.5">Keys by stable map name (["a"], ["b"], ["c"]).</text>
+  <text x="68" y="476" fill="#6ee7b7" font-family="Segoe UI,Arial" font-weight="700" font-size="12.5">Removing "a" touches ONLY "a"! (Gold Standard!)</text>
+  <text x="68" y="522" class="c" font-size="12">Refactor safely w/ moved { from = ... to = ... }</text>
+  <rect x="650" y="262" width="586" height="296" fill="#11192a" stroke="#fbbf24" stroke-width="2" rx="14"/>
+  <text x="943" y="298" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI,Arial" font-weight="800" font-size="18">Production State, Drift &amp; Lifecycle Safety</text>
+  <text x="676" y="338" class="m" font-size="13">• <tspan fill="#bae6fd" font-family="Consolas">import {}</tspan> block brings manual cloud resources into state</text>
+  <text x="676" y="372" class="m" font-size="13">• <tspan fill="#bae6fd" font-family="Consolas">prevent_destroy = true</tspan> shields RDS/S3 from typos</text>
+  <text x="676" y="406" class="m" font-size="13">• <tspan fill="#bae6fd" font-family="Consolas">create_before_destroy</tspan> = zero-downtime replacement</text>
+  <text x="676" y="440" class="m" font-size="13">• <tspan fill="#bae6fd" font-family="Consolas">state list / show / mv / rm</tspan> surgical state edits</text>
+  <text x="676" y="474" class="m" font-size="13">• Separate state per env (folders &gt; workspaces for prod!)</text>
+  <text x="676" y="514" fill="#fca5a5" font-family="Segoe UI,Arial" font-weight="700" font-size="12.5">NEVER run force-unlock unless you confirm NO CI run is active!</text>
+</svg>

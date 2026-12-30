@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="500" viewBox="0 0 1280 500">
+  <defs><style>.bg{fill:#0b1120}.t{font-family:'Segoe UI',Arial,sans-serif;fill:#f8fafc;font-weight:700}.m{font-family:'Segoe UI',Arial,sans-serif;fill:#cbd5e1;font-weight:500}.s{font-family:'Segoe UI',Arial,sans-serif;fill:#94a3b8;font-weight:500}.c{font-family:'Consolas',monospace;fill:#bae6fd;font-weight:700}</style><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#34d399"/></marker></defs>
+  <rect width="1280" height="500" class="bg"/>
+  <text x="640" y="48" text-anchor="middle" class="t" font-size="29">Ansible Agentless Config Management &amp; Idempotency</text>
+  <text x="640" y="76" text-anchor="middle" class="s" font-size="14">Analogy: Thermostat set to 22°C — run it 1× or 100×, the room ends up at exact same 22°C with zero wasted changes!</text>
+  <rect x="44" y="124" width="320" height="200" fill="#13263e" stroke="#38bdf8" stroke-width="2" rx="12"/><text x="204" y="162" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI,Arial" font-weight="800" font-size="18">Control Node (Your PC/CI)</text><text x="204" y="196" text-anchor="middle" class="c" font-size="12.5">Playbooks + Roles + Inventory</text><text x="204" y="226" text-anchor="middle" class="c" font-size="12.5">Ansible Vault (AES-256!)</text><text x="204" y="264" text-anchor="middle" class="s" font-size="12">Zero agents on target servers!</text>
+  <line x1="366" y1="224" x2="436" y2="224" stroke="#34d399" stroke-width="3" marker-end="url(#a)"/>
+  <text x="401" y="206" text-anchor="middle" fill="#6ee7b7" font-family="Consolas,monospace" font-weight="700" font-size="12">SSH :22</text>
+  <rect x="440" y="124" width="320" height="200" fill="#064e3b" stroke="#34d399" stroke-width="2" rx="12"/><text x="600" y="162" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI,Arial" font-weight="800" font-size="18">Managed Hosts (Linux/Win)</text><text x="600" y="196" text-anchor="middle" class="m" font-size="13">Dynamic AWS/Azure Inventory</text><text x="600" y="226" text-anchor="middle" class="m" font-size="13">Pushes Python module → runs</text><text x="600" y="256" text-anchor="middle" class="m" font-size="13">→ removes temp file!</text>
+  <rect x="784" y="124" width="452" height="200" fill="#11192a" stroke="#fbbf24" stroke-width="2" rx="12"/><text x="1010" y="162" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI,Arial" font-weight="800" font-size="18">Terraform vs Ansible (Classic Q!)</text>
+  <text x="808" y="198" class="m" font-size="13">• <tspan fill="#bae6fd" font-family="Consolas">Terraform:</tspan> Provision INFRA (VPC, EC2, RDS, EKS)</text>
+  <text x="822" y="222" class="s" font-size="12">Declarative · Tracks state file (.tfstate)</text>
+  <text x="808" y="258" class="m" font-size="13">• <tspan fill="#6ee7b7" font-family="Consolas">Ansible:</tspan> Configure INSIDE OS (pkgs, sshd, nginx)</text>
+  <text x="822" y="282" class="s" font-size="12">Agentless · Idempotent modules (not raw shell!)</text>
+  <rect x="44" y="356" width="1192" height="106" fill="#0f172a" stroke="#38bdf8" rx="12"/>
+  <text x="640" y="394" text-anchor="middle" class="c" font-size="14">ansible-playbook site.yml -i aws_ec2.yml --check --diff --limit web</text>
+  <text x="640" y="428" text-anchor="middle" class="s" font-size="12.5">Safe rollout: serial: 25% + handlers (restart only on notify) + Molecule tests + ansible-lint!</text>
+</svg>

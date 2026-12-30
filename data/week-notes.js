@@ -340,100 +340,6 @@ window.WEEK_NOTES = {
                     "file":  "03-AWS/01-AWS-Core/aws-notes.md"
                 }
             ],
-    "W23":  [
-                {
-                    "title":  "Linux (70+ Cmds) — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "02-Foundations/03-Linux/README.md",
-                    "type":  "⬜ Tracker · Linux (70+ Cmds)"
-                },
-                {
-                    "title":  "Nginx Reverse Proxy — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "02-Foundations/07-Nginx/README.md",
-                    "type":  "⬜ Tracker · Nginx Reverse Proxy"
-                },
-                {
-                    "title":  "Bash Scripting — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "02-Foundations/04-Bash-Scripting/README.md",
-                    "type":  "⬜ Tracker · Bash Scripting"
-                },
-                {
-                    "type":  "📝 Deep SRE Notes",
-                    "title":  "Linux (70+ Cmds) Field Manual (10/10 Gates)",
-                    "file":  "02-Foundations/03-Linux/linux-notes.md"
-                },
-                {
-                    "type":  "📝 Deep SRE Notes",
-                    "title":  "Bash Scripting Field Manual (10/10 Gates)",
-                    "file":  "02-Foundations/04-Bash-Scripting/bash-notes.md"
-                }
-            ],
-    "W24":  [
-                {
-                    "title":  "GitLab CI/CD — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "02-Foundations/09-GitLab-CI/README.md",
-                    "type":  "⬜ Tracker · GitLab CI/CD"
-                },
-                {
-                    "title":  "Apache Maven — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "02-Foundations/10-Maven/README.md",
-                    "type":  "⬜ Tracker · Apache Maven"
-                }
-            ],
-    "W25":  [
-                {
-                    "title":  "Terraform — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "05-DevOps-Tools/03-Terraform/README.md",
-                    "type":  "⬜ Tracker · Terraform"
-                }
-            ],
-    "W26":  [
-                {
-                    "title":  "Terraform — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "05-DevOps-Tools/03-Terraform/README.md",
-                    "type":  "⬜ Tracker · Terraform"
-                }
-            ],
-    "W27":  [
-                {
-                    "title":  "Jenkins — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "05-DevOps-Tools/04-Jenkins/README.md",
-                    "type":  "⬜ Tracker · Jenkins"
-                },
-                {
-                    "title":  "Trivy + SBOM/cosign — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "05-DevOps-Tools/05-Trivy-SBOM/README.md",
-                    "type":  "⬜ Tracker · Trivy + SBOM/cosign"
-                }
-            ],
-    "W28":  [
-                {
-                    "title":  "GitHub Actions + OIDC — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "05-DevOps-Tools/06-GitHub-Actions/README.md",
-                    "type":  "⬜ Tracker · GitHub Actions + OIDC"
-                },
-                {
-                    "title":  "Docker — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "05-DevOps-Tools/01-Docker/README.md",
-                    "type":  "⬜ Tracker · Docker"
-                },
-                {
-                    "title":  "Trivy + SBOM/cosign — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "05-DevOps-Tools/05-Trivy-SBOM/README.md",
-                    "type":  "⬜ Tracker · Trivy + SBOM/cosign"
-                },
-                {
-                    "type":  "📝 Deep SRE Notes",
-                    "title":  "Docker Field Manual (10/10 Gates)",
-                    "file":  "05-DevOps-Tools/01-Docker/docker-notes.md"
-                }
-            ],
-    "W29":  [
-                {
-                    "title":  "Ansible — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "05-DevOps-Tools/07-Ansible/README.md",
-                    "type":  "⬜ Tracker · Ansible"
-                }
-            ],
     "W30":  [
                 {
                     "title":  "SonarQube (SAST) — Videos, 22 Q\u0026As \u0026 Notes Checklist",
@@ -615,6 +521,150 @@ window.WEEK_NOTES = {
                     "title":  "Red Hat OpenShift — Videos, 22 Q\u0026As \u0026 Notes Checklist",
                     "file":  "11-OpenShift/01-OpenShift-EX280/README.md",
                     "type":  "⬜ Tracker · Red Hat OpenShift"
+                }
+            ],
+    "W23":  [
+                {
+                    "title":  "Linux (70+ Cmds) — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "02-Foundations/03-Linux/README.md",
+                    "type":  "⬜ Tracker · Linux (70+ Cmds)"
+                },
+                {
+                    "title":  "Nginx Reverse Proxy — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "02-Foundations/07-Nginx/README.md",
+                    "type":  "⬜ Tracker · Nginx Reverse Proxy"
+                },
+                {
+                    "title":  "Bash Scripting — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "02-Foundations/04-Bash-Scripting/README.md",
+                    "type":  "⬜ Tracker · Bash Scripting"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "Linux (70+ Cmds) Field Manual (10/10 Gates)",
+                    "file":  "02-Foundations/03-Linux/linux-notes.md"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "Bash Scripting Field Manual (10/10 Gates)",
+                    "file":  "02-Foundations/04-Bash-Scripting/bash-notes.md"
+                },
+                {
+                    "title":  "Nginx Reverse Proxy Field Manual (10/10 Gates)",
+                    "file":  "02-Foundations/07-Nginx/nginx-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                }
+            ],
+    "W24":  [
+                {
+                    "title":  "GitLab CI/CD — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "02-Foundations/09-GitLab-CI/README.md",
+                    "type":  "⬜ Tracker · GitLab CI/CD"
+                },
+                {
+                    "title":  "Apache Maven — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "02-Foundations/10-Maven/README.md",
+                    "type":  "⬜ Tracker · Apache Maven"
+                },
+                {
+                    "title":  "GitLab CI/CD Field Manual (10/10 Gates)",
+                    "file":  "02-Foundations/09-GitLab-CI/gitlab-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                },
+                {
+                    "title":  "Apache Maven Field Manual (10/10 Gates)",
+                    "file":  "02-Foundations/10-Maven/maven-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                }
+            ],
+    "W25":  [
+                {
+                    "title":  "Terraform — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "05-DevOps-Tools/03-Terraform/README.md",
+                    "type":  "⬜ Tracker · Terraform"
+                },
+                {
+                    "title":  "Terraform (IaC) Field Manual (10/10 Gates)",
+                    "file":  "05-DevOps-Tools/03-Terraform/terraform-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                }
+            ],
+    "W26":  [
+                {
+                    "title":  "Terraform — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "05-DevOps-Tools/03-Terraform/README.md",
+                    "type":  "⬜ Tracker · Terraform"
+                },
+                {
+                    "title":  "Terraform (IaC) Field Manual (10/10 Gates)",
+                    "file":  "05-DevOps-Tools/03-Terraform/terraform-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                }
+            ],
+    "W27":  [
+                {
+                    "title":  "Jenkins — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "05-DevOps-Tools/04-Jenkins/README.md",
+                    "type":  "⬜ Tracker · Jenkins"
+                },
+                {
+                    "title":  "Trivy + SBOM/cosign — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "05-DevOps-Tools/05-Trivy-SBOM/README.md",
+                    "type":  "⬜ Tracker · Trivy + SBOM/cosign"
+                },
+                {
+                    "title":  "Jenkins CI/CD Field Manual (10/10 Gates)",
+                    "file":  "05-DevOps-Tools/04-Jenkins/jenkins-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                },
+                {
+                    "title":  "Trivy \u0026 SBOM Field Manual (10/10 Gates)",
+                    "file":  "05-DevOps-Tools/05-Trivy-SBOM/trivy-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                }
+            ],
+    "W28":  [
+                {
+                    "title":  "GitHub Actions + OIDC — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "05-DevOps-Tools/06-GitHub-Actions/README.md",
+                    "type":  "⬜ Tracker · GitHub Actions + OIDC"
+                },
+                {
+                    "title":  "Docker — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "05-DevOps-Tools/01-Docker/README.md",
+                    "type":  "⬜ Tracker · Docker"
+                },
+                {
+                    "title":  "Trivy + SBOM/cosign — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "05-DevOps-Tools/05-Trivy-SBOM/README.md",
+                    "type":  "⬜ Tracker · Trivy + SBOM/cosign"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "Docker Field Manual (10/10 Gates)",
+                    "file":  "05-DevOps-Tools/01-Docker/docker-notes.md"
+                },
+                {
+                    "title":  "Trivy \u0026 SBOM Field Manual (10/10 Gates)",
+                    "file":  "05-DevOps-Tools/05-Trivy-SBOM/trivy-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                },
+                {
+                    "title":  "GitHub Actions Field Manual (10/10 Gates)",
+                    "file":  "05-DevOps-Tools/06-GitHub-Actions/github-actions-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                }
+            ],
+    "W29":  [
+                {
+                    "title":  "Ansible — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "05-DevOps-Tools/07-Ansible/README.md",
+                    "type":  "⬜ Tracker · Ansible"
+                },
+                {
+                    "title":  "Ansible Field Manual (10/10 Gates)",
+                    "file":  "05-DevOps-Tools/07-Ansible/ansible-notes.md",
+                    "type":  "📝 Deep SRE Notes"
                 }
             ]
 };

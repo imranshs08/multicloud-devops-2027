@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="540" viewBox="0 0 1280 540">
+  <defs><style>.bg{fill:#0b1120}.t{font-family:'Segoe UI',Arial,sans-serif;fill:#f8fafc;font-weight:700}.m{font-family:'Segoe UI',Arial,sans-serif;fill:#cbd5e1;font-weight:500}.s{font-family:'Segoe UI',Arial,sans-serif;fill:#94a3b8;font-weight:500}.c{font-family:'Consolas',monospace;fill:#bae6fd;font-weight:700}</style><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#34d399"/></marker></defs>
+  <rect width="1280" height="540" class="bg"/>
+  <text x="640" y="48" text-anchor="middle" class="t" font-size="29">GitLab CI/CD Pipeline (.gitlab-ci.yml), DAG &amp; Artifacts vs Cache</text>
+  <text x="640" y="76" text-anchor="middle" class="s" font-size="14">stages = assembly line order · needs: = DAG fast-track · artifacts = pass build output · cache = speed up deps</text>
+  <rect x="44" y="120" width="214" height="140" fill="#13263e" stroke="#38bdf8" stroke-width="2" rx="12"/><text x="151" y="160" text-anchor="middle" class="t" font-size="16">1. Lint &amp; SAST</text><text x="151" y="190" text-anchor="middle" class="c" font-size="12">needs: [] (parallel!)</text><text x="151" y="218" text-anchor="middle" class="s" font-size="11.5">yamllint · secret detect</text>
+  <line x1="260" y1="190" x2="290" y2="190" stroke="#34d399" stroke-width="3" marker-end="url(#a)"/>
+  <rect x="292" y="120" width="214" height="140" fill="#064e3b" stroke="#34d399" stroke-width="2" rx="12"/><text x="399" y="160" text-anchor="middle" class="t" font-size="16">2. Build (Maven)</text><text x="399" y="190" text-anchor="middle" class="c" font-size="12">cache: .m2/</text><text x="399" y="218" text-anchor="middle" class="s" font-size="11.5">artifacts: target/*.jar</text>
+  <line x1="508" y1="190" x2="538" y2="190" stroke="#34d399" stroke-width="3" marker-end="url(#a)"/>
+  <rect x="540" y="120" width="214" height="140" fill="#3a2c12" stroke="#fbbf24" stroke-width="2" rx="12"/><text x="647" y="160" text-anchor="middle" class="t" font-size="16">3. Container Scan</text><text x="647" y="190" text-anchor="middle" class="c" font-size="12">Trivy + SBOM</text><text x="647" y="218" text-anchor="middle" class="s" font-size="11.5">Push GitLab Registry</text>
+  <line x1="756" y1="190" x2="786" y2="190" stroke="#34d399" stroke-width="3" marker-end="url(#a)"/>
+  <rect x="788" y="120" width="214" height="140" fill="#2e2a55" stroke="#818cf8" stroke-width="2" rx="12"/><text x="895" y="160" text-anchor="middle" class="t" font-size="16">4. Deploy Dev</text><text x="895" y="190" text-anchor="middle" class="c" font-size="12">Terraform HTTP State</text><text x="895" y="218" text-anchor="middle" class="s" font-size="11.5">Auto on main</text>
+  <line x1="1004" y1="190" x2="1034" y2="190" stroke="#34d399" stroke-width="3" marker-end="url(#a)"/>
+  <rect x="1036" y="120" width="200" height="140" fill="#3b1d23" stroke="#f87171" stroke-width="2" rx="12"/><text x="1136" y="160" text-anchor="middle" fill="#fca5a5" font-family="Segoe UI,Arial" font-weight="700" font-size="16">5. Deploy Prod</text><text x="1136" y="190" text-anchor="middle" class="c" font-size="12">when: manual</text><text x="1136" y="218" text-anchor="middle" class="s" font-size="11.5">Protected env + tag</text>
+  <rect x="44" y="294" width="586" height="200" fill="#11192a" stroke="#38bdf8" stroke-width="2" rx="14"/>
+  <text x="337" y="330" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI,Arial" font-weight="800" font-size="18">Artifacts vs Cache (Interview #1!)</text>
+  <text x="70" y="366" class="m" font-size="13">• <tspan fill="#6ee7b7" font-family="Consolas">artifacts:</tspan> Built outputs (JAR, dist/, reports) passed to</text>
+  <text x="84" y="390" class="s" font-size="12.5">later stages &amp; downloadable from UI (expire_in: 7 days)</text>
+  <text x="70" y="426" class="m" font-size="13">• <tspan fill="#fcd34d" font-family="Consolas">cache:</tspan> Downloaded deps (.m2/, node_modules/) reused across</text>
+  <text x="84" y="450" class="s" font-size="12.5">pipeline runs (keyed by lockfile hash! Best-effort only)</text>
+  <rect x="650" y="294" width="586" height="200" fill="#11192a" stroke="#34d399" stroke-width="2" rx="14"/>
+  <text x="943" y="330" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI,Arial" font-weight="800" font-size="18">Runners: Shell vs Docker vs K8s Executor</text>
+  <text x="676" y="366" class="m" font-size="13">• <tspan fill="#bae6fd" font-family="Consolas">Docker Executor:</tspan> Clean ephemeral container per job (gold std)</text>
+  <text x="676" y="398" class="m" font-size="13">• <tspan fill="#bae6fd" font-family="Consolas">K8s Executor:</tspan> Autoscales Runner Pods in EKS/AKS/OCP</text>
+  <text x="676" y="430" class="m" font-size="13">• <tspan fill="#fca5a5" font-family="Consolas">Protected vars:</tspan> Masked + only exposed on protected branches</text>
+  <text x="676" y="462" class="s" font-size="12">Security: Never put secrets in .gitlab-ci.yml — use OIDC JWT!</text>
+</svg>
