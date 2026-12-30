@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="540" viewBox="0 0 1280 540">
+  <defs>
+    <style>
+      .bg{fill:#0b1120}.t{font-family:'Segoe UI',Arial,sans-serif;fill:#f8fafc;font-weight:700}
+      .h{font-family:'Segoe UI',Arial,sans-serif;font-weight:800}.m{font-family:'Segoe UI',Arial,sans-serif;fill:#cbd5e1;font-weight:500}
+      .s{font-family:'Segoe UI',Arial,sans-serif;fill:#94a3b8;font-weight:500}.c{font-family:'Consolas',monospace;fill:#bae6fd;font-weight:700}
+    </style>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#34d399"/></marker>
+  </defs>
+  <rect width="1280" height="540" class="bg"/>
+  <text x="640" y="46" text-anchor="middle" class="t" font-size="28">Prometheus Pull-Based Metrics, TSDB &amp; Alertmanager Pipeline</text>
+  <text x="640" y="74" text-anchor="middle" class="s" font-size="14">Analogy: Hospital nurse walking bed-to-bed every 15s recording vitals on a clipboard (pull!) — immediately notices an unplugged patient!</text>
+
+  <rect x="44" y="116" width="248" height="222" fill="#13263e" stroke="#38bdf8" stroke-width="2" rx="12"/>
+  <text x="168" y="150" text-anchor="middle" fill="#bae6fd" class="h" font-size="17">1. Targets (/metrics)</text>
+  <text x="168" y="182" text-anchor="middle" class="c" font-size="12">node_exporter (:9100)</text>
+  <text x="168" y="210" text-anchor="middle" class="c" font-size="12">kube-state-metrics</text>
+  <text x="168" y="238" text-anchor="middle" class="c" font-size="12">App SDK / Blackbox</text>
+  <text x="168" y="270" text-anchor="middle" class="m" font-size="12">Plain-text OpenMetrics</text>
+  <text x="168" y="296" text-anchor="middle" class="s" font-size="11.5">Pushgateway = batch Jobs ONLY!</text>
+
+  <line x1="294" y1="227" x2="342" y2="227" stroke="#38bdf8" stroke-width="3" marker-end="url(#ar)"/>
+  <text x="318" y="208" text-anchor="middle" fill="#bae6fd" class="c" font-size="11">Pull</text>
+
+  <rect x="346" y="116" width="328" height="222" fill="#1e1b4b" stroke="#818cf8" stroke-width="2" rx="12"/>
+  <text x="510" y="150" text-anchor="middle" fill="#c7d2fe" class="h" font-size="17">2. Prometheus Server (:9090)</text>
+  <text x="510" y="182" text-anchor="middle" class="c" font-size="12">Service Discovery (K8s/EC2)</text>
+  <text x="510" y="210" text-anchor="middle" class="c" font-size="12">Scraper (default 15s interval)</text>
+  <text x="510" y="238" text-anchor="middle" class="c" font-size="12">Local TSDB (2h WAL + blocks)</text>
+  <text x="510" y="266" text-anchor="middle" class="c" font-size="12">PromQL + Rule Evaluator</text>
+  <text x="510" y="300" text-anchor="middle" class="s" font-size="11.5">15d local retention → Thanos/Mimir S3!</text>
+
+  <line x1="676" y1="227" x2="724" y2="227" stroke="#34d399" stroke-width="3" marker-end="url(#ag)"/>
+
+  <rect x="728" y="116" width="248" height="222" fill="#064e3b" stroke="#34d399" stroke-width="2" rx="12"/>
+  <text x="852" y="150" text-anchor="middle" fill="#6ee7b7" class="h" font-size="17">3. Alertmanager (:9093)</text>
+  <text x="852" y="184" text-anchor="middle" class="m" font-size="12.5">• Group &amp; Deduplicate</text>
+  <text x="852" y="210" text-anchor="middle" class="m" font-size="12.5">• Inhibit (node down →</text>
+  <text x="852" y="232" text-anchor="middle" class="m" font-size="12.5">  mute child pod alerts!)</text>
+  <text x="852" y="260" text-anchor="middle" class="m" font-size="12.5">• Silences &amp; Routing</text>
+  <text x="852" y="296" text-anchor="middle" class="s" font-size="11.5">PagerDuty · Slack · OpsGenie</text>
+
+  <line x1="978" y1="227" x2="1024" y2="227" stroke="#34d399" stroke-width="3" marker-end="url(#ag)"/>
+
+  <rect x="1028" y="116" width="208" height="222" fill="#11192a" stroke="#fbbf24" stroke-width="2" rx="12"/>
+  <text x="1132" y="150" text-anchor="middle" fill="#fcd34d" class="h" font-size="17">4. Grafana / SLOs</text>
+  <text x="1132" y="184" text-anchor="middle" class="c" font-size="12">RED / USE Dashboards</text>
+  <text x="1132" y="214" text-anchor="middle" class="m" font-size="12">Multi-window burn</text>
+  <text x="1132" y="238" text-anchor="middle" class="m" font-size="12">rate SLO alerts</text>
+  <text x="1132" y="274" text-anchor="middle" fill="#6ee7b7" class="c" font-size="12">histogram_quantile</text>
+  <text x="1132" y="298" text-anchor="middle" class="s" font-size="11.5">p95 / p99 latency</text>
+
+  <rect x="44" y="370" width="1192" height="134" fill="#0f172a" stroke="#fbbf24" stroke-width="1.5" rx="12"/>
+  <text x="640" y="402" text-anchor="middle" fill="#fcd34d" class="h" font-size="16">4 Metric Types &amp; The #1 Production Killer: High Cardinality</text>
+  <text x="72" y="434" class="m" font-size="13">• <tspan fill="#6ee7b7" font-family="Consolas">Counter</tspan> (monotonically ↑, use <tspan fill="#bae6fd" font-family="Consolas">rate()</tspan>) · <tspan fill="#6ee7b7" font-family="Consolas">Gauge</tspan> (up/down, RAM/temp) · <tspan fill="#6ee7b7" font-family="Consolas">Histogram</tspan> (buckets → p99!) · <tspan fill="#6ee7b7" font-family="Consolas">Summary</tspan> (client quantiles, non-aggregatable).</text>
+  <text x="72" y="460" class="m" font-size="13">• <tspan fill="#fca5a5">NEVER put user_id, email, UUID, or raw URL path in a label!</tspan> Each unique label tuple = 1 time series in TSDB RAM (10M series ≈ 20–40 GB RAM!). </text>
+  <text x="72" y="486" class="m" font-size="13">• Always put <tspan fill="#bae6fd" font-family="Consolas">rate()</tspan> INSIDE <tspan fill="#bae6fd" font-family="Consolas">sum()</tspan> — never <tspan fill="#fca5a5" font-family="Consolas">rate(sum(...))</tspan> (counter resets break math!).</text>
+</svg>

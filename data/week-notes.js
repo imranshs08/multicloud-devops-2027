@@ -340,32 +340,6 @@ window.WEEK_NOTES = {
                     "file":  "03-AWS/01-AWS-Core/aws-notes.md"
                 }
             ],
-    "W36":  [
-                {
-                    "title":  "Prometheus — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "05-DevOps-Tools/14-Prometheus/README.md",
-                    "type":  "⬜ Tracker · Prometheus"
-                }
-            ],
-    "W37":  [
-                {
-                    "title":  "Grafana \u0026 Loki — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "05-DevOps-Tools/15-Grafana-Loki/README.md",
-                    "type":  "⬜ Tracker · Grafana \u0026 Loki"
-                }
-            ],
-    "W38":  [
-                {
-                    "title":  "OpenTelemetry — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "05-DevOps-Tools/16-OpenTelemetry/README.md",
-                    "type":  "⬜ Tracker · OpenTelemetry"
-                },
-                {
-                    "title":  "Jaeger / Tempo — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "05-DevOps-Tools/17-Jaeger-Tracing/README.md",
-                    "type":  "⬜ Tracker · Jaeger / Tempo"
-                }
-            ],
     "W39":  [
                 {
                     "title":  "LLMs \u0026 RAG — Videos, 22 Q\u0026As \u0026 Notes Checklist",
@@ -699,6 +673,57 @@ window.WEEK_NOTES = {
                 {
                     "title":  "Python \u0026 Boto3 Field Manual (10/10 Gates)",
                     "file":  "05-DevOps-Tools/12-Python-Boto3/python-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                },
+                {
+                    "title":  "Flask APIs Field Manual (10/10 Gates)",
+                    "file":  "05-DevOps-Tools/13-Flask-APIs/flask-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                }
+            ],
+    "W36":  [
+                {
+                    "title":  "Prometheus — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "05-DevOps-Tools/14-Prometheus/README.md",
+                    "type":  "⬜ Tracker · Prometheus"
+                },
+                {
+                    "title":  "Prometheus Field Manual (10/10 Gates)",
+                    "file":  "05-DevOps-Tools/14-Prometheus/prometheus-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                }
+            ],
+    "W37":  [
+                {
+                    "title":  "Grafana \u0026 Loki — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "05-DevOps-Tools/15-Grafana-Loki/README.md",
+                    "type":  "⬜ Tracker · Grafana \u0026 Loki"
+                },
+                {
+                    "title":  "Grafana \u0026 Loki Field Manual (10/10 Gates)",
+                    "file":  "05-DevOps-Tools/15-Grafana-Loki/grafana-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                }
+            ],
+    "W38":  [
+                {
+                    "title":  "OpenTelemetry — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "05-DevOps-Tools/16-OpenTelemetry/README.md",
+                    "type":  "⬜ Tracker · OpenTelemetry"
+                },
+                {
+                    "title":  "Jaeger / Tempo — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "05-DevOps-Tools/17-Jaeger-Tracing/README.md",
+                    "type":  "⬜ Tracker · Jaeger / Tempo"
+                },
+                {
+                    "title":  "OpenTelemetry (OTel) Field Manual (10/10 Gates)",
+                    "file":  "05-DevOps-Tools/16-OpenTelemetry/opentelemetry-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                },
+                {
+                    "title":  "Jaeger Tracing Field Manual (10/10 Gates)",
+                    "file":  "05-DevOps-Tools/17-Jaeger-Tracing/jaeger-notes.md",
                     "type":  "📝 Deep SRE Notes"
                 }
             ]

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="540" viewBox="0 0 1280 540">
+  <defs>
+    <style>
+      .bg{fill:#0b1120}.t{font-family:'Segoe UI',Arial,sans-serif;fill:#f8fafc;font-weight:700}
+      .h{font-family:'Segoe UI',Arial,sans-serif;font-weight:800}.m{font-family:'Segoe UI',Arial,sans-serif;fill:#cbd5e1;font-weight:500}
+      .s{font-family:'Segoe UI',Arial,sans-serif;fill:#94a3b8;font-weight:500}.c{font-family:'Consolas',monospace;fill:#bae6fd;font-weight:700}
+    </style>
+  </defs>
+  <rect width="1280" height="540" class="bg"/>
+  <text x="640" y="46" text-anchor="middle" class="t" font-size="28">Jaeger Distributed Tracing Waterfall — Trace ID, Spans &amp; Critical Path</text>
+  <text x="640" y="74" text-anchor="middle" class="s" font-size="14">Analogy: FedEx package barcode tracking — one Trace ID follows a single click through every microservice hop with exact timestamps!</text>
+
+  <rect x="44" y="108" width="1192" height="266" fill="#0f172a" stroke="#38bdf8" stroke-width="2" rx="12"/>
+  <text x="72" y="138" fill="#bae6fd" class="c" font-size="13">Trace ID: 4bf92f3577b34da6a3ce929d0e0e4736   ·   Total Duration: 1,240 ms   ·   5 Spans   ·   4 Services</text>
+
+  <line x1="340" y1="156" x2="340" y2="352" stroke="#334155" stroke-width="1"/>
+  <line x1="560" y1="156" x2="560" y2="352" stroke="#334155" stroke-width="1"/>
+  <line x1="780" y1="156" x2="780" y2="352" stroke="#334155" stroke-width="1"/>
+  <line x1="1000" y1="156" x2="1000" y2="352" stroke="#334155" stroke-width="1"/>
+  <line x1="1200" y1="156" x2="1200" y2="352" stroke="#334155" stroke-width="1"/>
+  <text x="340" y="170" text-anchor="middle" class="s" font-size="11">0 ms</text>
+  <text x="560" y="170" text-anchor="middle" class="s" font-size="11">310 ms</text>
+  <text x="780" y="170" text-anchor="middle" class="s" font-size="11">620 ms</text>
+  <text x="1000" y="170" text-anchor="middle" class="s" font-size="11">930 ms</text>
+  <text x="1192" y="170" text-anchor="middle" class="s" font-size="11">1240 ms</text>
+
+  <text x="72" y="202" fill="#bae6fd" class="c" font-size="12.5">api-gateway  POST /checkout</text>
+  <rect x="340" y="186" width="858" height="22" fill="#38bdf8" rx="4"/>
+  <text x="768" y="202" text-anchor="middle" fill="#0b1120" class="h" font-size="11.5">Root Span · 1,240 ms</text>
+
+  <text x="92" y="236" fill="#c7d2fe" class="c" font-size="12.5">└ auth-svc  verify_jwt</text>
+  <rect x="358" y="220" width="42" height="22" fill="#818cf8" rx="4"/>
+  <text x="410" y="236" class="s" font-size="11.5">60 ms</text>
+
+  <text x="92" y="270" fill="#6ee7b7" class="c" font-size="12.5">└ orders-svc  create_order</text>
+  <rect x="406" y="254" width="760" height="22" fill="#34d399" rx="4"/>
+  <text x="786" y="270" text-anchor="middle" fill="#0b1120" class="h" font-size="11.5">Child Span · 1,095 ms</text>
+
+  <text x="116" y="304" fill="#fca5a5" class="c" font-size="12.5">└ postgres  SELECT orders</text>
+  <rect x="430" y="288" width="668" height="22" fill="#f87171" rx="4"/>
+  <text x="764" y="304" text-anchor="middle" fill="#0b1120" class="h" font-size="11.5">BOTTLENECK! Missing index · 965 ms (78% of total!)</text>
+
+  <text x="116" y="338" fill="#fcd34d" class="c" font-size="12.5">└ redis  cache.invalidate</text>
+  <rect x="1104" y="322" width="38" height="22" fill="#fbbf24" rx="4"/>
+  <text x="1150" y="338" class="s" font-size="11.5">55 ms</text>
+
+  <rect x="44" y="396" width="1192" height="114" fill="#0f172a" stroke="#34d399" stroke-width="1.5" rx="12"/>
+  <text x="640" y="426" text-anchor="middle" fill="#6ee7b7" class="h" font-size="16">W3C Context Propagation &amp; Production Storage Backends</text>
+  <text x="72" y="458" class="m" font-size="13">• HTTP Header: <tspan fill="#bae6fd" font-family="Consolas">traceparent: 00-&lt;32-hex trace_id&gt;-&lt;16-hex parent_span_id&gt;-01</tspan> (flag <tspan fill="#6ee7b7" font-family="Consolas">01</tspan> = sampled; <tspan fill="#fca5a5" font-family="Consolas">00</tspan> = unsampled).</text>
+  <text x="72" y="486" class="m" font-size="13">• Backends: Jaeger <tspan fill="#fcd34d">in-memory</tspan> (dev only!) · <tspan fill="#6ee7b7">Jaeger + Elasticsearch/OpenSearch</tspan> (searchable) · <tspan fill="#6ee7b7">Grafana Tempo on S3</tspan> (cheapest at scale!).</text>
+</svg>

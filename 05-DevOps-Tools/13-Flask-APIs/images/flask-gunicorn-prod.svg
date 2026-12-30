@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="540" viewBox="0 0 1280 540">
+  <defs>
+    <style>
+      .bg{fill:#0b1120}.t{font-family:'Segoe UI',Arial,sans-serif;fill:#f8fafc;font-weight:700}
+      .h{font-family:'Segoe UI',Arial,sans-serif;font-weight:800}.m{font-family:'Segoe UI',Arial,sans-serif;fill:#cbd5e1;font-weight:500}
+      .s{font-family:'Segoe UI',Arial,sans-serif;fill:#94a3b8;font-weight:500}.c{font-family:'Consolas',monospace;fill:#bae6fd;font-weight:700}
+    </style>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#34d399"/></marker>
+  </defs>
+  <rect width="1280" height="540" class="bg"/>
+  <text x="640" y="46" text-anchor="middle" class="t" font-size="28">Production Flask API Architecture (Nginx → Gunicorn → Flask)</text>
+  <text x="640" y="74" text-anchor="middle" class="s" font-size="14">Analogy: Flask is a master chef; Gunicorn is the kitchen brigade of parallel cooks; Nginx is the host handling the front door queue!</text>
+
+  <rect x="44" y="118" width="212" height="218" fill="#13263e" stroke="#38bdf8" stroke-width="2" rx="12"/>
+  <text x="150" y="152" text-anchor="middle" fill="#bae6fd" class="h" font-size="17">1. Client / LB</text>
+  <text x="150" y="186" text-anchor="middle" class="c" font-size="12">HTTPS :443</text>
+  <text x="150" y="216" text-anchor="middle" class="m" font-size="12">Slow mobile clients,</text>
+  <text x="150" y="240" text-anchor="middle" class="m" font-size="12">TLS, rate limits,</text>
+  <text x="150" y="264" text-anchor="middle" class="m" font-size="12">ALB / Ingress</text>
+  <text x="150" y="298" text-anchor="middle" class="s" font-size="11.5">Buffers slow I/O!</text>
+
+  <line x1="258" y1="227" x2="304" y2="227" stroke="#38bdf8" stroke-width="3" marker-end="url(#ar)"/>
+
+  <rect x="308" y="118" width="234" height="218" fill="#1e1b4b" stroke="#818cf8" stroke-width="2" rx="12"/>
+  <text x="425" y="152" text-anchor="middle" fill="#c7d2fe" class="h" font-size="17">2. Gunicorn (WSGI)</text>
+  <text x="425" y="184" text-anchor="middle" class="c" font-size="12">0.0.0.0:8000</text>
+  <text x="425" y="214" text-anchor="middle" class="m" font-size="12">Pre-fork Worker Pool</text>
+  <text x="425" y="240" text-anchor="middle" fill="#fcd34d" class="c" font-size="12">-w (2×CPU + 1)</text>
+  <text x="425" y="266" text-anchor="middle" class="m" font-size="12">--timeout 30s · graceful</text>
+  <text x="425" y="298" text-anchor="middle" class="s" font-size="11.5">Never run `flask run` in prod!</text>
+
+  <line x1="544" y1="227" x2="590" y2="227" stroke="#34d399" stroke-width="3" marker-end="url(#ag)"/>
+
+  <rect x="594" y="118" width="320" height="218" fill="#064e3b" stroke="#34d399" stroke-width="2" rx="12"/>
+  <text x="754" y="152" text-anchor="middle" fill="#6ee7b7" class="h" font-size="17">3. Flask App Factory</text>
+  <text x="754" y="184" text-anchor="middle" class="c" font-size="12">create_app() + Blueprints</text>
+  <text x="754" y="214" text-anchor="middle" class="m" font-size="12">• <tspan fill="#6ee7b7" font-family="Consolas">/healthz</tspan> (liveness — fast!)</text>
+  <text x="754" y="240" text-anchor="middle" class="m" font-size="12">• <tspan fill="#6ee7b7" font-family="Consolas">/readyz</tspan> (DB/Redis ping!)</text>
+  <text x="754" y="266" text-anchor="middle" class="m" font-size="12">• <tspan fill="#6ee7b7" font-family="Consolas">/metrics</tspan> (Prometheus RED)</text>
+  <text x="754" y="298" text-anchor="middle" class="s" font-size="11.5">debug=False · JSON logs · Trace IDs</text>
+
+  <line x1="916" y1="227" x2="962" y2="227" stroke="#34d399" stroke-width="3" marker-end="url(#ag)"/>
+
+  <rect x="966" y="118" width="270" height="218" fill="#11192a" stroke="#fbbf24" stroke-width="2" rx="12"/>
+  <text x="1101" y="152" text-anchor="middle" fill="#fcd34d" class="h" font-size="17">4. Backing Services</text>
+  <text x="1101" y="186" text-anchor="middle" class="c" font-size="12">PostgreSQL / Redis</text>
+  <text x="1101" y="216" text-anchor="middle" class="m" font-size="12">Pooled connections</text>
+  <text x="1101" y="242" text-anchor="middle" class="m" font-size="12">Secrets via Env / ESO</text>
+  <text x="1101" y="272" text-anchor="middle" class="m" font-size="12">OpenTelemetry spans</text>
+  <text x="1101" y="298" text-anchor="middle" class="s" font-size="11.5">12-Factor stateless design!</text>
+
+  <rect x="44" y="368" width="1192" height="136" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" rx="12"/>
+  <text x="640" y="400" text-anchor="middle" fill="#bae6fd" class="h" font-size="16">WSGI (Flask) vs ASGI (FastAPI) &amp; Container Sizing Trap</text>
+  <text x="72" y="432" class="m" font-size="13">• <tspan fill="#fcd34d">Classic Trap:</tspan> In Kubernetes with <tspan fill="#bae6fd" font-family="Consolas">limits.cpu: "1"</tspan>, <tspan fill="#bae6fd" font-family="Consolas">nproc</tspan> sees ALL 64 host cores — <tspan fill="#fca5a5">2×64+1 = 129 workers → instant OOMKilled!</tspan></text>
+  <text x="72" y="458" class="m" font-size="13">• Always set explicit <tspan fill="#6ee7b7" font-family="Consolas">--workers 2 --threads 4 --max-requests 1000 --max-requests-jitter 100</tspan> (prevents memory leaks &amp; thundering restarts).</text>
+  <text x="72" y="484" class="m" font-size="13">• Use <tspan fill="#6ee7b7">Flask</tspan> for simple SRE webhooks, internal tools &amp; legacy apps; use <tspan fill="#6ee7b7">FastAPI (ASGI/Uvicorn)</tspan> for high-concurrency async APIs &amp; OpenAPI docs.</text>
+</svg>

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="540" viewBox="0 0 1280 540">
+  <defs>
+    <style>
+      .bg{fill:#0b1120}.t{font-family:'Segoe UI',Arial,sans-serif;fill:#f8fafc;font-weight:700}
+      .h{font-family:'Segoe UI',Arial,sans-serif;font-weight:800}.m{font-family:'Segoe UI',Arial,sans-serif;fill:#cbd5e1;font-weight:500}
+      .s{font-family:'Segoe UI',Arial,sans-serif;fill:#94a3b8;font-weight:500}.c{font-family:'Consolas',monospace;fill:#bae6fd;font-weight:700}
+    </style>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#34d399"/></marker>
+  </defs>
+  <rect width="1280" height="540" class="bg"/>
+  <text x="640" y="46" text-anchor="middle" class="t" font-size="28">OpenTelemetry (OTel) Collector Pipeline — Vendor-Neutral Telemetry</text>
+  <text x="640" y="74" text-anchor="middle" class="s" font-size="14">Analogy: USB-C for observability — instrument your app ONCE; swap Datadog, Jaeger, Tempo, or Prometheus backends with 1 YAML line!</text>
+
+  <rect x="44" y="118" width="236" height="218" fill="#13263e" stroke="#38bdf8" stroke-width="2" rx="12"/>
+  <text x="162" y="152" text-anchor="middle" fill="#bae6fd" class="h" font-size="17">1. Instrumented Apps</text>
+  <text x="162" y="184" text-anchor="middle" class="c" font-size="12">OTel SDK / Auto-Agent</text>
+  <text x="162" y="214" text-anchor="middle" class="m" font-size="12">Emits Traces, Metrics, Logs</text>
+  <text x="162" y="242" text-anchor="middle" fill="#6ee7b7" class="c" font-size="12">W3C traceparent header</text>
+  <text x="162" y="272" text-anchor="middle" class="m" font-size="12">OTLP gRPC :4317</text>
+  <text x="162" y="294" text-anchor="middle" class="m" font-size="12">OTLP HTTP :4318</text>
+
+  <line x1="282" y1="227" x2="328" y2="227" stroke="#38bdf8" stroke-width="3" marker-end="url(#ar)"/>
+
+  <rect x="332" y="114" width="600" height="226" fill="#1e1b4b" stroke="#818cf8" stroke-width="2" rx="12"/>
+  <text x="632" y="146" text-anchor="middle" fill="#c7d2fe" class="h" font-size="18">2. OpenTelemetry Collector Pipeline (Agent + Gateway)</text>
+
+  <rect x="354" y="168" width="166" height="148" fill="#0f172a" stroke="#38bdf8" rx="8"/>
+  <text x="437" y="196" text-anchor="middle" fill="#bae6fd" class="h" font-size="14">Receivers</text>
+  <text x="437" y="226" text-anchor="middle" class="c" font-size="12">otlp (:4317/:4318)</text>
+  <text x="437" y="252" text-anchor="middle" class="c" font-size="12">prometheus</text>
+  <text x="437" y="278" text-anchor="middle" class="c" font-size="12">filelog / k8s</text>
+
+  <line x1="522" y1="242" x2="546" y2="242" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#ar)"/>
+
+  <rect x="550" y="168" width="180" height="148" fill="#0f172a" stroke="#fbbf24" rx="8"/>
+  <text x="640" y="196" text-anchor="middle" fill="#fcd34d" class="h" font-size="14">Processors</text>
+  <text x="640" y="224" text-anchor="middle" class="c" font-size="11.5">memory_limiter (1st!)</text>
+  <text x="640" y="248" text-anchor="middle" class="c" font-size="11.5">batch (throughput!)</text>
+  <text x="640" y="272" text-anchor="middle" class="c" font-size="11.5">tail_sampling (100%</text>
+  <text x="640" y="292" text-anchor="middle" class="c" font-size="11.5">errors + slow spans!)</text>
+
+  <line x1="732" y1="242" x2="756" y2="242" stroke="#34d399" stroke-width="2.5" marker-end="url(#ag)"/>
+
+  <rect x="760" y="168" width="150" height="148" fill="#0f172a" stroke="#34d399" rx="8"/>
+  <text x="835" y="196" text-anchor="middle" fill="#6ee7b7" class="h" font-size="14">Exporters</text>
+  <text x="835" y="226" text-anchor="middle" class="c" font-size="12">otlp/tempo</text>
+  <text x="835" y="252" text-anchor="middle" class="c" font-size="12">prometheus</text>
+  <text x="835" y="278" text-anchor="middle" class="c" font-size="12">loki / datadog</text>
+
+  <line x1="934" y1="227" x2="980" y2="227" stroke="#34d399" stroke-width="3" marker-end="url(#ag)"/>
+
+  <rect x="984" y="118" width="252" height="218" fill="#064e3b" stroke="#34d399" stroke-width="2" rx="12"/>
+  <text x="1110" y="152" text-anchor="middle" fill="#6ee7b7" class="h" font-size="17">3. Any Backend!</text>
+  <text x="1110" y="186" text-anchor="middle" class="m" font-size="12.5">• Jaeger / Grafana Tempo</text>
+  <text x="1110" y="212" text-anchor="middle" class="m" font-size="12.5">• Prometheus / Mimir</text>
+  <text x="1110" y="238" text-anchor="middle" class="m" font-size="12.5">• Grafana Loki / CloudWatch</text>
+  <text x="1110" y="264" text-anchor="middle" class="m" font-size="12.5">• AWS X-Ray / Azure AppInsights</text>
+  <text x="1110" y="298" text-anchor="middle" class="s" font-size="11.5">Zero vendor lock-in!</text>
+
+  <rect x="44" y="370" width="1192" height="134" fill="#0f172a" stroke="#fbbf24" stroke-width="1.5" rx="12"/>
+  <text x="640" y="402" text-anchor="middle" fill="#fcd34d" class="h" font-size="16">Head vs Tail Sampling (Save 90% Trace Bill Without Dropping Bugs!)</text>
+  <text x="72" y="434" class="m" font-size="13">• <tspan fill="#bae6fd">Head Sampling</tspan>: Decides at span start (e.g., 5% random) — cheap, <tspan fill="#fca5a5">but drops 95% of 500 errors!</tspan></text>
+  <text x="72" y="460" class="m" font-size="13">• <tspan fill="#6ee7b7">Tail Sampling</tspan>: Buffers complete trace in Collector Gateway — keeps <tspan fill="#6ee7b7">100% of errors + 100% of p99 &gt; 2s</tspan> + 1% healthy traffic!</text>
+  <text x="72" y="486" class="m" font-size="13">• Always place <tspan fill="#bae6fd" font-family="Consolas">memory_limiter</tspan> FIRST and <tspan fill="#bae6fd" font-family="Consolas">batch</tspan> LAST in processors · scrub PII/Auth tokens with <tspan fill="#bae6fd" font-family="Consolas">attributes/transform</tspan>!</text>
+</svg>

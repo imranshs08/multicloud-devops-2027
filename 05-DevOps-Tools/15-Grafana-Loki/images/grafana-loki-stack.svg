@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="540" viewBox="0 0 1280 540">
+  <defs>
+    <style>
+      .bg{fill:#0b1120}.t{font-family:'Segoe UI',Arial,sans-serif;fill:#f8fafc;font-weight:700}
+      .h{font-family:'Segoe UI',Arial,sans-serif;font-weight:800}.m{font-family:'Segoe UI',Arial,sans-serif;fill:#cbd5e1;font-weight:500}
+      .s{font-family:'Segoe UI',Arial,sans-serif;fill:#94a3b8;font-weight:500}.c{font-family:'Consolas',monospace;fill:#bae6fd;font-weight:700}
+    </style>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#34d399"/></marker>
+  </defs>
+  <rect width="1280" height="540" class="bg"/>
+  <text x="640" y="46" text-anchor="middle" class="t" font-size="28">Grafana + Loki (Low-Cost Log Aggregation &amp; Unified Observability)</text>
+  <text x="640" y="74" text-anchor="middle" class="s" font-size="14">Analogy: Elasticsearch indexes every word in every book (expensive!); Loki indexes ONLY the book spine labels &amp; greps on S3 (10× cheaper!)</text>
+
+  <rect x="44" y="116" width="248" height="222" fill="#13263e" stroke="#38bdf8" stroke-width="2" rx="12"/>
+  <text x="168" y="150" text-anchor="middle" fill="#bae6fd" class="h" font-size="17">1. Log Collectors</text>
+  <text x="168" y="182" text-anchor="middle" class="c" font-size="12">Grafana Alloy / Promtail</text>
+  <text x="168" y="210" text-anchor="middle" class="c" font-size="12">Fluent Bit DaemonSet</text>
+  <text x="168" y="242" text-anchor="middle" class="m" font-size="12">Tails /var/log/pods/*.log</text>
+  <text x="168" y="268" text-anchor="middle" class="m" font-size="12">Attaches LOW-cardinality</text>
+  <text x="168" y="292" text-anchor="middle" fill="#6ee7b7" class="c" font-size="12">{namespace, app, env}</text>
+
+  <line x1="294" y1="227" x2="342" y2="227" stroke="#38bdf8" stroke-width="3" marker-end="url(#ar)"/>
+
+  <rect x="346" y="116" width="320" height="222" fill="#1e1b4b" stroke="#818cf8" stroke-width="2" rx="12"/>
+  <text x="506" y="150" text-anchor="middle" fill="#c7d2fe" class="h" font-size="17">2. Grafana Loki (:3100)</text>
+  <text x="506" y="182" text-anchor="middle" class="c" font-size="12">Distributor → Ingester</text>
+  <text x="506" y="210" text-anchor="middle" class="m" font-size="12">Compresses chunks (gzip/zstd)</text>
+  <text x="506" y="236" text-anchor="middle" class="m" font-size="12">Tiny inverted index = LABELS</text>
+  <text x="506" y="262" text-anchor="middle" class="m" font-size="12">ONLY (no full-text indexing!)</text>
+  <text x="506" y="298" text-anchor="middle" class="c" font-size="12">S3 / Azure Blob (TSDB index)</text>
+
+  <line x1="668" y1="227" x2="716" y2="227" stroke="#34d399" stroke-width="3" marker-end="url(#ag)"/>
+
+  <rect x="720" y="116" width="248" height="222" fill="#064e3b" stroke="#34d399" stroke-width="2" rx="12"/>
+  <text x="844" y="150" text-anchor="middle" fill="#6ee7b7" class="h" font-size="17">3. Unified Grafana (:3000)</text>
+  <text x="844" y="184" text-anchor="middle" class="m" font-size="12.5">• <tspan fill="#bae6fd">Metrics:</tspan> Prometheus/Mimir</text>
+  <text x="844" y="210" text-anchor="middle" class="m" font-size="12.5">• <tspan fill="#6ee7b7">Logs:</tspan> Loki (LogQL)</text>
+  <text x="844" y="236" text-anchor="middle" class="m" font-size="12.5">• <tspan fill="#fcd34d">Traces:</tspan> Tempo / Jaeger</text>
+  <text x="844" y="268" text-anchor="middle" fill="#a7f3d0" class="c" font-size="12">Exemplars &amp; Derived Fields</text>
+  <text x="844" y="296" text-anchor="middle" class="s" font-size="11.5">1-click spike → log → trace!</text>
+
+  <line x1="970" y1="227" x2="1016" y2="227" stroke="#34d399" stroke-width="3" marker-end="url(#ag)"/>
+
+  <rect x="1020" y="116" width="216" height="222" fill="#11192a" stroke="#fbbf24" stroke-width="2" rx="12"/>
+  <text x="1128" y="150" text-anchor="middle" fill="#fcd34d" class="h" font-size="17">4. Dashboards as Code</text>
+  <text x="1128" y="184" text-anchor="middle" class="c" font-size="12">Git JSON / ConfigMaps</text>
+  <text x="1128" y="214" text-anchor="middle" class="m" font-size="12">Sidecar auto-provisioning</text>
+  <text x="1128" y="242" text-anchor="middle" class="m" font-size="12">Template variables</text>
+  <text x="1128" y="272" text-anchor="middle" class="m" font-size="12">RBAC + OIDC/SSO</text>
+  <text x="1128" y="298" text-anchor="middle" class="s" font-size="11.5">Zero click-ops loss!</text>
+
+  <rect x="44" y="370" width="1192" height="134" fill="#0f172a" stroke="#34d399" stroke-width="1.5" rx="12"/>
+  <text x="640" y="402" text-anchor="middle" fill="#6ee7b7" class="h" font-size="16">Fast LogQL Query Pattern (Filter Labels FIRST, Line Filter SECOND, Parse JSON LAST!)</text>
+  <text x="640" y="438" text-anchor="middle" class="c" font-size="13.5">{namespace="prod", app="payments"} |= "error" | json | status >= 500 | line_format "{{.trace_id}} {{.msg}}"</text>
+  <text x="640" y="472" text-anchor="middle" class="s" font-size="12">Note: Promtail reached EOL (2026) — deploy <tspan fill="#bae6fd">Grafana Alloy</tspan> (unified OpenTelemetry + Prometheus + Loki collector) for new clusters!</text>
+</svg>
