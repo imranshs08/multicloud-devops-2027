@@ -39,12 +39,29 @@ namespace DevOps2027Tracker
     {
         public List<DailyTask> Tasks { get; set; }
         public string Note { get; set; }
+        public bool LabDone { get; set; }
+        public bool RevDone { get; set; }
+        public bool EnglishDone { get; set; }
 
         public DailyLog()
         {
             Tasks = new List<DailyTask>();
             Note = "";
         }
+    }
+
+    public class DayExtras
+    {
+        public string LabSlot { get; set; }
+        public string LabTitle { get; set; }
+        public string LabTask { get; set; }
+        public string LabUrl { get; set; }
+        public string RevSlot { get; set; }
+        public string RevTitle { get; set; }
+        public string RevTask { get; set; }
+        public string RevUrl { get; set; }
+        public string RevQuizUrl { get; set; }
+        public string EngPrompt { get; set; }
     }
 
     public class ProgressState
@@ -802,9 +819,9 @@ namespace DevOps2027Tracker
             return DateTime.Today.ToString("yyyy-MM-dd");
         }
 
-        public DailyLog EnsureTodayLog()
+        public DailyLog EnsureLogForDate(DateTime date)
         {
-            string key = TodayKey();
+            string key = date.ToString("yyyy-MM-dd");
             DailyLog log;
             if (State.DailyLogs.TryGetValue(key, out log) && log != null)
             {
@@ -812,15 +829,137 @@ namespace DevOps2027Tracker
                 if (log.Note == null) log.Note = "";
                 return log;
             }
-            log = BuildDefaultTodayLog();
-            State.DailyLogs[key] = log;
-            try
+            if (date.Date == DateTime.Today)
             {
-                string raw = _json.Serialize(State);
-                File.WriteAllText(StatePath, raw, new UTF8Encoding(false));
+                log = BuildDefaultTodayLog();
+                State.DailyLogs[key] = log;
+                try { File.WriteAllText(StatePath, _json.Serialize(State), new UTF8Encoding(false)); } catch { }
+                return log;
             }
-            catch { }
+            log = new DailyLog();
+            State.DailyLogs[key] = log;
             return log;
+        }
+
+        public DailyLog EnsureTodayLog()
+        {
+            return EnsureLogForDate(DateTime.Today);
+        }
+
+        public DayExtras GetDayExtras(WeekDef wk, int dayIdx)
+        {
+            DayExtras ex = new DayExtras();
+            bool isSat = (dayIdx == 5);
+            bool isSun = (dayIdx == 6);
+            ex.LabSlot = isSat ? "20:00–22:30 (2.5h Sprint)" : (isSun ? "09:00–10:00 (Mock / Drill)" : "09:00–09:45 (45m Lab)");
+            ex.RevSlot = isSun ? "08:00–09:00 (D+7 / D+30)" : (isSat ? "22:30–23:00 (Kill-Switch)" : "09:45–10:00 (15m D+1)");
+            ex.RevUrl = Catalog.WebBase + "recap-plan.html";
+            ex.RevQuizUrl = Catalog.WebBase + "detail.html?week=" + wk.Id + "#checks";
+
+            if (wk.Id == "W01")
+            {
+                ex.LabUrl = Catalog.WebBase + "labs-phase1.html#w01";
+                ex.RevQuizUrl = Catalog.WebBase + "detail.html?topic=" + (dayIdx <= 1 ? "hardware" : "networking") + "#quiz";
+                if (dayIdx == 0)
+                {
+                    ex.LabTitle = "W01 Lab 1.1 · Hardware Inspection";
+                    ex.LabTask = "Run lscpu, free -h, vmstat 1 5, lsblk & numactl inside WSL2 Ubuntu.";
+                    ex.RevTitle = "D+1 Recall · CPU & ECC";
+                    ex.RevTask = "Answer aloud: vCPU vs physical core, Optimize CPUs & SECDED ECC RAM.";
+                    ex.EngPrompt = "Explain in English (60s): 'Why does 1 vCPU on AWS x86 differ from Graviton ARM?'";
+                }
+                else if (dayIdx == 1)
+                {
+                    ex.LabTitle = "W01 Lab 1.2 · fio IOPS vs Throughput";
+                    ex.LabTask = "Run 4KB random read vs 1MB sequential read in /tmp/lab-w01 & compare latency.";
+                    ex.RevTitle = "D+1 Recall · Swap, NUMA & GPT";
+                    ex.RevTask = "Explain OOMKilled (exit 137), NUMA remote access & UEFI/GPT vs BIOS/MBR.";
+                    ex.EngPrompt = "Explain in English (60s): 'How does Linux handle memory pressure before killing a process?'";
+                }
+                else if (dayIdx == 2)
+                {
+                    ex.LabTitle = "W01 Lab 1.3 & 1.5 · RAID + Net/TLS Trace";
+                    ex.LabTask = "Run safe loop-file RAID check (or read /proc/mdstat) + ip, ss -tulpn, dig, curl timings & TLS 1.3 check.";
+                    ex.RevTitle = "D+1 Recall · IOPS, RAID & OSI";
+                    ex.RevTask = "Explain IOPS vs MB/s, RAID 0/1/5/10 write penalty & OSI L2 vs L3 vs L4 vs L7 (3 Q&As cold!).";
+                    ex.EngPrompt = "Explain in English (60s): 'Why can a DB choke on latency when disk MB/s throughput looks fine?'";
+                }
+                else if (dayIdx == 3)
+                {
+                    ex.LabTitle = "W01 Lab 1.4 · Python CIDR Verifier";
+                    ex.LabTask = "Run ipcalc + Python ipaddress script to split 10.10.0.0/16 w/ AWS/Azure -5 reserved IPs.";
+                    ex.RevTitle = "D+1 Recall · Subnetting & TCP/UDP";
+                    ex.RevTask = "Calculate usable IPs in /24, /26, /28 cold + explain TCP 3-way handshake vs UDP.";
+                    ex.EngPrompt = "Explain in English (60s): 'Walk through what happens during curl https://api.example.com.'";
+                }
+                else if (dayIdx == 4)
+                {
+                    ex.LabTitle = "W01 Lab · DNS, DHCP & NAT Trace";
+                    ex.LabTask = "Run dig +trace, inspect default gateway/routes (ip route) & test HTTP status codes with curl -v.";
+                    ex.RevTitle = "D+1 Recall · NAT, VLAN, DNS & NTP";
+                    ex.RevTask = "Explain SNAT/DNAT/PAT, DHCP DORA, A vs CNAME vs ALIAS records & DNS TTL traps.";
+                    ex.EngPrompt = "Explain in English (60s): 'What is the difference between SNAT, DNAT, and PAT in cloud VPCs?'";
+                }
+                else if (dayIdx == 5)
+                {
+                    ex.LabTitle = "W01 Build Sprint & Lab 1.6 Cleanup";
+                    ex.LabTask = "Design 2-AZ VPC CIDR on paper (0 overlap), run openssl TLS 1.3 check, then run W01 cleanup!";
+                    ex.RevTitle = "Saturday Audit · 502/503/504 & mTLS";
+                    ex.RevTask = "Confirm /tmp/lab-w01 is removed + answer HTTP 502 vs 503 vs 504 & mTLS aloud.";
+                    ex.EngPrompt = "Explain in English (60s): 'How do you troubleshoot a sudden HTTP 504 Gateway Timeout?'";
+                }
+                else
+                {
+                    ex.LabTitle = "W01 Exit Drill · Paper CIDR Split Cold";
+                    ex.LabTask = "Zero AI: split 10.10.0.0/16 into 2 pub /24, 2 app /22, 2 DB /24 + verify usable counts.";
+                    ex.RevTitle = "Sunday D+7 Spiral + 22-Q&A Bank";
+                    ex.RevTask = "30m Technical Q&A (Hardware + Networking) + 30m cold trace + update W01 Scorecard!";
+                    ex.EngPrompt = "Give a 90s English weekly summary: what clicked in W01 & what feels weakest.";
+                }
+                return ex;
+            }
+
+            if (wk.Id == "W02" || wk.Id == "W03")
+            {
+                ex.LabUrl = Catalog.WebBase + "labs-phase1.html#" + wk.Id.ToLowerInvariant();
+            }
+            else
+            {
+                ex.LabUrl = Catalog.WebBase + "detail.html?week=" + wk.Id + "#checks";
+            }
+
+            ex.LabTitle = wk.Id + " Hands-On Lab (" + (isSat ? "Build Sprint" : (isSun ? "Mock / Break-Fix" : "Daily CLI")) + ")";
+            ex.LabTask = isSat ? ("Complete " + wk.Gate + " & tear down any cloud resources ($0 bill!).")
+                : (isSun ? ("30m blank-file drill from Recap Plan + verify " + wk.Gate + ".")
+                : ("Type every command from today's " + wk.Id + " module (no copy-paste!) & commit notes."));
+            ex.RevTitle = isSun ? "Sunday D+7 & D+30 Spiral Recap" : (isSat ? "Nightly $0 Teardown & Sanity Check" : "D+1 Daily Active Recall");
+            ex.RevTask = isSun ? "Open Spaced Recap Plan: 30m Q&A (4 wks ago) + 30m blank-file drill + Scorecard."
+                : (isSat ? "Verify zero idle cloud resources + review top 3 gotchas from this week."
+                : "Close notes and explain 3 concepts from yesterday aloud without peeking.");
+            ex.EngPrompt = "Explain today's main " + wk.Id + " concept aloud in English (60s, clear & simple structure).";
+            return ex;
+        }
+
+        public int EnglishStreak()
+        {
+            int streak = 0;
+            DateTime d = DateTime.Today;
+            for (int i = 0; i < 365; i++)
+            {
+                string k = d.ToString("yyyy-MM-dd");
+                DailyLog log;
+                if (State.DailyLogs.TryGetValue(k, out log) && log != null && log.EnglishDone)
+                {
+                    streak++;
+                    d = d.AddDays(-1);
+                }
+                else
+                {
+                    if (i == 0) { d = d.AddDays(-1); continue; }
+                    break;
+                }
+            }
+            return streak;
         }
 
         private DailyLog BuildDefaultTodayLog()
@@ -947,8 +1086,15 @@ namespace DevOps2027Tracker
         public void GetTodayCounts(out int done, out int total)
         {
             DailyLog log = EnsureTodayLog();
-            total = log.Tasks.Count;
+            WeekDef wk = CurrentWeek();
+            string dummy;
+            List<VideoItem> vids = GetVideosForDay(wk, TodayDayIndex(wk), out dummy);
+            total = vids.Count + 3 + log.Tasks.Count; // Videos + Lab + Revision + English + Custom Tasks
             done = 0;
+            for (int i = 0; i < vids.Count; i++) if (IsVideoWatched(vids[i])) done++;
+            if (log.LabDone) done++;
+            if (log.RevDone) done++;
+            if (log.EnglishDone) done++;
             for (int i = 0; i < log.Tasks.Count; i++) if (log.Tasks[i].Done) done++;
         }
 
@@ -960,7 +1106,11 @@ namespace DevOps2027Tracker
             {
                 string k = d.ToString("yyyy-MM-dd");
                 DailyLog log;
-                if (State.DailyLogs.TryGetValue(k, out log) && log != null && log.Tasks != null && log.Tasks.Any(t => t.Done))
+                bool active = State.DailyLogs.TryGetValue(k, out log) && log != null && (
+                    log.LabDone || log.RevDone || log.EnglishDone ||
+                    (log.Tasks != null && log.Tasks.Any(t => t.Done))
+                );
+                if (active)
                 {
                     streak++;
                     d = d.AddDays(-1);
@@ -1201,6 +1351,17 @@ namespace DevOps2027Tracker
             int dw = _eng.DoneWeeks();
             int dp = _eng.DoneProjects();
             AddMiniBar("Today's Work", td + " / " + tt + " done", tt > 0 ? (td * 100.0 / tt) : 0, Theme.Warn);
+            // 4 tiny today-pillar status pills
+            DailyLog tLog = _eng.EnsureTodayLog();
+            string dummyW;
+            List<VideoItem> tVids = _eng.GetVideosForDay(wk, TrackerEngine.TodayDayIndex(wk), out dummyW);
+            bool vidAllDone = tVids.Count > 0 && tVids.All(v => _eng.IsVideoWatched(v));
+            UniformGrid pilRow = new UniformGrid { Columns = 4, Margin = new Thickness(0, 0, 0, 6) };
+            pilRow.Children.Add(PillarPill("Vid", vidAllDone));
+            pilRow.Children.Add(PillarPill("Lab", tLog.LabDone));
+            pilRow.Children.Add(PillarPill("Rev", tLog.RevDone));
+            pilRow.Children.Add(PillarPill("Eng", tLog.EnglishDone));
+            _body.Children.Add(pilRow);
             AddMiniBar("Skills", ds + " / 35" + (ip > 0 ? "  ·  " + ip + " active" : ""), ds * 100.0 / 35.0, Theme.Green);
             AddMiniBar("Weeks", dw + " / 48", dw * 100.0 / 48.0, Theme.Sky);
             AddMiniBar("Projects", dp + " / 18", dp * 100.0 / 18.0, Theme.Indigo);
@@ -1243,6 +1404,28 @@ namespace DevOps2027Tracker
             btns.Children.Add(bWeb);
             btns.Children.Add(bRef);
             _body.Children.Add(btns);
+        }
+
+        private Border PillarPill(string name, bool done)
+        {
+            Border b = new Border
+            {
+                Background = done ? Theme.GreenBg : Theme.PanelSoft,
+                BorderBrush = done ? Theme.GreenBorder : Theme.Border,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(6),
+                Padding = new Thickness(2, 2, 2, 2),
+                Margin = new Thickness(0, 0, 3, 0)
+            };
+            b.Child = new TextBlock
+            {
+                Text = (done ? "✓ " : "○ ") + name,
+                FontSize = 9.5,
+                FontWeight = FontWeights.Bold,
+                Foreground = done ? Theme.GreenText : Theme.Muted,
+                HorizontalAlignment = System.Windows.HorizontalAlignment.Center
+            };
+            return b;
         }
 
         private void AddMiniBar(string label, string val, double pct, MediaBrush color)
@@ -1671,6 +1854,43 @@ namespace DevOps2027Tracker
             vidBox.Child = vs;
             sp.Children.Add(vidBox);
 
+            // Day-Wise Pillars: Hands-On Lab | Revision | English & Speaking (Duolingo)
+            DailyLog viewLog = _eng.EnsureLogForDate(viewDate);
+            DayExtras ex = _eng.GetDayExtras(wk, _viewDayIdx);
+            int engStreak = _eng.EnglishStreak();
+            Grid pillars = new Grid { Margin = new Thickness(0, 0, 0, 12) };
+            pillars.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            pillars.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            pillars.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+            // Card 1: Lab
+            Border labCard = BuildPillarCard(
+                "HANDS-ON LAB  ·  " + ex.LabSlot, ex.LabTitle, ex.LabTask, viewLog.LabDone, Theme.Sky,
+                delegate(bool v) { viewLog.LabDone = v; _eng.SaveState(); },
+                "Open Lab ↗", ex.LabUrl, null, null);
+            labCard.Margin = new Thickness(0, 0, 6, 0);
+            Grid.SetColumn(labCard, 0);
+            pillars.Children.Add(labCard);
+
+            // Card 2: Revision
+            Border revCard = BuildPillarCard(
+                "REVISION  ·  " + ex.RevSlot, ex.RevTitle, ex.RevTask, viewLog.RevDone, Theme.Indigo,
+                delegate(bool v) { viewLog.RevDone = v; _eng.SaveState(); },
+                "Q&A Bank ↗", ex.RevQuizUrl, "Recap Plan ↗", ex.RevUrl);
+            revCard.Margin = new Thickness(3, 0, 3, 0);
+            Grid.SetColumn(revCard, 1);
+            pillars.Children.Add(revCard);
+
+            // Card 3: English & Communication
+            Border engCard = BuildPillarCard(
+                "ENGLISH & SPEAKING  ·  STREAK: " + engStreak + "D", "15m Duolingo + 5m Explain Aloud", ex.EngPrompt, viewLog.EnglishDone, Theme.Warn,
+                delegate(bool v) { viewLog.EnglishDone = v; _eng.SaveState(); },
+                "Duolingo ↗", "https://www.duolingo.com/", "Interview Hooks ↗", Catalog.WebBase + "viewer.html?file=01-Roadmap/interview-memory-short-notes.md");
+            engCard.Margin = new Thickness(6, 0, 0, 0);
+            Grid.SetColumn(engCard, 2);
+            pillars.Children.Add(engCard);
+            sp.Children.Add(pillars);
+
             // Task Checklist Card
             Border listBox = new Border { Background = Theme.Panel, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(16, 14, 16, 14), Margin = new Thickness(0, 0, 0, 12) };
             StackPanel ls = new StackPanel();
@@ -1763,6 +1983,58 @@ namespace DevOps2027Tracker
             sp.Children.Add(noteBox);
 
             return sp;
+        }
+
+        private Border BuildPillarCard(string eyebrow, string title, string desc, bool done, MediaBrush accent, Action<bool> onToggle, string btn1Txt, string btn1Url, string btn2Txt, string btn2Url)
+        {
+            Border b = new Border
+            {
+                Background = done ? Theme.GreenBg : Theme.Panel,
+                BorderBrush = done ? Theme.GreenBorder : Theme.Border,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(12),
+                Padding = new Thickness(14, 12, 14, 12)
+            };
+            Grid g = new Grid();
+            g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            g.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+            g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+            Grid top = new Grid();
+            top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            CheckBox cb = new CheckBox { IsChecked = done, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0), Cursor = Cursors.Hand };
+            cb.Click += delegate { onToggle(cb.IsChecked == true); };
+            top.Children.Add(cb);
+            TextBlock eb = new TextBlock { Text = eyebrow, FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = done ? Theme.GreenText : accent, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap };
+            Grid.SetColumn(eb, 1);
+            top.Children.Add(eb);
+            Grid.SetRow(top, 0);
+            g.Children.Add(top);
+
+            StackPanel mid = new StackPanel { Margin = new Thickness(0, 7, 0, 10) };
+            mid.Children.Add(new TextBlock { Text = title, FontSize = 13, FontWeight = FontWeights.Bold, Foreground = done ? Theme.GreenText : Theme.Text, TextWrapping = TextWrapping.Wrap });
+            mid.Children.Add(new TextBlock { Text = desc, FontSize = 11.5, Foreground = Theme.Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 0) });
+            Grid.SetRow(mid, 1);
+            g.Children.Add(mid);
+
+            WrapPanel btns = new WrapPanel();
+            Button b1 = Theme.ActionButton(btn1Txt, done ? Theme.GreenBg : Theme.BlueBg, done ? Theme.GreenBorder : Theme.BlueBorder, done ? Theme.GreenText : Theme.BlueText, 9, 4, 10.5);
+            b1.Margin = new Thickness(0, 0, 6, 4);
+            b1.Click += delegate { TrackerEngine.OpenUrl(btn1Url); };
+            btns.Children.Add(b1);
+            if (!string.IsNullOrEmpty(btn2Txt) && !string.IsNullOrEmpty(btn2Url))
+            {
+                Button b2 = Theme.ActionButton(btn2Txt, Theme.Card, Theme.Border, Theme.Text, 9, 4, 10.5);
+                b2.Margin = new Thickness(0, 0, 0, 4);
+                b2.Click += delegate { TrackerEngine.OpenUrl(btn2Url); };
+                btns.Children.Add(b2);
+            }
+            Grid.SetRow(btns, 2);
+            g.Children.Add(btns);
+
+            b.Child = g;
+            return b;
         }
 
         private Border TimeBlockPill(string time, string desc, MediaBrush bg, MediaBrush bd, MediaBrush fg)
