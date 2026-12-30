@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="680" viewBox="0 0 1280 680">
+  <defs>
+    <style>
+      .bg { fill: #0b1120; }
+      .t { font-family: 'Segoe UI', Arial, sans-serif; fill: #f8fafc; font-weight: 700; }
+      .m { font-family: 'Segoe UI', Arial, sans-serif; fill: #cbd5e1; font-weight: 500; }
+      .s { font-family: 'Segoe UI', Arial, sans-serif; fill: #94a3b8; font-weight: 500; }
+      .c { font-family: 'Consolas', monospace; fill: #bae6fd; font-weight: 700; }
+    </style>
+  </defs>
+  <rect width="1280" height="680" class="bg"/>
+  <text x="640" y="50" text-anchor="middle" class="t" font-size="30">Linux FHS Layout, Permissions (rwx / Octal) &amp; File Descriptors</text>
+  <text x="640" y="80" text-anchor="middle" class="s" font-size="15">Everything in Linux is a file — directories, hardware devices, sockets &amp; even running kernel state (/proc)</text>
+
+  <!-- Panel 1: FHS -->
+  <rect x="40" y="108" width="420" height="532" fill="#11192a" stroke="#38bdf8" stroke-width="2" rx="14"/>
+  <text x="250" y="142" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI, Arial" font-weight="700" font-size="19">1. Key FHS Directories (/)</text>
+  <text x="250" y="166" text-anchor="middle" class="s" font-size="12">Where SREs hunt configs, logs &amp; leaks</text>
+
+  <rect x="64" y="186" width="372" height="50" fill="#0f172a" stroke="#334155" rx="8"/>
+  <text x="80" y="216" class="c" font-size="14">/etc</text><text x="155" y="216" class="m" font-size="13">System configs (nginx, sshd, fstab)</text>
+  <rect x="64" y="244" width="372" height="50" fill="#0f172a" stroke="#334155" rx="8"/>
+  <text x="80" y="274" class="c" font-size="14">/var</text><text x="155" y="274" class="m" font-size="13">Logs (/var/log), DBs, container libs</text>
+  <rect x="64" y="302" width="372" height="50" fill="#0f172a" stroke="#34d399" rx="8"/>
+  <text x="80" y="332" fill="#6ee7b7" font-family="Consolas, monospace" font-weight="700" font-size="14">/proc</text><text x="155" y="332" class="m" font-size="13">Virtual RAM: PIDs, cpuinfo, meminfo</text>
+  <rect x="64" y="360" width="372" height="50" fill="#0f172a" stroke="#334155" rx="8"/>
+  <text x="80" y="390" class="c" font-size="14">/sys</text><text x="155" y="390" class="m" font-size="13">Kernel/device/cgroup knobs</text>
+  <rect x="64" y="418" width="372" height="50" fill="#0f172a" stroke="#334155" rx="8"/>
+  <text x="80" y="448" class="c" font-size="14">/dev</text><text x="155" y="448" class="m" font-size="13">Block/char devices (sda, null, zero)</text>
+  <rect x="64" y="476" width="372" height="50" fill="#0f172a" stroke="#fbbf24" rx="8"/>
+  <text x="80" y="506" fill="#fcd34d" font-family="Consolas, monospace" font-weight="700" font-size="14">/tmp</text><text x="155" y="506" class="m" font-size="13">World-writable + sticky bit (1777)</text>
+  <rect x="64" y="534" width="372" height="84" fill="#13263e" stroke="#38bdf8" rx="8"/>
+  <text x="250" y="564" text-anchor="middle" class="c" font-size="13">/usr/bin · /usr/local/bin · /opt</text>
+  <text x="250" y="588" text-anchor="middle" class="s" font-size="12">Binaries &amp; 3rd-party apps; /root (admin home)</text>
+  <text x="250" y="606" text-anchor="middle" class="s" font-size="12">/run (ephemeral PID files &amp; sockets in tmpfs)</text>
+
+  <!-- Panel 2: Permissions -->
+  <rect x="480" y="108" width="400" height="532" fill="#11192a" stroke="#34d399" stroke-width="2" rx="14"/>
+  <text x="680" y="142" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI, Arial" font-weight="700" font-size="19">2. Permissions &amp; Special Bits</text>
+  <text x="680" y="166" text-anchor="middle" class="s" font-size="12">r = 4 (read) · w = 2 (write) · x = 1 (exec/cd)</text>
+
+  <rect x="504" y="186" width="352" height="86" fill="#0f172a" stroke="#34d399" rx="10"/>
+  <text x="680" y="218" text-anchor="middle" fill="#6ee7b7" font-family="Consolas, monospace" font-weight="800" font-size="22">- rwx r-x r--  (0754)</text>
+  <text x="556" y="248" text-anchor="middle" class="s" font-size="12">Type</text>
+  <text x="626" y="248" text-anchor="middle" class="c" font-size="12">User (7)</text>
+  <text x="706" y="248" text-anchor="middle" class="c" font-size="12">Group (5)</text>
+  <text x="786" y="248" text-anchor="middle" class="c" font-size="12">Other (4)</text>
+
+  <rect x="504" y="286" width="352" height="156" fill="#0f172a" stroke="#fbbf24" rx="10"/>
+  <text x="680" y="314" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI, Arial" font-weight="700" font-size="15">Special Bits (4th Leading Digit)</text>
+  <text x="522" y="346" class="c" font-size="13">4000 SUID (u+s)</text><text x="665" y="346" class="m" font-size="12">Runs as file owner (/usr/bin/passwd)</text>
+  <text x="522" y="378" class="c" font-size="13">2000 SGID (g+s)</text><text x="665" y="378" class="m" font-size="12">Inherits dir group on new files</text>
+  <text x="522" y="410" class="c" font-size="13">1000 Sticky (+t)</text><text x="665" y="410" class="m" font-size="12">Only owner can delete (/tmp!)</text>
+
+  <rect x="504" y="458" width="352" height="160" fill="#1e293b" stroke="#38bdf8" rx="10"/>
+  <text x="680" y="486" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI, Arial" font-weight="700" font-size="15">umask Default Calculation</text>
+  <text x="680" y="514" text-anchor="middle" class="m" font-size="13">umask = 0022 (common default)</text>
+  <text x="680" y="542" text-anchor="middle" class="c" font-size="14">New File: 666 − 022 = 644 (rw-r--r--)</text>
+  <text x="680" y="568" text-anchor="middle" class="c" font-size="14">New Dir:  777 − 022 = 755 (rwxr-xr-x)</text>
+  <text x="680" y="598" text-anchor="middle" fill="#fca5a5" font-family="Segoe UI, Arial" font-weight="700" font-size="12">Never run chmod 777 in production!</text>
+
+  <!-- Panel 3: Streams / Pipes -->
+  <rect x="900" y="108" width="340" height="532" fill="#11192a" stroke="#818cf8" stroke-width="2" rx="14"/>
+  <text x="1070" y="142" text-anchor="middle" fill="#c7d2fe" font-family="Segoe UI, Arial" font-weight="700" font-size="19">3. Streams &amp; Redirects</text>
+  <text x="1070" y="166" text-anchor="middle" class="s" font-size="12">Every process opens FDs 0, 1 &amp; 2</text>
+
+  <rect x="924" y="190" width="292" height="62" fill="#13263e" stroke="#38bdf8" rx="9"/>
+  <text x="1070" y="218" text-anchor="middle" class="c" font-size="15">FD 0 · stdin (&lt;)</text>
+  <text x="1070" y="239" text-anchor="middle" class="s" font-size="12">Input from keyboard / file / pipe</text>
+
+  <rect x="924" y="266" width="292" height="62" fill="#064e3b" stroke="#34d399" rx="9"/>
+  <text x="1070" y="294" text-anchor="middle" fill="#6ee7b7" font-family="Consolas, monospace" font-weight="700" font-size="15">FD 1 · stdout (&gt; / &gt;&gt;)</text>
+  <text x="1070" y="315" text-anchor="middle" class="s" font-size="12">Normal output (append w/ &gt;&gt;)</text>
+
+  <rect x="924" y="342" width="292" height="62" fill="#3b1d23" stroke="#f87171" rx="9"/>
+  <text x="1070" y="370" text-anchor="middle" fill="#fca5a5" font-family="Consolas, monospace" font-weight="700" font-size="15">FD 2 · stderr (2&gt;)</text>
+  <text x="1070" y="391" text-anchor="middle" class="s" font-size="12">Errors (silence: 2&gt;/dev/null)</text>
+
+  <rect x="924" y="424" width="292" height="194" fill="#0f172a" stroke="#818cf8" rx="10"/>
+  <text x="1070" y="452" text-anchor="middle" fill="#c7d2fe" font-family="Segoe UI, Arial" font-weight="700" font-size="14">Daily SRE Redirect Combos</text>
+  <text x="940" y="484" class="c" font-size="12.5">cmd &gt;out.log 2&gt;&amp;1</text>
+  <text x="940" y="504" class="s" font-size="11.5">Merge stderr into stdout file</text>
+  <text x="940" y="534" class="c" font-size="12.5">cmd &amp;&gt;all.log</text>
+  <text x="940" y="554" class="s" font-size="11.5">Bash shorthand (both streams)</text>
+  <text x="940" y="584" class="c" font-size="12.5">cmd | tee -a app.log</text>
+  <text x="940" y="604" class="s" font-size="11.5">Show on screen AND append file</text>
+</svg>

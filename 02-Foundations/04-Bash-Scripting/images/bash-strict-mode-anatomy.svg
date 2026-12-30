@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="620" viewBox="0 0 1280 620">
+  <defs>
+    <style>
+      .bg { fill: #0b1120; }
+      .t { font-family: 'Segoe UI', Arial, sans-serif; fill: #f8fafc; font-weight: 700; }
+      .m { font-family: 'Segoe UI', Arial, sans-serif; fill: #cbd5e1; font-weight: 500; }
+      .s { font-family: 'Segoe UI', Arial, sans-serif; fill: #94a3b8; font-weight: 500; }
+      .c { font-family: 'Consolas', monospace; fill: #bae6fd; font-weight: 700; }
+    </style>
+  </defs>
+  <rect width="1280" height="620" class="bg"/>
+  <text x="640" y="50" text-anchor="middle" class="t" font-size="30">Defensive Production Bash Script Anatomy</text>
+  <text x="640" y="80" text-anchor="middle" class="s" font-size="15">Analogy: Safety switches &amp; circuit breakers — fail loudly on error instead of silently deleting prod!</text>
+
+  <!-- 4 pillars -->
+  <rect x="44" y="114" width="286" height="240" fill="#13263e" stroke="#38bdf8" stroke-width="2" rx="12"/>
+  <text x="187" y="148" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI, Arial" font-weight="800" font-size="17">1. Strict Mode Header</text>
+  <text x="187" y="182" text-anchor="middle" class="c" font-size="15">set -euo pipefail</text>
+  <text x="66" y="218" class="m" font-size="13"><tspan fill="#34d399" font-family="Consolas">-e</tspan>  Exit on command failure</text>
+  <text x="66" y="246" class="m" font-size="13"><tspan fill="#34d399" font-family="Consolas">-u</tspan>  Error on unset variable</text>
+  <text x="66" y="274" class="m" font-size="13"><tspan fill="#34d399" font-family="Consolas">-o pipefail</tspan> Catch pipe errors!</text>
+  <text x="187" y="320" text-anchor="middle" class="s" font-size="12">Always #!/usr/bin/env bash</text>
+
+  <rect x="348" y="114" width="286" height="240" fill="#3a2c12" stroke="#fbbf24" stroke-width="2" rx="12"/>
+  <text x="491" y="148" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI, Arial" font-weight="800" font-size="17">2. Quote Everything</text>
+  <text x="491" y="182" text-anchor="middle" fill="#6ee7b7" font-family="Consolas, monospace" font-weight="700" font-size="14">rm -rf "${DIR:?}/"</text>
+  <text x="370" y="218" class="m" font-size="12.5">Unquoted "$var" splits spaces</text>
+  <text x="370" y="244" class="m" font-size="12.5">&amp; expands * globs!</text>
+  <text x="370" y="278" fill="#fca5a5" font-family="Consolas, monospace" font-size="12.5">rm -rf $DIR/  → rm -rf / !!</text>
+  <text x="491" y="320" text-anchor="middle" class="s" font-size="12">Use :? to abort if empty/unset</text>
+
+  <rect x="652" y="114" width="286" height="240" fill="#064e3b" stroke="#34d399" stroke-width="2" rx="12"/>
+  <text x="795" y="148" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI, Arial" font-weight="800" font-size="17">3. Cleanup Traps</text>
+  <text x="795" y="182" text-anchor="middle" class="c" font-size="13">trap cleanup EXIT INT TERM</text>
+  <text x="674" y="218" class="m" font-size="12.5">Runs even on crash or Ctrl+C</text>
+  <text x="674" y="246" class="m" font-size="12.5">Removes temp files &amp; locks</text>
+  <text x="674" y="274" class="c" font-size="12">tmp=$(mktemp)</text>
+  <text x="795" y="320" text-anchor="middle" class="s" font-size="12">Zero orphaned /tmp junk!</text>
+
+  <rect x="956" y="114" width="280" height="240" fill="#2e2a55" stroke="#818cf8" stroke-width="2" rx="12"/>
+  <text x="1096" y="148" text-anchor="middle" fill="#c7d2fe" font-family="Segoe UI, Arial" font-weight="800" font-size="17">4. Lint &amp; Dry-Run</text>
+  <text x="1096" y="182" text-anchor="middle" class="c" font-size="14">shellcheck script.sh</text>
+  <text x="978" y="218" class="m" font-size="12.5">Catches quoting, glob &amp;</text>
+  <text x="978" y="242" class="m" font-size="12.5">logic bugs before prod!</text>
+  <text x="978" y="274" class="c" font-size="12">bash -n  ·  bash -x</text>
+  <text x="1096" y="320" text-anchor="middle" class="s" font-size="12">Always support --dry-run</text>
+
+  <!-- Bottom strip: Exit codes & [[ vs [ -->
+  <rect x="44" y="382" width="1192" height="196" fill="#11192a" stroke="#38bdf8" stroke-width="1.8" rx="14"/>
+  <text x="640" y="418" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI, Arial" font-weight="700" font-size="18">Exit Codes, [[ ]] vs [ ] &amp; Safe File Loops</text>
+
+  <rect x="68" y="438" width="370" height="118" fill="#0f172a" stroke="#334155" rx="9"/>
+  <text x="253" y="466" text-anchor="middle" class="t" font-size="14">Common Exit Codes ($?)</text>
+  <text x="92" y="494" class="c" font-size="12.5">0   Success</text><text x="240" y="494" class="m" font-size="12.5">126  Not executable</text>
+  <text x="92" y="518" class="c" font-size="12.5">1   General err</text><text x="240" y="518" class="m" font-size="12.5">127  Cmd not found</text>
+  <text x="92" y="542" fill="#fca5a5" font-family="Consolas, monospace" font-weight="700" font-size="12.5">137 SIGKILL (OOM)</text><text x="240" y="542" class="m" font-size="12.5">143  SIGTERM (128+15)</text>
+
+  <rect x="456" y="438" width="370" height="118" fill="#0f172a" stroke="#334155" rx="9"/>
+  <text x="641" y="466" text-anchor="middle" class="t" font-size="14">Prefer [[ ... ]] in Bash</text>
+  <text x="480" y="496" class="m" font-size="12.5">No word-splitting bugs on empty vars</text>
+  <text x="480" y="520" class="c" font-size="12.5">[[ $env == prod* &amp;&amp; -f "$cfg" ]]</text>
+  <text x="480" y="542" class="s" font-size="11.5">Supports regex (=~) &amp; globs natively</text>
+
+  <rect x="844" y="438" width="368" height="118" fill="#0f172a" stroke="#334155" rx="9"/>
+  <text x="1028" y="466" text-anchor="middle" class="t" font-size="14">Safe Line/File Reading</text>
+  <text x="866" y="496" class="c" font-size="12">while IFS= read -r line; do</text>
+  <text x="866" y="520" class="c" font-size="12">  printf '%s\n' "$line"</text>
+  <text x="866" y="542" class="c" font-size="12">done &lt; "$file"</text>
+</svg>

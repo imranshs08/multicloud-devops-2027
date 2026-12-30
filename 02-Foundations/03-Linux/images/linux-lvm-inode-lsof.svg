@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="660" viewBox="0 0 1280 660">
+  <defs>
+    <style>
+      .bg { fill: #0b1120; }
+      .t { font-family: 'Segoe UI', Arial, sans-serif; fill: #f8fafc; font-weight: 700; }
+      .m { font-family: 'Segoe UI', Arial, sans-serif; fill: #cbd5e1; font-weight: 500; }
+      .s { font-family: 'Segoe UI', Arial, sans-serif; fill: #94a3b8; font-weight: 500; }
+      .c { font-family: 'Consolas', monospace; fill: #bae6fd; font-weight: 700; }
+    </style>
+    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#34d399"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="660" class="bg"/>
+  <text x="640" y="50" text-anchor="middle" class="t" font-size="30">LVM Live Storage Stack &amp; The 2 Classic "Disk Full" Outages</text>
+  <text x="640" y="80" text-anchor="middle" class="s" font-size="15">Three Linux incidents tested in almost every 5-YOE SRE interview: LVM extend, lsof +L1 &amp; df -i 100%</text>
+
+  <!-- LEFT: LVM -->
+  <rect x="40" y="108" width="520" height="512" fill="#11192a" stroke="#38bdf8" stroke-width="2" rx="14"/>
+  <text x="300" y="144" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI, Arial" font-weight="700" font-size="19">1. LVM Stack (Zero-Downtime Extend!)</text>
+  <text x="300" y="168" text-anchor="middle" class="s" font-size="12">Analogy: Merge fuel tanks into 1 pool, then resize partitions live</text>
+
+  <rect x="78" y="192" width="444" height="62" fill="#2e2a55" stroke="#818cf8" stroke-width="2" rx="10"/>
+  <text x="300" y="220" text-anchor="middle" class="t" font-size="16">Filesystem (ext4 / xfs)</text>
+  <text x="300" y="241" text-anchor="middle" class="c" font-size="12">resize2fs / xfs_growfs  (XFS grows only!)</text>
+
+  <rect x="78" y="268" width="444" height="62" fill="#064e3b" stroke="#34d399" stroke-width="2" rx="10"/>
+  <text x="300" y="296" text-anchor="middle" class="t" font-size="16">LV · Logical Volume (/dev/vg/lv_data)</text>
+  <text x="300" y="317" text-anchor="middle" fill="#6ee7b7" font-family="Consolas, monospace" font-weight="700" font-size="12">lvextend -L +5G -r /dev/vg_data/lv_app</text>
+
+  <rect x="78" y="344" width="444" height="62" fill="#13263e" stroke="#38bdf8" stroke-width="2" rx="10"/>
+  <text x="300" y="372" text-anchor="middle" class="t" font-size="16">VG · Volume Group (Shared Pool)</text>
+  <text x="300" y="393" text-anchor="middle" class="c" font-size="12">vgextend vg_data /dev/sdb</text>
+
+  <rect x="78" y="420" width="212" height="62" fill="#3a2c12" stroke="#fbbf24" stroke-width="2" rx="10"/>
+  <text x="184" y="448" text-anchor="middle" class="t" font-size="15">PV 1 (/dev/sda2)</text>
+  <text x="184" y="468" text-anchor="middle" class="s" font-size="11.5">pvcreate</text>
+
+  <rect x="310" y="420" width="212" height="62" fill="#3a2c12" stroke="#fbbf24" stroke-width="2" rx="10"/>
+  <text x="416" y="448" text-anchor="middle" class="t" font-size="15">PV 2 (/dev/sdb)</text>
+  <text x="416" y="468" text-anchor="middle" class="s" font-size="11.5">pvcreate</text>
+
+  <rect x="78" y="502" width="444" height="94" fill="#0f172a" stroke="#fbbf24" rx="10"/>
+  <text x="300" y="530" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI, Arial" font-weight="700" font-size="14">/etc/fstab Safety Rule (Never Brick Boot!)</text>
+  <text x="300" y="556" text-anchor="middle" class="m" font-size="12.5">Use UUID= (not /dev/sdb) + nofail for data disks</text>
+  <text x="300" y="580" text-anchor="middle" class="c" font-size="12.5">ALWAYS test with:  sudo mount -a  before reboot!</text>
+
+  <!-- RIGHT TOP: Deleted-but-open -->
+  <rect x="582" y="108" width="658" height="248" fill="#11192a" stroke="#f87171" stroke-width="2" rx="14"/>
+  <text x="911" y="142" text-anchor="middle" fill="#fca5a5" font-family="Segoe UI, Arial" font-weight="700" font-size="19">2. Outage #1: df -h = 100%, du -sh = Tiny! (Deleted-But-Open)</text>
+  <text x="911" y="168" text-anchor="middle" class="m" font-size="13">Someone ran rm app.log — link count hit 0, but PID still holds the FD open!</text>
+
+  <rect x="610" y="188" width="290" height="80" fill="#3b1d23" stroke="#f87171" rx="9"/>
+  <text x="755" y="216" text-anchor="middle" class="c" font-size="13">lsof +L1</text>
+  <text x="755" y="238" text-anchor="middle" class="s" font-size="12">Shows PID, FD &amp; (deleted) file size</text>
+  <text x="755" y="256" text-anchor="middle" fill="#fca5a5" font-family="Consolas, monospace" font-size="11.5">java 4129 7w /var/log/app.log (deleted)</text>
+
+  <rect x="920" y="188" width="290" height="80" fill="#064e3b" stroke="#34d399" rx="9"/>
+  <text x="1065" y="216" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI, Arial" font-weight="700" font-size="13">Safe Fix (Zero Downtime!)</text>
+  <text x="1065" y="238" text-anchor="middle" class="c" font-size="12">truncate -s 0 /proc/4129/fd/7</text>
+  <text x="1065" y="256" text-anchor="middle" class="s" font-size="11.5">Or HUP/restart PID · Never rm hot logs!</text>
+
+  <rect x="610" y="282" width="600" height="54" fill="#0f172a" stroke="#334155" rx="8"/>
+  <text x="910" y="314" text-anchor="middle" class="m" font-size="13">Prevention: use <tspan fill="#bae6fd" font-family="Consolas">logrotate</tspan> with <tspan fill="#bae6fd" font-family="Consolas">copytruncate</tspan> or <tspan fill="#bae6fd" font-family="Consolas">postrotate kill -USR1</tspan> (Nginx!)</text>
+
+  <!-- RIGHT BOTTOM: Inode Exhaustion -->
+  <rect x="582" y="372" width="658" height="248" fill="#11192a" stroke="#fbbf24" stroke-width="2" rx="14"/>
+  <text x="911" y="406" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI, Arial" font-weight="700" font-size="19">3. Outage #2: "No Space Left", Yet df -h = 15% Used! (Inodes 100%)</text>
+  <text x="911" y="432" text-anchor="middle" class="m" font-size="13">Millions of 0-byte cache/session/mail files ate every inode metadata slot!</text>
+
+  <rect x="610" y="452" width="290" height="80" fill="#3a2c12" stroke="#fbbf24" rx="9"/>
+  <text x="755" y="480" text-anchor="middle" fill="#fcd34d" font-family="Consolas, monospace" font-weight="700" font-size="14">df -i</text>
+  <text x="755" y="502" text-anchor="middle" class="s" font-size="12">IUse% = 100% while df -h looks fine!</text>
+  <text x="755" y="520" text-anchor="middle" class="s" font-size="11.5">(1 file = 1 inode = metadata struct)</text>
+
+  <rect x="920" y="452" width="290" height="80" fill="#064e3b" stroke="#34d399" rx="9"/>
+  <text x="1065" y="480" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI, Arial" font-weight="700" font-size="13">Find &amp; Delete Safely</text>
+  <text x="1065" y="502" text-anchor="middle" class="c" font-size="11.5">find /var -xdev -type f | cut -d/ -f1-4</text>
+  <text x="1065" y="520" text-anchor="middle" class="c" font-size="11.5">| sort | uniq -c | sort -nr | head</text>
+
+  <rect x="610" y="546" width="600" height="54" fill="#0f172a" stroke="#334155" rx="8"/>
+  <text x="910" y="578" text-anchor="middle" class="m" font-size="13">Cleanup: use <tspan fill="#bae6fd" font-family="Consolas">find /dir -type f -delete</tspan> (avoids <tspan fill="#fca5a5" font-family="Consolas">Argument list too long</tspan> from <tspan fill="#bae6fd" font-family="Consolas">rm *</tspan>!)</text>
+</svg>

@@ -6,7 +6,7 @@
 | Pillar | Done / Total | Status | Standard |
 |--------|--------------|--------|----------|
 | **🎥 Videos / Playlists** | **0 / 22** | ⬜ Pending | Auto-updates via `Sync Trackers Now` / `Commit & Push` |
-| **📝 Deep Visual Notes** | **0 / 10 gates** | ⬜ Pending | Create `linux-notes.md` + `images/` per [notes-template.md](../../01-Roadmap/notes-template.md) |
+| **📝 Deep Visual Notes** | **10 / 10 gates** | ✅ Complete | [linux-notes.md](linux-notes.md) + 3 diagrams (FHS/Perms, Boot/systemd, LVM/Inodes/lsof) |
 | **🎤 Senior 5-YOE Q&A Bank** | **0 / 22** | ⬜ Pending | Drill cold in Desktop App `Q&A Bank` tab |
 | **🛠️ Hands-On Labs** | **0 / 12** | ⬜ Pending | Zero-skip — finish & clean up every lab |
 
@@ -41,11 +41,11 @@
 | 21 | ⬜ Pending | W03 · Deep Debug (strace) | `5:49` | [TechTooniya — strace Syscalls & Debugging (5m)](https://www.youtube.com/watch?v=UIk5TDdmzg0) | — |
 | 22 | ⬜ Pending | W03 · Perf (vmstat/iostat/steal) | `12:02` | [OpsMind — Linux Perf: top, vmstat, iostat & CPU Steal (12m)](https://www.youtube.com/watch?v=eCeLsYTE8BU) | — |
 
-## Deep Study Notes (10-Point Gold-Standard Gate)
+## Deep Study Notes (10-Point Gold-Standard Gate — Complete ✅)
 - Target file: `linux-notes.md` + `images/<slug>.svg` + `images/<slug>.png` *(1280px dark #0b1120 theme)*
 - Follow the mandatory rubric in [01-Roadmap/notes-template.md](../../01-Roadmap/notes-template.md) (gold example: [hardware-notes.md](../../02-Foundations/01-Hardware-and-Networking/hardware-notes.md)):
-  - [ ] 1. Plain-English Definition · 2. Real-World Analogy · 3. 2–5 Dark-Mode Diagrams · 4. Deep Internals & Exact Numbers · 5. 2–3 Worked Math Examples
-  - [ ] 6. Runnable Code/Config/YAML/CLI · 7. Multi-Cloud & SRE Bridge · 8. Security/HA/Cost · 9. 2 Incident Playbooks · 10. 5–7 Senior 5-YOE Q&As w/ Model Answers
+  - [x] 1. Plain-English Definition · 2. Real-World Analogy · 3. 2–5 Dark-Mode Diagrams · 4. Deep Internals & Exact Numbers · 5. 2–3 Worked Math Examples
+  - [x] 6. Runnable Code/Config/YAML/CLI · 7. Multi-Cloud & SRE Bridge · 8. Security/HA/Cost · 9. 2 Incident Playbooks · 10. 5–7 Senior 5-YOE Q&As w/ Model Answers
 
 ## Phase 1 Local Labs (WSL2 Ubuntu · `$0`)
 > Open [labs-phase1.html](../../labs-phase1.html) or the Desktop App's **`Phase 1 Labs ($0)`** tab for copy-paste commands & cleanup.

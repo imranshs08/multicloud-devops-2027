@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="660" viewBox="0 0 1280 660">
+  <defs>
+    <style>
+      .bg { fill: #0b1120; }
+      .t { font-family: 'Segoe UI', Arial, sans-serif; fill: #f8fafc; font-weight: 700; }
+      .m { font-family: 'Segoe UI', Arial, sans-serif; fill: #cbd5e1; font-weight: 500; }
+      .s { font-family: 'Segoe UI', Arial, sans-serif; fill: #94a3b8; font-weight: 500; }
+      .c { font-family: 'Consolas', monospace; fill: #bae6fd; font-weight: 700; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="660" class="bg"/>
+  <text x="640" y="50" text-anchor="middle" class="t" font-size="30">Linux Boot Chain, systemd (PID 1) &amp; Process States</text>
+  <text x="640" y="80" text-anchor="middle" class="s" font-size="15">From power-on to SSH ready — plus how to handle signals, Zombies (Z) &amp; uninterruptible D-state</text>
+
+  <!-- Boot flow row -->
+  <rect x="40" y="114" width="194" height="122" fill="#1e293b" stroke="#64748b" stroke-width="2" rx="12"/>
+  <text x="137" y="150" text-anchor="middle" class="t" font-size="16">1. UEFI / BIOS</text>
+  <text x="137" y="176" text-anchor="middle" class="m" font-size="12">POST + Secure Boot</text>
+  <text x="137" y="198" text-anchor="middle" class="s" font-size="11.5">Reads GPT ESP</text>
+  <text x="137" y="216" text-anchor="middle" class="c" font-size="11">/boot/efi</text>
+
+  <line x1="236" y1="175" x2="258" y2="175" stroke="#64748b" stroke-width="3" marker-end="url(#arr)"/>
+
+  <rect x="260" y="114" width="194" height="122" fill="#3a2c12" stroke="#fbbf24" stroke-width="2" rx="12"/>
+  <text x="357" y="150" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI, Arial" font-weight="700" font-size="16">2. GRUB2</text>
+  <text x="357" y="176" text-anchor="middle" class="m" font-size="12">Bootloader menu</text>
+  <text x="357" y="198" text-anchor="middle" class="s" font-size="11.5">Loads kernel args</text>
+  <text x="357" y="216" text-anchor="middle" class="c" font-size="11">/boot/grub/grub.cfg</text>
+
+  <line x1="456" y1="175" x2="478" y2="175" stroke="#64748b" stroke-width="3" marker-end="url(#arr)"/>
+
+  <rect x="480" y="114" width="224" height="122" fill="#13263e" stroke="#38bdf8" stroke-width="2" rx="12"/>
+  <text x="592" y="150" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI, Arial" font-weight="700" font-size="16">3. Kernel + initramfs</text>
+  <text x="592" y="176" text-anchor="middle" class="m" font-size="12">vmlinuz + temp root</text>
+  <text x="592" y="198" text-anchor="middle" class="s" font-size="11.5">Loads LVM/ext4/NVMe</text>
+  <text x="592" y="216" text-anchor="middle" class="c" font-size="11">Mounts real / (ro → rw)</text>
+
+  <line x1="706" y1="175" x2="728" y2="175" stroke="#64748b" stroke-width="3" marker-end="url(#arr)"/>
+
+  <rect x="730" y="114" width="234" height="122" fill="#064e3b" stroke="#34d399" stroke-width="2" rx="12"/>
+  <text x="847" y="150" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI, Arial" font-weight="700" font-size="16">4. PID 1 · systemd</text>
+  <text x="847" y="176" text-anchor="middle" class="m" font-size="12">Parallel unit startup</text>
+  <text x="847" y="198" text-anchor="middle" class="s" font-size="11.5">Reads /etc/fstab</text>
+  <text x="847" y="216" text-anchor="middle" class="c" font-size="11">journald · udev · cgroups</text>
+
+  <line x1="966" y1="175" x2="988" y2="175" stroke="#64748b" stroke-width="3" marker-end="url(#arr)"/>
+
+  <rect x="990" y="114" width="250" height="122" fill="#2e2a55" stroke="#818cf8" stroke-width="2" rx="12"/>
+  <text x="1115" y="150" text-anchor="middle" fill="#c7d2fe" font-family="Segoe UI, Arial" font-weight="700" font-size="16">5. Default Target</text>
+  <text x="1115" y="176" text-anchor="middle" class="c" font-size="12">multi-user.target</text>
+  <text x="1115" y="198" text-anchor="middle" class="s" font-size="11.5">(Servers — no GUI!)</text>
+  <text x="1115" y="216" text-anchor="middle" class="s" font-size="11.5">sshd · docker · kubelet</text>
+
+  <!-- Process States -->
+  <rect x="40" y="270" width="590" height="350" fill="#11192a" stroke="#38bdf8" stroke-width="2" rx="14"/>
+  <text x="335" y="306" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI, Arial" font-weight="700" font-size="19">Process States (ps aux / top)</text>
+
+  <rect x="64" y="328" width="542" height="48" fill="#064e3b" rx="8"/>
+  <text x="90" y="358" fill="#6ee7b7" font-family="Consolas, monospace" font-weight="800" font-size="16">R</text><text x="128" y="358" class="t" font-size="14">Running / Runnable</text><text x="305" y="358" class="s" font-size="12.5">On CPU or waiting in run queue</text>
+
+  <rect x="64" y="384" width="542" height="48" fill="#13263e" rx="8"/>
+  <text x="90" y="414" fill="#38bdf8" font-family="Consolas, monospace" font-weight="800" font-size="16">S</text><text x="128" y="414" class="t" font-size="14">Sleeping (Interruptible)</text><text x="320" y="414" class="s" font-size="12.5">Normal idle — waiting on timer/network</text>
+
+  <rect x="64" y="440" width="542" height="48" fill="#3a2c12" rx="8"/>
+  <text x="90" y="470" fill="#fcd34d" font-family="Consolas, monospace" font-weight="800" font-size="16">D</text><text x="128" y="470" class="t" font-size="14">Uninterruptible I/O</text><text x="305" y="470" class="s" font-size="12.5">Stuck on NFS/disk — even kill -9 waits!</text>
+
+  <rect x="64" y="496" width="542" height="58" fill="#3b1d23" stroke="#f87171" rx="8"/>
+  <text x="90" y="524" fill="#fca5a5" font-family="Consolas, monospace" font-weight="800" font-size="16">Z</text><text x="128" y="524" class="t" font-size="14">Zombie (Defunct)</text><text x="285" y="524" class="m" font-size="12.5">Already DEAD — waiting on parent wait()</text>
+  <text x="335" y="544" text-anchor="middle" fill="#fca5a5" font-family="Segoe UI, Arial" font-weight="700" font-size="12">Fix: Cannot kill -9 a Zombie! Send SIGCHLD or kill its PARENT PID (PPID).</text>
+
+  <rect x="64" y="562" width="542" height="42" fill="#1e293b" rx="8"/>
+  <text x="90" y="588" fill="#94a3b8" font-family="Consolas, monospace" font-weight="800" font-size="16">T</text><text x="128" y="588" class="t" font-size="14">Stopped / Traced</text><text x="285" y="588" class="s" font-size="12.5">Paused by Ctrl+Z (SIGTSTP) or gdb/strace</text>
+
+  <!-- Signals -->
+  <rect x="650" y="270" width="590" height="350" fill="#11192a" stroke="#34d399" stroke-width="2" rx="14"/>
+  <text x="945" y="306" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI, Arial" font-weight="700" font-size="19">Key POSIX Signals &amp; systemd Commands</text>
+
+  <rect x="674" y="328" width="542" height="48" fill="#0f172a" stroke="#38bdf8" rx="8"/>
+  <text x="692" y="358" class="c" font-size="14">1 · SIGHUP</text><text x="820" y="358" class="m" font-size="13">Reload config cleanly (zero downtime!)</text>
+
+  <rect x="674" y="384" width="542" height="48" fill="#0f172a" stroke="#34d399" rx="8"/>
+  <text x="692" y="414" fill="#6ee7b7" font-family="Consolas, monospace" font-weight="700" font-size="14">15 · SIGTERM</text><text x="820" y="414" class="m" font-size="13">Polite stop — catchable, flushes DB/reqs</text>
+
+  <rect x="674" y="440" width="542" height="48" fill="#3b1d23" stroke="#f87171" rx="8"/>
+  <text x="692" y="470" fill="#fca5a5" font-family="Consolas, monospace" font-weight="700" font-size="14">9 · SIGKILL</text><text x="820" y="470" class="m" font-size="13">Instant kernel kill — exit 137 (last resort!)</text>
+
+  <rect x="674" y="502" width="542" height="102" fill="#0f172a" stroke="#818cf8" rx="9"/>
+  <text x="945" y="528" text-anchor="middle" fill="#c7d2fe" font-family="Segoe UI, Arial" font-weight="700" font-size="14">Essential systemd Debug Trio</text>
+  <text x="696" y="556" class="c" font-size="12.5">systemctl daemon-reload &amp;&amp; systemctl restart app</text>
+  <text x="696" y="577" class="c" font-size="12.5">journalctl -u app -n 50 --no-pager -f</text>
+  <text x="696" y="596" class="s" font-size="11.5">Boot check: systemd-analyze blame | head -n 10</text>
+</svg>

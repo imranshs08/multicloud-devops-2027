@@ -38,6 +38,11 @@ window.WEEK_NOTES = {
                     "title":  "Linux (70+ Cmds) — Videos, 22 Q\u0026As \u0026 Notes Checklist",
                     "file":  "02-Foundations/03-Linux/README.md",
                     "type":  "⬜ Tracker · Linux (70+ Cmds)"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "Linux (70+ Cmds) Field Manual (10/10 Gates)",
+                    "file":  "02-Foundations/03-Linux/linux-notes.md"
                 }
             ],
     "W03":  [
@@ -65,6 +70,26 @@ window.WEEK_NOTES = {
                     "title":  "GitHub — Videos, 22 Q\u0026As \u0026 Notes Checklist",
                     "file":  "02-Foundations/06-GitHub/README.md",
                     "type":  "⬜ Tracker · GitHub"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "Linux (70+ Cmds) Field Manual (10/10 Gates)",
+                    "file":  "02-Foundations/03-Linux/linux-notes.md"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "Bash Scripting Field Manual (10/10 Gates)",
+                    "file":  "02-Foundations/04-Bash-Scripting/bash-notes.md"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "Git Field Manual (10/10 Gates)",
+                    "file":  "02-Foundations/05-Git/git-notes.md"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "GitHub Field Manual (10/10 Gates)",
+                    "file":  "02-Foundations/06-GitHub/github-notes.md"
                 }
             ],
     "W04":  [
@@ -225,6 +250,16 @@ window.WEEK_NOTES = {
                     "title":  "Bash Scripting — Videos, 22 Q\u0026As \u0026 Notes Checklist",
                     "file":  "02-Foundations/04-Bash-Scripting/README.md",
                     "type":  "⬜ Tracker · Bash Scripting"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "Linux (70+ Cmds) Field Manual (10/10 Gates)",
+                    "file":  "02-Foundations/03-Linux/linux-notes.md"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "Bash Scripting Field Manual (10/10 Gates)",
+                    "file":  "02-Foundations/04-Bash-Scripting/bash-notes.md"
                 }
             ],
     "W24":  [

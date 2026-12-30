@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="660" viewBox="0 0 1280 660">
+  <defs>
+    <style>
+      .bg { fill: #0b1120; }
+      .t { font-family: 'Segoe UI', Arial, sans-serif; fill: #f8fafc; font-weight: 700; }
+      .m { font-family: 'Segoe UI', Arial, sans-serif; fill: #cbd5e1; font-weight: 500; }
+      .s { font-family: 'Segoe UI', Arial, sans-serif; fill: #94a3b8; font-weight: 500; }
+      .c { font-family: 'Consolas', monospace; fill: #bae6fd; font-weight: 700; }
+    </style>
+    <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrW" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#fbbf24"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="660" class="bg"/>
+  <text x="640" y="50" text-anchor="middle" class="t" font-size="30">Git 4 Areas, Merge vs Rebase &amp; Reset vs Revert</text>
+  <text x="640" y="80" text-anchor="middle" class="s" font-size="15">Analogy: Packing boxes — Working Dir (desk) → Staging (open box) → Local Repo (sealed shelf) → Remote (cloud warehouse)</text>
+
+  <!-- 4 Areas Flow -->
+  <rect x="44" y="114" width="250" height="148" fill="#1e293b" stroke="#64748b" stroke-width="2" rx="12"/>
+  <text x="169" y="150" text-anchor="middle" class="t" font-size="17">Working Directory</text>
+  <text x="169" y="176" text-anchor="middle" class="s" font-size="12.5">Unstaged edits on disk</text>
+  <text x="169" y="218" text-anchor="middle" class="c" font-size="12">git status · git diff</text>
+
+  <line x1="296" y1="188" x2="342" y2="188" stroke="#38bdf8" stroke-width="3" marker-end="url(#arrB)"/>
+  <text x="319" y="176" text-anchor="middle" class="c" font-size="11">add</text>
+
+  <rect x="346" y="114" width="250" height="148" fill="#13263e" stroke="#38bdf8" stroke-width="2" rx="12"/>
+  <text x="471" y="150" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI, Arial" font-weight="700" font-size="17">Staging Area (Index)</text>
+  <text x="471" y="176" text-anchor="middle" class="s" font-size="12.5">Next commit preview</text>
+  <text x="471" y="218" text-anchor="middle" class="c" font-size="12">git diff --staged</text>
+
+  <line x1="598" y1="188" x2="644" y2="188" stroke="#34d399" stroke-width="3" marker-end="url(#arrG)"/>
+  <text x="621" y="176" text-anchor="middle" fill="#6ee7b7" font-family="Consolas, monospace" font-weight="700" font-size="11">commit</text>
+
+  <rect x="648" y="114" width="250" height="148" fill="#064e3b" stroke="#34d399" stroke-width="2" rx="12"/>
+  <text x="773" y="150" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI, Arial" font-weight="700" font-size="17">Local Repo (.git)</text>
+  <text x="773" y="176" text-anchor="middle" class="s" font-size="12.5">SHA-1/256 DAG snapshots</text>
+  <text x="773" y="218" text-anchor="middle" class="c" font-size="12">git log · git reflog</text>
+
+  <line x1="900" y1="188" x2="946" y2="188" stroke="#fbbf24" stroke-width="3" marker-end="url(#arrW)"/>
+  <text x="923" y="176" text-anchor="middle" fill="#fcd34d" font-family="Consolas, monospace" font-weight="700" font-size="11">push</text>
+
+  <rect x="950" y="114" width="286" height="148" fill="#2e2a55" stroke="#818cf8" stroke-width="2" rx="12"/>
+  <text x="1093" y="150" text-anchor="middle" fill="#c7d2fe" font-family="Segoe UI, Arial" font-weight="700" font-size="17">Remote (origin)</text>
+  <text x="1093" y="176" text-anchor="middle" class="s" font-size="12.5">GitHub / GitLab server</text>
+  <text x="1093" y="218" text-anchor="middle" class="c" font-size="12">fetch · pull --rebase</text>
+
+  <!-- Reset vs Revert -->
+  <rect x="44" y="294" width="590" height="328" fill="#11192a" stroke="#fbbf24" stroke-width="2" rx="14"/>
+  <text x="339" y="330" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI, Arial" font-weight="700" font-size="19">Undo Matrix: reset vs revert</text>
+
+  <rect x="68" y="352" width="542" height="58" fill="#064e3b" rx="9"/>
+  <text x="88" y="378" fill="#6ee7b7" font-family="Consolas, monospace" font-weight="700" font-size="13.5">git reset --soft HEAD~1</text>
+  <text x="88" y="398" class="s" font-size="12">Moves HEAD back · keeps edits STAGED (safest local rewrite)</text>
+
+  <rect x="68" y="418" width="542" height="58" fill="#13263e" rx="9"/>
+  <text x="88" y="444" class="c" font-size="13.5">git reset --mixed HEAD~1 (default)</text>
+  <text x="88" y="464" class="s" font-size="12">Moves HEAD back · keeps edits UNSTAGED in working dir</text>
+
+  <rect x="68" y="484" width="542" height="58" fill="#3b1d23" stroke="#f87171" rx="9"/>
+  <text x="88" y="510" fill="#fca5a5" font-family="Consolas, monospace" font-weight="700" font-size="13.5">git reset --hard HEAD~1</text>
+  <text x="88" y="530" class="s" font-size="12">WIPES staged &amp; unstaged edits! (Recover via git reflog)</text>
+
+  <rect x="68" y="550" width="542" height="56" fill="#2e2a55" stroke="#818cf8" rx="9"/>
+  <text x="88" y="576" fill="#c7d2fe" font-family="Consolas, monospace" font-weight="700" font-size="13.5">git revert &lt;sha&gt;  (SHARED BRANCH RULE!)</text>
+  <text x="88" y="596" class="m" font-size="12">Adds a NEW inverse commit — safe on pushed main!</text>
+
+  <!-- Merge vs Rebase -->
+  <rect x="650" y="294" width="586" height="328" fill="#11192a" stroke="#38bdf8" stroke-width="2" rx="14"/>
+  <text x="943" y="330" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI, Arial" font-weight="700" font-size="19">Merge vs Rebase (Golden Rule)</text>
+
+  <rect x="674" y="352" width="538" height="106" fill="#0f172a" stroke="#34d399" rx="9"/>
+  <text x="694" y="382" fill="#6ee7b7" font-family="Segoe UI, Arial" font-weight="700" font-size="15">git merge  (Preserves True History)</text>
+  <text x="694" y="408" class="m" font-size="12.5">Creates a merge commit tying both branches together.</text>
+  <text x="694" y="432" class="s" font-size="12">Safe on shared branches (main, release/*). Zero force-push!</text>
+
+  <rect x="674" y="468" width="538" height="100" fill="#0f172a" stroke="#fbbf24" rx="9"/>
+  <text x="694" y="498" fill="#fcd34d" font-family="Segoe UI, Arial" font-weight="700" font-size="15">git rebase  (Linear, Clean History)</text>
+  <text x="694" y="524" class="m" font-size="12.5">Replays your commits with NEW SHAs on top of main.</text>
+  <text x="694" y="548" fill="#fca5a5" font-family="Segoe UI, Arial" font-weight="700" font-size="12">NEVER rebase shared/pushed main! Use --force-with-lease on PR branches.</text>
+
+  <text x="943" y="598" text-anchor="middle" class="c" font-size="13">Safety Net: git reflog recovers "lost" commits for ~30–90 days!</text>
+</svg>
