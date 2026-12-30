@@ -80,6 +80,8 @@ namespace DevOps2027Tracker
         public double DocFontSize { get; set; }
         public double UiScale { get; set; }
         public bool SlotReminders { get; set; }
+        public bool DelayReminders { get; set; }
+        public string DelaySnoozeUntilIso { get; set; }
 
         public ProgressState()
         {
@@ -97,6 +99,8 @@ namespace DevOps2027Tracker
             DocFontSize = 13.5;
             UiScale = 1.20;
             SlotReminders = true;
+            DelayReminders = true;
+            DelaySnoozeUntilIso = "";
         }
     }
 
@@ -172,6 +176,8 @@ namespace DevOps2027Tracker
         public int SyllabusTotal { get; set; }
         public string LastCommit { get; set; }
         public int DirtyCount { get; set; }
+        public int ProgressDirtyCount { get; set; }
+        public int AheadCount { get; set; }
         public string GitSummary { get; set; }
 
         public RepoData()
@@ -1243,7 +1249,24 @@ namespace DevOps2027Tracker
                 {
                     string[] lines = stOut.Split(new char[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
                     rd.DirtyCount = lines.Length;
+                    int progDirty = 0;
+                    for (int li = 0; li < lines.Length; li++)
+                    {
+                        string pathPart = lines[li].Length > 3 ? lines[li].Substring(3).Trim().Replace('\\', '/') : lines[li];
+                        // Ignore pre-existing unrelated print PDF exports so they never trigger false sync alarms
+                        if (pathPart.StartsWith("print/", StringComparison.OrdinalIgnoreCase) && pathPart.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+                            continue;
+                        progDirty++;
+                    }
+                    rd.ProgressDirtyCount = progDirty;
                     rd.GitSummary = lines.Length == 0 ? "Clean working tree" : (lines.Length + " local file change(s)");
+                }
+                string aheadOut = RunGit("rev-list --count @{u}..HEAD");
+                int aheadN = 0;
+                if (!string.IsNullOrWhiteSpace(aheadOut) && int.TryParse(aheadOut.Trim(), out aheadN))
+                {
+                    rd.AheadCount = aheadN;
+                    if (aheadN > 0) rd.GitSummary += " · ↑" + aheadN + " unpushed";
                 }
             }
             catch { }
@@ -1518,6 +1541,41 @@ namespace DevOps2027Tracker
             string cur = GetSkillState(sk, out lbl);
             State.Topics[sk.Slug] = (cur != "done");
             SaveState();
+        }
+
+        public bool IsDelayReminderSnoozed()
+        {
+            if (string.IsNullOrEmpty(State.DelaySnoozeUntilIso)) return false;
+            DateTime until;
+            if (DateTime.TryParse(State.DelaySnoozeUntilIso, out until))
+                return DateTime.Now < until;
+            return false;
+        }
+
+        public PaceReport CurrentPace()
+        {
+            List<string> unlocked = GetUnlockedQaTopics();
+            int qaUnlocked = 0;
+            int qaMastered = 0;
+            for (int i = 0; i < unlocked.Count; i++)
+            {
+                if (Repo.QaByTopic.ContainsKey(unlocked[i]))
+                {
+                    List<QaItem> qlist = Repo.QaByTopic[unlocked[i]];
+                    qaUnlocked += qlist.Count;
+                    for (int j = 0; j < qlist.Count; j++)
+                        if (IsQaMastered(qlist[j])) qaMastered++;
+                }
+            }
+            return PaceEngine.Evaluate(
+                DateTime.Now,
+                State,
+                Repo,
+                delegate(WeekDef w, int d) { string dummy; return GetVideosForDay(w, d, out dummy); },
+                delegate(string url) { bool w = false; if (State.WatchedVideos != null) State.WatchedVideos.TryGetValue(url, out w); return w; },
+                unlocked,
+                qaMastered,
+                qaUnlocked);
         }
 
         public int DoneSkills()
@@ -2371,8 +2429,17 @@ namespace DevOps2027Tracker
             slotRow.Children.Add(_timerMiniBtn);
             _body.Children.Add(slotRow);
 
-            // Active skill pill(s)
+            // Active skill pill(s) + live Pace status pill
+            PaceReport wPace = _eng.CurrentPace();
             WrapPanel pills = new WrapPanel { Margin = new Thickness(0, 0, 0, 9) };
+            Border pacePill = Theme.Pill(
+                wPace.DelayedCount > 0 ? ("▲ " + wPace.DelayedCount + " delayed") : "● On Track",
+                PaceEngine.LevelBg(wPace.Overall), PaceEngine.LevelColor(wPace.Overall), PaceEngine.LevelFg(wPace.Overall), 9.5);
+            pacePill.Margin = new Thickness(0, 0, 5, 4);
+            pacePill.Cursor = Cursors.Hand;
+            pacePill.ToolTip = wPace.Headline + " (click to open Pace & Alerts)";
+            pacePill.MouseLeftButtonUp += delegate { _host.ShowDashboardTab("pace"); };
+            pills.Children.Add(pacePill);
             for (int i = 0; i < Catalog.Skills.Count; i++)
             {
                 SkillDef sk = Catalog.Skills[i];
@@ -2521,6 +2588,7 @@ namespace DevOps2027Tracker
         private List<QaItem> _qaOrder = null;
         private string _weekQuery = "";
         private string _weekPhaseFilter = "all";
+        private bool _showPaceTests = false;
         private string _skillQuery = "";
         private string _auditFilter = "all";
         private string _recapFilter = "all";
@@ -2543,6 +2611,7 @@ namespace DevOps2027Tracker
         private TextBlock _pageSubTxt;
         private TextBlock _slotBadge;
         private Border _slotPill;
+        private Button _topPaceBtn;
         private Button _topTimerBtn;
         private TextBlock _gitStatusTxt;
         private TextBlock _timerReadout;
@@ -2715,6 +2784,12 @@ namespace DevOps2027Tracker
             tbGrid.Children.Add(tbLeft);
 
             StackPanel tbRight = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            _topPaceBtn = Theme.ActionButton("● ON TRACK", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 10, 4, 10.5);
+            _topPaceBtn.Margin = new Thickness(0, 0, 8, 0);
+            _topPaceBtn.ToolTip = "Click to inspect Repo-Wide Pace & Drift Monitor";
+            _topPaceBtn.Click += delegate { SwitchToTab("pace"); };
+            tbRight.Children.Add(_topPaceBtn);
+
             _topTimerBtn = Theme.ActionButton("▶ " + _host.TimerText + " · " + _host.TimerLabel, Theme.Card, Theme.Border, Theme.BlueText, 10, 4, 11);
             _topTimerBtn.Margin = new Thickness(0, 0, 8, 0);
             _topTimerBtn.ToolTip = "Click to start / pause Focus Timer from any tab";
@@ -2835,6 +2910,7 @@ namespace DevOps2027Tracker
             string title = "Today's Work";
             string sub = DateTime.Today.ToString("ddd, MMM dd, yyyy") + "  ·  " + curWk.Id + " (" + curWk.Phase + ")";
             if (_activeTab == "overview") { title = "Command Overview"; sub = "Cert targets, active week & live repo scorecard"; }
+            else if (_activeTab == "pace") { title = "Pace & Drift Monitor"; sub = "Repo-wide schedule health, catch-up queue & 12 edge-case tests"; }
             else if (_activeTab == "skills") { title = "35 Core Skills"; sub = "Click any skill to toggle Done (Green)"; }
             else if (_activeTab == "weeks") { title = "48-Week Roadmap"; sub = "Dec 28, 2026 – Dec 26, 2027  ·  960 core hours"; }
             else if (_activeTab == "projects") { title = "18 Portfolio Projects"; sub = "8 AWS · 8 Azure · Capstone · OpenShift"; }
@@ -2858,6 +2934,15 @@ namespace DevOps2027Tracker
                 _slotPill.Background = inSlot ? Theme.GreenBg : Theme.Card;
                 _slotPill.BorderBrush = inSlot ? Theme.GreenBorder : Theme.Border;
             }
+            if (_topPaceBtn != null)
+            {
+                PaceReport pr = _eng.CurrentPace();
+                _topPaceBtn.Content = pr.DelayedCount > 0 ? ("▲ " + pr.DelayedCount + " DELAYED") : ("● " + PaceEngine.LevelBadge(pr.Overall));
+                _topPaceBtn.Background = PaceEngine.LevelBg(pr.Overall);
+                _topPaceBtn.BorderBrush = PaceEngine.LevelColor(pr.Overall);
+                _topPaceBtn.Foreground = PaceEngine.LevelFg(pr.Overall);
+                _topPaceBtn.ToolTip = pr.Headline + " — click for full breakdown";
+            }
             if (_topTimerBtn != null)
             {
                 _topTimerBtn.Content = (_host.TimerRunning ? "⏸ " : "▶ ") + _host.TimerText + " · " + _host.TimerLabel;
@@ -2873,6 +2958,15 @@ namespace DevOps2027Tracker
 
         public void RefreshTimerOnly()
         {
+            if (_topPaceBtn != null)
+            {
+                PaceReport pr = _eng.CurrentPace();
+                _topPaceBtn.Content = pr.DelayedCount > 0 ? ("▲ " + pr.DelayedCount + " DELAYED") : ("● " + PaceEngine.LevelBadge(pr.Overall));
+                _topPaceBtn.Background = PaceEngine.LevelBg(pr.Overall);
+                _topPaceBtn.BorderBrush = PaceEngine.LevelColor(pr.Overall);
+                _topPaceBtn.Foreground = PaceEngine.LevelFg(pr.Overall);
+                _topPaceBtn.ToolTip = pr.Headline + " — click for full breakdown";
+            }
             if (_topTimerBtn != null)
             {
                 _topTimerBtn.Content = (_host.TimerRunning ? "⏸ " : "▶ ") + _host.TimerText + " · " + _host.TimerLabel;
@@ -2980,8 +3074,10 @@ namespace DevOps2027Tracker
             int mq = _eng.MasteredQaCount();
             int tq = _eng.TotalQaCount();
 
+            PaceReport prNav = _eng.CurrentPace();
             AddNavSection("DAILY");
             AddNavItem("today", "◉", "Today's Work", td + "/" + tt, td == tt && tt > 0 ? Theme.GreenText : Theme.Warn, "Ctrl+1");
+            AddNavItem("pace", "△", "Pace & Alerts", prNav.DelayedCount > 0 ? (prNav.DelayedCount + "!") : "OK", PaceEngine.LevelFg(prNav.Overall), "");
             AddNavItem("overview", "◈", "Overview", null, Theme.Muted, "Ctrl+2");
 
             AddNavSection("CURRICULUM");
@@ -3049,6 +3145,12 @@ namespace DevOps2027Tracker
             _bodyScroll.Padding = new Thickness(18, 14, 16, 14);
 
             if (_activeTab == "today") _content.Content = BuildTodayWork(curWk);
+            else if (_activeTab == "pace") _content.Content = PaceEngine.BuildPaceTab(
+                _eng, _eng.CurrentPace(), _showPaceTests,
+                delegate(string tgt) { HandleNavTarget(tgt); },
+                delegate { _showPaceTests = !_showPaceTests; RenderActiveTab(_eng.CurrentWeek()); },
+                delegate { _eng.State.DelaySnoozeUntilIso = DateTime.Now.AddHours(2).ToString("o"); _eng.SaveStateQuiet(); RenderActiveTab(_eng.CurrentWeek()); },
+                delegate { _eng.State.DelaySnoozeUntilIso = ""; _eng.SaveStateQuiet(); RenderActiveTab(_eng.CurrentWeek()); });
             else if (_activeTab == "overview") _content.Content = BuildOverview(curWk);
             else if (_activeTab == "skills") _content.Content = BuildSkills();
             else if (_activeTab == "weeks") _content.Content = BuildWeeks();
@@ -4602,18 +4704,43 @@ namespace DevOps2027Tracker
 
         private void CheckSlotReminders()
         {
-            if (!_eng.State.SlotReminders) return;
             DateTime now = DateTime.Now;
             bool isWknd = (now.DayOfWeek == DayOfWeek.Saturday || now.DayOfWeek == DayOfWeek.Sunday);
             string hm = now.ToString("HH:mm");
             string key = now.ToString("yyyy-MM-dd_") + hm;
             if (key == _lastNotifiedSlot) return;
-            if (hm == "08:00") { _lastNotifiedSlot = key; NotifyBalloon("DevOps 2027 · 08:00 AM", "Morning study slot started! Open Today's Work."); }
-            else if (!isWknd && hm == "09:00") { _lastNotifiedSlot = key; NotifyBalloon("DevOps 2027 · 09:00 AM", "Switch to Hands-On Lab (45m)!"); }
-            else if (!isWknd && hm == "09:45") { _lastNotifiedSlot = key; NotifyBalloon("DevOps 2027 · 09:45 AM", "Switch to D+1 Active Recall (15m) & log today."); }
-            else if (!isWknd && hm == "09:55") { _lastNotifiedSlot = key; NotifyBalloon("DevOps 2027 · 09:55 AM", "Teardown check: verify $0 cloud resources & lab cleanup!"); }
-            else if (isWknd && hm == "20:00") { _lastNotifiedSlot = key; NotifyBalloon("DevOps 2027 · 08:00 PM", "Weekend evening build sprint started!"); }
-            else if (isWknd && hm == "22:30") { _lastNotifiedSlot = key; NotifyBalloon("DevOps 2027 · 10:30 PM", "Cloud $0 Kill-Switch & Weekly Scorecard time!"); }
+
+            bool allowDelay = _eng.State.DelayReminders && !_eng.IsDelayReminderSnoozed();
+            if (_eng.State.SlotReminders)
+            {
+                if (hm == "08:00")
+                {
+                    _lastNotifiedSlot = key;
+                    PaceReport pr = allowDelay ? _eng.CurrentPace() : null;
+                    string extra = (pr != null && pr.DelayedCount > 0) ? (" (" + pr.DelayedCount + " overdue area(s) — check Pace & Alerts!)") : " You're on track!";
+                    NotifyBalloon("DevOps 2027 · 08:00 AM", "Morning study slot started!" + extra);
+                }
+                else if (!isWknd && hm == "09:00") { _lastNotifiedSlot = key; NotifyBalloon("DevOps 2027 · 09:00 AM", "Switch to Hands-On Lab (45m)!"); }
+                else if (!isWknd && hm == "09:45") { _lastNotifiedSlot = key; NotifyBalloon("DevOps 2027 · 09:45 AM", "Switch to D+1 Active Recall (15m) & log today."); }
+                else if (!isWknd && hm == "09:55")
+                {
+                    _lastNotifiedSlot = key;
+                    PaceReport pr = allowDelay ? _eng.CurrentPace() : null;
+                    string extra = (pr != null && pr.DelayedCount > 0) ? (" Also check Pace & Alerts (" + pr.DelayedCount + " item(s) need attention).") : "";
+                    NotifyBalloon("DevOps 2027 · 09:55 AM", "Teardown check: verify $0 cloud resources & lab cleanup!" + extra);
+                }
+                else if (isWknd && hm == "20:00") { _lastNotifiedSlot = key; NotifyBalloon("DevOps 2027 · 08:00 PM", "Weekend evening build sprint started!"); }
+                else if (isWknd && hm == "22:30") { _lastNotifiedSlot = key; NotifyBalloon("DevOps 2027 · 10:30 PM", "Cloud $0 Kill-Switch & Weekly Scorecard time!"); }
+            }
+            if (allowDelay && hm == "20:30")
+            {
+                PaceReport pr = _eng.CurrentPace();
+                if (pr.DelayedCount > 0)
+                {
+                    _lastNotifiedSlot = key;
+                    NotifyBalloon("DevOps 2027 · Delay Check", pr.Headline + " — open Pace & Alerts to catch up!");
+                }
+            }
         }
 
         private void ExitApp()
