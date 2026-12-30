@@ -1007,6 +1007,63 @@ namespace DevOps2027Tracker
             if (Changed != null) Changed();
         }
 
+        private int _gitRefreshBusy = 0;
+
+        public void RefreshGitOnlyAsync()
+        {
+            if (Interlocked.CompareExchange(ref _gitRefreshBusy, 1, 0) != 0) return;
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                try
+                {
+                    string lastCommit = Repo.LastCommit;
+                    int dirty = Repo.DirtyCount;
+                    int progDirty = Repo.ProgressDirtyCount;
+                    int ahead = Repo.AheadCount;
+                    string summary = Repo.GitSummary;
+
+                    string logOut = RunGit("log -1 --format=\"%h · %ar · %s\"");
+                    if (!string.IsNullOrWhiteSpace(logOut)) lastCommit = logOut.Trim();
+                    string stOut = RunGit("status --porcelain");
+                    if (stOut != null)
+                    {
+                        string[] lines = stOut.Split(new char[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+                        dirty = lines.Length;
+                        int pd = 0;
+                        for (int li = 0; li < lines.Length; li++)
+                        {
+                            string pathPart = lines[li].Length > 3 ? lines[li].Substring(3).Trim().Replace('\\', '/') : lines[li];
+                            if (pathPart.StartsWith("print/", StringComparison.OrdinalIgnoreCase) && pathPart.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+                                continue;
+                            pd++;
+                        }
+                        progDirty = pd;
+                        summary = lines.Length == 0 ? "Clean working tree" : (lines.Length + " local file change(s)");
+                    }
+                    string aheadOut = RunGit("rev-list --count @{u}..HEAD");
+                    int aheadN = 0;
+                    if (!string.IsNullOrWhiteSpace(aheadOut) && int.TryParse(aheadOut.Trim(), out aheadN))
+                    {
+                        ahead = aheadN;
+                        if (aheadN > 0) summary += " · ↑" + aheadN + " unpushed";
+                    }
+
+                    bool changed = (dirty != Repo.DirtyCount || progDirty != Repo.ProgressDirtyCount || ahead != Repo.AheadCount || summary != Repo.GitSummary || lastCommit != Repo.LastCommit);
+                    if (changed)
+                    {
+                        Repo.LastCommit = lastCommit;
+                        Repo.DirtyCount = dirty;
+                        Repo.ProgressDirtyCount = progDirty;
+                        Repo.AheadCount = ahead;
+                        Repo.GitSummary = summary;
+                        if (Changed != null) Changed();
+                    }
+                }
+                catch { }
+                finally { Interlocked.Exchange(ref _gitRefreshBusy, 0); }
+            });
+        }
+
         public void RefreshRepoAsync()
         {
             ThreadPool.QueueUserWorkItem(delegate { RefreshRepo(true); });
@@ -2654,6 +2711,7 @@ namespace DevOps2027Tracker
             if (string.IsNullOrEmpty(tabId)) return;
             _activeTab = tabId;
             if (tabId != "docs") _docMaximized = false;
+            if (tabId == "pace" || tabId == "notes") _eng.RefreshGitOnlyAsync();
             RenderTabs();
             RenderActiveTab(_eng.CurrentWeek());
             if (_bodyScroll != null) _bodyScroll.ScrollToTop();
@@ -4597,6 +4655,7 @@ namespace DevOps2027Tracker
             _clock.Tick += delegate
             {
                 CheckSlotReminders();
+                _eng.RefreshGitOnlyAsync();
                 if (_widget != null && _widget.IsVisible) _widget.Render();
                 if (_dash != null && _dash.IsVisible) _dash.RefreshClockOnly();
             };
