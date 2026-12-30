@@ -340,58 +340,6 @@ window.WEEK_NOTES = {
                     "file":  "03-AWS/01-AWS-Core/aws-notes.md"
                 }
             ],
-    "W30":  [
-                {
-                    "title":  "SonarQube (SAST) — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "05-DevOps-Tools/08-SonarQube/README.md",
-                    "type":  "⬜ Tracker · SonarQube (SAST)"
-                },
-                {
-                    "title":  "Vault \u0026 ESO Secrets — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "05-DevOps-Tools/09-Vault-ESO/README.md",
-                    "type":  "⬜ Tracker · Vault \u0026 ESO Secrets"
-                }
-            ],
-    "W31":  [
-                {
-                    "title":  "Vault \u0026 ESO Secrets — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "05-DevOps-Tools/09-Vault-ESO/README.md",
-                    "type":  "⬜ Tracker · Vault \u0026 ESO Secrets"
-                }
-            ],
-    "W32":  [
-                {
-                    "title":  "Helm \u0026 Kustomize — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "05-DevOps-Tools/10-Helm-Kustomize/README.md",
-                    "type":  "⬜ Tracker · Helm \u0026 Kustomize"
-                }
-            ],
-    "W33":  [
-                {
-                    "title":  "Argo CD (GitOps) — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "05-DevOps-Tools/11-ArgoCD-GitOps/README.md",
-                    "type":  "⬜ Tracker · Argo CD (GitOps)"
-                }
-            ],
-    "W34":  [
-                {
-                    "title":  "Python \u0026 Boto3 — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "05-DevOps-Tools/12-Python-Boto3/README.md",
-                    "type":  "⬜ Tracker · Python \u0026 Boto3"
-                }
-            ],
-    "W35":  [
-                {
-                    "title":  "Python \u0026 Boto3 — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "05-DevOps-Tools/12-Python-Boto3/README.md",
-                    "type":  "⬜ Tracker · Python \u0026 Boto3"
-                },
-                {
-                    "title":  "Flask REST APIs — Videos, 22 Q\u0026As \u0026 Notes Checklist",
-                    "file":  "05-DevOps-Tools/13-Flask-APIs/README.md",
-                    "type":  "⬜ Tracker · Flask REST APIs"
-                }
-            ],
     "W36":  [
                 {
                     "title":  "Prometheus — Videos, 22 Q\u0026As \u0026 Notes Checklist",
@@ -664,6 +612,93 @@ window.WEEK_NOTES = {
                 {
                     "title":  "Ansible Field Manual (10/10 Gates)",
                     "file":  "05-DevOps-Tools/07-Ansible/ansible-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                }
+            ],
+    "W30":  [
+                {
+                    "title":  "SonarQube (SAST) — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "05-DevOps-Tools/08-SonarQube/README.md",
+                    "type":  "⬜ Tracker · SonarQube (SAST)"
+                },
+                {
+                    "title":  "Vault \u0026 ESO Secrets — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "05-DevOps-Tools/09-Vault-ESO/README.md",
+                    "type":  "⬜ Tracker · Vault \u0026 ESO Secrets"
+                },
+                {
+                    "title":  "SonarQube Field Manual (10/10 Gates)",
+                    "file":  "05-DevOps-Tools/08-SonarQube/sonarqube-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                },
+                {
+                    "title":  "HashiCorp Vault \u0026 ESO Field Manual (10/10 Gates)",
+                    "file":  "05-DevOps-Tools/09-Vault-ESO/vault-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                }
+            ],
+    "W31":  [
+                {
+                    "title":  "Vault \u0026 ESO Secrets — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "05-DevOps-Tools/09-Vault-ESO/README.md",
+                    "type":  "⬜ Tracker · Vault \u0026 ESO Secrets"
+                },
+                {
+                    "title":  "HashiCorp Vault \u0026 ESO Field Manual (10/10 Gates)",
+                    "file":  "05-DevOps-Tools/09-Vault-ESO/vault-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                }
+            ],
+    "W32":  [
+                {
+                    "title":  "Helm \u0026 Kustomize — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "05-DevOps-Tools/10-Helm-Kustomize/README.md",
+                    "type":  "⬜ Tracker · Helm \u0026 Kustomize"
+                },
+                {
+                    "title":  "Helm 3 \u0026 Kustomize Field Manual (10/10 Gates)",
+                    "file":  "05-DevOps-Tools/10-Helm-Kustomize/helm-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                }
+            ],
+    "W33":  [
+                {
+                    "title":  "Argo CD (GitOps) — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "05-DevOps-Tools/11-ArgoCD-GitOps/README.md",
+                    "type":  "⬜ Tracker · Argo CD (GitOps)"
+                },
+                {
+                    "title":  "Argo CD (GitOps) Field Manual (10/10 Gates)",
+                    "file":  "05-DevOps-Tools/11-ArgoCD-GitOps/argocd-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                }
+            ],
+    "W34":  [
+                {
+                    "title":  "Python \u0026 Boto3 — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "05-DevOps-Tools/12-Python-Boto3/README.md",
+                    "type":  "⬜ Tracker · Python \u0026 Boto3"
+                },
+                {
+                    "title":  "Python \u0026 Boto3 Field Manual (10/10 Gates)",
+                    "file":  "05-DevOps-Tools/12-Python-Boto3/python-notes.md",
+                    "type":  "📝 Deep SRE Notes"
+                }
+            ],
+    "W35":  [
+                {
+                    "title":  "Python \u0026 Boto3 — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "05-DevOps-Tools/12-Python-Boto3/README.md",
+                    "type":  "⬜ Tracker · Python \u0026 Boto3"
+                },
+                {
+                    "title":  "Flask REST APIs — Videos, 22 Q\u0026As \u0026 Notes Checklist",
+                    "file":  "05-DevOps-Tools/13-Flask-APIs/README.md",
+                    "type":  "⬜ Tracker · Flask REST APIs"
+                },
+                {
+                    "title":  "Python \u0026 Boto3 Field Manual (10/10 Gates)",
+                    "file":  "05-DevOps-Tools/12-Python-Boto3/python-notes.md",
                     "type":  "📝 Deep SRE Notes"
                 }
             ]

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="540" viewBox="0 0 1280 540">
+  <defs>
+    <style>
+      .bg{fill:#0b1120}.t{font-family:'Segoe UI',Arial,sans-serif;fill:#f8fafc;font-weight:700}
+      .h{font-family:'Segoe UI',Arial,sans-serif;font-weight:800}.m{font-family:'Segoe UI',Arial,sans-serif;fill:#cbd5e1;font-weight:500}
+      .s{font-family:'Segoe UI',Arial,sans-serif;fill:#94a3b8;font-weight:500}.c{font-family:'Consolas',monospace;fill:#bae6fd;font-weight:700}
+    </style>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#34d399"/></marker>
+  </defs>
+  <rect width="1280" height="540" class="bg"/>
+  <text x="640" y="46" text-anchor="middle" class="t" font-size="28">Python + Boto3 Production Cloud Automation Pattern</text>
+  <text x="640" y="74" text-anchor="middle" class="s" font-size="14">Analogy: Bash is a Swiss Army knife for quick glue; Python + Boto3 is a full torque-wrench kit with retries, pagination &amp; JSON typing!</text>
+
+  <rect x="44" y="116" width="272" height="220" fill="#13263e" stroke="#38bdf8" stroke-width="2" rx="12"/>
+  <text x="180" y="150" text-anchor="middle" fill="#bae6fd" class="h" font-size="17">1. Auth &amp; Config</text>
+  <text x="180" y="182" text-anchor="middle" class="c" font-size="12">IAM Role / OIDC / SSO</text>
+  <text x="180" y="210" text-anchor="middle" class="c" font-size="12">botocore.config.Config</text>
+  <text x="180" y="238" text-anchor="middle" class="m" font-size="12">retries={'mode':'adaptive',</text>
+  <text x="180" y="258" text-anchor="middle" class="m" font-size="12">'max_attempts': 10}</text>
+  <text x="180" y="294" text-anchor="middle" class="s" font-size="11.5">Zero hardcoded AWS keys!</text>
+
+  <line x1="318" y1="226" x2="366" y2="226" stroke="#38bdf8" stroke-width="3" marker-end="url(#ar)"/>
+
+  <rect x="370" y="116" width="286" height="220" fill="#1e1b4b" stroke="#818cf8" stroke-width="2" rx="12"/>
+  <text x="513" y="150" text-anchor="middle" fill="#c7d2fe" class="h" font-size="17">2. Paginators &amp; Waiters</text>
+  <text x="513" y="184" text-anchor="middle" class="c" font-size="12">client.get_paginator(...)</text>
+  <text x="513" y="212" text-anchor="middle" class="m" font-size="12">Handles 1,000-object S3 /</text>
+  <text x="513" y="234" text-anchor="middle" class="m" font-size="12">EC2 page caps cleanly!</text>
+  <text x="513" y="268" text-anchor="middle" class="c" font-size="12">client.get_waiter(...)</text>
+  <text x="513" y="294" text-anchor="middle" class="s" font-size="11.5">Beats ugly time.sleep(30) hacks!</text>
+
+  <line x1="658" y1="226" x2="706" y2="226" stroke="#34d399" stroke-width="3" marker-end="url(#ag)"/>
+
+  <rect x="710" y="116" width="256" height="220" fill="#064e3b" stroke="#34d399" stroke-width="2" rx="12"/>
+  <text x="838" y="150" text-anchor="middle" fill="#6ee7b7" class="h" font-size="17">3. Error Handling</text>
+  <text x="838" y="184" text-anchor="middle" class="c" font-size="12">except ClientError as e:</text>
+  <text x="838" y="214" text-anchor="middle" class="m" font-size="12">Read e.response['Error']</text>
+  <text x="838" y="238" text-anchor="middle" class="m" font-size="12">['Code'] (Throttling, 403)</text>
+  <text x="838" y="270" text-anchor="middle" fill="#a7f3d0" class="m" font-size="12">Structured JSON logging</text>
+  <text x="838" y="294" text-anchor="middle" class="s" font-size="11.5">+ --dry-run safety flag!</text>
+
+  <line x1="968" y1="226" x2="1016" y2="226" stroke="#34d399" stroke-width="3" marker-end="url(#ag)"/>
+
+  <rect x="1020" y="116" width="216" height="220" fill="#11192a" stroke="#fbbf24" stroke-width="2" rx="12"/>
+  <text x="1128" y="150" text-anchor="middle" fill="#fcd34d" class="h" font-size="17">4. Runtime &amp; Tests</text>
+  <text x="1128" y="184" text-anchor="middle" class="c" font-size="12">venv / uv + pinned deps</text>
+  <text x="1128" y="212" text-anchor="middle" class="c" font-size="12">pytest + moto mocks</text>
+  <text x="1128" y="240" text-anchor="middle" class="c" font-size="12">ruff + mypy checks</text>
+  <text x="1128" y="272" text-anchor="middle" class="m" font-size="12">Run via Lambda / K8s</text>
+  <text x="1128" y="294" text-anchor="middle" class="s" font-size="11.5">CronJob / EventBridge</text>
+
+  <rect x="44" y="368" width="1192" height="136" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" rx="12"/>
+  <text x="640" y="400" text-anchor="middle" fill="#bae6fd" class="h" font-size="16">Bash vs Python · Client vs Resource · Multi-Cloud SDKs</text>
+  <text x="72" y="432" class="m" font-size="13">• <tspan fill="#6ee7b7" font-family="Consolas">boto3.client('s3')</tspan> = low-level 1:1 API (always up to date!) · <tspan fill="#fcd34d" font-family="Consolas">boto3.resource('s3')</tspan> = OOP wrapper (maintenance mode, fewer new APIs).</text>
+  <text x="72" y="458" class="m" font-size="13">• Azure equivalent: <tspan fill="#bae6fd" font-family="Consolas">azure-identity</tspan> (<tspan fill="#bae6fd" font-family="Consolas">DefaultAzureCredential</tspan>) + <tspan fill="#bae6fd" font-family="Consolas">azure-mgmt-compute</tspan> · K8s: official <tspan fill="#bae6fd" font-family="Consolas">kubernetes</tspan> client.</text>
+  <text x="72" y="484" class="m" font-size="13">• Memory rule: Stream large files with <tspan fill="#6ee7b7" font-family="Consolas">generators / iter_lines()</tspan> — never <tspan fill="#fca5a5" font-family="Consolas">.read()</tspan> a 5 GB log into RAM!</text>
+</svg>

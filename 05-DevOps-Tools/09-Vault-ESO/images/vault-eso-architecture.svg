@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="540" viewBox="0 0 1280 540">
+  <defs>
+    <style>
+      .bg{fill:#0b1120}.t{font-family:'Segoe UI',Arial,sans-serif;fill:#f8fafc;font-weight:700}
+      .h{font-family:'Segoe UI',Arial,sans-serif;font-weight:800}.m{font-family:'Segoe UI',Arial,sans-serif;fill:#cbd5e1;font-weight:500}
+      .s{font-family:'Segoe UI',Arial,sans-serif;fill:#94a3b8;font-weight:500}.c{font-family:'Consolas',monospace;fill:#bae6fd;font-weight:700}
+    </style>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#34d399"/></marker>
+  </defs>
+  <rect width="1280" height="540" class="bg"/>
+  <text x="640" y="46" text-anchor="middle" class="t" font-size="28">HashiCorp Vault + External Secrets Operator (ESO) Zero-Trust Flow</text>
+  <text x="640" y="74" text-anchor="middle" class="s" font-size="14">Analogy: Bank vault with an armored courier (ESO) delivering 1-hour dynamic hotel keycards instead of permanent master keys!</text>
+
+  <rect x="44" y="116" width="276" height="222" fill="#13263e" stroke="#38bdf8" stroke-width="2" rx="12"/>
+  <text x="182" y="150" text-anchor="middle" fill="#bae6fd" class="h" font-size="17">1. Auth Method (Identity)</text>
+  <text x="182" y="182" text-anchor="middle" class="c" font-size="12">Kubernetes ServiceAccount JWT</text>
+  <text x="182" y="210" text-anchor="middle" class="c" font-size="12">AWS IAM / Azure Managed ID</text>
+  <text x="182" y="238" text-anchor="middle" class="c" font-size="12">AppRole (CI/CD Runners)</text>
+  <text x="182" y="272" text-anchor="middle" class="m" font-size="12">Issues short-lived Vault token</text>
+  <text x="182" y="296" text-anchor="middle" class="s" font-size="11.5">Bound to exact namespace + SA!</text>
+
+  <line x1="322" y1="227" x2="370" y2="227" stroke="#38bdf8" stroke-width="3" marker-end="url(#ar)"/>
+
+  <rect x="374" y="116" width="320" height="222" fill="#1e1b4b" stroke="#818cf8" stroke-width="2" rx="12"/>
+  <text x="534" y="150" text-anchor="middle" fill="#c7d2fe" class="h" font-size="17">2. Vault Cluster (Raft HA)</text>
+  <text x="534" y="182" text-anchor="middle" class="c" font-size="12">Seal Barrier (Shamir 3/5 or KMS)</text>
+  <text x="534" y="210" text-anchor="middle" class="m" font-size="12.5">• <tspan fill="#6ee7b7" font-family="Consolas">kv-v2/</tspan> versioned static secrets</text>
+  <text x="534" y="236" text-anchor="middle" class="m" font-size="12.5">• <tspan fill="#6ee7b7" font-family="Consolas">database/</tspan> dynamic DB creds (TTL)</text>
+  <text x="534" y="262" text-anchor="middle" class="m" font-size="12.5">• <tspan fill="#6ee7b7" font-family="Consolas">pki/</tspan> short-lived mTLS certs</text>
+  <text x="534" y="288" text-anchor="middle" class="m" font-size="12.5">• <tspan fill="#6ee7b7" font-family="Consolas">transit/</tspan> encryption-as-a-service</text>
+  <text x="534" y="318" text-anchor="middle" class="s" font-size="11.5">3 or 5 nodes · Port 8200 (API) / 8201 (Raft)</text>
+
+  <line x1="696" y1="227" x2="744" y2="227" stroke="#34d399" stroke-width="3" marker-end="url(#ag)"/>
+
+  <rect x="748" y="116" width="234" height="222" fill="#064e3b" stroke="#34d399" stroke-width="2" rx="12"/>
+  <text x="865" y="150" text-anchor="middle" fill="#6ee7b7" class="h" font-size="17">3. ESO Controller</text>
+  <text x="865" y="182" text-anchor="middle" class="c" font-size="12">ClusterSecretStore</text>
+  <text x="865" y="210" text-anchor="middle" class="c" font-size="12">ExternalSecret CRD</text>
+  <text x="865" y="242" text-anchor="middle" class="m" font-size="12">Polls every 1h (refresh)</text>
+  <text x="865" y="266" text-anchor="middle" class="m" font-size="12">Git stores metadata only,</text>
+  <text x="865" y="290" text-anchor="middle" fill="#a7f3d0" class="m" font-size="12">NEVER secret values!</text>
+
+  <line x1="984" y1="227" x2="1032" y2="227" stroke="#34d399" stroke-width="3" marker-end="url(#ag)"/>
+
+  <rect x="1036" y="116" width="200" height="222" fill="#11192a" stroke="#fbbf24" stroke-width="2" rx="12"/>
+  <text x="1136" y="150" text-anchor="middle" fill="#fcd34d" class="h" font-size="17">4. App Pod</text>
+  <text x="1136" y="186" text-anchor="middle" class="c" font-size="12">K8s Secret (etcd)</text>
+  <text x="1136" y="216" text-anchor="middle" class="m" font-size="12">or Vault Agent</text>
+  <text x="1136" y="240" text-anchor="middle" class="m" font-size="12">tmpfs /vault/secrets</text>
+  <text x="1136" y="276" text-anchor="middle" fill="#fca5a5" class="s" font-size="11.5">Enable etcd KMS</text>
+  <text x="1136" y="296" text-anchor="middle" fill="#fca5a5" class="s" font-size="11.5">encryption at rest!</text>
+
+  <rect x="44" y="370" width="1192" height="134" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" rx="12"/>
+  <text x="640" y="402" text-anchor="middle" fill="#bae6fd" class="h" font-size="16">Seal → Unseal Lifecycle &amp; Auto-Unseal Production Rule</text>
+  <text x="72" y="434" class="m" font-size="13">• <tspan fill="#fcd34d">Sealed</tspan>: Vault knows encrypted storage path but cannot decrypt Root Key (every API call returns <tspan fill="#fca5a5" font-family="Consolas">HTTP 503</tspan>).</text>
+  <text x="72" y="460" class="m" font-size="13">• <tspan fill="#6ee7b7">Shamir (3-of-5)</tspan>: Manual unseal after pod restart (ops toil!) · <tspan fill="#6ee7b7">Auto-Unseal</tspan>: AWS KMS / Azure Key Vault wraps master key automatically!</text>
+  <text x="72" y="486" class="m" font-size="13">• <tspan fill="#bae6fd" font-family="Consolas">Reloader</tspan> / checksum annotation restarts Pods cleanly when ESO rotates a K8s Secret value.</text>
+</svg>

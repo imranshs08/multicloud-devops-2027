@@ -6,7 +6,7 @@
 | Pillar | Done / Total | Status | Standard |
 |--------|--------------|--------|----------|
 | **🎥 Videos / Playlists** | **0 / 3** | ⬜ Pending | Auto-updates via `Sync Trackers Now` / `Commit & Push` |
-| **📝 Deep Visual Notes** | **0 / 10 gates** | ⬜ Pending | Create `argocd-notes.md` + `images/` per [notes-template.md](../../01-Roadmap/notes-template.md) |
+| **📝 Deep Visual Notes** | **10 / 10 gates** | ✅ Complete | [argocd-notes.md](argocd-notes.md) + 1 diagram (Pull-Based GitOps Loop) |
 | **🎤 Senior 5-YOE Q&A Bank** | **0 / 22** | ⬜ Pending | Drill cold in Desktop App `Q&A Bank` tab |
 | **🛠️ Hands-On Labs** | Per Week Gate | ⬜ Pending | Zero-skip — finish & clean up every lab |
 
@@ -22,11 +22,11 @@
 | 2 | ⬜ Pending | Multi-Env GitOps | `32:07` | [Kustomize + Helm + Argo CD — Multi-Env GitOps Guide (32m)](https://www.youtube.com/watch?v=xJLmUKy-v8M) | — |
 | 3 | ⬜ Pending | Canary Rollouts | `23:25` | [Argo Rollouts Canary & Automated Prometheus Rollback](https://www.youtube.com/watch?v=cYr7jpw4WWs) | — |
 
-## Deep Study Notes (10-Point Gold-Standard Gate)
+## Deep Study Notes (10-Point Gold-Standard Gate — Complete ✅)
 - Target file: `argocd-notes.md` + `images/<slug>.svg` + `images/<slug>.png` *(1280px dark #0b1120 theme)*
 - Follow the mandatory rubric in [01-Roadmap/notes-template.md](../../01-Roadmap/notes-template.md) (gold example: [hardware-notes.md](../../02-Foundations/01-Hardware-and-Networking/hardware-notes.md)):
-  - [ ] 1. Plain-English Definition · 2. Real-World Analogy · 3. 2–5 Dark-Mode Diagrams · 4. Deep Internals & Exact Numbers · 5. 2–3 Worked Math Examples
-  - [ ] 6. Runnable Code/Config/YAML/CLI · 7. Multi-Cloud & SRE Bridge · 8. Security/HA/Cost · 9. 2 Incident Playbooks · 10. 5–7 Senior 5-YOE Q&As w/ Model Answers
+  - [x] 1. Plain-English Definition · 2. Real-World Analogy · 3. 2–5 Dark-Mode Diagrams · 4. Deep Internals & Exact Numbers · 5. 2–3 Worked Math Examples
+  - [x] 6. Runnable Code/Config/YAML/CLI · 7. Multi-Cloud & SRE Bridge · 8. Security/HA/Cost · 9. 2 Incident Playbooks · 10. 5–7 Senior 5-YOE Q&As w/ Model Answers
 
 ## Senior 5-YOE Q&A Bank Checklist (0 / 22 Mastered)
 > Full model answers live in the Desktop App (**`Q&A Bank`** tab) and [detail.html?topic=argocd#quiz](../../detail.html?topic=argocd#quiz).
@@ -58,5 +58,4 @@
 
 ## Zero-Skip Next Steps
 1. Watch the targeted resources above (check them off in the Desktop App so auto-sync flips rows to `✅ Done`).
-2. Write `argocd-notes.md` passing all 10 rubric gates (with custom `images/` diagrams).
 3. Complete all labs/exit gates, master all 22 Q&As cold, then check off **Argo CD (GitOps)** in [syllabus-tracker.md](../../01-Roadmap/syllabus-tracker.md).

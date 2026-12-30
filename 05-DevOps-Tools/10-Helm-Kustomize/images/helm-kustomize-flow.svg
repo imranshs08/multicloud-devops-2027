@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="540" viewBox="0 0 1280 540">
+  <defs>
+    <style>
+      .bg{fill:#0b1120}.t{font-family:'Segoe UI',Arial,sans-serif;fill:#f8fafc;font-weight:700}
+      .h{font-family:'Segoe UI',Arial,sans-serif;font-weight:800}.m{font-family:'Segoe UI',Arial,sans-serif;fill:#cbd5e1;font-weight:500}
+      .s{font-family:'Segoe UI',Arial,sans-serif;fill:#94a3b8;font-weight:500}.c{font-family:'Consolas',monospace;fill:#bae6fd;font-weight:700}
+    </style>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#34d399"/></marker>
+  </defs>
+  <rect width="1280" height="540" class="bg"/>
+  <text x="640" y="46" text-anchor="middle" class="t" font-size="28">Helm 3 Templating vs Kustomize Overlays (K8s Packaging)</text>
+  <text x="640" y="74" text-anchor="middle" class="s" font-size="14">Analogy: Helm = parameterized restaurant franchise kit (apt/brew for K8s) · Kustomize = clean transparent overlays on raw YAML!</text>
+
+  <rect x="44" y="114" width="568" height="240" fill="#13263e" stroke="#38bdf8" stroke-width="2" rx="12"/>
+  <text x="328" y="148" text-anchor="middle" fill="#bae6fd" class="h" font-size="19">Helm 3 (Package Manager &amp; Release History)</text>
+  <rect x="68" y="170" width="150" height="106" fill="#0f172a" stroke="#38bdf8" rx="8"/>
+  <text x="143" y="198" text-anchor="middle" class="c" font-size="12">Chart.yaml</text>
+  <text x="143" y="222" text-anchor="middle" class="c" font-size="12">templates/*.yaml</text>
+  <text x="143" y="246" text-anchor="middle" class="s" font-size="11.5">(Go templates)</text>
+  <text x="234" y="226" text-anchor="middle" fill="#38bdf8" class="h" font-size="22">+</text>
+  <rect x="250" y="170" width="150" height="106" fill="#0f172a" stroke="#fbbf24" rx="8"/>
+  <text x="325" y="198" text-anchor="middle" fill="#fcd34d" class="c" font-size="12">values.yaml</text>
+  <text x="325" y="222" text-anchor="middle" fill="#fcd34d" class="c" font-size="12">values-prod.yaml</text>
+  <text x="325" y="246" text-anchor="middle" class="s" font-size="11.5">(Per-env overrides)</text>
+  <line x1="402" y1="223" x2="438" y2="223" stroke="#34d399" stroke-width="3" marker-end="url(#ag)"/>
+  <rect x="442" y="170" width="146" height="106" fill="#064e3b" stroke="#34d399" rx="8"/>
+  <text x="515" y="198" text-anchor="middle" fill="#6ee7b7" class="c" font-size="12">Release Secret</text>
+  <text x="515" y="222" text-anchor="middle" class="m" font-size="11.5">sh.helm.release.v1</text>
+  <text x="515" y="246" text-anchor="middle" class="s" font-size="11.5">(gzip in namespace)</text>
+  <text x="328" y="308" text-anchor="middle" class="m" font-size="12.5">Atomic upgrades, <tspan fill="#6ee7b7" font-family="Consolas">helm rollback</tspan>, OCI registries (ECR/ACR), hooks</text>
+  <text x="328" y="332" text-anchor="middle" class="s" font-size="11.5">No Tiller since Helm 3 (2019) — uses caller's kubeconfig RBAC directly!</text>
+
+  <rect x="668" y="114" width="568" height="240" fill="#1e1b4b" stroke="#818cf8" stroke-width="2" rx="12"/>
+  <text x="952" y="148" text-anchor="middle" fill="#c7d2fe" class="h" font-size="19">Kustomize (Template-Free YAML Patching)</text>
+  <rect x="692" y="170" width="160" height="106" fill="#0f172a" stroke="#818cf8" rx="8"/>
+  <text x="772" y="198" text-anchor="middle" fill="#c7d2fe" class="c" font-size="12">base/</text>
+  <text x="772" y="222" text-anchor="middle" class="m" font-size="11.5">deployment.yaml</text>
+  <text x="772" y="246" text-anchor="middle" class="m" font-size="11.5">service.yaml</text>
+  <text x="866" y="226" text-anchor="middle" fill="#818cf8" class="h" font-size="22">+</text>
+  <rect x="880" y="170" width="166" height="106" fill="#0f172a" stroke="#34d399" rx="8"/>
+  <text x="963" y="198" text-anchor="middle" fill="#6ee7b7" class="c" font-size="12">overlays/prod/</text>
+  <text x="963" y="222" text-anchor="middle" class="m" font-size="11.5">patchesStrategic</text>
+  <text x="963" y="246" text-anchor="middle" class="m" font-size="11.5">configMapGenerator</text>
+  <line x1="1048" y1="223" x2="1084" y2="223" stroke="#38bdf8" stroke-width="3" marker-end="url(#ar)"/>
+  <rect x="1088" y="170" width="124" height="106" fill="#13263e" stroke="#38bdf8" rx="8"/>
+  <text x="1150" y="204" text-anchor="middle" class="c" font-size="12">Final YAML</text>
+  <text x="1150" y="232" text-anchor="middle" class="m" font-size="11.5">kubectl apply</text>
+  <text x="1150" y="252" text-anchor="middle" class="c" font-size="12">-k overlays/prod</text>
+  <text x="952" y="308" text-anchor="middle" class="m" font-size="12.5">Built into <tspan fill="#bae6fd" font-family="Consolas">kubectl</tspan> · Zero templating bugs · Auto hash suffix!</text>
+  <text x="952" y="332" text-anchor="middle" class="s" font-size="11.5">Best pattern: Render Helm base → patch company policy via Kustomize / Argo CD!</text>
+
+  <rect x="44" y="384" width="1192" height="120" fill="#0f172a" stroke="#34d399" stroke-width="1.5" rx="12"/>
+  <text x="640" y="416" text-anchor="middle" fill="#6ee7b7" class="h" font-size="16">Pre-Flight Production Pipeline (Never Blind-Apply!)</text>
+  <text x="640" y="452" text-anchor="middle" class="c" font-size="13.5">helm lint ./chart  →  helm template app ./chart -f values-prod.yaml  →  helm diff upgrade  →  helm upgrade --install --atomic --timeout 5m</text>
+  <text x="640" y="482" text-anchor="middle" class="s" font-size="12">Watch out: helm upgrade does NOT update CRDs automatically (upgrade CRDs explicitly) and --atomic auto-rolls back on failure!</text>
+</svg>
