@@ -50,3 +50,6 @@ push_error.txt
 Thumbs.db
 .vscode/
 .idea/
+
+# Compiled desktop app binary (source & progress.json are tracked)
+desktop-app/*.exe

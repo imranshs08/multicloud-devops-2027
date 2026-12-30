@@ -1,0 +1,1735 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Web.Script.Serialization;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Effects;
+using System.Windows.Shapes;
+using System.Windows.Threading;
+using WinForms = System.Windows.Forms;
+using MediaColor = System.Windows.Media.Color;
+using MediaBrush = System.Windows.Media.Brush;
+using MediaSolidBrush = System.Windows.Media.SolidColorBrush;
+using MediaFontFamily = System.Windows.Media.FontFamily;
+using MediaPoint = System.Windows.Point;
+using IOPath = System.IO.Path;
+
+namespace DevOps2027Tracker
+{
+    public class ProgressState
+    {
+        public Dictionary<string, bool> Weeks { get; set; }
+        public Dictionary<string, bool> Topics { get; set; }
+        public Dictionary<string, bool> Projects { get; set; }
+        public double WidgetLeft { get; set; }
+        public double WidgetTop { get; set; }
+        public bool WidgetTopmost { get; set; }
+
+        public ProgressState()
+        {
+            Weeks = new Dictionary<string, bool>();
+            Topics = new Dictionary<string, bool>();
+            Projects = new Dictionary<string, bool>();
+            WidgetLeft = -1;
+            WidgetTop = -1;
+            WidgetTopmost = false;
+        }
+    }
+
+    public class SkillDef
+    {
+        public string Slug { get; set; }
+        public string Name { get; set; }
+        public string Category { get; set; }
+        public string WeeksText { get; set; }
+        public string[] WeekIds { get; set; }
+    }
+
+    public class WeekDef
+    {
+        public string Id { get; set; }
+        public string Phase { get; set; }
+        public string Dates { get; set; }
+        public string StartIso { get; set; }
+        public string EndIso { get; set; }
+        public string Title { get; set; }
+        public string Gate { get; set; }
+    }
+
+    public class ProjectDef
+    {
+        public string Id { get; set; }
+        public string Group { get; set; }
+        public string Title { get; set; }
+        public string Week { get; set; }
+    }
+
+    public class NoteEntry
+    {
+        public string Week { get; set; }
+        public string Type { get; set; }
+        public string Title { get; set; }
+        public string Target { get; set; }
+        public bool IsUrl { get; set; }
+    }
+
+    public class RepoTopicStatus
+    {
+        public string Status { get; set; }
+        public string Label { get; set; }
+    }
+
+    public class RepoData
+    {
+        public Dictionary<string, RepoTopicStatus> TopicStatuses { get; set; }
+        public List<NoteEntry> Notes { get; set; }
+        public int SyllabusDone { get; set; }
+        public int SyllabusTotal { get; set; }
+        public string LastCommit { get; set; }
+        public int DirtyCount { get; set; }
+        public string GitSummary { get; set; }
+
+        public RepoData()
+        {
+            TopicStatuses = new Dictionary<string, RepoTopicStatus>();
+            Notes = new List<NoteEntry>();
+            LastCommit = "Unavailable";
+            GitSummary = "";
+        }
+    }
+
+    public static class Theme
+    {
+        public static MediaBrush Bg = BrushHex("#070B14");
+        public static MediaBrush Panel = BrushHex("#11192A");
+        public static MediaBrush PanelSoft = BrushHex("#0D1526");
+        public static MediaBrush Card = BrushHex("#152035");
+        public static MediaBrush Border = BrushHex("#2A3950");
+        public static MediaBrush Text = BrushHex("#E2E8F0");
+        public static MediaBrush Muted = BrushHex("#94A3B8");
+        public static MediaBrush Sky = BrushHex("#38BDF8");
+        public static MediaBrush Indigo = BrushHex("#818CF8");
+        public static MediaBrush Green = BrushHex("#34D399");
+        public static MediaBrush GreenBg = BrushHex("#113A30");
+        public static MediaBrush GreenBorder = BrushHex("#2FB989");
+        public static MediaBrush BlueBg = BrushHex("#0E324D");
+        public static MediaBrush BlueBorder = BrushHex("#38BDF8");
+        public static MediaBrush BlueText = BrushHex("#BAE6FD");
+        public static MediaBrush GreenText = BrushHex("#A7F3D0");
+        public static MediaBrush Warn = BrushHex("#FBBF24");
+        public static MediaBrush Danger = BrushHex("#F87171");
+        public static MediaFontFamily Font = new MediaFontFamily("Segoe UI");
+
+        public static MediaBrush BrushHex(string hex)
+        {
+            MediaColor c = (MediaColor)System.Windows.Media.ColorConverter.ConvertFromString(hex);
+            MediaSolidBrush b = new MediaSolidBrush(c);
+            b.Freeze();
+            return b;
+        }
+
+        public static MediaBrush BrushArgb(byte a, byte r, byte g, byte b)
+        {
+            MediaSolidBrush br = new MediaSolidBrush(MediaColor.FromArgb(a, r, g, b));
+            br.Freeze();
+            return br;
+        }
+
+        public static System.Windows.Media.LinearGradientBrush AccentGradient()
+        {
+            System.Windows.Media.LinearGradientBrush g = new System.Windows.Media.LinearGradientBrush();
+            g.StartPoint = new MediaPoint(0, 0);
+            g.EndPoint = new MediaPoint(1, 0);
+            g.GradientStops.Add(new GradientStop((MediaColor)System.Windows.Media.ColorConverter.ConvertFromString("#38BDF8"), 0));
+            g.GradientStops.Add(new GradientStop((MediaColor)System.Windows.Media.ColorConverter.ConvertFromString("#818CF8"), 0.55));
+            g.GradientStops.Add(new GradientStop((MediaColor)System.Windows.Media.ColorConverter.ConvertFromString("#34D399"), 1));
+            g.Freeze();
+            return g;
+        }
+
+        public static Border ProgressBar(double pct, MediaBrush fill, double height)
+        {
+            if (pct < 0) pct = 0;
+            if (pct > 100) pct = 100;
+            Grid g = new Grid();
+            g.Height = height;
+            Border track = new Border();
+            track.Background = BrushArgb(48, 148, 163, 184);
+            track.CornerRadius = new CornerRadius(height / 2);
+            g.Children.Add(track);
+
+            if (pct > 0)
+            {
+                Grid inner = new Grid();
+                inner.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(pct, GridUnitType.Star) });
+                inner.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Math.Max(0, 100 - pct), GridUnitType.Star) });
+                Border bar = new Border();
+                bar.Background = fill;
+                bar.CornerRadius = new CornerRadius(height / 2);
+                Grid.SetColumn(bar, 0);
+                inner.Children.Add(bar);
+                g.Children.Add(inner);
+            }
+
+            Border wrap = new Border();
+            wrap.Child = g;
+            return wrap;
+        }
+
+        public static Button ActionButton(string label, MediaBrush bg, MediaBrush border, MediaBrush fg, double padH, double padV, double fontSize)
+        {
+            Button btn = new Button();
+            btn.Content = label;
+            btn.Foreground = fg;
+            btn.Background = bg;
+            btn.BorderBrush = border;
+            btn.BorderThickness = new Thickness(1);
+            btn.FontFamily = Font;
+            btn.FontSize = fontSize;
+            btn.FontWeight = FontWeights.SemiBold;
+            btn.Cursor = Cursors.Hand;
+            btn.Padding = new Thickness(padH, padV, padH, padV);
+
+            ControlTemplate tpl = new ControlTemplate(typeof(Button));
+            FrameworkElementFactory bd = new FrameworkElementFactory(typeof(System.Windows.Controls.Border));
+            bd.Name = "bd";
+            bd.SetValue(System.Windows.Controls.Border.BackgroundProperty, new TemplateBindingExtension(Button.BackgroundProperty));
+            bd.SetValue(System.Windows.Controls.Border.BorderBrushProperty, new TemplateBindingExtension(Button.BorderBrushProperty));
+            bd.SetValue(System.Windows.Controls.Border.BorderThicknessProperty, new TemplateBindingExtension(Button.BorderThicknessProperty));
+            bd.SetValue(System.Windows.Controls.Border.CornerRadiusProperty, new CornerRadius(8));
+            bd.SetValue(System.Windows.Controls.Border.PaddingProperty, new TemplateBindingExtension(Button.PaddingProperty));
+            FrameworkElementFactory cp = new FrameworkElementFactory(typeof(ContentPresenter));
+            cp.SetValue(ContentPresenter.HorizontalAlignmentProperty, System.Windows.HorizontalAlignment.Center);
+            cp.SetValue(ContentPresenter.VerticalAlignmentProperty, VerticalAlignment.Center);
+            bd.AppendChild(cp);
+            tpl.VisualTree = bd;
+
+            Trigger hover = new Trigger();
+            hover.Property = Button.IsMouseOverProperty;
+            hover.Value = true;
+            hover.Setters.Add(new Setter(System.Windows.Controls.Border.OpacityProperty, 0.88, "bd"));
+            tpl.Triggers.Add(hover);
+
+            btn.Template = tpl;
+            return btn;
+        }
+    }
+
+    public static class Catalog
+    {
+        public static readonly string WebBase = "https://imranshs08.github.io/multicloud-devops-2027/";
+
+        public static readonly List<SkillDef> Skills = BuildSkills();
+        public static readonly List<WeekDef> Weeks = BuildWeeks();
+        public static readonly List<ProjectDef> Projects = BuildProjects();
+
+        private static string[] Expand(string range)
+        {
+            List<string> list = new List<string>();
+            string[] parts = range.Split(',');
+            for (int p = 0; p < parts.Length; p++)
+            {
+                string part = parts[p].Trim();
+                if (part.Contains("–") || part.Contains("-"))
+                {
+                    string[] ab = part.Split(new char[] { '–', '-' });
+                    if (ab.Length == 2)
+                    {
+                        int a = int.Parse(ab[0].Trim().Substring(1));
+                        int b = int.Parse(ab[1].Trim().Substring(1));
+                        for (int i = a; i <= b; i++) list.Add("W" + i.ToString("00"));
+                    }
+                }
+                else if (part.StartsWith("W"))
+                {
+                    list.Add(part);
+                }
+            }
+            return list.ToArray();
+        }
+
+        private static SkillDef S(string slug, string name, string cat, string wks)
+        {
+            SkillDef s = new SkillDef();
+            s.Slug = slug; s.Name = name; s.Category = cat; s.WeeksText = wks; s.WeekIds = Expand(wks);
+            return s;
+        }
+
+        private static List<SkillDef> BuildSkills()
+        {
+            return new List<SkillDef> {
+                S("aws","AWS (30+ Services)","Cloud","W16–W19, W21–W22"),
+                S("azure","Microsoft Azure","Cloud","W04–W08, W22"),
+                S("hardware","Hardware & RAID","Foundations","W01"),
+                S("networking","Networking & CIDR","Foundations","W01"),
+                S("linux","Linux (70+ Cmds)","Foundations","W02–W03, W23"),
+                S("nginx","Nginx Reverse Proxy","Foundations","W23"),
+                S("bash","Bash Scripting","Foundations","W03, W23"),
+                S("db-ops","DB Ops (RDS/PG)","Foundations","W20"),
+                S("git","Git","SCM & CI/CD","W03"),
+                S("github","GitHub","SCM & CI/CD","W03"),
+                S("gitlab","GitLab CI/CD","SCM & CI/CD","W24"),
+                S("maven","Apache Maven","SCM & CI/CD","W24"),
+                S("jenkins","Jenkins","SCM & CI/CD","W27"),
+                S("github-actions","GitHub Actions + OIDC","SCM & CI/CD","W28"),
+                S("argocd","Argo CD (GitOps)","SCM & CI/CD","W33"),
+                S("terraform","Terraform","IaC & Python","W25–W26"),
+                S("ansible","Ansible","IaC & Python","W29"),
+                S("python","Python & Boto3","IaC & Python","W34–W35"),
+                S("flask","Flask REST APIs","IaC & Python","W35"),
+                S("docker","Docker","Containers & K8s","W09, W28"),
+                S("trivy","Trivy + SBOM/cosign","Containers & K8s","W27–W28"),
+                S("sonarqube","SonarQube (SAST)","Containers & K8s","W30"),
+                S("vault","Vault & ESO Secrets","Containers & K8s","W30–W31"),
+                S("kubernetes","Kubernetes (CKA)","Containers & K8s","W10–W15, W22"),
+                S("openshift","Red Hat OpenShift","Containers & K8s","W44–W48"),
+                S("helm","Helm & Kustomize","Containers & K8s","W32"),
+                S("prometheus","Prometheus","Obs & GenAI","W36"),
+                S("grafana","Grafana & Loki","Obs & GenAI","W37"),
+                S("opentelemetry","OpenTelemetry","Obs & GenAI","W38"),
+                S("jaeger","Jaeger / Tempo","Obs & GenAI","W38"),
+                S("rag","LLMs & RAG","Obs & GenAI","W39–W40"),
+                S("huggingface","Hugging Face","Obs & GenAI","W39"),
+                S("claude","Claude AI","Obs & GenAI","W40"),
+                S("gemini","Google Gemini","Obs & GenAI","W40"),
+                S("streamlit","Streamlit","Obs & GenAI","W40")
+            };
+        }
+
+        private static WeekDef W(string id, string phase, string startIso, string endIso, string title, string gate)
+        {
+            DateTime s = DateTime.Parse(startIso);
+            DateTime e = DateTime.Parse(endIso);
+            WeekDef w = new WeekDef();
+            w.Id = id; w.Phase = phase; w.StartIso = startIso; w.EndIso = endIso;
+            w.Dates = s.ToString("MMM dd, yyyy") + " – " + e.ToString("MMM dd, yyyy");
+            w.Title = title; w.Gate = gate;
+            return w;
+        }
+
+        private static List<WeekDef> BuildWeeks()
+        {
+            return new List<WeekDef> {
+                W("W01","P1","2026-12-28","2027-01-03","Hardware & Deep Networking / CIDR Mastery","Paper CIDR Split Drill"),
+                W("W02","P1","2027-01-04","2027-01-10","Linux Core, FHS, systemd, Boot & Storage/LVM","Custom systemd + LVM Lab"),
+                W("W03","P1","2027-01-11","2027-01-17","Linux Debug (lsof/inodes/strace), Bash & Git/GitHub","Health Script + Git Rebase"),
+                W("W04","P2","2027-01-18","2027-01-24","Azure M01–M08: MG/Sub/RG, Entra ID, RBAC, MFA & KV","Project AZ-4"),
+                W("W05","P2","2027-01-25","2027-01-31","Azure M09–M16: VMs, Storage, Disks, DNS, VMSS & AppSvc","Projects AZ-1 & AZ-2"),
+                W("W06","P2","2027-02-01","2027-02-07","Azure M17–M23: VNet, Peering, NSG/ASG, NAT, FW & AppGW","Project AZ-3"),
+                W("W07","P2","2027-02-08","2027-02-14","Azure M24–M30: Traffic Mgr, CDN, MySQL, Monitor/KQL","AZ-104 Mock #1 (≥78%)"),
+                W("W08","P2","2027-02-15","2027-02-21","AZ-104 Timed Mocks, Weak-Spot Review & Exam Day!","🎯 AZ-104 Exam (Feb 21)"),
+                W("W09","P3","2027-02-22","2027-02-28","Docker Deep Dive: Multi-Stage, Non-Root & Compose","Distroless <50MB Image"),
+                W("W10","P3","2027-03-01","2027-03-07","Kubernetes Core 1/2: etcd, Pods, Deploy/STS/DS & Probes","Core K8s Manifests Cold"),
+                W("W11","P3","2027-03-08","2027-03-14","Kubernetes Core 2/2: Services, Ingress, RBAC & NetPol","Multi-Tier K8s App"),
+                W("W12","P4","2027-03-15","2027-03-21","CKA 1/4: kubeadm Init/Upgrade, etcd Backup/Restore","etcd Restore <6 Min"),
+                W("W13","P4","2027-03-22","2027-03-28","CKA 2/4: Workloads, Scheduling, Affinity, QoS & Storage","Affinity + PVC Lab"),
+                W("W14","P4","2027-03-29","2027-04-04","CKA 3/4: Gateway API, NetworkPolicy & crictl Debug","Break-Fix Node Lab"),
+                W("W15","P4","2027-04-05","2027-04-11","CKA 4/4: Lightning Labs, Mocks, killer.sh & Exam!","🎯 CKA Exam (Apr 11!)"),
+                W("W16","P5","2027-04-12","2027-04-18","AWS M01–M11: IAM/IMDSv2, EC2, S3, CLI, AMI/EBS/EFS","Project AWS-1"),
+                W("W17","P5","2027-04-19","2027-04-25","AWS M12–M13: VPC, Subnets, Peering, TGW, NAT & NACL","Project AWS-2"),
+                W("W18","P5","2027-04-26","2027-05-02","AWS M14–M18: ALB/NLB, ASG, Route 53, SNS & SQS","Project AWS-3"),
+                W("W19","P5","2027-05-03","2027-05-09","AWS M19–M25: Lambda, CloudWatch, CloudTrail & CF","Project AWS-4"),
+                W("W20","P5","2027-05-10","2027-05-16","DB Ops for SREs: RDS Multi-AZ, Proxy & Migrations","Restore Drill + Plan"),
+                W("W21","P5","2027-05-17","2027-05-23","AWS M26–M32: WAF, KMS, SCPs, ECS/EKS & Matrix","🎯 AWS SAA (May 23?)"),
+                W("W22","P6","2027-05-24","2027-05-30","Pre-June Cert Buffer: AZ-104 + CKA + AWS Lock-In!","All 3 Certs < June 1"),
+                W("W23","P7","2027-05-31","2027-06-06","Nginx Reverse Proxy, Deep Linux/Bash Polish & Mock #1","Nginx 504/Rate-Limit"),
+                W("W24","P7","2027-06-07","2027-06-13","GitLab CI/CD (12 Mods) & Apache Maven (6 Mods)","Multi-Stage .gitlab-ci"),
+                W("W25","P8","2027-06-21","2027-06-27","Terraform 1/2: Core, State, Remote Lock & Import","Remote Backend + Drift"),
+                W("W26","P8","2027-06-28","2027-07-04","Terraform 2/2: Reusable Modules, for_each & checkov","AWS-8 & AZ-8"),
+                W("W27","P8","2027-07-05","2027-07-11","Jenkins Declarative + Shared Libs & Trivy/SBOM/cosign","Signed Distroless CI"),
+                W("W28","P8","2027-07-12","2027-07-18","GitHub Actions, Reusable Workflows & Keyless OIDC","AWS-5/6 & AZ-5/6"),
+                W("W29","P8","2027-07-19","2027-07-25","Ansible Mastery: Roles, Jinja2, Vault & Dyn Inv","changed=0 Playbook"),
+                W("W30","P9","2027-08-02","2027-08-08","DevSecOps Gates: SonarQube, Gitleaks & Vault KV v2","PR Quality Gate"),
+                W("W31","P9","2027-08-09","2027-08-15","HashiCorp Vault Dynamic Secrets, K8s Auth & ESO","Dynamic Creds + ESO"),
+                W("W32","P9","2027-08-16","2027-08-22","Helm Charts & Kustomize Overlays (Dev/Stage/Prod)","Chart + Overlays"),
+                W("W33","P9","2027-08-23","2027-08-29","Argo CD GitOps, App-of-Apps, Rollouts & EKS/AKS","AWS-7 & AZ-7"),
+                W("W34","P10","2027-08-30","2027-09-05","Python 1/2: Core, OOP, argparse, subprocess & requests","Typed CLI Tool"),
+                W("W35","P10","2027-09-06","2027-09-12","Python 2/2: Boto3 Paginators, Azure SDK, Flask & pytest","Orphan Cleaner"),
+                W("W36","P10","2027-09-13","2027-09-19","Prometheus, PromQL Histograms & Alertmanager","SLO Burn-Rate Alerts"),
+                W("W37","P10","2027-09-20","2027-09-26","Grafana Dashboards-as-Code, Loki + Fluent Bit & LogQL","Central Log Stack"),
+                W("W38","P10","2027-09-27","2027-10-03","OpenTelemetry Collector, Jaeger/Tempo, SRE & FinOps","3-Pillar Trace"),
+                W("W39","P11","2027-10-11","2027-10-17","GenAI, LLMs, Prompting, Embeddings, Vector DBs & RAG","RAG Ingest Pipeline"),
+                W("W40","P11","2027-10-18","2027-10-24","AI Security, MCP, Claude/Gemini & Streamlit CAP-1","CAP-1 + Warm DMs"),
+                W("W41","P11","2027-10-25","2027-10-31","4 Full Recorded 60-Min Tech Mocks & 6 STAR Stories","Mocks 4/4 + Apps"),
+                W("W42","P11","2027-11-01","2027-11-07","System Design (3 Whiteboards), Mesh/eBPF & Freeze","Final GitHub Audit"),
+                W("W43","P11","2027-11-08","2027-11-14","15-Min Blank-File Drills, Peer Mock & Negotiation","Zero-AI Drills OK"),
+                W("W44","P12","2027-11-22","2027-11-28","OpenShift 1/5: Arch, RHCOS, CRI-O, OLM & oc CLI","Sandbox / CRC Ready"),
+                W("W45","P12","2027-11-29","2027-12-05","OpenShift 2/5: OAuth/IdP, RBAC, SCCs & Routes","Non-Root Route"),
+                W("W46","P12","2027-12-06","2027-12-12","OpenShift 3/5: BuildConfigs/S2I, Tekton & OCP GitOps","Tekton → Argo CD"),
+                W("W47","P12","2027-12-13","2027-12-19","OpenShift 4/5: ODF Storage, MachineSets & must-gather","EX280 Storage Lab"),
+                W("W48","P12","2027-12-20","2027-12-26","OpenShift 5/5: OCP-1 Capstone, 2 EX280 Mocks & Grad!","🏆 OCP-1 · EX280?")
+            };
+        }
+
+        private static ProjectDef P(string id, string grp, string title, string wk)
+        {
+            return new ProjectDef { Id = id, Group = grp, Title = title, Week = wk };
+        }
+
+        private static List<ProjectDef> BuildProjects()
+        {
+            return new List<ProjectDef> {
+                P("AWS-1","AWS","Static Site (S3 + CloudFront + Route 53)","W16"),
+                P("AWS-2","AWS","Secure Multi-AZ VPC + NAT + NACL/SG","W17"),
+                P("AWS-3","AWS","EC2 + ALB + Auto Scaling Group","W18"),
+                P("AWS-4","AWS","3-Tier Multi-AZ App + RDS","W19"),
+                P("AWS-5","AWS","Infra Provisioning w/ Jenkins","W28"),
+                P("AWS-6","AWS","Python Docker CI/CD + SBOM/cosign","W28"),
+                P("AWS-7","AWS","EKS + Terraform + Argo CD GitOps","W33"),
+                P("AWS-8","AWS","Reusable Terraform Modules","W26"),
+                P("AZ-1","Azure","VMs + AvSet + Advisor","W05"),
+                P("AZ-2","Azure","HA VMSS + Load Balancer","W05"),
+                P("AZ-3","Azure","Secure VNet + Global Peering + NSG","W06"),
+                P("AZ-4","Azure","Entra IAM, RBAC, MFA & Key Vault","W04"),
+                P("AZ-5","Azure","Python Docker CI/CD + SBOM/cosign","W28"),
+                P("AZ-6","Azure","Infra w/ Jenkins + GitHub Actions","W28"),
+                P("AZ-7","Azure","AKS + Terraform + Argo CD GitOps","W33"),
+                P("AZ-8","Azure","Reusable Terraform Modules","W26"),
+                P("CAP-1","AI","GenAI / RAG SRE Runbook Chatbot (Streamlit)","W40"),
+                P("OCP-1","OpenShift","Enterprise 3-Tier OpenShift App (SCC + GitOps)","W48")
+            };
+        }
+    }
+
+    public class TrackerEngine
+    {
+        public string RepoRoot { get; private set; }
+        public string StatePath { get; private set; }
+        public ProgressState State { get; private set; }
+        public RepoData Repo { get; private set; }
+        public event Action Changed;
+
+        private readonly JavaScriptSerializer _json = new JavaScriptSerializer();
+
+        public TrackerEngine()
+        {
+            RepoRoot = FindRepoRoot();
+            string appDir = IOPath.Combine(RepoRoot, "desktop-app");
+            if (!Directory.Exists(appDir)) Directory.CreateDirectory(appDir);
+            StatePath = IOPath.Combine(appDir, "progress.json");
+            State = LoadState();
+            Repo = new RepoData();
+            RefreshRepo(false);
+        }
+
+        private static string FindRepoRoot()
+        {
+            string cur = AppDomain.CurrentDomain.BaseDirectory;
+            for (int i = 0; i < 6 && !string.IsNullOrEmpty(cur); i++)
+            {
+                if (File.Exists(IOPath.Combine(cur, "data", "week-notes.js")) &&
+                    File.Exists(IOPath.Combine(cur, "01-Roadmap", "syllabus-tracker.md")))
+                {
+                    return cur;
+                }
+                DirectoryInfo parent = Directory.GetParent(cur);
+                cur = parent != null ? parent.FullName : null;
+            }
+            string fallback = @"c:\Users\Imran_PC\Downloads\multicloud-devops-2027\multicloud-devops-2027";
+            return Directory.Exists(fallback) ? fallback : AppDomain.CurrentDomain.BaseDirectory;
+        }
+
+        private ProgressState LoadState()
+        {
+            try
+            {
+                if (File.Exists(StatePath))
+                {
+                    string txt = File.ReadAllText(StatePath, Encoding.UTF8);
+                    ProgressState st = _json.Deserialize<ProgressState>(txt);
+                    if (st != null)
+                    {
+                        if (st.Weeks == null) st.Weeks = new Dictionary<string, bool>();
+                        if (st.Topics == null) st.Topics = new Dictionary<string, bool>();
+                        if (st.Projects == null) st.Projects = new Dictionary<string, bool>();
+                        return st;
+                    }
+                }
+            }
+            catch { }
+            return new ProgressState();
+        }
+
+        public void SaveState()
+        {
+            try
+            {
+                string raw = _json.Serialize(State);
+                File.WriteAllText(StatePath, raw, new UTF8Encoding(false));
+            }
+            catch { }
+            if (Changed != null) Changed();
+        }
+
+        public void RefreshRepo(bool raiseEvent)
+        {
+            RepoData rd = new RepoData();
+
+            // 1. Parse data/week-notes.js
+            try
+            {
+                string wnPath = IOPath.Combine(RepoRoot, "data", "week-notes.js");
+                if (File.Exists(wnPath))
+                {
+                    string txt = File.ReadAllText(wnPath, Encoding.UTF8);
+
+                    // Parse TOPIC_STATUS
+                    Match mSt = Regex.Match(txt, @"window\.TOPIC_STATUS\s*=\s*(\{[\s\S]*?\})\s*;");
+                    if (mSt.Success)
+                    {
+                        MatchCollection entries = Regex.Matches(mSt.Groups[1].Value, "\"([^\"]+)\"\\s*:\\s*\\{([^}]*)\\}");
+                        foreach (Match e in entries)
+                        {
+                            string slug = e.Groups[1].Value;
+                            string body = e.Groups[2].Value;
+                            string status = Regex.Match(body, "status\\s*:\\s*\"([^\"]+)\"").Groups[1].Value;
+                            string label = Regex.Match(body, "label\\s*:\\s*\"([^\"]+)\"").Groups[1].Value;
+                            rd.TopicStatuses[slug] = new RepoTopicStatus { Status = status, Label = label };
+                        }
+                    }
+
+                    // Parse WEEK_NOTES
+                    Match mWn = Regex.Match(txt, @"window\.WEEK_NOTES\s*=\s*(\{[\s\S]*?\})\s*;");
+                    if (mWn.Success)
+                    {
+                        MatchCollection wkBlocks = Regex.Matches(mWn.Groups[1].Value, "\"(W\\d+)\"\\s*:\\s*\\[([\\s\\S]*?)\\]");
+                        foreach (Match wb in wkBlocks)
+                        {
+                            string wk = wb.Groups[1].Value;
+                            MatchCollection objs = Regex.Matches(wb.Groups[2].Value, "\\{([^{}]*)\\}");
+                            foreach (Match ob in objs)
+                            {
+                                string body = ob.Groups[1].Value;
+                                string type = Regex.Match(body, "type\\s*:\\s*\"([^\"]+)\"").Groups[1].Value;
+                                string title = Regex.Match(body, "title\\s*:\\s*\"([^\"]+)\"").Groups[1].Value;
+                                string file = Regex.Match(body, "file\\s*:\\s*\"([^\"]+)\"").Groups[1].Value;
+                                string url = Regex.Match(body, "url\\s*:\\s*\"([^\"]+)\"").Groups[1].Value;
+                                if (!string.IsNullOrEmpty(title))
+                                {
+                                    NoteEntry ne = new NoteEntry();
+                                    ne.Week = wk;
+                                    ne.Type = type;
+                                    ne.Title = title;
+                                    ne.IsUrl = !string.IsNullOrEmpty(url);
+                                    ne.Target = ne.IsUrl ? url : file;
+                                    rd.Notes.Add(ne);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch { }
+
+            // 2. Count syllabus-tracker.md checkboxes
+            try
+            {
+                string stPath = IOPath.Combine(RepoRoot, "01-Roadmap", "syllabus-tracker.md");
+                if (File.Exists(stPath))
+                {
+                    string txt = File.ReadAllText(stPath, Encoding.UTF8);
+                    rd.SyllabusDone = Regex.Matches(txt, @"\[[xX]\]").Count;
+                    int open = Regex.Matches(txt, @"\[ \]").Count;
+                    rd.SyllabusTotal = rd.SyllabusDone + open;
+                }
+            }
+            catch { }
+
+            // 3. Git info (best-effort, fast)
+            try
+            {
+                string logOut = RunGit("log -1 --format=\"%h · %ar · %s\"");
+                if (!string.IsNullOrWhiteSpace(logOut)) rd.LastCommit = logOut.Trim();
+                string stOut = RunGit("status --porcelain");
+                if (stOut != null)
+                {
+                    string[] lines = stOut.Split(new char[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+                    rd.DirtyCount = lines.Length;
+                    rd.GitSummary = lines.Length == 0 ? "Clean working tree" : (lines.Length + " local file change(s)");
+                }
+            }
+            catch { }
+
+            Repo = rd;
+            if (raiseEvent && Changed != null) Changed();
+        }
+
+        public string RunGit(string args)
+        {
+            ProcessStartInfo psi = new ProcessStartInfo();
+            psi.FileName = "git";
+            psi.Arguments = args;
+            psi.WorkingDirectory = RepoRoot;
+            psi.UseShellExecute = false;
+            psi.RedirectStandardOutput = true;
+            psi.RedirectStandardError = true;
+            psi.CreateNoWindow = true;
+            using (Process p = Process.Start(psi))
+            {
+                string outStr = p.StandardOutput.ReadToEnd();
+                string errStr = p.StandardError.ReadToEnd();
+                p.WaitForExit(15000);
+                return string.IsNullOrWhiteSpace(outStr) ? errStr : outStr;
+            }
+        }
+
+        public string SyncStudyNotesToGit()
+        {
+            StringBuilder sb = new StringBuilder();
+            string[] allow = new string[] {
+                "desktop-app/progress.json",
+                "data/week-notes.js",
+                "01-Roadmap", "02-Foundations", "03-AWS", "04-Azure",
+                "05-DevOps-Tools", "06-GenAI-AIOps", "07-Projects-Portfolio",
+                "08-Certifications", "09-Interview-Prep", "10-Career-and-SoftSkills", "11-OpenShift"
+            };
+            for (int i = 0; i < allow.Length; i++)
+            {
+                string full = IOPath.Combine(RepoRoot, allow[i].Replace('/', IOPath.DirectorySeparatorChar));
+                if (File.Exists(full) || Directory.Exists(full))
+                {
+                    RunGit("add -- \"" + allow[i] + "\"");
+                }
+            }
+            string staged = RunGit("diff --cached --name-only").Trim();
+            if (string.IsNullOrEmpty(staged))
+            {
+                return "No new study-note or progress changes to commit.";
+            }
+            string msg = "docs(sync): desktop tracker update (" + DateTime.Now.ToString("yyyy-MM-dd") + ")";
+            sb.AppendLine(RunGit("-c user.name=\"Imran Ahmad\" -c user.email=\"imranshs08@gmail.com\" commit -m \"" + msg + "\"").Trim());
+            sb.AppendLine(RunGit("push origin main").Trim());
+            RefreshRepo(true);
+            return sb.ToString();
+        }
+
+        public string GetSkillState(SkillDef sk, out string label)
+        {
+            bool explicitVal;
+            bool hasExplicit = State.Topics.TryGetValue(sk.Slug, out explicitVal);
+            RepoTopicStatus repoSt;
+            bool hasRepo = Repo.TopicStatuses.TryGetValue(sk.Slug, out repoSt);
+
+            if (hasExplicit && !explicitVal)
+            {
+                if (hasRepo && repoSt.Status == "in-progress")
+                {
+                    label = string.IsNullOrEmpty(repoSt.Label) ? "Active" : repoSt.Label;
+                    return "in-progress";
+                }
+                label = "";
+                return "pending";
+            }
+
+            bool allWksDone = sk.WeekIds.Length > 0;
+            for (int i = 0; i < sk.WeekIds.Length; i++)
+            {
+                bool wd;
+                if (!State.Weeks.TryGetValue(sk.WeekIds[i], out wd) || !wd) { allWksDone = false; break; }
+            }
+
+            if ((hasExplicit && explicitVal) || allWksDone || (hasRepo && repoSt.Status == "done"))
+            {
+                label = "Done";
+                return "done";
+            }
+            if (hasRepo && repoSt.Status == "in-progress")
+            {
+                label = string.IsNullOrEmpty(repoSt.Label) ? "Active" : repoSt.Label;
+                return "in-progress";
+            }
+            label = "";
+            return "pending";
+        }
+
+        public void ToggleSkill(SkillDef sk)
+        {
+            string lbl;
+            string cur = GetSkillState(sk, out lbl);
+            State.Topics[sk.Slug] = (cur != "done");
+            SaveState();
+        }
+
+        public int DoneSkills()
+        {
+            int c = 0;
+            for (int i = 0; i < Catalog.Skills.Count; i++)
+            {
+                string l;
+                if (GetSkillState(Catalog.Skills[i], out l) == "done") c++;
+            }
+            return c;
+        }
+
+        public int InProgressSkills()
+        {
+            int c = 0;
+            for (int i = 0; i < Catalog.Skills.Count; i++)
+            {
+                string l;
+                if (GetSkillState(Catalog.Skills[i], out l) == "in-progress") c++;
+            }
+            return c;
+        }
+
+        public int DoneWeeks()
+        {
+            int c = 0;
+            for (int i = 0; i < Catalog.Weeks.Count; i++)
+            {
+                bool d;
+                if (State.Weeks.TryGetValue(Catalog.Weeks[i].Id, out d) && d) c++;
+            }
+            return c;
+        }
+
+        public int DoneProjects()
+        {
+            int c = 0;
+            for (int i = 0; i < Catalog.Projects.Count; i++)
+            {
+                bool d;
+                if (State.Projects.TryGetValue(Catalog.Projects[i].Id, out d) && d) c++;
+            }
+            return c;
+        }
+
+        public WeekDef CurrentWeek()
+        {
+            DateTime today = DateTime.Today;
+            for (int i = 0; i < Catalog.Weeks.Count; i++)
+            {
+                DateTime e = DateTime.Parse(Catalog.Weeks[i].EndIso);
+                if (today <= e) return Catalog.Weeks[i];
+            }
+            return Catalog.Weeks[Catalog.Weeks.Count - 1];
+        }
+
+        public static string StudySlotStatus(out bool inSlot)
+        {
+            DateTime now = DateTime.Now;
+            bool isWeekend = (now.DayOfWeek == DayOfWeek.Saturday || now.DayOfWeek == DayOfWeek.Sunday);
+            int mins = now.Hour * 60 + now.Minute;
+            if (mins >= 8 * 60 && mins < 10 * 60)
+            {
+                inSlot = true;
+                return "IN STUDY SLOT · Morning (08:00–10:00)";
+            }
+            if (isWeekend && mins >= 20 * 60 && mins < 23 * 60)
+            {
+                inSlot = true;
+                return "IN STUDY SLOT · Weekend (20:00–23:00)";
+            }
+            inSlot = false;
+            if (mins < 8 * 60) return "Next slot: Today 08:00 AM";
+            if (isWeekend && mins < 20 * 60) return "Next slot: Today 08:00 PM";
+            return "Next slot: Tomorrow 08:00 AM";
+        }
+
+        public static int DaysUntil(string isoDate)
+        {
+            DateTime target = DateTime.Parse(isoDate);
+            return (int)Math.Ceiling((target - DateTime.Today).TotalDays);
+        }
+
+        public static void OpenUrl(string url)
+        {
+            try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch { }
+        }
+
+        public static string StartupShortcutPath()
+        {
+            return IOPath.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "DevOps2027Widget.lnk");
+        }
+
+        public static bool IsAutoStartEnabled()
+        {
+            return File.Exists(StartupShortcutPath());
+        }
+
+        public static void SetAutoStart(bool enable)
+        {
+            string lnk = StartupShortcutPath();
+            if (!enable)
+            {
+                if (File.Exists(lnk)) File.Delete(lnk);
+                return;
+            }
+            string exe = System.Reflection.Assembly.GetExecutingAssembly().Location;
+            Type t = Type.GetTypeFromProgID("WScript.Shell");
+            object shell = Activator.CreateInstance(t);
+            object sc = t.InvokeMember("CreateShortcut", System.Reflection.BindingFlags.InvokeMethod, null, shell, new object[] { lnk });
+            sc.GetType().InvokeMember("TargetPath", System.Reflection.BindingFlags.SetProperty, null, sc, new object[] { exe });
+            sc.GetType().InvokeMember("Arguments", System.Reflection.BindingFlags.SetProperty, null, sc, new object[] { "--widget" });
+            sc.GetType().InvokeMember("WorkingDirectory", System.Reflection.BindingFlags.SetProperty, null, sc, new object[] { IOPath.GetDirectoryName(exe) });
+            sc.GetType().InvokeMember("Description", System.Reflection.BindingFlags.SetProperty, null, sc, new object[] { "DevOps 2027 Desktop Widget" });
+            sc.GetType().InvokeMember("Save", System.Reflection.BindingFlags.InvokeMethod, null, sc, null);
+        }
+    }
+
+    public class WidgetWindow : Window
+    {
+        private readonly TrackerEngine _eng;
+        private readonly AppHost _host;
+        private readonly StackPanel _body;
+        private Button _pinBtn;
+
+        public WidgetWindow(TrackerEngine eng, AppHost host)
+        {
+            _eng = eng;
+            _host = host;
+
+            Title = "DevOps 2027 Widget";
+            Width = 318;
+            SizeToContent = SizeToContent.Height;
+            WindowStyle = WindowStyle.None;
+            AllowsTransparency = true;
+            Background = System.Windows.Media.Brushes.Transparent;
+            ShowInTaskbar = false;
+            ResizeMode = ResizeMode.NoResize;
+            Topmost = _eng.State.WidgetTopmost;
+
+            Border outer = new Border();
+            outer.Margin = new Thickness(10);
+            outer.CornerRadius = new CornerRadius(16);
+            outer.Background = Theme.BrushArgb(238, 13, 21, 38);
+            outer.BorderBrush = Theme.BrushArgb(150, 56, 189, 248);
+            outer.BorderThickness = new Thickness(1);
+            outer.Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 18, ShadowDepth = 4, Opacity = 0.55 };
+            outer.MouseLeftButtonDown += delegate(object s, MouseButtonEventArgs e)
+            {
+                if (e.ButtonState == MouseButtonState.Pressed)
+                {
+                    try { DragMove(); } catch { }
+                    _eng.State.WidgetLeft = Left;
+                    _eng.State.WidgetTop = Top;
+                    _eng.SaveState();
+                }
+            };
+
+            _body = new StackPanel();
+            _body.Margin = new Thickness(14, 12, 14, 13);
+            outer.Child = _body;
+            Content = outer;
+
+            Loaded += delegate
+            {
+                Rect work = SystemParameters.WorkArea;
+                if (_eng.State.WidgetLeft >= 0 && _eng.State.WidgetTop >= 0 &&
+                    _eng.State.WidgetLeft < work.Right - 60 && _eng.State.WidgetTop < work.Bottom - 60)
+                {
+                    Left = _eng.State.WidgetLeft;
+                    Top = _eng.State.WidgetTop;
+                }
+                else
+                {
+                    Left = work.Right - Width - 16;
+                    Top = work.Top + 16;
+                }
+            };
+
+            Render();
+        }
+
+        public void Render()
+        {
+            _body.Children.Clear();
+            WeekDef wk = _eng.CurrentWeek();
+            bool inSlot;
+            string slotText = TrackerEngine.StudySlotStatus(out inSlot);
+
+            // Top bar
+            Grid top = new Grid();
+            top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            StackPanel titleRow = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            Ellipse dot = new Ellipse { Width = 8, Height = 8, Fill = inSlot ? Theme.Green : Theme.Sky, Margin = new Thickness(0, 0, 7, 0) };
+            TextBlock ttl = new TextBlock { Text = "DEVOPS 2027 · " + wk.Id, FontFamily = Theme.Font, FontSize = 11.5, FontWeight = FontWeights.Bold, Foreground = Theme.BlueText };
+            titleRow.Children.Add(dot);
+            titleRow.Children.Add(ttl);
+            Grid.SetColumn(titleRow, 0);
+            top.Children.Add(titleRow);
+
+            StackPanel ctrls = new StackPanel { Orientation = Orientation.Horizontal };
+            _pinBtn = Theme.ActionButton(Topmost ? "Pinned" : "Pin",
+                Topmost ? Theme.BlueBg : Theme.BrushArgb(90, 30, 41, 59),
+                Topmost ? Theme.BlueBorder : Theme.Border,
+                Topmost ? Theme.BlueText : Theme.Muted, 7, 2, 10);
+            _pinBtn.Margin = new Thickness(0, 0, 4, 0);
+            _pinBtn.Click += delegate
+            {
+                Topmost = !Topmost;
+                _eng.State.WidgetTopmost = Topmost;
+                _eng.SaveState();
+                Render();
+            };
+            Button hideBtn = Theme.ActionButton("—", Theme.BrushArgb(90, 30, 41, 59), Theme.Border, Theme.Muted, 7, 2, 10);
+            hideBtn.Click += delegate { Hide(); };
+            ctrls.Children.Add(_pinBtn);
+            ctrls.Children.Add(hideBtn);
+            Grid.SetColumn(ctrls, 1);
+            top.Children.Add(ctrls);
+            _body.Children.Add(top);
+
+            // Live study slot line
+            _body.Children.Add(new TextBlock
+            {
+                Text = slotText,
+                FontFamily = Theme.Font,
+                FontSize = 10.5,
+                Foreground = inSlot ? Theme.Green : Theme.Muted,
+                Margin = new Thickness(0, 5, 0, 6)
+            });
+
+            // Active skill pill(s)
+            WrapPanel pills = new WrapPanel { Margin = new Thickness(0, 0, 0, 9) };
+            for (int i = 0; i < Catalog.Skills.Count; i++)
+            {
+                SkillDef sk = Catalog.Skills[i];
+                bool matches = sk.WeekIds.Contains(wk.Id);
+                if (!matches) continue;
+                string lbl;
+                string st = _eng.GetSkillState(sk, out lbl);
+                Border p = new Border();
+                p.CornerRadius = new CornerRadius(999);
+                p.Padding = new Thickness(8, 2, 8, 2);
+                p.Margin = new Thickness(0, 0, 5, 4);
+                p.BorderThickness = new Thickness(1);
+                if (st == "done")
+                {
+                    p.Background = Theme.GreenBg; p.BorderBrush = Theme.GreenBorder;
+                }
+                else if (st == "in-progress")
+                {
+                    p.Background = Theme.BlueBg; p.BorderBrush = Theme.BlueBorder;
+                }
+                else
+                {
+                    p.Background = Theme.Card; p.BorderBrush = Theme.Border;
+                }
+                string txt = sk.Name + (!string.IsNullOrEmpty(lbl) ? " (" + lbl + ")" : "");
+                p.Child = new TextBlock { Text = txt, FontSize = 10.5, FontWeight = FontWeights.SemiBold, Foreground = (st == "done") ? Theme.GreenText : (st == "in-progress" ? Theme.BlueText : Theme.Text) };
+                pills.Children.Add(p);
+            }
+            _body.Children.Add(pills);
+
+            // Compact progress bars
+            int ds = _eng.DoneSkills(); int ip = _eng.InProgressSkills();
+            int dw = _eng.DoneWeeks();
+            int dp = _eng.DoneProjects();
+            AddMiniBar("Skills", ds + " / 35" + (ip > 0 ? "  ·  " + ip + " active" : ""), ds * 100.0 / 35.0, Theme.Green);
+            AddMiniBar("Weeks", dw + " / 48", dw * 100.0 / 48.0, Theme.Sky);
+            AddMiniBar("Projects", dp + " / 18", dp * 100.0 / 18.0, Theme.Indigo);
+
+            // Exam countdown strip
+            Grid cd = new Grid { Margin = new Thickness(0, 7, 0, 9) };
+            cd.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            cd.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            cd.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            cd.Children.Add(MiniCountdown("AZ-104", TrackerEngine.DaysUntil("2027-02-21") + "d", Theme.Sky, 0));
+            cd.Children.Add(MiniCountdown("CKA", TrackerEngine.DaysUntil("2027-04-11") + "d", Theme.Green, 1));
+            cd.Children.Add(MiniCountdown("AWS", TrackerEngine.DaysUntil("2027-05-23") + "d", Theme.Warn, 2));
+            _body.Children.Add(cd);
+
+            // Quick actions
+            UniformGrid btns = new UniformGrid { Columns = 4 };
+            Button bDash = Theme.ActionButton("App", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 4, 5, 11);
+            bDash.Margin = new Thickness(0, 0, 4, 0);
+            bDash.Click += delegate { _host.ShowDashboard(); };
+            Button bLabs = Theme.ActionButton("Labs", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 4, 5, 11);
+            bLabs.Margin = new Thickness(0, 0, 4, 0);
+            bLabs.Click += delegate { TrackerEngine.OpenUrl(Catalog.WebBase + "labs-phase1.html"); };
+            Button bWeb = Theme.ActionButton("Web ↗", Theme.Card, Theme.Border, Theme.Text, 4, 5, 11);
+            bWeb.Margin = new Thickness(0, 0, 4, 0);
+            bWeb.Click += delegate { TrackerEngine.OpenUrl(Catalog.WebBase); };
+            Button bRef = Theme.ActionButton("↻", Theme.Card, Theme.Border, Theme.Text, 4, 5, 11);
+            bRef.Click += delegate { _eng.RefreshRepo(true); };
+            btns.Children.Add(bDash);
+            btns.Children.Add(bLabs);
+            btns.Children.Add(bWeb);
+            btns.Children.Add(bRef);
+            _body.Children.Add(btns);
+        }
+
+        private void AddMiniBar(string label, string val, double pct, MediaBrush color)
+        {
+            Grid row = new Grid { Margin = new Thickness(0, 0, 0, 2) };
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            row.Children.Add(new TextBlock { Text = label, FontFamily = Theme.Font, FontSize = 10.5, Foreground = Theme.Muted });
+            TextBlock tv = new TextBlock { Text = val, FontFamily = Theme.Font, FontSize = 10.5, FontWeight = FontWeights.SemiBold, Foreground = Theme.Text };
+            Grid.SetColumn(tv, 1);
+            row.Children.Add(tv);
+            _body.Children.Add(row);
+            Border pb = Theme.ProgressBar(pct, color, 5);
+            pb.Margin = new Thickness(0, 0, 0, 6);
+            _body.Children.Add(pb);
+        }
+
+        private Border MiniCountdown(string lbl, string val, MediaBrush color, int col)
+        {
+            Border b = new Border();
+            b.Background = Theme.PanelSoft;
+            b.BorderBrush = Theme.Border;
+            b.BorderThickness = new Thickness(1);
+            b.CornerRadius = new CornerRadius(8);
+            b.Padding = new Thickness(4, 5, 4, 5);
+            b.Margin = new Thickness(col == 0 ? 0 : 3, 0, col == 2 ? 0 : 3, 0);
+            StackPanel sp = new StackPanel();
+            sp.Children.Add(new TextBlock { Text = lbl, FontFamily = Theme.Font, FontSize = 9.5, Foreground = Theme.Muted, HorizontalAlignment = System.Windows.HorizontalAlignment.Center });
+            sp.Children.Add(new TextBlock { Text = val, FontFamily = Theme.Font, FontSize = 13, FontWeight = FontWeights.Bold, Foreground = color, HorizontalAlignment = System.Windows.HorizontalAlignment.Center });
+            b.Child = sp;
+            Grid.SetColumn(b, col);
+            return b;
+        }
+    }
+
+    public class DashboardWindow : Window
+    {
+        private readonly TrackerEngine _eng;
+        private readonly AppHost _host;
+        private string _activeTab = "overview";
+        private string _skillFilter = "all";
+        private string _weekQuery = "";
+        private readonly Grid _kpiRow = new Grid();
+        private readonly StackPanel _tabBar = new StackPanel { Orientation = Orientation.Horizontal };
+        private readonly ContentControl _content = new ContentControl();
+        private TextBlock _slotBadge;
+        private TextBlock _gitStatusTxt;
+
+        public DashboardWindow(TrackerEngine eng, AppHost host)
+        {
+            _eng = eng;
+            _host = host;
+
+            Title = "Multi-Cloud & DevOps 2027 — Desktop Command Center";
+            Width = 1140;
+            Height = 760;
+            MinWidth = 860;
+            MinHeight = 560;
+            WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            Background = Theme.Bg;
+            Foreground = Theme.Text;
+            FontFamily = Theme.Font;
+
+            Closing += delegate(object s, System.ComponentModel.CancelEventArgs e)
+            {
+                if (!_host.IsExiting)
+                {
+                    e.Cancel = true;
+                    Hide();
+                }
+            };
+
+            BuildShell();
+            RefreshAll();
+        }
+
+        private void BuildShell()
+        {
+            Grid root = new Grid { Margin = new Thickness(18, 16, 18, 14) };
+            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Header
+            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // KPIs
+            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Tabs
+            root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); // Body
+            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Footer
+
+            // Header
+            Border hdr = new Border();
+            hdr.Background = Theme.Panel;
+            hdr.BorderBrush = Theme.Border;
+            hdr.BorderThickness = new Thickness(1);
+            hdr.CornerRadius = new CornerRadius(14);
+            hdr.Padding = new Thickness(18, 13, 18, 13);
+            hdr.Margin = new Thickness(0, 0, 0, 12);
+            Grid hg = new Grid();
+            hg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            hg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            StackPanel hLeft = new StackPanel();
+            StackPanel tRow = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            TextBlock tMain = new TextBlock { Text = "Multi-Cloud, DevOps & OpenShift 4", FontSize = 20, FontWeight = FontWeights.ExtraBold, Foreground = Theme.AccentGradient() };
+            Border yr = new Border { Background = Theme.BlueBg, BorderBrush = Theme.BlueBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(7, 1, 7, 1), Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            yr.Child = new TextBlock { Text = "2027", FontSize = 11.5, FontWeight = FontWeights.ExtraBold, Foreground = Theme.BlueText };
+            TextBlock tTail = new TextBlock { Text = "  Desktop Tracker", FontSize = 14, FontWeight = FontWeights.SemiBold, Foreground = Theme.Muted, VerticalAlignment = VerticalAlignment.Center };
+            tRow.Children.Add(tMain);
+            tRow.Children.Add(yr);
+            tRow.Children.Add(tTail);
+            hLeft.Children.Add(tRow);
+            _slotBadge = new TextBlock { FontSize = 11.5, Foreground = Theme.Muted, Margin = new Thickness(0, 3, 0, 0) };
+            hLeft.Children.Add(_slotBadge);
+            Grid.SetColumn(hLeft, 0);
+            hg.Children.Add(hLeft);
+
+            StackPanel hRight = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            Button bWidget = Theme.ActionButton("📌 Show Widget", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 11, 6, 12);
+            bWidget.Margin = new Thickness(0, 0, 7, 0);
+            bWidget.Click += delegate { _host.ShowWidget(); };
+            Button bWeb = Theme.ActionButton("🌐 Open Web", Theme.Card, Theme.Border, Theme.Text, 11, 6, 12);
+            bWeb.Margin = new Thickness(0, 0, 7, 0);
+            bWeb.Click += delegate { TrackerEngine.OpenUrl(Catalog.WebBase); };
+            Button bRef = Theme.ActionButton("↻ Refresh", Theme.Card, Theme.Border, Theme.Text, 11, 6, 12);
+            bRef.Click += delegate { _eng.RefreshRepo(true); };
+            hRight.Children.Add(bWidget);
+            hRight.Children.Add(bWeb);
+            hRight.Children.Add(bRef);
+            Grid.SetColumn(hRight, 1);
+            hg.Children.Add(hRight);
+            hdr.Child = hg;
+            Grid.SetRow(hdr, 0);
+            root.Children.Add(hdr);
+
+            // KPI row
+            _kpiRow.Margin = new Thickness(0, 0, 0, 12);
+            for (int i = 0; i < 5; i++) _kpiRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            Grid.SetRow(_kpiRow, 1);
+            root.Children.Add(_kpiRow);
+
+            // Tabs
+            _tabBar.Margin = new Thickness(0, 0, 0, 12);
+            Grid.SetRow(_tabBar, 2);
+            root.Children.Add(_tabBar);
+
+            // Content scroll
+            ScrollViewer sv = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Padding = new Thickness(0, 0, 4, 0) };
+            sv.Content = _content;
+            Grid.SetRow(sv, 3);
+            root.Children.Add(sv);
+
+            // Footer
+            Grid ftr = new Grid { Margin = new Thickness(0, 10, 0, 0) };
+            ftr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            ftr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            _gitStatusTxt = new TextBlock { FontSize = 11, Foreground = Theme.Muted, VerticalAlignment = VerticalAlignment.Center };
+            ftr.Children.Add(_gitStatusTxt);
+            TextBlock pathTxt = new TextBlock { Text = _eng.RepoRoot, FontSize = 11, Foreground = Theme.Muted, VerticalAlignment = VerticalAlignment.Center };
+            Grid.SetColumn(pathTxt, 1);
+            ftr.Children.Add(pathTxt);
+            Grid.SetRow(ftr, 4);
+            root.Children.Add(ftr);
+
+            Content = root;
+        }
+
+        public void RefreshAll()
+        {
+            bool inSlot;
+            string slotTxt = TrackerEngine.StudySlotStatus(out inSlot);
+            WeekDef curWk = _eng.CurrentWeek();
+            _slotBadge.Text = (inSlot ? "● " : "○ ") + slotTxt + "   ·   Active Week: " + curWk.Id + " (" + curWk.Dates + ")";
+            _slotBadge.Foreground = inSlot ? Theme.Green : Theme.Muted;
+            _gitStatusTxt.Text = "Git: " + _eng.Repo.GitSummary + "   |   Latest: " + _eng.Repo.LastCommit;
+
+            RenderKpis(curWk);
+            RenderTabs();
+            RenderActiveTab(curWk);
+        }
+
+        private void RenderKpis(WeekDef curWk)
+        {
+            _kpiRow.Children.Clear();
+            int ds = _eng.DoneSkills(); int ip = _eng.InProgressSkills();
+            int dw = _eng.DoneWeeks(); int dp = _eng.DoneProjects();
+            AddKpi(0, "35 SKILLS", ds + " / 35", ip > 0 ? ip + " in progress (blue)" : "Click Skills tab to track", Theme.Green, ds * 100.0 / 35.0);
+            AddKpi(1, "48 WEEKS (960H)", dw + " / 48", "Current: " + curWk.Id + " · " + curWk.Phase, Theme.Sky, dw * 100.0 / 48.0);
+            AddKpi(2, "18 PROJECTS", dp + " / 18", "8 AWS · 8 AZ · CAP-1 · OCP-1", Theme.Indigo, dp * 100.0 / 18.0);
+            int azD = TrackerEngine.DaysUntil("2027-02-21");
+            AddKpi(3, "AZ-104 EXAM", azD > 0 ? azD + "d left" : "Due!", "Target: Sun Feb 21, 2027", Theme.Sky, -1);
+            int ckaD = TrackerEngine.DaysUntil("2027-04-11");
+            AddKpi(4, "CKA EXAM", ckaD > 0 ? ckaD + "d left" : "Due!", "Target: Sun Apr 11, 2027", Theme.Green, -1);
+        }
+
+        private void AddKpi(int col, string label, string val, string note, MediaBrush color, double pct)
+        {
+            Border c = new Border();
+            c.Background = Theme.Panel;
+            c.BorderBrush = Theme.Border;
+            c.BorderThickness = new Thickness(1);
+            c.CornerRadius = new CornerRadius(12);
+            c.Padding = new Thickness(14, 11, 14, 11);
+            c.Margin = new Thickness(col == 0 ? 0 : 5, 0, col == 4 ? 0 : 5, 0);
+            StackPanel sp = new StackPanel();
+            sp.Children.Add(new TextBlock { Text = label, FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Theme.Muted });
+            sp.Children.Add(new TextBlock { Text = val, FontSize = 22, FontWeight = FontWeights.ExtraBold, Foreground = color, Margin = new Thickness(0, 2, 0, 2) });
+            if (pct >= 0)
+            {
+                Border pb = Theme.ProgressBar(pct, color, 6);
+                pb.Margin = new Thickness(0, 4, 0, 4);
+                sp.Children.Add(pb);
+            }
+            sp.Children.Add(new TextBlock { Text = note, FontSize = 10.5, Foreground = Theme.Muted });
+            c.Child = sp;
+            Grid.SetColumn(c, col);
+            _kpiRow.Children.Add(c);
+        }
+
+        private void RenderTabs()
+        {
+            _tabBar.Children.Clear();
+            string[][] tabs = new string[][] {
+                new string[] { "overview", "Overview" },
+                new string[] { "skills", "35 Skills (" + _eng.DoneSkills() + "/35)" },
+                new string[] { "weeks", "48 Weeks (" + _eng.DoneWeeks() + "/48)" },
+                new string[] { "projects", "18 Projects (" + _eng.DoneProjects() + "/18)" },
+                new string[] { "notes", "Notes & Git (" + _eng.Repo.Notes.Count + ")" }
+            };
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                string id = tabs[i][0];
+                bool act = (_activeTab == id);
+                Button b = Theme.ActionButton(tabs[i][1],
+                    act ? Theme.BlueBg : Theme.Panel,
+                    act ? Theme.BlueBorder : Theme.Border,
+                    act ? Theme.BlueText : Theme.Text, 14, 7, 12.5);
+                b.Margin = new Thickness(0, 0, 7, 0);
+                b.Click += delegate
+                {
+                    _activeTab = id;
+                    RenderTabs();
+                    RenderActiveTab(_eng.CurrentWeek());
+                };
+                _tabBar.Children.Add(b);
+            }
+        }
+
+        private void RenderActiveTab(WeekDef curWk)
+        {
+            if (_activeTab == "overview") _content.Content = BuildOverview(curWk);
+            else if (_activeTab == "skills") _content.Content = BuildSkills();
+            else if (_activeTab == "weeks") _content.Content = BuildWeeks();
+            else if (_activeTab == "projects") _content.Content = BuildProjects();
+            else _content.Content = BuildNotesAndGit();
+        }
+
+        private UIElement BuildOverview(WeekDef wk)
+        {
+            StackPanel sp = new StackPanel();
+
+            // Active Week hero card
+            Border aw = new Border();
+            aw.Background = Theme.BrushArgb(255, 16, 30, 52);
+            aw.BorderBrush = Theme.BlueBorder;
+            aw.BorderThickness = new Thickness(1);
+            aw.CornerRadius = new CornerRadius(14);
+            aw.Padding = new Thickness(18, 15, 18, 15);
+            aw.Margin = new Thickness(0, 0, 0, 12);
+
+            StackPanel aws = new StackPanel();
+            aws.Children.Add(new TextBlock { Text = "ACTIVE WEEK · " + wk.Id + " (" + wk.Phase + ")   ·   " + wk.Dates, FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Theme.Green });
+            aws.Children.Add(new TextBlock { Text = wk.Title, FontSize = 18, FontWeight = FontWeights.Bold, Foreground = Theme.Text, Margin = new Thickness(0, 4, 0, 2) });
+            aws.Children.Add(new TextBlock { Text = "Exit Gate: " + wk.Gate + "   ·   Slots: Mon–Fri 08–10 AM · Sat–Sun 08–10 AM & 08–11 PM", FontSize = 12, Foreground = Theme.Muted });
+
+            WrapPanel wkSkills = new WrapPanel { Margin = new Thickness(0, 11, 0, 12) };
+            for (int i = 0; i < Catalog.Skills.Count; i++)
+            {
+                SkillDef sk = Catalog.Skills[i];
+                if (!sk.WeekIds.Contains(wk.Id)) continue;
+                string lbl;
+                string st = _eng.GetSkillState(sk, out lbl);
+                Button chip = Theme.ActionButton(
+                    sk.Name + (!string.IsNullOrEmpty(lbl) ? " (" + lbl + ")" : ""),
+                    st == "done" ? Theme.GreenBg : (st == "in-progress" ? Theme.BlueBg : Theme.Card),
+                    st == "done" ? Theme.GreenBorder : (st == "in-progress" ? Theme.BlueBorder : Theme.Border),
+                    st == "done" ? Theme.GreenText : (st == "in-progress" ? Theme.BlueText : Theme.Text),
+                    12, 6, 12);
+                chip.Margin = new Thickness(0, 0, 8, 6);
+                SkillDef cap = sk;
+                chip.Click += delegate { _eng.ToggleSkill(cap); };
+                wkSkills.Children.Add(chip);
+            }
+            aws.Children.Add(wkSkills);
+
+            WrapPanel quick = new WrapPanel();
+            AddQuickBtn(quick, "Open " + wk.Id + " Web ↗", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, Catalog.WebBase + "detail.html?week=" + wk.Id);
+            AddQuickBtn(quick, "Phase 1 Local Labs ($0) ↗", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, Catalog.WebBase + "labs-phase1.html");
+            AddQuickBtn(quick, "Hours & Dates Audit ↗", Theme.Card, Theme.Warn, Theme.Warn, Catalog.WebBase + "hours-audit.html");
+            AddQuickBtn(quick, "Spaced Recap Plan ↗", Theme.Card, Theme.Indigo, Theme.Indigo, Catalog.WebBase + "recap-plan.html");
+            AddQuickBtn(quick, "Video Audit (127) ↗", Theme.Card, Theme.Border, Theme.Text, Catalog.WebBase + "viewer.html?file=01-Roadmap/video-duration-audit.md");
+            Button openDir = Theme.ActionButton("Open Repo Folder", Theme.Card, Theme.Border, Theme.Text, 11, 6, 11.5);
+            openDir.Click += delegate { TrackerEngine.OpenUrl(_eng.RepoRoot); };
+            quick.Children.Add(openDir);
+            aws.Children.Add(quick);
+            aw.Child = aws;
+            sp.Children.Add(aw);
+
+            // Certs + Syllabus tracker row
+            Grid mid = new Grid { Margin = new Thickness(0, 0, 0, 12) };
+            mid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.4, GridUnitType.Star) });
+            mid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+            Border certBox = new Border { Background = Theme.Panel, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(16, 14, 16, 14), Margin = new Thickness(0, 0, 6, 0) };
+            StackPanel cs = new StackPanel();
+            cs.Children.Add(new TextBlock { Text = "CERTIFICATION TARGETS", FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, Margin = new Thickness(0, 0, 0, 10) });
+            UniformGrid cg = new UniformGrid { Columns = 2 };
+            cg.Children.Add(CertCard("Microsoft AZ-104", "Sun Feb 21, 2027 (W08)", TrackerEngine.DaysUntil("2027-02-21") + " days", Theme.Sky));
+            cg.Children.Add(CertCard("CKA (Kubernetes)", "Sun Apr 11, 2027 (W15)", TrackerEngine.DaysUntil("2027-04-11") + " days", Theme.Green));
+            cg.Children.Add(CertCard("AWS SAA-C03 (Opt)", "Sun May 23, 2027 (W21)", TrackerEngine.DaysUntil("2027-05-23") + " days", Theme.Warn));
+            cg.Children.Add(CertCard("OpenShift EX280 (Opt)", "Sun Dec 26, 2027+ (W48)", TrackerEngine.DaysUntil("2027-12-26") + " days", Theme.Danger));
+            cs.Children.Add(cg);
+            certBox.Child = cs;
+            Grid.SetColumn(certBox, 0);
+            mid.Children.Add(certBox);
+
+            Border sylBox = new Border { Background = Theme.Panel, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(16, 14, 16, 14), Margin = new Thickness(6, 0, 0, 0) };
+            StackPanel ss = new StackPanel();
+            ss.Children.Add(new TextBlock { Text = "LIVE REPO PROGRESS", FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, Margin = new Thickness(0, 0, 0, 8) });
+            double sPct = _eng.Repo.SyllabusTotal > 0 ? (_eng.Repo.SyllabusDone * 100.0 / _eng.Repo.SyllabusTotal) : 0;
+            ss.Children.Add(new TextBlock { Text = "Syllabus Checkboxes: " + _eng.Repo.SyllabusDone + " / " + _eng.Repo.SyllabusTotal, FontSize = 15, FontWeight = FontWeights.Bold, Foreground = Theme.Text });
+            Border spb = Theme.ProgressBar(sPct, Theme.Green, 8);
+            spb.Margin = new Thickness(0, 6, 0, 10);
+            ss.Children.Add(spb);
+            ss.Children.Add(new TextBlock { Text = "Logged Notes & Trackers: " + _eng.Repo.Notes.Count, FontSize = 12.5, Foreground = Theme.BlueText });
+            ss.Children.Add(new TextBlock { Text = "Git: " + _eng.Repo.GitSummary, FontSize = 12, Foreground = Theme.Muted, Margin = new Thickness(0, 4, 0, 10) });
+            Button openSyl = Theme.ActionButton("Open syllabus-tracker.md", Theme.Card, Theme.Border, Theme.Text, 11, 6, 11.5);
+            openSyl.HorizontalAlignment = System.Windows.HorizontalAlignment.Left;
+            openSyl.Click += delegate { TrackerEngine.OpenUrl(IOPath.Combine(_eng.RepoRoot, "01-Roadmap", "syllabus-tracker.md")); };
+            ss.Children.Add(openSyl);
+            sylBox.Child = ss;
+            Grid.SetColumn(sylBox, 1);
+            mid.Children.Add(sylBox);
+            sp.Children.Add(mid);
+
+            return sp;
+        }
+
+        private void AddQuickBtn(WrapPanel host, string text, MediaBrush bg, MediaBrush bd, MediaBrush fg, string url)
+        {
+            Button b = Theme.ActionButton(text, bg, bd, fg, 11, 6, 11.5);
+            b.Margin = new Thickness(0, 0, 7, 6);
+            b.Click += delegate { TrackerEngine.OpenUrl(url); };
+            host.Children.Add(b);
+        }
+
+        private Border CertCard(string name, string dateTxt, string daysTxt, MediaBrush accent)
+        {
+            Border b = new Border { Background = Theme.PanelSoft, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(11, 9, 11, 9), Margin = new Thickness(0, 0, 7, 7) };
+            StackPanel s = new StackPanel();
+            s.Children.Add(new TextBlock { Text = name, FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = Theme.Text });
+            s.Children.Add(new TextBlock { Text = daysTxt, FontSize = 17, FontWeight = FontWeights.ExtraBold, Foreground = accent, Margin = new Thickness(0, 2, 0, 1) });
+            s.Children.Add(new TextBlock { Text = dateTxt, FontSize = 10.5, Foreground = Theme.Muted });
+            b.Child = s;
+            return b;
+        }
+
+        private UIElement BuildSkills()
+        {
+            StackPanel sp = new StackPanel();
+            StackPanel filt = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 10) };
+            string[][] opts = new string[][] {
+                new string[] { "all", "All (35)" },
+                new string[] { "done", "Done (Green)" },
+                new string[] { "in-progress", "In Progress (Blue)" },
+                new string[] { "pending", "Pending" }
+            };
+            for (int i = 0; i < opts.Length; i++)
+            {
+                string fv = opts[i][0];
+                bool act = (_skillFilter == fv);
+                Button fb = Theme.ActionButton(opts[i][1], act ? Theme.BlueBg : Theme.Card, act ? Theme.BlueBorder : Theme.Border, act ? Theme.BlueText : Theme.Muted, 11, 5, 11.5);
+                fb.Margin = new Thickness(0, 0, 6, 0);
+                fb.Click += delegate { _skillFilter = fv; RenderActiveTab(_eng.CurrentWeek()); };
+                filt.Children.Add(fb);
+            }
+            TextBlock hint = new TextBlock { Text = "  Click a card to toggle Done (Green). Click ↗ to open web page.", FontSize = 11.5, Foreground = Theme.Muted, VerticalAlignment = VerticalAlignment.Center };
+            filt.Children.Add(hint);
+            sp.Children.Add(filt);
+
+            WrapPanel grid = new WrapPanel();
+            for (int i = 0; i < Catalog.Skills.Count; i++)
+            {
+                SkillDef sk = Catalog.Skills[i];
+                string lbl;
+                string st = _eng.GetSkillState(sk, out lbl);
+                if (_skillFilter != "all" && st != _skillFilter) continue;
+
+                Border card = new Border();
+                card.Width = 255;
+                card.Margin = new Thickness(0, 0, 9, 9);
+                card.CornerRadius = new CornerRadius(11);
+                card.BorderThickness = new Thickness(1);
+                card.Padding = new Thickness(12, 10, 10, 10);
+                card.Cursor = Cursors.Hand;
+                if (st == "done") { card.Background = Theme.GreenBg; card.BorderBrush = Theme.GreenBorder; }
+                else if (st == "in-progress") { card.Background = Theme.BlueBg; card.BorderBrush = Theme.BlueBorder; }
+                else { card.Background = Theme.Panel; card.BorderBrush = Theme.Border; }
+
+                Grid cg = new Grid();
+                cg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                cg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                StackPanel left = new StackPanel();
+                string pill = !string.IsNullOrEmpty(lbl) ? "  [" + lbl + "]" : "";
+                left.Children.Add(new TextBlock { Text = sk.Name + pill, FontSize = 12.5, FontWeight = FontWeights.SemiBold, Foreground = (st == "done") ? Theme.GreenText : (st == "in-progress" ? Theme.BlueText : Theme.Text), TextWrapping = TextWrapping.Wrap });
+                left.Children.Add(new TextBlock { Text = sk.Category + " · " + sk.WeeksText, FontSize = 10.5, Foreground = Theme.Muted, Margin = new Thickness(0, 2, 0, 0) });
+                cg.Children.Add(left);
+
+                Button webBtn = Theme.ActionButton("↗", Theme.BrushArgb(80, 7, 11, 20), Theme.Border, Theme.Sky, 7, 3, 11);
+                webBtn.VerticalAlignment = VerticalAlignment.Center;
+                SkillDef cap = sk;
+                webBtn.Click += delegate(object s, RoutedEventArgs e)
+                {
+                    e.Handled = true;
+                    TrackerEngine.OpenUrl(Catalog.WebBase + "detail.html?topic=" + cap.Slug);
+                };
+                Grid.SetColumn(webBtn, 1);
+                cg.Children.Add(webBtn);
+
+                card.Child = cg;
+                card.MouseLeftButtonUp += delegate { _eng.ToggleSkill(cap); };
+                grid.Children.Add(card);
+            }
+            sp.Children.Add(grid);
+            return sp;
+        }
+
+        private UIElement BuildWeeks()
+        {
+            StackPanel sp = new StackPanel();
+            TextBox search = new TextBox { Text = _weekQuery, Background = Theme.PanelSoft, Foreground = Theme.Text, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), Padding = new Thickness(10, 7, 10, 7), FontSize = 12.5, Margin = new Thickness(0, 0, 0, 10), CaretBrush = Theme.Sky };
+            search.TextChanged += delegate { _weekQuery = search.Text.Trim().ToLowerInvariant(); RenderActiveTab(_eng.CurrentWeek()); };
+            // Put placeholder header
+            StackPanel srow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) };
+            srow.Children.Add(new TextBlock { Text = "Filter weeks (e.g. W01, Azure, CKA, OpenShift):  ", FontSize = 12, Foreground = Theme.Muted, VerticalAlignment = VerticalAlignment.Center });
+            search.Width = 280; search.Margin = new Thickness(0);
+            srow.Children.Add(search);
+            sp.Children.Add(srow);
+
+            for (int i = 0; i < Catalog.Weeks.Count; i++)
+            {
+                WeekDef wk = Catalog.Weeks[i];
+                string hay = (wk.Id + " " + wk.Phase + " " + wk.Title + " " + wk.Gate + " " + wk.Dates).ToLowerInvariant();
+                if (!string.IsNullOrEmpty(_weekQuery) && !hay.Contains(_weekQuery)) continue;
+                bool done = false;
+                _eng.State.Weeks.TryGetValue(wk.Id, out done);
+
+                Border row = new Border();
+                row.Background = done ? Theme.GreenBg : Theme.Panel;
+                row.BorderBrush = done ? Theme.GreenBorder : Theme.Border;
+                row.BorderThickness = new Thickness(1);
+                row.CornerRadius = new CornerRadius(10);
+                row.Padding = new Thickness(12, 9, 12, 9);
+                row.Margin = new Thickness(0, 0, 0, 6);
+
+                Grid rg = new Grid();
+                rg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                rg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                rg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                CheckBox cb = new CheckBox { IsChecked = done, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0), Cursor = Cursors.Hand };
+                WeekDef cap = wk;
+                cb.Click += delegate
+                {
+                    _eng.State.Weeks[cap.Id] = (cb.IsChecked == true);
+                    _eng.SaveState();
+                };
+                rg.Children.Add(cb);
+
+                StackPanel info = new StackPanel();
+                info.Children.Add(new TextBlock { Text = wk.Id + " (" + wk.Phase + ") · " + wk.Title, FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = done ? Theme.GreenText : Theme.Text });
+                info.Children.Add(new TextBlock { Text = wk.Dates + "   ·   Gate: " + wk.Gate, FontSize = 11, Foreground = Theme.Muted, Margin = new Thickness(0, 2, 0, 0) });
+                Grid.SetColumn(info, 1);
+                rg.Children.Add(info);
+
+                Button ob = Theme.ActionButton("Open " + wk.Id + " ↗", Theme.Card, Theme.Border, Theme.Sky, 10, 5, 11);
+                ob.VerticalAlignment = VerticalAlignment.Center;
+                ob.Click += delegate { TrackerEngine.OpenUrl(Catalog.WebBase + "detail.html?week=" + cap.Id); };
+                Grid.SetColumn(ob, 2);
+                rg.Children.Add(ob);
+
+                row.Child = rg;
+                sp.Children.Add(row);
+            }
+            return sp;
+        }
+
+        private UIElement BuildProjects()
+        {
+            WrapPanel grid = new WrapPanel();
+            for (int i = 0; i < Catalog.Projects.Count; i++)
+            {
+                ProjectDef pr = Catalog.Projects[i];
+                bool done = false;
+                _eng.State.Projects.TryGetValue(pr.Id, out done);
+
+                Border card = new Border();
+                card.Width = 340;
+                card.Margin = new Thickness(0, 0, 10, 10);
+                card.Background = done ? Theme.GreenBg : Theme.Panel;
+                card.BorderBrush = done ? Theme.GreenBorder : Theme.Border;
+                card.BorderThickness = new Thickness(1);
+                card.CornerRadius = new CornerRadius(11);
+                card.Padding = new Thickness(13, 11, 13, 11);
+                card.Cursor = Cursors.Hand;
+
+                StackPanel info = new StackPanel();
+                info.Children.Add(new TextBlock { Text = (done ? "✓ " : "○ ") + pr.Id + " · " + pr.Group + " (" + pr.Week + ")", FontSize = 11.5, FontWeight = FontWeights.Bold, Foreground = done ? Theme.GreenText : Theme.Sky });
+                info.Children.Add(new TextBlock { Text = pr.Title, FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = Theme.Text, Margin = new Thickness(0, 3, 0, 0), TextWrapping = TextWrapping.Wrap });
+                card.Child = info;
+                ProjectDef cap = pr;
+                card.MouseLeftButtonUp += delegate
+                {
+                    bool cur;
+                    _eng.State.Projects.TryGetValue(cap.Id, out cur);
+                    _eng.State.Projects[cap.Id] = !cur;
+                    _eng.SaveState();
+                };
+                grid.Children.Add(card);
+            }
+            return grid;
+        }
+
+        private UIElement BuildNotesAndGit()
+        {
+            StackPanel sp = new StackPanel();
+
+            // Git Sync Card
+            Border gc = new Border { Background = Theme.Panel, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(16, 14, 16, 14), Margin = new Thickness(0, 0, 0, 12) };
+            StackPanel gs = new StackPanel();
+            gs.Children.Add(new TextBlock { Text = "GIT SYNC & WINDOWS STARTUP", FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, Margin = new Thickness(0, 0, 0, 6) });
+            gs.Children.Add(new TextBlock { Text = "Latest Commit: " + _eng.Repo.LastCommit, FontSize = 12.5, Foreground = Theme.Text });
+            gs.Children.Add(new TextBlock { Text = "Working Tree: " + _eng.Repo.GitSummary, FontSize = 12, Foreground = Theme.Muted, Margin = new Thickness(0, 2, 0, 10) });
+
+            TextBlock syncOut = new TextBlock { FontSize = 11.5, Foreground = Theme.GreenText, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
+            WrapPanel bar = new WrapPanel();
+            Button syncBtn = Theme.ActionButton("Commit & Push Notes + Progress to GitHub", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 13, 7, 12);
+            syncBtn.Margin = new Thickness(0, 0, 10, 6);
+            syncBtn.Click += delegate
+            {
+                syncBtn.IsEnabled = false;
+                syncOut.Text = "Syncing with GitHub…";
+                ThreadPool.QueueUserWorkItem(delegate
+                {
+                    string res = _eng.SyncStudyNotesToGit();
+                    Dispatcher.Invoke(new Action(delegate
+                    {
+                        syncOut.Text = res;
+                        syncBtn.IsEnabled = true;
+                    }));
+                });
+            };
+            bar.Children.Add(syncBtn);
+
+            CheckBox autoCb = new CheckBox { Content = " Start Desktop Widget automatically when Windows boots", IsChecked = TrackerEngine.IsAutoStartEnabled(), Foreground = Theme.Text, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 6), Cursor = Cursors.Hand };
+            autoCb.Click += delegate
+            {
+                try { TrackerEngine.SetAutoStart(autoCb.IsChecked == true); syncOut.Text = (autoCb.IsChecked == true) ? "Startup shortcut enabled!" : "Startup shortcut removed."; }
+                catch (Exception ex) { syncOut.Text = "Startup shortcut error: " + ex.Message; }
+            };
+            bar.Children.Add(autoCb);
+            gs.Children.Add(bar);
+            gs.Children.Add(syncOut);
+            gc.Child = gs;
+            sp.Children.Add(gc);
+
+            // Logged Notes List
+            sp.Children.Add(new TextBlock { Text = "LOGGED NOTES & LAB LINKS (FROM data/week-notes.js)", FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, Margin = new Thickness(2, 0, 0, 8) });
+            for (int i = 0; i < _eng.Repo.Notes.Count; i++)
+            {
+                NoteEntry ne = _eng.Repo.Notes[i];
+                Border nb = new Border { Background = Theme.Panel, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 0, 0, 7) };
+                Grid ng = new Grid();
+                ng.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                ng.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                StackPanel nl = new StackPanel();
+                nl.Children.Add(new TextBlock { Text = ne.Week + "  ·  " + ne.Type, FontSize = 10.5, Foreground = Theme.Sky, FontWeight = FontWeights.Bold });
+                nl.Children.Add(new TextBlock { Text = ne.Title, FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = Theme.Text, Margin = new Thickness(0, 2, 0, 0) });
+                ng.Children.Add(nl);
+                Button op = Theme.ActionButton("Open ↗", Theme.Card, Theme.Border, Theme.Sky, 10, 5, 11);
+                NoteEntry cap = ne;
+                op.Click += delegate
+                {
+                    if (cap.IsUrl) TrackerEngine.OpenUrl(Catalog.WebBase + cap.Target);
+                    else TrackerEngine.OpenUrl(IOPath.Combine(_eng.RepoRoot, cap.Target.Replace('/', IOPath.DirectorySeparatorChar)));
+                };
+                Grid.SetColumn(op, 1);
+                ng.Children.Add(op);
+                nb.Child = ng;
+                sp.Children.Add(nb);
+            }
+            return sp;
+        }
+    }
+
+    public class AppHost : Application
+    {
+        public bool IsExiting { get; private set; }
+        private TrackerEngine _eng;
+        private WidgetWindow _widget;
+        private DashboardWindow _dash;
+        private WinForms.NotifyIcon _tray;
+        private FileSystemWatcher _watcher;
+        private DispatcherTimer _clock;
+        private readonly bool _startWidgetOnly;
+
+        public AppHost(bool startWidgetOnly)
+        {
+            _startWidgetOnly = startWidgetOnly;
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+        }
+
+        protected override void OnStartup(StartupEventArgs e)
+        {
+            base.OnStartup(e);
+            _eng = new TrackerEngine();
+            _widget = new WidgetWindow(_eng, this);
+            _dash = new DashboardWindow(_eng, this);
+
+            _eng.Changed += delegate
+            {
+                Dispatcher.Invoke(new Action(delegate
+                {
+                    if (_widget != null) _widget.Render();
+                    if (_dash != null && _dash.IsVisible) _dash.RefreshAll();
+                }));
+            };
+
+            BuildTray();
+            StartWatcher();
+
+            _clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
+            _clock.Tick += delegate
+            {
+                if (_widget != null && _widget.IsVisible) _widget.Render();
+                if (_dash != null && _dash.IsVisible) _dash.RefreshAll();
+            };
+            _clock.Start();
+
+            ShowWidget();
+            if (!_startWidgetOnly) ShowDashboard();
+        }
+
+        private Icon BuildTrayIcon()
+        {
+            Bitmap bmp = new Bitmap(32, 32);
+            using (Graphics g = Graphics.FromImage(bmp))
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.Clear(System.Drawing.Color.Transparent);
+                using (System.Drawing.Drawing2D.LinearGradientBrush bg = new System.Drawing.Drawing2D.LinearGradientBrush(
+                    new System.Drawing.Rectangle(0, 0, 32, 32),
+                    System.Drawing.Color.FromArgb(15, 23, 42),
+                    System.Drawing.Color.FromArgb(30, 41, 59), 45f))
+                {
+                    g.FillEllipse(bg, 1, 1, 30, 30);
+                }
+                using (System.Drawing.Pen pen = new System.Drawing.Pen(System.Drawing.Color.FromArgb(56, 189, 248), 2.2f))
+                {
+                    g.DrawEllipse(pen, 2, 2, 28, 28);
+                }
+                using (System.Drawing.Font f = new System.Drawing.Font("Segoe UI", 10, System.Drawing.FontStyle.Bold))
+                using (System.Drawing.SolidBrush tb = new System.Drawing.SolidBrush(System.Drawing.Color.FromArgb(52, 211, 153)))
+                {
+                    StringFormat sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
+                    g.DrawString("27", f, tb, new RectangleF(0, 1, 32, 31), sf);
+                }
+            }
+            return Icon.FromHandle(bmp.GetHicon());
+        }
+
+        private void BuildTray()
+        {
+            _tray = new WinForms.NotifyIcon();
+            _tray.Icon = BuildTrayIcon();
+            _tray.Text = "DevOps 2027 Tracker & Widget";
+            _tray.Visible = true;
+            _tray.DoubleClick += delegate { ShowDashboard(); };
+
+            WinForms.ContextMenuStrip menu = new WinForms.ContextMenuStrip();
+            menu.Items.Add("Open Full Dashboard", null, delegate { ShowDashboard(); });
+            menu.Items.Add("Show / Hide Desktop Widget", null, delegate
+            {
+                if (_widget.IsVisible) _widget.Hide();
+                else ShowWidget();
+            });
+            menu.Items.Add("Refresh Repo Data", null, delegate { _eng.RefreshRepo(true); });
+            menu.Items.Add("Open Live Web UI", null, delegate { TrackerEngine.OpenUrl(Catalog.WebBase); });
+            menu.Items.Add(new WinForms.ToolStripSeparator());
+            menu.Items.Add("Exit Tracker", null, delegate { ExitApp(); });
+            _tray.ContextMenuStrip = menu;
+        }
+
+        private void StartWatcher()
+        {
+            try
+            {
+                _watcher = new FileSystemWatcher(_eng.RepoRoot);
+                _watcher.IncludeSubdirectories = true;
+                _watcher.NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName;
+                _watcher.Filter = "*.md";
+                FileSystemEventHandler handler = delegate(object s, FileSystemEventArgs args)
+                {
+                    if (args.FullPath.IndexOf(".git", StringComparison.OrdinalIgnoreCase) >= 0) return;
+                    ThreadPool.QueueUserWorkItem(delegate
+                    {
+                        Thread.Sleep(500);
+                        _eng.RefreshRepo(true);
+                    });
+                };
+                _watcher.Changed += handler;
+                _watcher.Created += handler;
+                _watcher.EnableRaisingEvents = true;
+            }
+            catch { }
+        }
+
+        public void ShowDashboard()
+        {
+            _dash.RefreshAll();
+            if (!_dash.IsVisible) _dash.Show();
+            if (_dash.WindowState == WindowState.Minimized) _dash.WindowState = WindowState.Normal;
+            _dash.Activate();
+        }
+
+        public void ShowWidget()
+        {
+            _widget.Render();
+            if (!_widget.IsVisible) _widget.Show();
+            _widget.Activate();
+        }
+
+        private void ExitApp()
+        {
+            IsExiting = true;
+            if (_clock != null) _clock.Stop();
+            if (_watcher != null) _watcher.Dispose();
+            if (_tray != null) { _tray.Visible = false; _tray.Dispose(); }
+            Shutdown();
+        }
+    }
+
+    public static class Program
+    {
+        [STAThread]
+        public static void Main(string[] args)
+        {
+            bool createdNew;
+            using (Mutex mutex = new Mutex(true, "DevOps2027Tracker_SingleInstance", out createdNew))
+            {
+                if (!createdNew)
+                {
+                    MessageBox.Show("DevOps 2027 Tracker is already running — check your System Tray (near the clock) or Desktop Widget!", "Already Running", MessageBoxButton.OK, MessageBoxImage.Information);
+                    return;
+                }
+                bool widgetOnly = false;
+                for (int i = 0; i < args.Length; i++)
+                {
+                    if (string.Equals(args[i], "--widget", StringComparison.OrdinalIgnoreCase)) widgetOnly = true;
+                }
+                AppHost app = new AppHost(widgetOnly);
+                app.Run();
+            }
+        }
+    }
+}
