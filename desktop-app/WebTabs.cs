@@ -13,6 +13,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using MediaBrush = System.Windows.Media.Brush;
 using IOPath = System.IO.Path;
 
@@ -578,15 +579,52 @@ namespace DevOps2027Tracker
             return sp;
         }
 
-        public static UIElement BuildDocsReader(TrackerEngine eng, string selectedRel, double fontSize, bool maximized, Action<string> onSelect, Action<double> onZoom, Action onToggleMax)
+        public static UIElement BuildDocsReader(
+            TrackerEngine eng, string selectedRel, double fontSize, bool maximized,
+            string docFilter, string docFind, bool canBack, bool canFwd,
+            Action<string> onSelect, Action onBack, Action onFwd,
+            Action<string> onFilter, Action<string> onFind,
+            Action<double> onZoom, Action onToggleMax)
         {
             Grid g = new Grid();
+            List<KeyValuePair<string, Button>> sideItems = new List<KeyValuePair<string, Button>>();
+            TextBlock otherHdr = null;
+            List<Button> otherBtns = new List<Button>();
+
             if (!maximized)
             {
-                g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(240) });
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(252) });
                 g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-                ScrollViewer sideScroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Margin = new Thickness(0, 0, 10, 0), Padding = new Thickness(0, 0, 4, 0) };
+                Grid sideRoot = new Grid { Margin = new Thickness(0, 0, 10, 0) };
+                sideRoot.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                sideRoot.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+
+                // Sidebar filename filter box
+                DockPanel fltBar = new DockPanel { Margin = new Thickness(0, 0, 4, 7) };
+                Button fltClr = Theme.ActionButton("×", Theme.Card, Theme.Border, Theme.Muted, 7, 3, 11);
+                fltClr.Margin = new Thickness(4, 0, 0, 0);
+                fltClr.ToolTip = "Clear doc filter";
+                DockPanel.SetDock(fltClr, Dock.Right);
+                fltBar.Children.Add(fltClr);
+
+                TextBox fltBox = new TextBox
+                {
+                    Text = docFilter ?? "",
+                    Background = Theme.PanelSoft,
+                    Foreground = Theme.Text,
+                    CaretBrush = Theme.Text,
+                    BorderBrush = Theme.Border,
+                    BorderThickness = new Thickness(1),
+                    Padding = new Thickness(8, 4, 8, 4),
+                    FontSize = 11.5,
+                    ToolTip = "Filter docs & .md filenames..."
+                };
+                fltBar.Children.Add(fltBox);
+                Grid.SetRow(fltBar, 0);
+                sideRoot.Children.Add(fltBar);
+
+                ScrollViewer sideScroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Padding = new Thickness(0, 0, 4, 0) };
                 StackPanel side = new StackPanel();
                 side.Children.Add(new TextBlock { Text = "QUICK DOCS & NOTES", FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, Margin = new Thickness(2, 0, 0, 6) });
                 HashSet<string> shown = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -599,9 +637,11 @@ namespace DevOps2027Tracker
                     Button db = Theme.ActionButton(lbl, act ? Theme.BlueBg : Theme.Panel, act ? Theme.BlueBorder : Theme.Border, act ? Theme.BlueText : Theme.Text, 9, 5, 11);
                     db.HorizontalContentAlignment = HorizontalAlignment.Left;
                     db.Margin = new Thickness(0, 0, 0, 4);
+                    db.ToolTip = rel;
                     string capRel = rel;
                     db.Click += delegate { onSelect(capRel); };
                     side.Children.Add(db);
+                    sideItems.Add(new KeyValuePair<string, Button>((lbl + " " + rel).ToLowerInvariant(), db));
                 }
 
                 // Automatically list any additional .md files found in the repo
@@ -618,7 +658,8 @@ namespace DevOps2027Tracker
                     extras.Sort(StringComparer.OrdinalIgnoreCase);
                     if (extras.Count > 0)
                     {
-                        side.Children.Add(new TextBlock { Text = "OTHER REPO .MD FILES (" + extras.Count + ")", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, Margin = new Thickness(2, 10, 0, 5) });
+                        otherHdr = new TextBlock { Text = "OTHER REPO .MD FILES (" + extras.Count + ")", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, Margin = new Thickness(2, 10, 0, 5) };
+                        side.Children.Add(otherHdr);
                         for (int i = 0; i < extras.Count; i++)
                         {
                             string rel = extras[i];
@@ -629,6 +670,8 @@ namespace DevOps2027Tracker
                             string capRel = rel;
                             eb.Click += delegate { onSelect(capRel); };
                             side.Children.Add(eb);
+                            sideItems.Add(new KeyValuePair<string, Button>(rel.ToLowerInvariant(), eb));
+                            otherBtns.Add(eb);
                         }
                     }
                 }
@@ -639,8 +682,31 @@ namespace DevOps2027Tracker
                 AddPdfBtn(side, eng.RepoRoot, @"print\MultiCloud-DevOps-2027-Bookmark-Color.pdf", "Color Bookmarks PDF");
                 AddPdfBtn(side, eng.RepoRoot, @"print\MultiCloud-DevOps-2027-Visual-Interview-Playbook.pdf", "Visual Playbook (12 pp)");
                 sideScroll.Content = side;
-                Grid.SetColumn(sideScroll, 0);
-                g.Children.Add(sideScroll);
+                Grid.SetRow(sideScroll, 1);
+                sideRoot.Children.Add(sideScroll);
+
+                Action applySideFilter = delegate
+                {
+                    string q = (fltBox.Text ?? "").Trim().ToLowerInvariant();
+                    onFilter(fltBox.Text ?? "");
+                    for (int i = 0; i < sideItems.Count; i++)
+                    {
+                        bool match = string.IsNullOrEmpty(q) || sideItems[i].Key.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0;
+                        sideItems[i].Value.Visibility = match ? Visibility.Visible : Visibility.Collapsed;
+                    }
+                    if (otherHdr != null)
+                    {
+                        int vis = otherBtns.Count(b => b.Visibility == Visibility.Visible);
+                        otherHdr.Visibility = vis > 0 ? Visibility.Visible : Visibility.Collapsed;
+                        otherHdr.Text = "OTHER REPO .MD FILES (" + vis + ")";
+                    }
+                };
+                fltBox.TextChanged += delegate { applySideFilter(); };
+                fltClr.Click += delegate { fltBox.Text = ""; fltBox.Focus(); };
+                if (!string.IsNullOrEmpty(docFilter)) applySideFilter();
+
+                Grid.SetColumn(sideRoot, 0);
+                g.Children.Add(sideRoot);
             }
             else
             {
@@ -654,7 +720,60 @@ namespace DevOps2027Tracker
             rGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
             WrapPanel rTop = new WrapPanel { Margin = new Thickness(0, 0, 0, 8), VerticalAlignment = VerticalAlignment.Center };
-            rTop.Children.Add(new TextBlock { Text = selectedRel.Replace('\\', '/'), FontSize = 12, FontWeight = FontWeights.Bold, Foreground = Theme.Sky, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 4) });
+
+            // Back / Forward navigation buttons for internal .md links
+            Button backBtn = Theme.ActionButton("←", canBack ? Theme.Card : Theme.PanelSoft, Theme.Border, canBack ? Theme.Text : Theme.Muted, 8, 3, 11);
+            backBtn.IsEnabled = canBack;
+            backBtn.Opacity = canBack ? 1.0 : 0.45;
+            backBtn.Margin = new Thickness(0, 0, 4, 4);
+            backBtn.ToolTip = "Back to previous doc";
+            backBtn.Click += delegate { onBack(); };
+            rTop.Children.Add(backBtn);
+
+            Button fwdBtn = Theme.ActionButton("→", canFwd ? Theme.Card : Theme.PanelSoft, Theme.Border, canFwd ? Theme.Text : Theme.Muted, 8, 3, 11);
+            fwdBtn.IsEnabled = canFwd;
+            fwdBtn.Opacity = canFwd ? 1.0 : 0.45;
+            fwdBtn.Margin = new Thickness(0, 0, 10, 4);
+            fwdBtn.ToolTip = "Forward to next doc";
+            fwdBtn.Click += delegate { onFwd(); };
+            rTop.Children.Add(fwdBtn);
+
+            rTop.Children.Add(new TextBlock { Text = selectedRel.Replace('\\', '/'), FontSize = 12, FontWeight = FontWeights.Bold, Foreground = Theme.Sky, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 4) });
+
+            // Find-in-document controls
+            TextBox findBox = new TextBox
+            {
+                Text = docFind ?? "",
+                Width = 135,
+                Background = Theme.PanelSoft,
+                Foreground = Theme.Text,
+                CaretBrush = Theme.Text,
+                BorderBrush = Theme.Border,
+                BorderThickness = new Thickness(1),
+                Padding = new Thickness(6, 3, 6, 3),
+                FontSize = 11,
+                Margin = new Thickness(0, 0, 4, 4),
+                ToolTip = "Find in document (Ctrl+F, Enter = next)"
+            };
+            rTop.Children.Add(findBox);
+
+            TextBlock findCount = new TextBlock { Text = "", FontSize = 10.5, Foreground = Theme.Muted, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 4, 4) };
+            rTop.Children.Add(findCount);
+
+            Button findPrev = Theme.ActionButton("↑", Theme.Card, Theme.Border, Theme.Text, 6, 3, 10.5);
+            findPrev.Margin = new Thickness(0, 0, 3, 4);
+            findPrev.ToolTip = "Previous match";
+            rTop.Children.Add(findPrev);
+
+            Button findNext = Theme.ActionButton("↓", Theme.Card, Theme.Border, Theme.Text, 6, 3, 10.5);
+            findNext.Margin = new Thickness(0, 0, 4, 4);
+            findNext.ToolTip = "Next match";
+            rTop.Children.Add(findNext);
+
+            Button findClr = Theme.ActionButton("×", Theme.Card, Theme.Border, Theme.Muted, 6, 3, 10.5);
+            findClr.Margin = new Thickness(0, 0, 10, 4);
+            findClr.ToolTip = "Clear find";
+            rTop.Children.Add(findClr);
 
             Button zOut = Theme.ActionButton("A−", Theme.Card, Theme.Border, Theme.Text, 8, 3, 11);
             zOut.Margin = new Thickness(0, 0, 4, 4);
@@ -712,12 +831,111 @@ namespace DevOps2027Tracker
                 IsToolBarVisible = false,
                 Zoom = 100
             };
+
+            List<TextRange> matches = new List<TextRange>();
+            int matchIdx = -1;
+            Action<int> focusMatch = delegate(int idx)
+            {
+                if (matches.Count == 0) { matchIdx = -1; findCount.Text = string.IsNullOrEmpty(findBox.Text.Trim()) ? "" : "0 matches"; return; }
+                for (int i = 0; i < matches.Count; i++)
+                {
+                    matches[i].ApplyPropertyValue(TextElement.BackgroundProperty, Theme.BrushArgb(120, 251, 191, 36));
+                    matches[i].ApplyPropertyValue(TextElement.ForegroundProperty, Theme.BrushHex("#0B1120"));
+                }
+                matchIdx = ((idx % matches.Count) + matches.Count) % matches.Count;
+                TextRange cur = matches[matchIdx];
+                cur.ApplyPropertyValue(TextElement.BackgroundProperty, Theme.Warn);
+                cur.ApplyPropertyValue(TextElement.ForegroundProperty, Theme.BrushHex("#050811"));
+                findCount.Text = (matchIdx + 1) + "/" + matches.Count;
+                try
+                {
+                    FrameworkContentElement fce = cur.Start.Parent as FrameworkContentElement;
+                    if (fce != null) fce.BringIntoView();
+                }
+                catch { }
+            };
+
+            Action<bool> runFind = delegate(bool scrollFirst)
+            {
+                string q = (findBox.Text ?? "").Trim();
+                onFind(findBox.Text ?? "");
+                matches.Clear();
+                matchIdx = -1;
+                FlowDocument fresh = RenderMarkdownToFlowDoc(content, baseDir, eng.RepoRoot, fontSize, onSelect);
+                viewer.Document = fresh;
+                if (string.IsNullOrEmpty(q))
+                {
+                    findCount.Text = "";
+                    return;
+                }
+                matches = FindAllTextRanges(fresh, q);
+                findCount.Text = matches.Count > 0 ? ("1/" + matches.Count) : "0 matches";
+                if (matches.Count > 0) focusMatch(scrollFirst ? 0 : 0);
+            };
+
+            findBox.TextChanged += delegate { runFind(true); };
+            findBox.KeyDown += delegate(object s, KeyEventArgs ke)
+            {
+                if (ke.Key == Key.Enter)
+                {
+                    if (matches.Count > 0) focusMatch(matchIdx + (Keyboard.Modifiers == ModifierKeys.Shift ? -1 : 1));
+                    ke.Handled = true;
+                }
+            };
+            findNext.Click += delegate { if (matches.Count > 0) focusMatch(matchIdx + 1); };
+            findPrev.Click += delegate { if (matches.Count > 0) focusMatch(matchIdx - 1); };
+            findClr.Click += delegate { findBox.Text = ""; findBox.Focus(); };
+            reader.PreviewKeyDown += delegate(object s, KeyEventArgs ke)
+            {
+                if (ke.Key == Key.F && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
+                {
+                    findBox.Focus();
+                    findBox.SelectAll();
+                    ke.Handled = true;
+                }
+            };
+
+            if (!string.IsNullOrEmpty((docFind ?? "").Trim()))
+            {
+                matches = FindAllTextRanges(fd, docFind.Trim());
+                if (matches.Count > 0) focusMatch(0);
+                else findCount.Text = "0 matches";
+            }
+
             Grid.SetRow(viewer, 1);
             rGrid.Children.Add(viewer);
             reader.Child = rGrid;
             Grid.SetColumn(reader, maximized ? 0 : 1);
             g.Children.Add(reader);
             return g;
+        }
+
+        private static List<TextRange> FindAllTextRanges(FlowDocument doc, string query)
+        {
+            List<TextRange> found = new List<TextRange>();
+            if (doc == null || string.IsNullOrEmpty(query)) return found;
+            TextPointer pos = doc.ContentStart;
+            while (pos != null && pos.CompareTo(doc.ContentEnd) < 0)
+            {
+                if (pos.GetPointerContext(LogicalDirection.Forward) == TextPointerContext.Text)
+                {
+                    string runTxt = pos.GetTextInRun(LogicalDirection.Forward);
+                    int idx = 0;
+                    while ((idx = runTxt.IndexOf(query, idx, StringComparison.OrdinalIgnoreCase)) >= 0)
+                    {
+                        TextPointer start = pos.GetPositionAtOffset(idx, LogicalDirection.Forward);
+                        TextPointer end = pos.GetPositionAtOffset(idx + query.Length, LogicalDirection.Backward);
+                        if (start != null && end != null && start.CompareTo(end) < 0)
+                        {
+                            found.Add(new TextRange(start, end));
+                        }
+                        idx += query.Length;
+                        if (found.Count >= 400) return found;
+                    }
+                }
+                pos = pos.GetNextContextPosition(LogicalDirection.Forward);
+            }
+            return found;
         }
 
         private static string ResolveRelPath(string baseDir, string rel)
@@ -746,6 +964,7 @@ namespace DevOps2027Tracker
 
             string[] lines = md.Replace("\r\n", "\n").Split('\n');
             bool inCode = false;
+            string codeLang = "";
             StringBuilder codeBuf = new StringBuilder();
             List<string[]> tableBuf = null;
 
@@ -789,22 +1008,74 @@ namespace DevOps2027Tracker
                 if (line.TrimStart().StartsWith("```"))
                 {
                     flushTable();
-                    if (!inCode) { inCode = true; codeBuf.Clear(); }
+                    if (!inCode)
+                    {
+                        inCode = true;
+                        codeLang = line.TrimStart().Substring(3).Trim();
+                        codeBuf.Clear();
+                    }
                     else
                     {
                         inCode = false;
-                        Paragraph codeP = new Paragraph(new Run(codeBuf.ToString().TrimEnd('\n')))
+                        string rawCode = codeBuf.ToString().TrimEnd('\r', '\n');
+                        Border codeCard = new Border
                         {
-                            FontFamily = new FontFamily("Consolas"),
-                            FontSize = Math.Max(10, fontSize - 1.5),
-                            Foreground = Theme.BlueText,
                             Background = Theme.BrushHex("#050811"),
                             BorderBrush = Theme.Border,
                             BorderThickness = new Thickness(1),
-                            Padding = new Thickness(12, 9, 12, 9),
+                            CornerRadius = new CornerRadius(8),
+                            Padding = new Thickness(0),
                             Margin = new Thickness(0, 6, 0, 10)
                         };
-                        doc.Blocks.Add(codeP);
+                        Grid cg = new Grid();
+                        cg.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                        cg.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+                        DockPanel cHdr = new DockPanel { Background = Theme.BrushHex("#0B1221"), LastChildFill = false };
+                        cHdr.Margin = new Thickness(0);
+                        Border cHdrWrap = new Border { Background = Theme.BrushHex("#0B1221"), BorderBrush = Theme.Border, BorderThickness = new Thickness(0, 0, 0, 1), CornerRadius = new CornerRadius(7, 7, 0, 0), Padding = new Thickness(10, 4, 8, 4) };
+                        string lbl = string.IsNullOrEmpty(codeLang) ? "code" : codeLang;
+                        TextBlock langTxt = new TextBlock { Text = lbl, FontFamily = new FontFamily("Consolas"), FontSize = Math.Max(9.5, fontSize - 2.5), Foreground = Theme.Muted, VerticalAlignment = VerticalAlignment.Center };
+                        DockPanel.SetDock(langTxt, Dock.Left);
+                        cHdr.Children.Add(langTxt);
+
+                        Button cpBtn = Theme.ActionButton("Copy", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 8, 2, 10);
+                        string capCode = rawCode;
+                        cpBtn.Click += delegate
+                        {
+                            try
+                            {
+                                Clipboard.SetText(capCode);
+                                cpBtn.Content = "Copied!";
+                                DispatcherTimer rst = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1400) };
+                                rst.Tick += delegate { cpBtn.Content = "Copy"; rst.Stop(); };
+                                rst.Start();
+                            }
+                            catch { }
+                        };
+                        DockPanel.SetDock(cpBtn, Dock.Right);
+                        cHdr.Children.Add(cpBtn);
+                        cHdrWrap.Child = cHdr;
+                        Grid.SetRow(cHdrWrap, 0);
+                        cg.Children.Add(cHdrWrap);
+
+                        TextBox codeTb = new TextBox
+                        {
+                            Text = rawCode,
+                            IsReadOnly = true,
+                            Background = Brushes.Transparent,
+                            BorderThickness = new Thickness(0),
+                            Foreground = Theme.BlueText,
+                            FontFamily = new FontFamily("Consolas"),
+                            FontSize = Math.Max(10, fontSize - 1.5),
+                            Padding = new Thickness(12, 8, 12, 9),
+                            TextWrapping = TextWrapping.NoWrap,
+                            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto
+                        };
+                        Grid.SetRow(codeTb, 1);
+                        cg.Children.Add(codeTb);
+                        codeCard.Child = cg;
+                        doc.Blocks.Add(new BlockUIContainer(codeCard));
                     }
                     continue;
                 }

@@ -78,6 +78,7 @@ namespace DevOps2027Tracker
         public double WidgetTop { get; set; }
         public bool WidgetTopmost { get; set; }
         public double DocFontSize { get; set; }
+        public bool SlotReminders { get; set; }
 
         public ProgressState()
         {
@@ -93,6 +94,7 @@ namespace DevOps2027Tracker
             WidgetTop = -1;
             WidgetTopmost = false;
             DocFontSize = 13.5;
+            SlotReminders = true;
         }
     }
 
@@ -1443,13 +1445,14 @@ namespace DevOps2027Tracker
             top.Children.Add(ctrls);
             _body.Children.Add(top);
 
-            // Live study slot line
+            // Live study slot line + timer readout
+            string timerLine = _host.TimerRunning ? ("   ·   Timer: " + _host.TimerText + " (" + _host.TimerLabel + ")") : "";
             _body.Children.Add(new TextBlock
             {
-                Text = slotText,
+                Text = slotText + timerLine,
                 FontFamily = Theme.Font,
                 FontSize = 10.5,
-                Foreground = inSlot ? Theme.Green : Theme.Muted,
+                Foreground = _host.TimerRunning ? Theme.Warn : (inSlot ? Theme.Green : Theme.Muted),
                 Margin = new Thickness(0, 5, 0, 6)
             });
 
@@ -1619,6 +1622,10 @@ namespace DevOps2027Tracker
         private string _recapFilter = "all";
         private string _labsFilter = "all";
         private string _docRel = "01-Roadmap/5-month-master-plan.md";
+        private readonly List<string> _docHistory = new List<string> { "01-Roadmap/5-month-master-plan.md" };
+        private int _docHistIdx = 0;
+        private string _docFilter = "";
+        private string _docFind = "";
         private bool _docMaximized = false;
         private Border _headerBox;
         private ScrollViewer _bodyScroll;
@@ -1627,6 +1634,7 @@ namespace DevOps2027Tracker
         private readonly ContentControl _content = new ContentControl();
         private TextBlock _slotBadge;
         private TextBlock _gitStatusTxt;
+        private TextBlock _timerReadout;
 
         public DashboardWindow(TrackerEngine eng, AppHost host)
         {
@@ -1744,6 +1752,31 @@ namespace DevOps2027Tracker
             Content = root;
         }
 
+        public void RefreshTimerOnly()
+        {
+            if (_activeTab != "today") return;
+            if (_timerReadout != null)
+            {
+                _timerReadout.Text = _host.TimerText + "  (" + _host.TimerLabel + ")";
+                _timerReadout.Foreground = _host.TimerRunning ? Theme.Warn : Theme.BlueText;
+            }
+            if (_host.TimerText == "00:00" && !_host.TimerRunning)
+            {
+                RenderActiveTab(_eng.CurrentWeek());
+            }
+        }
+
+        public void RefreshClockOnly()
+        {
+            bool inSlot;
+            string slotTxt = TrackerEngine.StudySlotStatus(out inSlot);
+            WeekDef curWk = _eng.CurrentWeek();
+            _slotBadge.Text = (inSlot ? "● " : "○ ") + slotTxt + "   ·   Active Week: " + curWk.Id + " (" + curWk.Dates + ")";
+            _slotBadge.Foreground = inSlot ? Theme.Green : Theme.Muted;
+            _gitStatusTxt.Text = "Git: " + _eng.Repo.GitSummary + "   |   Latest: " + _eng.Repo.LastCommit;
+            RenderKpis(curWk);
+        }
+
         public void RefreshAll()
         {
             bool inSlot;
@@ -1833,9 +1866,21 @@ namespace DevOps2027Tracker
             }
         }
 
+        private void NavigateDoc(string relPath)
+        {
+            string norm = relPath.Replace('\\', '/').TrimStart('/');
+            if (string.Equals(_docRel, norm, StringComparison.OrdinalIgnoreCase)) return;
+            if (_docHistIdx < _docHistory.Count - 1)
+                _docHistory.RemoveRange(_docHistIdx + 1, _docHistory.Count - _docHistIdx - 1);
+            _docHistory.Add(norm);
+            _docHistIdx = _docHistory.Count - 1;
+            _docRel = norm;
+            RenderActiveTab(_eng.CurrentWeek());
+        }
+
         private void OpenDocInApp(string relPath)
         {
-            _docRel = relPath.Replace('\\', '/').TrimStart('/');
+            NavigateDoc(relPath);
             _activeTab = "docs";
             RenderTabs();
             RenderActiveTab(_eng.CurrentWeek());
@@ -1853,7 +1898,12 @@ namespace DevOps2027Tracker
                 _bodyScroll.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
                 double fSz = _eng.State.DocFontSize >= 10 ? _eng.State.DocFontSize : 13.5;
                 _content.Content = WebTabsUI.BuildDocsReader(_eng, _docRel, fSz, _docMaximized,
-                    delegate(string r) { _docRel = r; RenderActiveTab(_eng.CurrentWeek()); },
+                    _docFilter, _docFind, _docHistIdx > 0, _docHistIdx < _docHistory.Count - 1,
+                    delegate(string r) { NavigateDoc(r); },
+                    delegate { if (_docHistIdx > 0) { _docHistIdx--; _docRel = _docHistory[_docHistIdx]; RenderActiveTab(_eng.CurrentWeek()); } },
+                    delegate { if (_docHistIdx < _docHistory.Count - 1) { _docHistIdx++; _docRel = _docHistory[_docHistIdx]; RenderActiveTab(_eng.CurrentWeek()); } },
+                    delegate(string flt) { _docFilter = flt; },
+                    delegate(string fnd) { _docFind = fnd; },
                     delegate(double sz) { _eng.State.DocFontSize = sz; _eng.SaveState(); },
                     delegate { _docMaximized = !_docMaximized; RenderActiveTab(_eng.CurrentWeek()); });
                 return;
@@ -1934,6 +1984,34 @@ namespace DevOps2027Tracker
                 blocks.Children.Add(TimeBlockPill("09:45–10:00 AM", "D+1 Active Recall (15m)", Theme.Card, Theme.Warn, Theme.Warn));
             }
             hs.Children.Add(blocks);
+
+            // Interactive Study-Slot Focus Timer bar
+            Border tBar = new Border { Background = Theme.PanelSoft, BorderBrush = _host.TimerRunning ? Theme.Warn : Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 10, 0, 0) };
+            WrapPanel tw = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+            tw.Children.Add(new TextBlock { Text = "FOCUS TIMER  ", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, VerticalAlignment = VerticalAlignment.Center });
+            TextBlock tRead = new TextBlock { Text = _host.TimerText + "  (" + _host.TimerLabel + ")", FontSize = 14, FontWeight = FontWeights.ExtraBold, Foreground = _host.TimerRunning ? Theme.Warn : Theme.BlueText, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
+            _timerReadout = tRead;
+            tw.Children.Add(tRead);
+            Button t60 = Theme.ActionButton("60m Video", Theme.Card, Theme.Border, Theme.BlueText, 9, 3, 10.5);
+            t60.Margin = new Thickness(0, 0, 5, 0);
+            t60.Click += delegate { _host.SetTimer(60, "Video Block"); RenderActiveTab(_eng.CurrentWeek()); };
+            Button t45 = Theme.ActionButton("45m Lab", Theme.Card, Theme.Border, Theme.GreenText, 9, 3, 10.5);
+            t45.Margin = new Thickness(0, 0, 5, 0);
+            t45.Click += delegate { _host.SetTimer(45, "Hands-On Lab"); RenderActiveTab(_eng.CurrentWeek()); };
+            Button t15 = Theme.ActionButton("15m Recall", Theme.Card, Theme.Border, Theme.Warn, 9, 3, 10.5);
+            t15.Margin = new Thickness(0, 0, 5, 0);
+            t15.Click += delegate { _host.SetTimer(15, "D+1 Recall"); RenderActiveTab(_eng.CurrentWeek()); };
+            Button t25 = Theme.ActionButton("25m Pomo", Theme.Card, Theme.Border, Theme.Indigo, 9, 3, 10.5);
+            t25.Margin = new Thickness(0, 0, 10, 0);
+            t25.Click += delegate { _host.SetTimer(25, "Pomodoro"); RenderActiveTab(_eng.CurrentWeek()); };
+            Button tGo = Theme.ActionButton(_host.TimerRunning ? "Pause" : "Start", _host.TimerRunning ? Theme.Card : Theme.GreenBg, _host.TimerRunning ? Theme.Warn : Theme.GreenBorder, _host.TimerRunning ? Theme.Warn : Theme.GreenText, 11, 3, 11);
+            tGo.Margin = new Thickness(0, 0, 5, 0);
+            tGo.Click += delegate { _host.ToggleTimer(); RenderActiveTab(_eng.CurrentWeek()); };
+            Button tRst = Theme.ActionButton("Reset", Theme.Card, Theme.Border, Theme.Muted, 9, 3, 10.5);
+            tRst.Click += delegate { _host.ResetTimer(); RenderActiveTab(_eng.CurrentWeek()); };
+            tw.Children.Add(t60); tw.Children.Add(t45); tw.Children.Add(t15); tw.Children.Add(t25); tw.Children.Add(tGo); tw.Children.Add(tRst);
+            tBar.Child = tw;
+            hs.Children.Add(tBar);
             hero.Child = hs;
             sp.Children.Add(hero);
 
@@ -2753,6 +2831,10 @@ namespace DevOps2027Tracker
                 catch (Exception ex) { syncOut.Text = "Startup shortcut error: " + ex.Message; }
             };
             bar.Children.Add(autoCb);
+
+            CheckBox remCb = new CheckBox { Content = " Study-slot tray reminders (08:00 / 09:00 / 09:45 / 09:55 & weekends)", IsChecked = _eng.State.SlotReminders, Foreground = Theme.Text, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 6), Cursor = Cursors.Hand };
+            remCb.Click += delegate { _eng.State.SlotReminders = (remCb.IsChecked == true); _eng.SaveState(); syncOut.Text = "Reminders " + (_eng.State.SlotReminders ? "enabled." : "muted."); };
+            bar.Children.Add(remCb);
             gs.Children.Add(bar);
             gs.Children.Add(syncOut);
             gc.Child = gs;
@@ -2794,18 +2876,68 @@ namespace DevOps2027Tracker
     public class AppHost : Application
     {
         public bool IsExiting { get; private set; }
+        public bool TimerRunning { get; private set; }
+        public string TimerLabel { get; private set; }
+        private int _timerSeconds = 60 * 60;
+        private int _timerPresetMins = 60;
+        private string _lastNotifiedSlot = "";
+        public string TimerText
+        {
+            get
+            {
+                int m = _timerSeconds / 60;
+                int s = _timerSeconds % 60;
+                return m.ToString("00") + ":" + s.ToString("00");
+            }
+        }
         private TrackerEngine _eng;
         private WidgetWindow _widget;
         private DashboardWindow _dash;
         private WinForms.NotifyIcon _tray;
         private FileSystemWatcher _watcher;
         private DispatcherTimer _clock;
+        private DispatcherTimer _focusTick;
         private readonly bool _startWidgetOnly;
 
         public AppHost(bool startWidgetOnly)
         {
             _startWidgetOnly = startWidgetOnly;
+            TimerLabel = "Video Block";
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
+        }
+
+        public void SetTimer(int mins, string label)
+        {
+            _timerPresetMins = mins;
+            _timerSeconds = mins * 60;
+            TimerLabel = label;
+            TimerRunning = false;
+            if (_widget != null) _widget.Render();
+        }
+
+        public void ToggleTimer()
+        {
+            if (_timerSeconds <= 0) _timerSeconds = _timerPresetMins * 60;
+            TimerRunning = !TimerRunning;
+            if (_focusTick != null) { if (TimerRunning) _focusTick.Start(); else _focusTick.Stop(); }
+            if (_widget != null) _widget.Render();
+        }
+
+        public void ResetTimer()
+        {
+            TimerRunning = false;
+            if (_focusTick != null) _focusTick.Stop();
+            _timerSeconds = _timerPresetMins * 60;
+            if (_widget != null) _widget.Render();
+        }
+
+        public void NotifyBalloon(string title, string text)
+        {
+            try
+            {
+                if (_tray != null) _tray.ShowBalloonTip(5000, title, text, WinForms.ToolTipIcon.Info);
+            }
+            catch { }
         }
 
         protected override void OnStartup(StartupEventArgs e)
@@ -2827,11 +2959,28 @@ namespace DevOps2027Tracker
             BuildTray();
             StartWatcher();
 
+            _focusTick = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+            _focusTick.Tick += delegate
+            {
+                if (!TimerRunning) return;
+                _timerSeconds--;
+                if (_timerSeconds <= 0)
+                {
+                    _timerSeconds = 0;
+                    TimerRunning = false;
+                    _focusTick.Stop();
+                    NotifyBalloon("DevOps 2027 Timer Done!", TimerLabel + " complete — switch to your next block!");
+                }
+                if (_widget != null && _widget.IsVisible) _widget.Render();
+                if (_dash != null && _dash.IsVisible) _dash.RefreshTimerOnly();
+            };
+
             _clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
             _clock.Tick += delegate
             {
+                CheckSlotReminders();
                 if (_widget != null && _widget.IsVisible) _widget.Render();
-                if (_dash != null && _dash.IsVisible) _dash.RefreshAll();
+                if (_dash != null && _dash.IsVisible) _dash.RefreshClockOnly();
             };
             _clock.Start();
 
@@ -2928,9 +3077,26 @@ namespace DevOps2027Tracker
             _widget.Activate();
         }
 
+        private void CheckSlotReminders()
+        {
+            if (!_eng.State.SlotReminders) return;
+            DateTime now = DateTime.Now;
+            bool isWknd = (now.DayOfWeek == DayOfWeek.Saturday || now.DayOfWeek == DayOfWeek.Sunday);
+            string hm = now.ToString("HH:mm");
+            string key = now.ToString("yyyy-MM-dd_") + hm;
+            if (key == _lastNotifiedSlot) return;
+            if (hm == "08:00") { _lastNotifiedSlot = key; NotifyBalloon("DevOps 2027 · 08:00 AM", "Morning study slot started! Open Today's Work."); }
+            else if (!isWknd && hm == "09:00") { _lastNotifiedSlot = key; NotifyBalloon("DevOps 2027 · 09:00 AM", "Switch to Hands-On Lab (45m)!"); }
+            else if (!isWknd && hm == "09:45") { _lastNotifiedSlot = key; NotifyBalloon("DevOps 2027 · 09:45 AM", "Switch to D+1 Active Recall (15m) & log today."); }
+            else if (!isWknd && hm == "09:55") { _lastNotifiedSlot = key; NotifyBalloon("DevOps 2027 · 09:55 AM", "Teardown check: verify $0 cloud resources & lab cleanup!"); }
+            else if (isWknd && hm == "20:00") { _lastNotifiedSlot = key; NotifyBalloon("DevOps 2027 · 08:00 PM", "Weekend evening build sprint started!"); }
+            else if (isWknd && hm == "22:30") { _lastNotifiedSlot = key; NotifyBalloon("DevOps 2027 · 10:30 PM", "Cloud $0 Kill-Switch & Weekly Scorecard time!"); }
+        }
+
         private void ExitApp()
         {
             IsExiting = true;
+            if (_focusTick != null) _focusTick.Stop();
             if (_clock != null) _clock.Stop();
             if (_watcher != null) _watcher.Dispose();
             if (_tray != null) { _tray.Visible = false; _tray.Dispose(); }
