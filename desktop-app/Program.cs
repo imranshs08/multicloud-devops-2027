@@ -77,6 +77,7 @@ namespace DevOps2027Tracker
         public double WidgetLeft { get; set; }
         public double WidgetTop { get; set; }
         public bool WidgetTopmost { get; set; }
+        public double DocFontSize { get; set; }
 
         public ProgressState()
         {
@@ -91,6 +92,7 @@ namespace DevOps2027Tracker
             WidgetLeft = -1;
             WidgetTop = -1;
             WidgetTopmost = false;
+            DocFontSize = 13.5;
         }
     }
 
@@ -1617,6 +1619,9 @@ namespace DevOps2027Tracker
         private string _recapFilter = "all";
         private string _labsFilter = "all";
         private string _docRel = "01-Roadmap/5-month-master-plan.md";
+        private bool _docMaximized = false;
+        private Border _headerBox;
+        private ScrollViewer _bodyScroll;
         private readonly Grid _kpiRow = new Grid();
         private readonly WrapPanel _tabBar = new WrapPanel();
         private readonly ContentControl _content = new ContentControl();
@@ -1629,10 +1634,11 @@ namespace DevOps2027Tracker
             _host = host;
 
             Title = "Multi-Cloud & DevOps 2027 — Desktop Command Center";
-            Width = 1140;
-            Height = 760;
+            Width = 1280;
+            Height = 800;
             MinWidth = 860;
             MinHeight = 560;
+            WindowState = WindowState.Maximized;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             Background = Theme.Bg;
             Foreground = Theme.Text;
@@ -1702,6 +1708,7 @@ namespace DevOps2027Tracker
             Grid.SetColumn(hRight, 1);
             hg.Children.Add(hRight);
             hdr.Child = hg;
+            _headerBox = hdr;
             Grid.SetRow(hdr, 0);
             root.Children.Add(hdr);
 
@@ -1716,11 +1723,11 @@ namespace DevOps2027Tracker
             Grid.SetRow(_tabBar, 2);
             root.Children.Add(_tabBar);
 
-            // Content scroll
-            ScrollViewer sv = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Padding = new Thickness(0, 0, 4, 0) };
-            sv.Content = _content;
-            Grid.SetRow(sv, 3);
-            root.Children.Add(sv);
+            // Content scroll (docs reader fills full grid directly with its own scroll)
+            _bodyScroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Padding = new Thickness(0, 0, 4, 0) };
+            _bodyScroll.Content = _content;
+            Grid.SetRow(_bodyScroll, 3);
+            root.Children.Add(_bodyScroll);
 
             // Footer
             Grid ftr = new Grid { Margin = new Thickness(0, 10, 0, 0) };
@@ -1836,6 +1843,23 @@ namespace DevOps2027Tracker
 
         private void RenderActiveTab(WeekDef curWk)
         {
+            bool maxDoc = (_activeTab == "docs" && _docMaximized);
+            if (_headerBox != null) _headerBox.Visibility = maxDoc ? Visibility.Collapsed : Visibility.Visible;
+            _kpiRow.Visibility = maxDoc ? Visibility.Collapsed : Visibility.Visible;
+            _tabBar.Visibility = maxDoc ? Visibility.Collapsed : Visibility.Visible;
+
+            if (_activeTab == "docs")
+            {
+                _bodyScroll.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
+                double fSz = _eng.State.DocFontSize >= 10 ? _eng.State.DocFontSize : 13.5;
+                _content.Content = WebTabsUI.BuildDocsReader(_eng, _docRel, fSz, _docMaximized,
+                    delegate(string r) { _docRel = r; RenderActiveTab(_eng.CurrentWeek()); },
+                    delegate(double sz) { _eng.State.DocFontSize = sz; _eng.SaveState(); },
+                    delegate { _docMaximized = !_docMaximized; RenderActiveTab(_eng.CurrentWeek()); });
+                return;
+            }
+            _bodyScroll.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
+
             if (_activeTab == "today") _content.Content = BuildTodayWork(curWk);
             else if (_activeTab == "overview") _content.Content = BuildOverview(curWk);
             else if (_activeTab == "skills") _content.Content = BuildSkills();
@@ -1845,7 +1869,6 @@ namespace DevOps2027Tracker
             else if (_activeTab == "audit") _content.Content = WebTabsUI.BuildHoursAudit(_eng, _auditFilter, delegate(string f) { _auditFilter = f; RenderActiveTab(_eng.CurrentWeek()); });
             else if (_activeTab == "recap") _content.Content = WebTabsUI.BuildSpacedRecap(_eng, _recapFilter, delegate(string f) { _recapFilter = f; RenderActiveTab(_eng.CurrentWeek()); });
             else if (_activeTab == "labs") _content.Content = WebTabsUI.BuildPhase1Labs(_eng, _labsFilter, delegate(string f) { _labsFilter = f; RenderActiveTab(_eng.CurrentWeek()); });
-            else if (_activeTab == "docs") _content.Content = WebTabsUI.BuildDocsReader(_eng, _docRel, delegate(string r) { _docRel = r; RenderActiveTab(_eng.CurrentWeek()); });
             else _content.Content = BuildNotesAndGit();
         }
 
