@@ -10,6 +10,9 @@ if (-not (Test-Path $csc)) {
 
 $src = Join-Path $dir "Program.cs"
 $out = Join-Path $dir "DevOps2027Tracker.exe"
+$ico = Join-Path $dir "app.ico"
+$icoArgs = @()
+if (Test-Path $ico) { $icoArgs = @("/win32icon:$ico") }
 
 Write-Host "Compiling DevOps2027Tracker.exe (native WPF, zero external deps)..." -ForegroundColor Cyan
 
@@ -18,6 +21,7 @@ Write-Host "Compiling DevOps2027Tracker.exe (native WPF, zero external deps)..."
   /target:winexe `
   /optimize+ `
   /platform:anycpu `
+  @icoArgs `
   /out:$out `
   /reference:"$wpf\PresentationCore.dll" `
   /reference:"$wpf\PresentationFramework.dll" `
