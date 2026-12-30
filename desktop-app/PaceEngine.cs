@@ -365,7 +365,7 @@ namespace DevOps2027Tracker
                 ActionTarget = "app:docs"
             });
 
-            // 5. Unlocked Q&A Mastery (checks only topics user actually started/finished!)
+            // 5. Unlocked Q&A Mastery (only flag topics whose scheduled week has ENDED!)
             int qaPending = Math.Max(0, totalQaUnlocked - totalQaMastered);
             r.UnlockedQaPending = qaPending;
             if (totalQaUnlocked == 0)
@@ -383,13 +383,37 @@ namespace DevOps2027Tracker
             else
             {
                 double qaPct = totalQaMastered * 100.0 / totalQaUnlocked;
-                PaceLevel ql = qaPct >= 40 ? PaceLevel.OnTrack : PaceLevel.AtRisk;
+                bool anyTopicPastDue = false;
+                DateTime nextDue = DateTime.MaxValue;
+                for (int i = 0; i < unlockedQaTopics.Count; i++)
+                {
+                    string slug = unlockedQaTopics[i];
+                    SkillDef sk = Catalog.Skills.FirstOrDefault(s => string.Equals(s.Slug, slug, StringComparison.OrdinalIgnoreCase));
+                    if (sk == null || sk.WeekIds == null || sk.WeekIds.Length == 0) continue;
+                    DateTime latestEnd = DateTime.MinValue;
+                    for (int wi = 0; wi < sk.WeekIds.Length; wi++)
+                    {
+                        WeekDef wd = Catalog.Weeks.FirstOrDefault(w => w.Id == sk.WeekIds[wi]);
+                        if (wd == null) continue;
+                        DateTime we = DateTime.Parse(wd.StartIso).AddDays(6);
+                        if (we > latestEnd) latestEnd = we;
+                    }
+                    if (latestEnd != DateTime.MinValue)
+                    {
+                        if (latestEnd < today) anyTopicPastDue = true;
+                        else if (latestEnd < nextDue) nextDue = latestEnd;
+                    }
+                }
+                PaceLevel ql = (!anyTopicPastDue || qaPct >= 40) ? PaceLevel.OnTrack : PaceLevel.AtRisk;
+                string qSum = anyTopicPastDue
+                    ? (Math.Round(qaPct) + "% mastered across " + unlockedQaTopics.Count + " topic(s) (past scheduled week end).")
+                    : (Math.Round(qaPct) + "% done · scheduled week still open" + (nextDue != DateTime.MaxValue ? (" until " + nextDue.ToString("ddd MMM dd")) : "") + " — no delay yet!");
                 r.Checks.Add(new PaceCheckRow
                 {
                     Pillar = "Q&A Bank Mastery",
                     Level = ql,
                     Metric = totalQaMastered + " / " + totalQaUnlocked,
-                    Summary = Math.Round(qaPct) + "% mastered across " + unlockedQaTopics.Count + " started/done topic(s).",
+                    Summary = qSum,
                     ActionLabel = "Drill Q&As",
                     ActionTarget = "app:qa"
                 });
@@ -623,6 +647,15 @@ namespace DevOps2027Tracker
             PaceReport r12 = Evaluate(new DateTime(2027, 2, 12, 10, 0, 0), s12, mkRepo(0, 0), (w, d) => new List<VideoItem>(), u => true, new List<string>(), 0, 0);
             res.Add(new PaceTestResult { Name = "12. AZ-104 <= 14d away & Azure pending raises AT RISK", Passed = (r12.Overall == PaceLevel.AtRisk && r12.Checks.Any(c => c.Pillar == "Cert Readiness" && c.Level == PaceLevel.AtRisk)), Detail = "Got: " + r12.Overall });
 
+            // 13. Active W01 Q&As at 23% stay ON TRACK until W01 ends (Sun Jan 03)
+            PaceReport r13 = Evaluate(new DateTime(2026, 12, 31, 10, 0, 0), new ProgressState(), mkRepo(0, 0), (w, d) => new List<VideoItem>(), u => true, new List<string> { "hardware", "networking" }, 10, 44);
+            res.Add(new PaceTestResult { Name = "13. Active W01 Q&As (23%) stay ON TRACK until Sun Jan 03", Passed = (r13.Overall == PaceLevel.OnTrack && r13.Checks.Any(c => c.Pillar == "Q&A Bank Mastery" && c.Level == PaceLevel.OnTrack)), Detail = "Got: " + r13.Overall });
+
+            // 14. Same 23% Q&As after W01 ended (Jan 05) trigger GETTING DELAYED
+            ProgressState s14 = new ProgressState(); s14.Weeks["W01"] = true; s14.RecapDone["W01"] = true;
+            PaceReport r14 = Evaluate(new DateTime(2027, 1, 5, 10, 0, 0), s14, mkRepo(0, 0), (w, d) => new List<VideoItem>(), u => true, new List<string> { "hardware", "networking" }, 10, 44);
+            res.Add(new PaceTestResult { Name = "14. Past-due W01 Q&As (23% on Jan 05) flag GETTING DELAYED", Passed = (r14.Overall == PaceLevel.AtRisk && r14.Checks.Any(c => c.Pillar == "Q&A Bank Mastery" && c.Level == PaceLevel.AtRisk)), Detail = "Got: " + r14.Overall });
+
             return res;
         }
 
@@ -679,7 +712,7 @@ namespace DevOps2027Tracker
                 snzBtn.Click += delegate { onSnooze2h(); };
                 snoozeRow.Children.Add(snzBtn);
             }
-            Button tstBtn = Theme.ActionButton(showSelfTests ? "Hide Tests" : "Run 12 Tests", Theme.Card, Theme.Sky, Theme.Sky, 9, 4, 10.5);
+            Button tstBtn = Theme.ActionButton(showSelfTests ? "Hide Tests" : "Run 14 Tests", Theme.Card, Theme.Sky, Theme.Sky, 9, 4, 10.5);
             tstBtn.Margin = new Thickness(6, 0, 0, 0);
             tstBtn.Click += delegate { onToggleSelfTests(); };
             snoozeRow.Children.Add(tstBtn);
