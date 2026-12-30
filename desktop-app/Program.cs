@@ -186,24 +186,30 @@ namespace DevOps2027Tracker
 
     public static class Theme
     {
-        public static MediaBrush Bg = BrushHex("#070B14");
-        public static MediaBrush Panel = BrushHex("#11192A");
-        public static MediaBrush PanelSoft = BrushHex("#0D1526");
-        public static MediaBrush Card = BrushHex("#152035");
-        public static MediaBrush Border = BrushHex("#2A3950");
-        public static MediaBrush Text = BrushHex("#E2E8F0");
+        public static MediaBrush SidebarBg = BrushHex("#060A13");
+        public static MediaBrush Bg = BrushHex("#090E1A");
+        public static MediaBrush Panel = BrushHex("#101726");
+        public static MediaBrush PanelSoft = BrushHex("#0C1220");
+        public static MediaBrush Card = BrushHex("#151F33");
+        public static MediaBrush CardHover = BrushHex("#1B2840");
+        public static MediaBrush Border = BrushHex("#1E293B");
+        public static MediaBrush BorderStrong = BrushHex("#334155");
+        public static MediaBrush Text = BrushHex("#F1F5F9");
         public static MediaBrush Muted = BrushHex("#94A3B8");
+        public static MediaBrush Subtle = BrushHex("#64748B");
         public static MediaBrush Sky = BrushHex("#38BDF8");
         public static MediaBrush Indigo = BrushHex("#818CF8");
-        public static MediaBrush Green = BrushHex("#34D399");
-        public static MediaBrush GreenBg = BrushHex("#113A30");
-        public static MediaBrush GreenBorder = BrushHex("#2FB989");
-        public static MediaBrush BlueBg = BrushHex("#0E324D");
+        public static MediaBrush Green = BrushHex("#10B981");
+        public static MediaBrush GreenBg = BrushHex("#0B2E26");
+        public static MediaBrush GreenBorder = BrushHex("#10B981");
+        public static MediaBrush BlueBg = BrushHex("#0C2A44");
         public static MediaBrush BlueBorder = BrushHex("#38BDF8");
         public static MediaBrush BlueText = BrushHex("#BAE6FD");
-        public static MediaBrush GreenText = BrushHex("#A7F3D0");
+        public static MediaBrush GreenText = BrushHex("#6EE7B7");
         public static MediaBrush Warn = BrushHex("#FBBF24");
+        public static MediaBrush WarnBg = BrushHex("#2A200D");
         public static MediaBrush Danger = BrushHex("#F87171");
+        public static MediaBrush DangerBg = BrushHex("#2F161B");
         public static MediaFontFamily Font = new MediaFontFamily("Segoe UI");
 
         public static MediaBrush BrushHex(string hex)
@@ -233,19 +239,312 @@ namespace DevOps2027Tracker
             return g;
         }
 
+        public static void InstallGlobalStyles(Application app)
+        {
+            if (app == null) return;
+            try
+            {
+                string xaml = @"
+<ResourceDictionary xmlns=""http://schemas.microsoft.com/winfx/2006/xaml/presentation""
+                    xmlns:x=""http://schemas.microsoft.com/winfx/2006/xaml"">
+
+  <!-- Slim Dark Rounded ScrollBar -->
+  <Style x:Key=""DarkThumb"" TargetType=""Thumb"">
+    <Setter Property=""OverridesDefaultStyle"" Value=""True""/>
+    <Setter Property=""IsTabStop"" Value=""False""/>
+    <Setter Property=""Template"">
+      <Setter.Value>
+        <ControlTemplate TargetType=""Thumb"">
+          <Border x:Name=""tb"" Background=""#334155"" CornerRadius=""4"" Margin=""1""/>
+          <ControlTemplate.Triggers>
+            <Trigger Property=""IsMouseOver"" Value=""True"">
+              <Setter TargetName=""tb"" Property=""Background"" Value=""#64748B""/>
+            </Trigger>
+            <Trigger Property=""IsDragging"" Value=""True"">
+              <Setter TargetName=""tb"" Property=""Background"" Value=""#38BDF8""/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType=""ScrollBar"">
+    <Setter Property=""OverridesDefaultStyle"" Value=""True""/>
+    <Setter Property=""Background"" Value=""Transparent""/>
+    <Setter Property=""Width"" Value=""8""/>
+    <Setter Property=""MinWidth"" Value=""8""/>
+    <Setter Property=""Template"">
+      <Setter.Value>
+        <ControlTemplate TargetType=""ScrollBar"">
+          <Grid Background=""Transparent"">
+            <Track x:Name=""PART_Track"" IsDirectionReversed=""True"">
+              <Track.Thumb>
+                <Thumb Style=""{StaticResource DarkThumb}""/>
+              </Track.Thumb>
+            </Track>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property=""Orientation"" Value=""Horizontal"">
+              <Setter TargetName=""PART_Track"" Property=""IsDirectionReversed"" Value=""False""/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property=""Orientation"" Value=""Horizontal"">
+        <Setter Property=""Width"" Value=""Auto""/>
+        <Setter Property=""MinWidth"" Value=""0""/>
+        <Setter Property=""Height"" Value=""8""/>
+        <Setter Property=""MinHeight"" Value=""8""/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- Crisp Modern Dark CheckBox -->
+  <Style TargetType=""CheckBox"">
+    <Setter Property=""Foreground"" Value=""#E2E8F0""/>
+    <Setter Property=""FontFamily"" Value=""Segoe UI""/>
+    <Setter Property=""Cursor"" Value=""Hand""/>
+    <Setter Property=""VerticalContentAlignment"" Value=""Center""/>
+    <Setter Property=""Template"">
+      <Setter.Value>
+        <ControlTemplate TargetType=""CheckBox"">
+          <StackPanel Orientation=""Horizontal"" VerticalAlignment=""Center"">
+            <Border x:Name=""box"" Width=""17"" Height=""17"" CornerRadius=""5""
+                    Background=""#0C1220"" BorderBrush=""#334155"" BorderThickness=""1.5""
+                    VerticalAlignment=""Center"" SnapsToDevicePixels=""True"">
+              <Path x:Name=""chk"" Data=""M 3.5,8.5 L 7,12 L 13.5,4.5""
+                    Stroke=""#052E1E"" StrokeThickness=""2.1"" StrokeStartLineCap=""Round""
+                    StrokeEndLineCap=""Round"" StrokeLineJoin=""Round"" Visibility=""Collapsed""/>
+            </Border>
+            <ContentPresenter Margin=""7,0,0,0"" VerticalAlignment=""Center"" RecognizesAccessKey=""True""/>
+          </StackPanel>
+          <ControlTemplate.Triggers>
+            <Trigger Property=""IsMouseOver"" Value=""True"">
+              <Setter TargetName=""box"" Property=""BorderBrush"" Value=""#38BDF8""/>
+            </Trigger>
+            <Trigger Property=""IsChecked"" Value=""True"">
+              <Setter TargetName=""box"" Property=""Background"" Value=""#10B981""/>
+              <Setter TargetName=""box"" Property=""BorderBrush"" Value=""#34D399""/>
+              <Setter TargetName=""chk"" Property=""Visibility"" Value=""Visible""/>
+            </Trigger>
+            <Trigger Property=""IsEnabled"" Value=""False"">
+              <Setter TargetName=""box"" Property=""Opacity"" Value=""0.45""/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Modern Dark TextBox with Sky Focus Ring -->
+  <Style TargetType=""TextBox"">
+    <Setter Property=""Foreground"" Value=""#F1F5F9""/>
+    <Setter Property=""Background"" Value=""#0C1220""/>
+    <Setter Property=""CaretBrush"" Value=""#38BDF8""/>
+    <Setter Property=""SelectionBrush"" Value=""#0EA5E9""/>
+    <Setter Property=""BorderBrush"" Value=""#1E293B""/>
+    <Setter Property=""BorderThickness"" Value=""1""/>
+    <Setter Property=""VerticalContentAlignment"" Value=""Center""/>
+    <Setter Property=""Template"">
+      <Setter.Value>
+        <ControlTemplate TargetType=""TextBox"">
+          <Border x:Name=""bd"" Background=""{TemplateBinding Background}""
+                  BorderBrush=""{TemplateBinding BorderBrush}""
+                  BorderThickness=""{TemplateBinding BorderThickness}""
+                  CornerRadius=""7"" SnapsToDevicePixels=""True"">
+            <ScrollViewer x:Name=""PART_ContentHost"" Margin=""0"" VerticalAlignment=""{TemplateBinding VerticalContentAlignment}""/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property=""IsMouseOver"" Value=""True"">
+              <Setter TargetName=""bd"" Property=""BorderBrush"" Value=""#334155""/>
+            </Trigger>
+            <Trigger Property=""IsKeyboardFocused"" Value=""True"">
+              <Setter TargetName=""bd"" Property=""BorderBrush"" Value=""#38BDF8""/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Sleek Dark ComboBox -->
+  <Style TargetType=""ComboBoxItem"">
+    <Setter Property=""Foreground"" Value=""#E2E8F0""/>
+    <Setter Property=""Background"" Value=""#0F172A""/>
+    <Setter Property=""Padding"" Value=""10,6""/>
+    <Setter Property=""Cursor"" Value=""Hand""/>
+    <Setter Property=""Template"">
+      <Setter.Value>
+        <ControlTemplate TargetType=""ComboBoxItem"">
+          <Border x:Name=""ib"" Background=""{TemplateBinding Background}"" Padding=""{TemplateBinding Padding}"" CornerRadius=""5"" Margin=""3,1"">
+            <ContentPresenter/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property=""IsHighlighted"" Value=""True"">
+              <Setter TargetName=""ib"" Property=""Background"" Value=""#1E3A5F""/>
+              <Setter Property=""Foreground"" Value=""#BAE6FD""/>
+            </Trigger>
+            <Trigger Property=""IsSelected"" Value=""True"">
+              <Setter TargetName=""ib"" Property=""Background"" Value=""#0C2A44""/>
+              <Setter Property=""Foreground"" Value=""#38BDF8""/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType=""ComboBox"">
+    <Setter Property=""Foreground"" Value=""#F1F5F9""/>
+    <Setter Property=""Background"" Value=""#0C1220""/>
+    <Setter Property=""BorderBrush"" Value=""#1E293B""/>
+    <Setter Property=""BorderThickness"" Value=""1""/>
+    <Setter Property=""Padding"" Value=""9,5""/>
+    <Setter Property=""Cursor"" Value=""Hand""/>
+    <Setter Property=""Template"">
+      <Setter.Value>
+        <ControlTemplate TargetType=""ComboBox"">
+          <Grid>
+            <ToggleButton x:Name=""ToggleButton"" Focusable=""False""
+                          IsChecked=""{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}""
+                          ClickMode=""Press"" Background=""Transparent"" BorderThickness=""0"">
+              <ToggleButton.Template>
+                <ControlTemplate TargetType=""ToggleButton"">
+                  <Border x:Name=""cbd"" Background=""#0C1220"" BorderBrush=""#1E293B"" BorderThickness=""1"" CornerRadius=""7"">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width=""*""/>
+                        <ColumnDefinition Width=""24""/>
+                      </Grid.ColumnDefinitions>
+                      <Path Grid.Column=""1"" Data=""M 0,0 L 4,4 L 8,0"" Stroke=""#94A3B8"" StrokeThickness=""1.5""
+                            HorizontalAlignment=""Center"" VerticalAlignment=""Center""/>
+                    </Grid>
+                  </Border>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property=""IsMouseOver"" Value=""True"">
+                      <Setter TargetName=""cbd"" Property=""BorderBrush"" Value=""#38BDF8""/>
+                    </Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </ToggleButton.Template>
+            </ToggleButton>
+            <ContentPresenter x:Name=""ContentSite"" IsHitTestVisible=""False""
+                              Content=""{TemplateBinding SelectionBoxItem}""
+                              Margin=""10,5,26,5"" VerticalAlignment=""Center"" HorizontalAlignment=""Left""/>
+            <Popup x:Name=""Popup"" Placement=""Bottom"" IsOpen=""{TemplateBinding IsDropDownOpen}""
+                   AllowsTransparency=""True"" Focusable=""False"" PopupAnimation=""Fade"">
+              <Border MinWidth=""{TemplateBinding ActualWidth}"" MaxHeight=""320"" Margin=""0,3,0,0""
+                      Background=""#0F172A"" BorderBrush=""#334155"" BorderThickness=""1"" CornerRadius=""8"" Padding=""2"">
+                <ScrollViewer VerticalScrollBarVisibility=""Auto"">
+                  <StackPanel IsItemsHost=""True"" KeyboardNavigation.DirectionalNavigation=""Contained""/>
+                </ScrollViewer>
+              </Border>
+            </Popup>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Crisp Dark ToolTip -->
+  <Style TargetType=""ToolTip"">
+    <Setter Property=""Background"" Value=""#0F172A""/>
+    <Setter Property=""Foreground"" Value=""#E2E8F0""/>
+    <Setter Property=""BorderBrush"" Value=""#334155""/>
+    <Setter Property=""BorderThickness"" Value=""1""/>
+    <Setter Property=""Padding"" Value=""8,5""/>
+    <Setter Property=""FontSize"" Value=""11""/>
+  </Style>
+</ResourceDictionary>";
+                ResourceDictionary rd = (ResourceDictionary)System.Windows.Markup.XamlReader.Parse(xaml);
+                app.Resources.MergedDictionaries.Add(rd);
+            }
+            catch { }
+        }
+
+        private static bool ShowDarkConfirm(string title, string heading, string body, string yesText, bool isDanger)
+        {
+            Window dlg = new Window();
+            dlg.Title = title;
+            dlg.Width = 420;
+            dlg.SizeToContent = SizeToContent.Height;
+            dlg.WindowStyle = WindowStyle.None;
+            dlg.AllowsTransparency = true;
+            dlg.Background = System.Windows.Media.Brushes.Transparent;
+            dlg.ResizeMode = ResizeMode.NoResize;
+            dlg.ShowInTaskbar = false;
+            dlg.Topmost = true;
+            Window owner = Application.Current != null && Application.Current.MainWindow != null && Application.Current.MainWindow.IsVisible
+                ? Application.Current.MainWindow : null;
+            if (owner != null)
+            {
+                dlg.Owner = owner;
+                dlg.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            }
+            else
+            {
+                dlg.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            }
+
+            bool confirmed = false;
+            MediaBrush accent = isDanger ? Danger : Sky;
+            Border card = new Border
+            {
+                Background = Panel,
+                BorderBrush = accent,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(14),
+                Margin = new Thickness(12),
+                Padding = new Thickness(20, 18, 20, 16),
+                Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 24, ShadowDepth = 6, Opacity = 0.65 }
+            };
+            StackPanel sp = new StackPanel();
+            sp.Children.Add(new TextBlock { Text = title.ToUpperInvariant(), FontSize = 10, FontWeight = FontWeights.Bold, Foreground = accent, Margin = new Thickness(0, 0, 0, 6) });
+            sp.Children.Add(new TextBlock { Text = heading, FontSize = 15, FontWeight = FontWeights.Bold, Foreground = Text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) });
+            sp.Children.Add(new TextBlock { Text = body, FontSize = 12.5, Foreground = Muted, TextWrapping = TextWrapping.Wrap, LineHeight = 19, Margin = new Thickness(0, 0, 0, 16) });
+
+            StackPanel btnRow = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+            Button cancelBtn = ActionButton("Cancel", Card, BorderStrong, Text, 14, 7, 12);
+            cancelBtn.Margin = new Thickness(0, 0, 8, 0);
+            cancelBtn.Click += delegate { confirmed = false; dlg.Close(); };
+            Button yesBtn = ActionButton(yesText, isDanger ? DangerBg : BlueBg, isDanger ? Danger : BlueBorder, isDanger ? Danger : BlueText, 16, 7, 12);
+            yesBtn.Click += delegate { confirmed = true; dlg.Close(); };
+            btnRow.Children.Add(cancelBtn);
+            btnRow.Children.Add(yesBtn);
+            sp.Children.Add(btnRow);
+            card.Child = sp;
+            dlg.Content = card;
+
+            dlg.PreviewKeyDown += delegate(object s, KeyEventArgs ke)
+            {
+                if (ke.Key == Key.Escape) { confirmed = false; dlg.Close(); ke.Handled = true; }
+                else if (ke.Key == Key.Enter) { confirmed = true; dlg.Close(); ke.Handled = true; }
+            };
+            dlg.ShowDialog();
+            return confirmed;
+        }
+
         public static bool ConfirmToggle(string itemLabel, bool markDone)
         {
-            string action = markDone ? "mark as COMPLETED" : "REMOVE completion from";
-            string msg = "Are you sure you want to " + action + ":\n\n" + itemLabel + "?";
-            return MessageBox.Show(msg, markDone ? "Confirm Completion" : "Confirm Uncheck",
-                MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+            return ShowDarkConfirm(
+                markDone ? "Confirm Completion" : "Confirm Uncheck",
+                markDone ? "Mark this item completed?" : "Remove completion mark?",
+                itemLabel,
+                markDone ? "Yes, Mark Done" : "Yes, Uncheck",
+                !markDone);
         }
 
         public static bool ConfirmDelete(string itemLabel)
         {
-            string msg = "Are you sure you want to DELETE this task?\n\n" + itemLabel;
-            return MessageBox.Show(msg, "Confirm Delete",
-                MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
+            return ShowDarkConfirm(
+                "Confirm Delete",
+                "Delete this task permanently?",
+                itemLabel,
+                "Delete Task",
+                true);
         }
 
         public static Border ProgressBar(double pct, MediaBrush fill, double height)
@@ -255,7 +554,7 @@ namespace DevOps2027Tracker
             Grid g = new Grid();
             g.Height = height;
             Border track = new Border();
-            track.Background = BrushArgb(48, 148, 163, 184);
+            track.Background = BrushArgb(55, 148, 163, 184);
             track.CornerRadius = new CornerRadius(height / 2);
             g.Children.Add(track);
 
@@ -275,6 +574,34 @@ namespace DevOps2027Tracker
             Border wrap = new Border();
             wrap.Child = g;
             return wrap;
+        }
+
+        public static Border SectionCard(Thickness pad, Thickness margin, MediaBrush borderBrush)
+        {
+            return new Border
+            {
+                Background = Panel,
+                BorderBrush = borderBrush ?? Border,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(12),
+                Padding = pad,
+                Margin = margin
+            };
+        }
+
+        public static Border Pill(string text, MediaBrush bg, MediaBrush border, MediaBrush fg, double fontSize)
+        {
+            Border b = new Border
+            {
+                Background = bg,
+                BorderBrush = border,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(999),
+                Padding = new Thickness(8, 2, 8, 2),
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            b.Child = new TextBlock { Text = text, FontSize = fontSize, FontWeight = FontWeights.SemiBold, Foreground = fg };
+            return b;
         }
 
         public static Button ActionButton(string label, MediaBrush bg, MediaBrush border, MediaBrush fg, double padH, double padV, double fontSize)
@@ -297,19 +624,28 @@ namespace DevOps2027Tracker
             bd.SetValue(System.Windows.Controls.Border.BackgroundProperty, new TemplateBindingExtension(Button.BackgroundProperty));
             bd.SetValue(System.Windows.Controls.Border.BorderBrushProperty, new TemplateBindingExtension(Button.BorderBrushProperty));
             bd.SetValue(System.Windows.Controls.Border.BorderThicknessProperty, new TemplateBindingExtension(Button.BorderThicknessProperty));
-            bd.SetValue(System.Windows.Controls.Border.CornerRadiusProperty, new CornerRadius(8));
+            bd.SetValue(System.Windows.Controls.Border.CornerRadiusProperty, new CornerRadius(7));
             bd.SetValue(System.Windows.Controls.Border.PaddingProperty, new TemplateBindingExtension(Button.PaddingProperty));
+            bd.SetValue(System.Windows.Controls.Border.SnapsToDevicePixelsProperty, true);
             FrameworkElementFactory cp = new FrameworkElementFactory(typeof(ContentPresenter));
-            cp.SetValue(ContentPresenter.HorizontalAlignmentProperty, System.Windows.HorizontalAlignment.Center);
+            cp.SetValue(ContentPresenter.HorizontalAlignmentProperty, new TemplateBindingExtension(Button.HorizontalContentAlignmentProperty));
             cp.SetValue(ContentPresenter.VerticalAlignmentProperty, VerticalAlignment.Center);
             bd.AppendChild(cp);
             tpl.VisualTree = bd;
 
-            Trigger hover = new Trigger();
-            hover.Property = Button.IsMouseOverProperty;
-            hover.Value = true;
-            hover.Setters.Add(new Setter(System.Windows.Controls.Border.OpacityProperty, 0.88, "bd"));
+            btn.HorizontalContentAlignment = HorizontalAlignment.Center;
+
+            Trigger hover = new Trigger { Property = Button.IsMouseOverProperty, Value = true };
+            hover.Setters.Add(new Setter(System.Windows.Controls.Border.OpacityProperty, 0.87, "bd"));
             tpl.Triggers.Add(hover);
+
+            Trigger pressed = new Trigger { Property = Button.IsPressedProperty, Value = true };
+            pressed.Setters.Add(new Setter(System.Windows.Controls.Border.OpacityProperty, 0.72, "bd"));
+            tpl.Triggers.Add(pressed);
+
+            Trigger disabled = new Trigger { Property = Button.IsEnabledProperty, Value = false };
+            disabled.Setters.Add(new Setter(System.Windows.Controls.Border.OpacityProperty, 0.42, "bd"));
+            tpl.Triggers.Add(disabled);
 
             btn.Template = tpl;
             return btn;
@@ -658,6 +994,11 @@ namespace DevOps2027Tracker
             if (Changed != null) Changed();
         }
 
+        public void RefreshRepoAsync()
+        {
+            ThreadPool.QueueUserWorkItem(delegate { RefreshRepo(true); });
+        }
+
         public void RefreshRepo(bool raiseEvent)
         {
             RepoData rd = new RepoData();
@@ -855,6 +1196,8 @@ namespace DevOps2027Tracker
             psi.UseShellExecute = false;
             psi.RedirectStandardOutput = true;
             psi.RedirectStandardError = true;
+            psi.StandardOutputEncoding = Encoding.UTF8;
+            psi.StandardErrorEncoding = Encoding.UTF8;
             psi.CreateNoWindow = true;
             using (Process p = Process.Start(psi))
             {
@@ -1800,6 +2143,8 @@ namespace DevOps2027Tracker
         private readonly StackPanel _body;
         private Border _outer;
         private Button _pinBtn;
+        private TextBlock _slotTimerTxt;
+        private Button _timerMiniBtn;
 
         public WidgetWindow(TrackerEngine eng, AppHost host)
         {
@@ -1817,13 +2162,13 @@ namespace DevOps2027Tracker
 
             Border outer = new Border();
             _outer = outer;
-            outer.Width = 318;
-            outer.Margin = new Thickness(10);
-            outer.CornerRadius = new CornerRadius(16);
-            outer.Background = Theme.BrushArgb(238, 13, 21, 38);
-            outer.BorderBrush = Theme.BrushArgb(150, 56, 189, 248);
+            outer.Width = 316;
+            outer.Margin = new Thickness(12);
+            outer.CornerRadius = new CornerRadius(15);
+            outer.Background = Theme.BrushArgb(244, 10, 15, 26);
+            outer.BorderBrush = Theme.BorderStrong;
             outer.BorderThickness = new Thickness(1);
-            outer.Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 18, ShadowDepth = 4, Opacity = 0.55 };
+            outer.Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 22, ShadowDepth = 5, Opacity = 0.62 };
             ApplyScale();
             outer.MouseLeftButtonDown += delegate(object s, MouseButtonEventArgs e)
             {
@@ -1836,9 +2181,13 @@ namespace DevOps2027Tracker
                 }
             };
 
-            _body = new StackPanel();
-            _body.Margin = new Thickness(14, 12, 14, 13);
-            outer.Child = _body;
+            StackPanel wrap = new StackPanel();
+            Border topStrip = new Border { Height = 3, CornerRadius = new CornerRadius(14, 14, 0, 0), Background = Theme.AccentGradient(), Margin = new Thickness(0) };
+            wrap.Children.Add(topStrip);
+
+            _body = new StackPanel { Margin = new Thickness(14, 11, 14, 13) };
+            wrap.Children.Add(_body);
+            outer.Child = wrap;
             Content = outer;
 
             Loaded += delegate
@@ -1865,9 +2214,31 @@ namespace DevOps2027Tracker
         {
             double s = _eng.State.UiScale;
             if (s < 0.85 || s > 1.75) s = 1.20;
-            // Keep widget slightly more compact than full dashboard at high zooms
-            double ws = Math.Min(1.38, Math.Max(0.95, s * 0.96));
+            double ws = Math.Min(1.36, Math.Max(0.95, s * 0.95));
             if (_outer != null) _outer.LayoutTransform = new ScaleTransform(ws, ws);
+        }
+
+        public void UpdateTimerText()
+        {
+            if (_slotTimerTxt == null) return;
+            bool inSlot;
+            string slotText = TrackerEngine.StudySlotStatus(out inSlot);
+            if (_host.TimerRunning)
+            {
+                _slotTimerTxt.Text = "● " + _host.TimerText + " · " + _host.TimerLabel;
+                _slotTimerTxt.Foreground = Theme.Warn;
+            }
+            else
+            {
+                _slotTimerTxt.Text = (inSlot ? "● " : "○ ") + slotText;
+                _slotTimerTxt.Foreground = inSlot ? Theme.Green : Theme.Muted;
+            }
+            if (_timerMiniBtn != null)
+            {
+                _timerMiniBtn.Content = _host.TimerRunning ? ("⏸ " + _host.TimerText) : ("▶ " + _host.TimerText);
+                _timerMiniBtn.Foreground = _host.TimerRunning ? Theme.Warn : Theme.BlueText;
+                _timerMiniBtn.BorderBrush = _host.TimerRunning ? Theme.Warn : Theme.Border;
+            }
         }
 
         public void Render()
@@ -1883,8 +2254,8 @@ namespace DevOps2027Tracker
             top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
             StackPanel titleRow = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-            Ellipse dot = new Ellipse { Width = 8, Height = 8, Fill = inSlot ? Theme.Green : Theme.Sky, Margin = new Thickness(0, 0, 7, 0) };
-            TextBlock ttl = new TextBlock { Text = "DEVOPS 2027 · " + wk.Id, FontFamily = Theme.Font, FontSize = 11.5, FontWeight = FontWeights.Bold, Foreground = Theme.BlueText };
+            Ellipse dot = new Ellipse { Width = 7, Height = 7, Fill = inSlot ? Theme.Green : Theme.Sky, Margin = new Thickness(0, 0, 7, 0) };
+            TextBlock ttl = new TextBlock { Text = "DEVOPS 2027 · " + wk.Id, FontFamily = Theme.Font, FontSize = 11, FontWeight = FontWeights.ExtraBold, Foreground = Theme.BlueText };
             titleRow.Children.Add(dot);
             titleRow.Children.Add(ttl);
             Grid.SetColumn(titleRow, 0);
@@ -1892,9 +2263,9 @@ namespace DevOps2027Tracker
 
             StackPanel ctrls = new StackPanel { Orientation = Orientation.Horizontal };
             _pinBtn = Theme.ActionButton(Topmost ? "Pinned" : "Pin",
-                Topmost ? Theme.BlueBg : Theme.BrushArgb(90, 30, 41, 59),
+                Topmost ? Theme.BlueBg : Theme.PanelSoft,
                 Topmost ? Theme.BlueBorder : Theme.Border,
-                Topmost ? Theme.BlueText : Theme.Muted, 7, 2, 10);
+                Topmost ? Theme.BlueText : Theme.Muted, 7, 2, 9.5);
             _pinBtn.Margin = new Thickness(0, 0, 4, 0);
             _pinBtn.Click += delegate
             {
@@ -1903,7 +2274,7 @@ namespace DevOps2027Tracker
                 _eng.SaveState();
                 Render();
             };
-            Button hideBtn = Theme.ActionButton("—", Theme.BrushArgb(90, 30, 41, 59), Theme.Border, Theme.Muted, 7, 2, 10);
+            Button hideBtn = Theme.ActionButton("—", Theme.PanelSoft, Theme.Border, Theme.Muted, 7, 2, 9.5);
             hideBtn.Click += delegate { Hide(); };
             ctrls.Children.Add(_pinBtn);
             ctrls.Children.Add(hideBtn);
@@ -1911,45 +2282,45 @@ namespace DevOps2027Tracker
             top.Children.Add(ctrls);
             _body.Children.Add(top);
 
-            // Live study slot line + timer readout
-            string timerLine = _host.TimerRunning ? ("   ·   Timer: " + _host.TimerText + " (" + _host.TimerLabel + ")") : "";
-            _body.Children.Add(new TextBlock
+            // Live study slot line + zero-flicker timer toggle row
+            Grid slotRow = new Grid { Margin = new Thickness(0, 6, 0, 7) };
+            slotRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            slotRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            _slotTimerTxt = new TextBlock
             {
-                Text = slotText + timerLine,
+                Text = _host.TimerRunning ? ("● " + _host.TimerText + " · " + _host.TimerLabel) : ((inSlot ? "● " : "○ ") + slotText),
                 FontFamily = Theme.Font,
-                FontSize = 10.5,
+                FontSize = 10,
                 Foreground = _host.TimerRunning ? Theme.Warn : (inSlot ? Theme.Green : Theme.Muted),
-                Margin = new Thickness(0, 5, 0, 6)
-            });
+                VerticalAlignment = VerticalAlignment.Center,
+                TextTrimming = TextTrimming.CharacterEllipsis
+            };
+            slotRow.Children.Add(_slotTimerTxt);
+            _timerMiniBtn = Theme.ActionButton(_host.TimerRunning ? ("⏸ " + _host.TimerText) : ("▶ " + _host.TimerText),
+                _host.TimerRunning ? Theme.WarnBg : Theme.PanelSoft,
+                _host.TimerRunning ? Theme.Warn : Theme.Border,
+                _host.TimerRunning ? Theme.Warn : Theme.BlueText, 6, 2, 9.5);
+            _timerMiniBtn.ToolTip = "Start / pause focus timer";
+            _timerMiniBtn.Click += delegate { _host.ToggleTimer(); UpdateTimerText(); };
+            Grid.SetColumn(_timerMiniBtn, 1);
+            slotRow.Children.Add(_timerMiniBtn);
+            _body.Children.Add(slotRow);
 
             // Active skill pill(s)
             WrapPanel pills = new WrapPanel { Margin = new Thickness(0, 0, 0, 9) };
             for (int i = 0; i < Catalog.Skills.Count; i++)
             {
                 SkillDef sk = Catalog.Skills[i];
-                bool matches = sk.WeekIds.Contains(wk.Id);
-                if (!matches) continue;
+                if (!sk.WeekIds.Contains(wk.Id)) continue;
                 string lbl;
                 string st = _eng.GetSkillState(sk, out lbl);
-                Border p = new Border();
-                p.CornerRadius = new CornerRadius(999);
-                p.Padding = new Thickness(8, 2, 8, 2);
-                p.Margin = new Thickness(0, 0, 5, 4);
-                p.BorderThickness = new Thickness(1);
-                if (st == "done")
-                {
-                    p.Background = Theme.GreenBg; p.BorderBrush = Theme.GreenBorder;
-                }
-                else if (st == "in-progress")
-                {
-                    p.Background = Theme.BlueBg; p.BorderBrush = Theme.BlueBorder;
-                }
-                else
-                {
-                    p.Background = Theme.Card; p.BorderBrush = Theme.Border;
-                }
                 string txt = sk.Name + (!string.IsNullOrEmpty(lbl) ? " (" + lbl + ")" : "");
-                p.Child = new TextBlock { Text = txt, FontSize = 10.5, FontWeight = FontWeights.SemiBold, Foreground = (st == "done") ? Theme.GreenText : (st == "in-progress" ? Theme.BlueText : Theme.Text) };
+                Border p = Theme.Pill(txt,
+                    st == "done" ? Theme.GreenBg : (st == "in-progress" ? Theme.BlueBg : Theme.Card),
+                    st == "done" ? Theme.GreenBorder : (st == "in-progress" ? Theme.BlueBorder : Theme.Border),
+                    st == "done" ? Theme.GreenText : (st == "in-progress" ? Theme.BlueText : Theme.Text),
+                    10);
+                p.Margin = new Thickness(0, 0, 5, 4);
                 pills.Children.Add(p);
             }
             _body.Children.Add(pills);
@@ -1961,12 +2332,11 @@ namespace DevOps2027Tracker
             int dw = _eng.DoneWeeks();
             int dp = _eng.DoneProjects();
             AddMiniBar("Today's Work", td + " / " + tt + " done", tt > 0 ? (td * 100.0 / tt) : 0, Theme.Warn);
-            // 4 tiny today-pillar status pills
             DailyLog tLog = _eng.EnsureTodayLog();
             string dummyW;
             List<VideoItem> tVids = _eng.GetVideosForDay(wk, TrackerEngine.TodayDayIndex(wk), out dummyW);
             bool vidAllDone = tVids.Count > 0 && tVids.All(v => _eng.IsVideoWatched(v));
-            UniformGrid pilRow = new UniformGrid { Columns = 4, Margin = new Thickness(0, 0, 0, 6) };
+            UniformGrid pilRow = new UniformGrid { Columns = 4, Margin = new Thickness(0, 0, 0, 7) };
             pilRow.Children.Add(PillarPill("Vid", vidAllDone));
             pilRow.Children.Add(PillarPill("Lab", tLog.LabDone));
             pilRow.Children.Add(PillarPill("Rev", tLog.RevDone));
@@ -1979,15 +2349,15 @@ namespace DevOps2027Tracker
             VideoItem nextVid = _eng.NextUnwatchedVideoToday();
             if (nextVid != null)
             {
-                string shortT = nextVid.Title.Length > 30 ? nextVid.Title.Substring(0, 29) + "…" : nextVid.Title;
+                string shortT = nextVid.Title.Length > 31 ? nextVid.Title.Substring(0, 30) + "…" : nextVid.Title;
                 Button vBtn = Theme.ActionButton("▶ Next: " + shortT + " ↗", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 8, 5, 10);
-                vBtn.Margin = new Thickness(0, 0, 0, 7);
+                vBtn.Margin = new Thickness(0, 1, 0, 8);
                 vBtn.Click += delegate { TrackerEngine.OpenUrl(nextVid.Url); };
                 _body.Children.Add(vBtn);
             }
 
             // Exam countdown strip
-            Grid cd = new Grid { Margin = new Thickness(0, 7, 0, 9) };
+            Grid cd = new Grid { Margin = new Thickness(0, 2, 0, 9) };
             cd.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             cd.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             cd.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -1996,22 +2366,23 @@ namespace DevOps2027Tracker
             cd.Children.Add(MiniCountdown("AWS", TrackerEngine.DaysUntil("2027-05-23") + "d", Theme.Warn, 2));
             _body.Children.Add(cd);
 
-            // Quick actions
+            // Quick actions (Labs now opens native app tab!)
             UniformGrid btns = new UniformGrid { Columns = 4 };
-            Button bDash = Theme.ActionButton("App", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 4, 5, 11);
+            Button bDash = Theme.ActionButton("App", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 4, 5, 10.5);
             bDash.Margin = new Thickness(0, 0, 4, 0);
-            bDash.Click += delegate { _host.ShowDashboard(); };
-            Button bLabs = Theme.ActionButton("Labs", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 4, 5, 11);
+            bDash.Click += delegate { _host.ShowDashboardTab("today"); };
+            Button bLabs = Theme.ActionButton("Labs", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 4, 5, 10.5);
             bLabs.Margin = new Thickness(0, 0, 4, 0);
-            bLabs.Click += delegate { TrackerEngine.OpenUrl(Catalog.WebBase + "labs-phase1.html"); };
-            Button bWeb = Theme.ActionButton("Web ↗", Theme.Card, Theme.Border, Theme.Text, 4, 5, 11);
-            bWeb.Margin = new Thickness(0, 0, 4, 0);
-            bWeb.Click += delegate { TrackerEngine.OpenUrl(Catalog.WebBase); };
-            Button bRef = Theme.ActionButton("↻", Theme.Card, Theme.Border, Theme.Text, 4, 5, 11);
-            bRef.Click += delegate { _eng.RefreshRepo(true); };
+            bLabs.Click += delegate { _host.ShowDashboardTab("labs"); };
+            Button bNotes = Theme.ActionButton("Notes", Theme.Card, Theme.BorderStrong, Theme.Text, 4, 5, 10.5);
+            bNotes.Margin = new Thickness(0, 0, 4, 0);
+            bNotes.Click += delegate { _host.ShowDashboardTab("docs"); };
+            Button bRef = Theme.ActionButton("↻", Theme.Card, Theme.Border, Theme.Muted, 4, 5, 11);
+            bRef.ToolTip = "Refresh repo & Git status";
+            bRef.Click += delegate { _eng.RefreshRepoAsync(); };
             btns.Children.Add(bDash);
             btns.Children.Add(bLabs);
-            btns.Children.Add(bWeb);
+            btns.Children.Add(bNotes);
             btns.Children.Add(bRef);
             _body.Children.Add(btns);
         }
@@ -2084,6 +2455,8 @@ namespace DevOps2027Tracker
         private bool _qaCompletedOnly = true;
         private List<QaItem> _qaOrder = null;
         private string _weekQuery = "";
+        private string _weekPhaseFilter = "all";
+        private string _skillQuery = "";
         private string _auditFilter = "all";
         private string _recapFilter = "all";
         private string _labsFilter = "all";
@@ -2094,16 +2467,24 @@ namespace DevOps2027Tracker
         private string _docFilter = "";
         private string _docFind = "";
         private bool _docMaximized = false;
-        private Border _headerBox;
+        private Border _sidebarBox;
+        private Border _topBarBox;
         private Grid _rootGrid;
         private Button _scalePctBtn;
         private ScrollViewer _bodyScroll;
-        private readonly Grid _kpiRow = new Grid();
-        private readonly WrapPanel _tabBar = new WrapPanel();
+        private readonly StackPanel _navPanel = new StackPanel();
         private readonly ContentControl _content = new ContentControl();
+        private TextBlock _pageTitleTxt;
+        private TextBlock _pageSubTxt;
         private TextBlock _slotBadge;
+        private Border _slotPill;
+        private Button _topTimerBtn;
         private TextBlock _gitStatusTxt;
         private TextBlock _timerReadout;
+        private StackPanel _weekListHost;
+        private StackPanel _qaListHost;
+        private TextBlock _qaCountTxt;
+        private WrapPanel _skillGridHost;
 
         public DashboardWindow(TrackerEngine eng, AppHost host)
         {
@@ -2111,10 +2492,10 @@ namespace DevOps2027Tracker
             _host = host;
 
             Title = "Multi-Cloud & DevOps 2027 — Desktop Command Center";
-            Width = 1280;
-            Height = 800;
-            MinWidth = 860;
-            MinHeight = 560;
+            Width = 1320;
+            Height = 820;
+            MinWidth = 900;
+            MinHeight = 580;
             WindowState = WindowState.Maximized;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             Background = Theme.Bg;
@@ -2134,119 +2515,219 @@ namespace DevOps2027Tracker
             RefreshAll();
         }
 
+        public void SwitchToTab(string tabId)
+        {
+            if (string.IsNullOrEmpty(tabId)) return;
+            _activeTab = tabId;
+            if (tabId != "docs") _docMaximized = false;
+            RenderTabs();
+            RenderActiveTab(_eng.CurrentWeek());
+            if (_bodyScroll != null) _bodyScroll.ScrollToTop();
+        }
+
         private void BuildShell()
         {
-            Grid root = new Grid { Margin = new Thickness(16, 14, 16, 12) };
+            Grid root = new Grid();
             _rootGrid = root;
-            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Header
-            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // KPIs
-            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Tabs
-            root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); // Body
-            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Footer
+            root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(224) });
+            root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-            // Header
-            Border hdr = new Border();
-            hdr.Background = Theme.Panel;
-            hdr.BorderBrush = Theme.Border;
-            hdr.BorderThickness = new Thickness(1);
-            hdr.CornerRadius = new CornerRadius(14);
-            hdr.Padding = new Thickness(18, 13, 18, 13);
-            hdr.Margin = new Thickness(0, 0, 0, 12);
-            Grid hg = new Grid();
-            hg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            hg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            // LEFT SIDEBAR
+            Border side = new Border
+            {
+                Background = Theme.SidebarBg,
+                BorderBrush = Theme.Border,
+                BorderThickness = new Thickness(0, 0, 1, 0),
+                Padding = new Thickness(12, 14, 12, 12)
+            };
+            _sidebarBox = side;
 
-            StackPanel hLeft = new StackPanel();
-            StackPanel tRow = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-            TextBlock tMain = new TextBlock { Text = "Multi-Cloud, DevOps & OpenShift 4", FontSize = 20, FontWeight = FontWeights.ExtraBold, Foreground = Theme.AccentGradient() };
-            Border yr = new Border { Background = Theme.BlueBg, BorderBrush = Theme.BlueBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(7, 1, 7, 1), Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-            yr.Child = new TextBlock { Text = "2027", FontSize = 11.5, FontWeight = FontWeights.ExtraBold, Foreground = Theme.BlueText };
-            TextBlock tTail = new TextBlock { Text = "  Desktop Tracker", FontSize = 14, FontWeight = FontWeights.SemiBold, Foreground = Theme.Muted, VerticalAlignment = VerticalAlignment.Center };
-            tRow.Children.Add(tMain);
-            tRow.Children.Add(yr);
-            tRow.Children.Add(tTail);
-            hLeft.Children.Add(tRow);
-            _slotBadge = new TextBlock { FontSize = 11.5, Foreground = Theme.Muted, Margin = new Thickness(0, 3, 0, 0) };
-            hLeft.Children.Add(_slotBadge);
-            Grid.SetColumn(hLeft, 0);
-            hg.Children.Add(hLeft);
+            Grid sideGrid = new Grid();
+            sideGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Brand
+            sideGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); // Nav
+            sideGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Utility Dock
 
-            StackPanel hRight = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-            Button bZoomOut = Theme.ActionButton("A−", Theme.Card, Theme.Border, Theme.Text, 8, 5, 11.5);
-            bZoomOut.Margin = new Thickness(0, 0, 3, 0);
-            bZoomOut.ToolTip = "Decrease app UI size (Ctrl −)";
-            bZoomOut.Click += delegate { ChangeUiScale(-0.10); };
+            // Brand header
+            StackPanel brand = new StackPanel { Margin = new Thickness(4, 0, 4, 14) };
+            StackPanel bRow = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            Border logo = new Border
+            {
+                Width = 30, Height = 30, CornerRadius = new CornerRadius(8),
+                Background = Theme.AccentGradient(),
+                Margin = new Thickness(0, 0, 9, 0)
+            };
+            logo.Child = new TextBlock { Text = "27", FontSize = 12.5, FontWeight = FontWeights.ExtraBold, Foreground = Theme.BrushHex("#060A13"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            StackPanel bTxt = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            bTxt.Children.Add(new TextBlock { Text = "DevOps 2027", FontSize = 14.5, FontWeight = FontWeights.ExtraBold, Foreground = Theme.Text });
+            bTxt.Children.Add(new TextBlock { Text = "Multi-Cloud · OCP 4", FontSize = 10, FontWeight = FontWeights.SemiBold, Foreground = Theme.Subtle });
+            bRow.Children.Add(logo);
+            bRow.Children.Add(bTxt);
+            brand.Children.Add(bRow);
+            Border bDiv = new Border { Height = 1, Background = Theme.Border, Margin = new Thickness(0, 12, 0, 0) };
+            brand.Children.Add(bDiv);
+            Grid.SetRow(brand, 0);
+            sideGrid.Children.Add(brand);
 
-            _scalePctBtn = Theme.ActionButton(GetScalePctText(), Theme.PanelSoft, Theme.Border, Theme.Muted, 7, 5, 11);
-            _scalePctBtn.Margin = new Thickness(0, 0, 3, 0);
-            _scalePctBtn.ToolTip = "Reset app UI size to 120% (Ctrl 0)";
-            _scalePctBtn.Click += delegate { SetUiScale(1.20); };
+            // Nav Scroll
+            ScrollViewer navScroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Padding = new Thickness(0, 0, 2, 0) };
+            navScroll.Content = _navPanel;
+            Grid.SetRow(navScroll, 1);
+            sideGrid.Children.Add(navScroll);
 
-            Button bZoomIn = Theme.ActionButton("A+", Theme.Card, Theme.Border, Theme.Text, 8, 5, 11.5);
-            bZoomIn.Margin = new Thickness(0, 0, 10, 0);
-            bZoomIn.ToolTip = "Increase app UI size (Ctrl +)";
-            bZoomIn.Click += delegate { ChangeUiScale(0.10); };
+            // Utility Dock at bottom
+            StackPanel dock = new StackPanel { Margin = new Thickness(0, 10, 0, 0) };
+            dock.Children.Add(new Border { Height = 1, Background = Theme.Border, Margin = new Thickness(0, 0, 0, 10) });
 
-            Button bWidget = Theme.ActionButton("📌 Show Widget", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 11, 6, 12);
-            bWidget.Margin = new Thickness(0, 0, 7, 0);
+            UniformGrid dockBtns = new UniformGrid { Columns = 2, Margin = new Thickness(0, 0, 0, 6) };
+            Button bWidget = Theme.ActionButton("📌 Widget", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 6, 5, 10.5);
+            bWidget.Margin = new Thickness(0, 0, 3, 0);
             bWidget.Click += delegate { _host.ShowWidget(); };
-            Button bWeb = Theme.ActionButton("🌐 Web App", Theme.Card, Theme.Border, Theme.Text, 11, 6, 12);
-            bWeb.Margin = new Thickness(0, 0, 7, 0);
+            Button bWeb = Theme.ActionButton("🌐 Web ↗", Theme.Card, Theme.Border, Theme.Text, 6, 5, 10.5);
+            bWeb.Margin = new Thickness(3, 0, 0, 0);
             bWeb.Click += delegate { WebTabsUI.OpenEdgeAppMode(Catalog.WebBase); };
-            Button bRef = Theme.ActionButton("↻ Refresh", Theme.Card, Theme.Border, Theme.Text, 11, 6, 12);
-            bRef.Click += delegate { _eng.RefreshRepo(true); };
-            hRight.Children.Add(bZoomOut);
-            hRight.Children.Add(_scalePctBtn);
-            hRight.Children.Add(bZoomIn);
-            hRight.Children.Add(bWidget);
-            hRight.Children.Add(bWeb);
-            hRight.Children.Add(bRef);
-            Grid.SetColumn(hRight, 1);
-            hg.Children.Add(hRight);
-            hdr.Child = hg;
-            _headerBox = hdr;
-            Grid.SetRow(hdr, 0);
-            root.Children.Add(hdr);
+            dockBtns.Children.Add(bWidget);
+            dockBtns.Children.Add(bWeb);
+            dock.Children.Add(dockBtns);
 
-            // KPI row
-            _kpiRow.Margin = new Thickness(0, 0, 0, 12);
-            for (int i = 0; i < 5; i++) _kpiRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            Grid.SetRow(_kpiRow, 1);
-            root.Children.Add(_kpiRow);
+            Grid zoomRow = new Grid();
+            zoomRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            zoomRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            zoomRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            zoomRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            Button bZoomOut = Theme.ActionButton("A−", Theme.PanelSoft, Theme.Border, Theme.Muted, 8, 4, 10.5);
+            bZoomOut.Margin = new Thickness(0, 0, 3, 0);
+            bZoomOut.ToolTip = "Decrease UI size (Ctrl −)";
+            bZoomOut.Click += delegate { ChangeUiScale(-0.10); };
+            _scalePctBtn = Theme.ActionButton(GetScalePctText(), Theme.PanelSoft, Theme.Border, Theme.Muted, 6, 4, 10);
+            _scalePctBtn.Margin = new Thickness(0, 0, 3, 0);
+            _scalePctBtn.ToolTip = "Reset UI size to 110% (Ctrl 0)";
+            _scalePctBtn.Click += delegate { SetUiScale(1.10); };
+            Button bZoomIn = Theme.ActionButton("A+", Theme.PanelSoft, Theme.Border, Theme.Muted, 8, 4, 10.5);
+            bZoomIn.Margin = new Thickness(0, 0, 3, 0);
+            bZoomIn.ToolTip = "Increase UI size (Ctrl +)";
+            bZoomIn.Click += delegate { ChangeUiScale(0.10); };
+            Button bRef = Theme.ActionButton("↻", Theme.Card, Theme.Border, Theme.Sky, 9, 4, 11);
+            bRef.ToolTip = "Refresh repo & Git status (Ctrl R)";
+            bRef.Click += delegate { _eng.RefreshRepoAsync(); };
+            Grid.SetColumn(_scalePctBtn, 1);
+            Grid.SetColumn(bZoomIn, 2);
+            Grid.SetColumn(bRef, 3);
+            zoomRow.Children.Add(bZoomOut);
+            zoomRow.Children.Add(_scalePctBtn);
+            zoomRow.Children.Add(bZoomIn);
+            zoomRow.Children.Add(bRef);
+            dock.Children.Add(zoomRow);
 
-            // Tabs
-            _tabBar.Margin = new Thickness(0, 0, 0, 12);
-            Grid.SetRow(_tabBar, 2);
-            root.Children.Add(_tabBar);
+            Grid.SetRow(dock, 2);
+            sideGrid.Children.Add(dock);
+            side.Child = sideGrid;
+            Grid.SetColumn(side, 0);
+            root.Children.Add(side);
 
-            // Content scroll (docs reader fills full grid directly with its own scroll)
-            _bodyScroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Padding = new Thickness(0, 0, 4, 0) };
+            // RIGHT MAIN AREA
+            Grid main = new Grid();
+            main.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Slim Top Bar
+            main.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); // Body
+            main.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Slim Status Footer
+
+            Border topBar = new Border
+            {
+                Background = Theme.PanelSoft,
+                BorderBrush = Theme.Border,
+                BorderThickness = new Thickness(0, 0, 0, 1),
+                Padding = new Thickness(20, 10, 20, 10)
+            };
+            _topBarBox = topBar;
+            Grid tbGrid = new Grid();
+            tbGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            tbGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            StackPanel tbLeft = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            _pageTitleTxt = new TextBlock { FontSize = 16.5, FontWeight = FontWeights.ExtraBold, Foreground = Theme.Text, VerticalAlignment = VerticalAlignment.Center };
+            _pageSubTxt = new TextBlock { FontSize = 11.5, Foreground = Theme.Muted, Margin = new Thickness(12, 2, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            tbLeft.Children.Add(_pageTitleTxt);
+            tbLeft.Children.Add(_pageSubTxt);
+            tbGrid.Children.Add(tbLeft);
+
+            StackPanel tbRight = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            _topTimerBtn = Theme.ActionButton("▶ " + _host.TimerText + " · " + _host.TimerLabel, Theme.Card, Theme.Border, Theme.BlueText, 10, 4, 11);
+            _topTimerBtn.Margin = new Thickness(0, 0, 8, 0);
+            _topTimerBtn.ToolTip = "Click to start / pause Focus Timer from any tab";
+            _topTimerBtn.Click += delegate { _host.ToggleTimer(); UpdateTopBar(); if (_activeTab == "today") RefreshTimerOnly(); };
+            tbRight.Children.Add(_topTimerBtn);
+
+            _slotPill = new Border { Background = Theme.Card, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(999), Padding = new Thickness(10, 4, 10, 4), VerticalAlignment = VerticalAlignment.Center };
+            _slotBadge = new TextBlock { FontSize = 10.5, FontWeight = FontWeights.SemiBold, Foreground = Theme.Muted };
+            _slotPill.Child = _slotBadge;
+            tbRight.Children.Add(_slotPill);
+
+            Grid.SetColumn(tbRight, 1);
+            tbGrid.Children.Add(tbRight);
+            topBar.Child = tbGrid;
+            Grid.SetRow(topBar, 0);
+            main.Children.Add(topBar);
+
+            // Body ScrollViewer
+            _bodyScroll = new ScrollViewer
+            {
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                Padding = new Thickness(18, 14, 16, 14)
+            };
             _bodyScroll.Content = _content;
-            Grid.SetRow(_bodyScroll, 3);
-            root.Children.Add(_bodyScroll);
+            Grid.SetRow(_bodyScroll, 1);
+            main.Children.Add(_bodyScroll);
 
-            // Footer
-            Grid ftr = new Grid { Margin = new Thickness(0, 10, 0, 0) };
+            // Slim Status Bar Footer
+            Border ftrWrap = new Border
+            {
+                Background = Theme.SidebarBg,
+                BorderBrush = Theme.Border,
+                BorderThickness = new Thickness(0, 1, 0, 0),
+                Padding = new Thickness(18, 6, 18, 6)
+            };
+            Grid ftr = new Grid();
             ftr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             ftr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            _gitStatusTxt = new TextBlock { FontSize = 11, Foreground = Theme.Muted, VerticalAlignment = VerticalAlignment.Center };
+            _gitStatusTxt = new TextBlock { FontSize = 10.5, Foreground = Theme.Subtle, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
             ftr.Children.Add(_gitStatusTxt);
-            TextBlock pathTxt = new TextBlock { Text = _eng.RepoRoot, FontSize = 11, Foreground = Theme.Muted, VerticalAlignment = VerticalAlignment.Center };
-            Grid.SetColumn(pathTxt, 1);
-            ftr.Children.Add(pathTxt);
-            Grid.SetRow(ftr, 4);
-            root.Children.Add(ftr);
+            TextBlock hintTxt = new TextBlock { Text = "Ctrl+1–9 Tabs  ·  Ctrl+R Refresh  ·  Ctrl+/− Zoom  ·  Esc Exit Max Reader", FontSize = 10, Foreground = Theme.Subtle, VerticalAlignment = VerticalAlignment.Center };
+            Grid.SetColumn(hintTxt, 1);
+            ftr.Children.Add(hintTxt);
+            ftrWrap.Child = ftr;
+            Grid.SetRow(ftrWrap, 2);
+            main.Children.Add(ftrWrap);
+
+            Grid.SetColumn(main, 1);
+            root.Children.Add(main);
 
             Content = root;
             ApplyUiScale();
 
             PreviewKeyDown += delegate(object s, KeyEventArgs ke)
             {
+                if (ke.Key == Key.Escape && _activeTab == "docs" && _docMaximized)
+                {
+                    _docMaximized = false;
+                    RenderActiveTab(_eng.CurrentWeek());
+                    ke.Handled = true;
+                    return;
+                }
                 if ((Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
                 {
                     if (ke.Key == Key.OemPlus || ke.Key == Key.Add) { ChangeUiScale(0.10); ke.Handled = true; }
                     else if (ke.Key == Key.OemMinus || ke.Key == Key.Subtract) { ChangeUiScale(-0.10); ke.Handled = true; }
-                    else if (ke.Key == Key.D0 || ke.Key == Key.NumPad0) { SetUiScale(1.20); ke.Handled = true; }
+                    else if (ke.Key == Key.D0 || ke.Key == Key.NumPad0) { SetUiScale(1.10); ke.Handled = true; }
+                    else if (ke.Key == Key.R) { _eng.RefreshRepoAsync(); ke.Handled = true; }
+                    else if (ke.Key == Key.D1) { SwitchToTab("today"); ke.Handled = true; }
+                    else if (ke.Key == Key.D2) { SwitchToTab("overview"); ke.Handled = true; }
+                    else if (ke.Key == Key.D3) { SwitchToTab("skills"); ke.Handled = true; }
+                    else if (ke.Key == Key.D4) { SwitchToTab("weeks"); ke.Handled = true; }
+                    else if (ke.Key == Key.D5) { SwitchToTab("projects"); ke.Handled = true; }
+                    else if (ke.Key == Key.D6) { SwitchToTab("qa"); ke.Handled = true; }
+                    else if (ke.Key == Key.D7) { SwitchToTab("labs"); ke.Handled = true; }
+                    else if (ke.Key == Key.D8) { SwitchToTab("docs"); ke.Handled = true; }
+                    else if (ke.Key == Key.D9) { SwitchToTab("notes"); ke.Handled = true; }
                 }
             };
         }
@@ -2254,20 +2735,20 @@ namespace DevOps2027Tracker
         private string GetScalePctText()
         {
             double s = _eng.State.UiScale;
-            if (s < 0.85 || s > 1.75) s = 1.20;
+            if (s < 0.85 || s > 1.75) s = 1.10;
             return Math.Round(s * 100) + "%";
         }
 
         private void ChangeUiScale(double delta)
         {
             double s = _eng.State.UiScale;
-            if (s < 0.85 || s > 1.75) s = 1.20;
+            if (s < 0.85 || s > 1.75) s = 1.10;
             SetUiScale(Math.Round((s + delta) * 100) / 100.0);
         }
 
         private void SetUiScale(double val)
         {
-            _eng.State.UiScale = Math.Max(0.90, Math.Min(1.60, val));
+            _eng.State.UiScale = Math.Max(0.90, Math.Min(1.55, val));
             ApplyUiScale();
             _eng.SaveState();
         }
@@ -2275,21 +2756,71 @@ namespace DevOps2027Tracker
         public void ApplyUiScale()
         {
             double s = _eng.State.UiScale;
-            if (s < 0.85 || s > 1.75) s = 1.20;
+            if (s < 0.85 || s > 1.75) s = 1.10;
             if (_rootGrid != null) _rootGrid.LayoutTransform = new ScaleTransform(s, s);
             if (_scalePctBtn != null) _scalePctBtn.Content = Math.Round(s * 100) + "%";
             if (_host != null) _host.ApplyWidgetScale();
         }
 
+        private void UpdateTopBar()
+        {
+            bool inSlot;
+            string slotTxt = TrackerEngine.StudySlotStatus(out inSlot);
+            WeekDef curWk = _eng.CurrentWeek();
+            string title = "Today's Work";
+            string sub = DateTime.Today.ToString("ddd, MMM dd, yyyy") + "  ·  " + curWk.Id + " (" + curWk.Phase + ")";
+            if (_activeTab == "overview") { title = "Command Overview"; sub = "Cert targets, active week & live repo scorecard"; }
+            else if (_activeTab == "skills") { title = "35 Core Skills"; sub = "Click any skill to toggle Done (Green)"; }
+            else if (_activeTab == "weeks") { title = "48-Week Roadmap"; sub = "Dec 28, 2026 – Dec 26, 2027  ·  960 core hours"; }
+            else if (_activeTab == "projects") { title = "18 Portfolio Projects"; sub = "8 AWS · 8 Azure · Capstone · OpenShift"; }
+            else if (_activeTab == "qa") { title = "Senior 5-YOE Q&A Bank"; sub = "770 interview questions across 35 topics"; }
+            else if (_activeTab == "audit") { title = "Hours & Dates Audit"; sub = "Watch time, buffers, exams & revision budget"; }
+            else if (_activeTab == "recap") { title = "Spaced Recap Plan"; sub = "D+1 / D+7 / D+30 retention tracker"; }
+            else if (_activeTab == "labs") { title = "Phase 1 Local Labs ($0)"; sub = "WSL2 Ubuntu-24.04 commands & cleanup"; }
+            else if (_activeTab == "docs") { title = "Docs & Visual Field Manuals"; sub = "35/35 deep SRE notes + diagrams + PDFs"; }
+            else if (_activeTab == "notes") { title = "Notes, Backups & Git Sync"; sub = "Commit, push & Windows startup controls"; }
+
+            if (_pageTitleTxt != null) _pageTitleTxt.Text = title;
+            if (_pageSubTxt != null) _pageSubTxt.Text = sub;
+
+            if (_slotBadge != null)
+            {
+                _slotBadge.Text = (inSlot ? "● " : "○ ") + slotTxt;
+                _slotBadge.Foreground = inSlot ? Theme.GreenText : Theme.Muted;
+            }
+            if (_slotPill != null)
+            {
+                _slotPill.Background = inSlot ? Theme.GreenBg : Theme.Card;
+                _slotPill.BorderBrush = inSlot ? Theme.GreenBorder : Theme.Border;
+            }
+            if (_topTimerBtn != null)
+            {
+                _topTimerBtn.Content = (_host.TimerRunning ? "⏸ " : "▶ ") + _host.TimerText + " · " + _host.TimerLabel;
+                _topTimerBtn.Background = _host.TimerRunning ? Theme.WarnBg : Theme.Card;
+                _topTimerBtn.BorderBrush = _host.TimerRunning ? Theme.Warn : Theme.Border;
+                _topTimerBtn.Foreground = _host.TimerRunning ? Theme.Warn : Theme.BlueText;
+            }
+            if (_gitStatusTxt != null)
+            {
+                _gitStatusTxt.Text = "Git: " + _eng.Repo.GitSummary + "   |   " + _eng.Repo.LastCommit;
+            }
+        }
+
         public void RefreshTimerOnly()
         {
-            if (_activeTab != "today") return;
-            if (_timerReadout != null)
+            if (_topTimerBtn != null)
             {
-                _timerReadout.Text = _host.TimerText + "  (" + _host.TimerLabel + ")";
+                _topTimerBtn.Content = (_host.TimerRunning ? "⏸ " : "▶ ") + _host.TimerText + " · " + _host.TimerLabel;
+                _topTimerBtn.Background = _host.TimerRunning ? Theme.WarnBg : Theme.Card;
+                _topTimerBtn.BorderBrush = _host.TimerRunning ? Theme.Warn : Theme.Border;
+                _topTimerBtn.Foreground = _host.TimerRunning ? Theme.Warn : Theme.BlueText;
+            }
+            if (_activeTab == "today" && _timerReadout != null)
+            {
+                _timerReadout.Text = _host.TimerText;
                 _timerReadout.Foreground = _host.TimerRunning ? Theme.Warn : Theme.BlueText;
             }
-            if (_host.TimerText == "00:00" && !_host.TimerRunning)
+            if (_host.TimerText == "00:00" && !_host.TimerRunning && _activeTab == "today")
             {
                 RenderActiveTab(_eng.CurrentWeek());
             }
@@ -2297,102 +2828,111 @@ namespace DevOps2027Tracker
 
         public void RefreshClockOnly()
         {
-            bool inSlot;
-            string slotTxt = TrackerEngine.StudySlotStatus(out inSlot);
-            WeekDef curWk = _eng.CurrentWeek();
-            _slotBadge.Text = (inSlot ? "● " : "○ ") + slotTxt + "   ·   Active Week: " + curWk.Id + " (" + curWk.Dates + ")";
-            _slotBadge.Foreground = inSlot ? Theme.Green : Theme.Muted;
-            _gitStatusTxt.Text = "Git: " + _eng.Repo.GitSummary + "   |   Latest: " + _eng.Repo.LastCommit;
-            RenderKpis(curWk);
+            UpdateTopBar();
+            if (_activeTab == "overview") RenderActiveTab(_eng.CurrentWeek());
         }
 
         public void RefreshAll()
         {
-            bool inSlot;
-            string slotTxt = TrackerEngine.StudySlotStatus(out inSlot);
-            WeekDef curWk = _eng.CurrentWeek();
-            _slotBadge.Text = (inSlot ? "● " : "○ ") + slotTxt + "   ·   Active Week: " + curWk.Id + " (" + curWk.Dates + ")";
-            _slotBadge.Foreground = inSlot ? Theme.Green : Theme.Muted;
-            _gitStatusTxt.Text = "Git: " + _eng.Repo.GitSummary + "   |   Latest: " + _eng.Repo.LastCommit;
-
-            RenderKpis(curWk);
+            UpdateTopBar();
             RenderTabs();
-            RenderActiveTab(curWk);
+            RenderActiveTab(_eng.CurrentWeek());
         }
 
-        private void RenderKpis(WeekDef curWk)
+        private void AddNavSection(string title)
         {
-            _kpiRow.Children.Clear();
-            int ds = _eng.DoneSkills(); int ip = _eng.InProgressSkills();
-            int dw = _eng.DoneWeeks(); int dp = _eng.DoneProjects();
-            AddKpi(0, "35 SKILLS", ds + " / 35", ip > 0 ? ip + " in progress (blue)" : "Click Skills tab to track", Theme.Green, ds * 100.0 / 35.0);
-            AddKpi(1, "48 WEEKS (960H)", dw + " / 48", "Current: " + curWk.Id + " · " + curWk.Phase, Theme.Sky, dw * 100.0 / 48.0);
-            AddKpi(2, "18 PROJECTS", dp + " / 18", "8 AWS · 8 AZ · CAP-1 · OCP-1", Theme.Indigo, dp * 100.0 / 18.0);
-            int azD = TrackerEngine.DaysUntil("2027-02-21");
-            AddKpi(3, "AZ-104 EXAM", azD > 0 ? azD + "d left" : "Due!", "Target: Sun Feb 21, 2027", Theme.Sky, -1);
-            int ckaD = TrackerEngine.DaysUntil("2027-04-11");
-            AddKpi(4, "CKA EXAM", ckaD > 0 ? ckaD + "d left" : "Due!", "Target: Sun Apr 11, 2027", Theme.Green, -1);
-        }
-
-        private void AddKpi(int col, string label, string val, string note, MediaBrush color, double pct)
-        {
-            Border c = new Border();
-            c.Background = Theme.Panel;
-            c.BorderBrush = Theme.Border;
-            c.BorderThickness = new Thickness(1);
-            c.CornerRadius = new CornerRadius(12);
-            c.Padding = new Thickness(14, 11, 14, 11);
-            c.Margin = new Thickness(col == 0 ? 0 : 5, 0, col == 4 ? 0 : 5, 0);
-            StackPanel sp = new StackPanel();
-            sp.Children.Add(new TextBlock { Text = label, FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Theme.Muted });
-            sp.Children.Add(new TextBlock { Text = val, FontSize = 22, FontWeight = FontWeights.ExtraBold, Foreground = color, Margin = new Thickness(0, 2, 0, 2) });
-            if (pct >= 0)
+            _navPanel.Children.Add(new TextBlock
             {
-                Border pb = Theme.ProgressBar(pct, color, 6);
-                pb.Margin = new Thickness(0, 4, 0, 4);
-                sp.Children.Add(pb);
+                Text = title,
+                FontSize = 9.5,
+                FontWeight = FontWeights.Bold,
+                Foreground = Theme.Subtle,
+                Margin = new Thickness(8, _navPanel.Children.Count == 0 ? 0 : 12, 0, 4)
+            });
+        }
+
+        private void AddNavItem(string id, string icon, string label, string badge, MediaBrush badgeFg, string shortcut)
+        {
+            bool act = (_activeTab == id);
+            Border row = new Border
+            {
+                Background = act ? Theme.BlueBg : System.Windows.Media.Brushes.Transparent,
+                BorderBrush = act ? Theme.BlueBorder : System.Windows.Media.Brushes.Transparent,
+                BorderThickness = new Thickness(act ? 1 : 0),
+                CornerRadius = new CornerRadius(8),
+                Margin = new Thickness(0, 1, 0, 2),
+                Cursor = Cursors.Hand,
+                ToolTip = string.IsNullOrEmpty(shortcut) ? label : (label + "  (" + shortcut + ")")
+            };
+
+            Grid g = new Grid { Height = 32 };
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(3) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(24) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            Border bar = new Border { Width = 3, CornerRadius = new CornerRadius(2), Margin = new Thickness(0, 6, 0, 6), Background = act ? Theme.Sky : System.Windows.Media.Brushes.Transparent };
+            g.Children.Add(bar);
+
+            TextBlock ic = new TextBlock { Text = icon, FontSize = 12, Foreground = act ? Theme.Sky : Theme.Muted, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            Grid.SetColumn(ic, 1); g.Children.Add(ic);
+
+            TextBlock lb = new TextBlock { Text = label, FontSize = 12, FontWeight = act ? FontWeights.Bold : FontWeights.Medium, Foreground = act ? Theme.Text : Theme.Muted, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 4, 0) };
+            Grid.SetColumn(lb, 2); g.Children.Add(lb);
+
+            if (!string.IsNullOrEmpty(badge))
+            {
+                Border bp = new Border
+                {
+                    Background = act ? Theme.BrushArgb(90, 56, 189, 248) : Theme.Card,
+                    CornerRadius = new CornerRadius(999),
+                    Padding = new Thickness(6, 1, 6, 1),
+                    Margin = new Thickness(0, 0, 7, 0),
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+                bp.Child = new TextBlock { Text = badge, FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = act ? Theme.BlueText : badgeFg };
+                Grid.SetColumn(bp, 3); g.Children.Add(bp);
             }
-            sp.Children.Add(new TextBlock { Text = note, FontSize = 10.5, Foreground = Theme.Muted });
-            c.Child = sp;
-            Grid.SetColumn(c, col);
-            _kpiRow.Children.Add(c);
+
+            row.Child = g;
+            row.MouseEnter += delegate { if (!act) row.Background = Theme.Card; };
+            row.MouseLeave += delegate { if (!act) row.Background = System.Windows.Media.Brushes.Transparent; };
+            row.MouseLeftButtonUp += delegate
+            {
+                SwitchToTab(id);
+            };
+            _navPanel.Children.Add(row);
         }
 
         private void RenderTabs()
         {
-            _tabBar.Children.Clear();
+            _navPanel.Children.Clear();
             int td, tt;
             _eng.GetTodayCounts(out td, out tt);
-            string[][] tabs = new string[][] {
-                new string[] { "today", "Today (" + td + "/" + tt + ")" },
-                new string[] { "overview", "Overview" },
-                new string[] { "skills", "35 Skills (" + _eng.DoneSkills() + "/35)" },
-                new string[] { "weeks", "48 Weeks (" + _eng.DoneWeeks() + "/48)" },
-                new string[] { "projects", "18 Projects (" + _eng.DoneProjects() + "/18)" },
-                new string[] { "qa", "Q&A Bank (" + _eng.MasteredQaCount() + "/" + _eng.TotalQaCount() + ")" },
-                new string[] { "audit", "Hours & Dates" },
-                new string[] { "recap", "Spaced Recap" },
-                new string[] { "labs", "Phase 1 Labs ($0)" },
-                new string[] { "docs", "Docs & PDFs" },
-                new string[] { "notes", "Notes & Git" }
-            };
-            for (int i = 0; i < tabs.Length; i++)
-            {
-                string id = tabs[i][0];
-                bool act = (_activeTab == id);
-                Button b = Theme.ActionButton(tabs[i][1],
-                    act ? Theme.BlueBg : Theme.Panel,
-                    act ? Theme.BlueBorder : Theme.Border,
-                    act ? Theme.BlueText : Theme.Text, 11, 6, 11.5);
-                b.Margin = new Thickness(0, 0, 6, 6);
-                b.Click += delegate
-                {
-                    _activeTab = id;
-                    RenderTabs();
-                    RenderActiveTab(_eng.CurrentWeek());
-                };
-                _tabBar.Children.Add(b);
-            }
+            int ds = _eng.DoneSkills();
+            int dw = _eng.DoneWeeks();
+            int dp = _eng.DoneProjects();
+            int mq = _eng.MasteredQaCount();
+            int tq = _eng.TotalQaCount();
+
+            AddNavSection("DAILY");
+            AddNavItem("today", "◉", "Today's Work", td + "/" + tt, td == tt && tt > 0 ? Theme.GreenText : Theme.Warn, "Ctrl+1");
+            AddNavItem("overview", "◈", "Overview", null, Theme.Muted, "Ctrl+2");
+
+            AddNavSection("CURRICULUM");
+            AddNavItem("skills", "◆", "35 Skills", ds + "/35", Theme.GreenText, "Ctrl+3");
+            AddNavItem("weeks", "▦", "48 Weeks", dw + "/48", Theme.Sky, "Ctrl+4");
+            AddNavItem("projects", "★", "18 Projects", dp + "/18", Theme.Indigo, "Ctrl+5");
+            AddNavItem("audit", "◷", "Hours & Dates", null, Theme.Muted, "");
+
+            AddNavSection("PRACTICE");
+            AddNavItem("qa", "?", "Q&A Bank", mq + "/" + tq, Theme.Indigo, "Ctrl+6");
+            AddNavItem("recap", "↻", "Spaced Recap", null, Theme.Muted, "");
+            AddNavItem("labs", "⌘", "Phase 1 Labs", "$0", Theme.GreenText, "Ctrl+7");
+
+            AddNavSection("LIBRARY");
+            AddNavItem("docs", "▤", "Docs & PDFs", "35", Theme.Sky, "Ctrl+8");
+            AddNavItem("notes", "⇅", "Notes & Git", null, Theme.Muted, "Ctrl+9");
         }
 
         private void NavigateDoc(string relPath)
@@ -2417,15 +2957,18 @@ namespace DevOps2027Tracker
 
         private void RenderActiveTab(WeekDef curWk)
         {
+            UpdateTopBar();
             bool maxDoc = (_activeTab == "docs" && _docMaximized);
-            if (_headerBox != null) _headerBox.Visibility = maxDoc ? Visibility.Collapsed : Visibility.Visible;
-            _kpiRow.Visibility = maxDoc ? Visibility.Collapsed : Visibility.Visible;
-            _tabBar.Visibility = maxDoc ? Visibility.Collapsed : Visibility.Visible;
+            if (_sidebarBox != null) _sidebarBox.Visibility = maxDoc ? Visibility.Collapsed : Visibility.Visible;
+            if (_topBarBox != null) _topBarBox.Visibility = maxDoc ? Visibility.Collapsed : Visibility.Visible;
+            if (_rootGrid != null && _rootGrid.ColumnDefinitions.Count >= 1)
+                _rootGrid.ColumnDefinitions[0].Width = maxDoc ? new GridLength(0) : new GridLength(224);
 
             if (_activeTab == "docs")
             {
                 _bodyScroll.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
-                double fSz = _eng.State.DocFontSize >= 10 ? _eng.State.DocFontSize : 13.5;
+                _bodyScroll.Padding = maxDoc ? new Thickness(8) : new Thickness(12, 10, 12, 10);
+                double fSz = _eng.State.DocFontSize >= 10 ? _eng.State.DocFontSize : 14.0;
                 _content.Content = WebTabsUI.BuildDocsReader(_eng, _docRel, fSz, _docMaximized,
                     _docFilter, _docFind, _docHistIdx > 0, _docHistIdx < _docHistory.Count - 1,
                     delegate(string r) { NavigateDoc(r); },
@@ -2438,6 +2981,7 @@ namespace DevOps2027Tracker
                 return;
             }
             _bodyScroll.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
+            _bodyScroll.Padding = new Thickness(18, 14, 16, 14);
 
             if (_activeTab == "today") _content.Content = BuildTodayWork(curWk);
             else if (_activeTab == "overview") _content.Content = BuildOverview(curWk);
@@ -2467,13 +3011,13 @@ namespace DevOps2027Tracker
 
             StackPanel sp = new StackPanel();
 
-            // Today Header Hero
+            // Top Slim Hero Strip
             Border hero = new Border();
-            hero.Background = Theme.BrushArgb(255, 16, 30, 52);
+            hero.Background = Theme.BrushHex("#0E1A30");
             hero.BorderBrush = Theme.BlueBorder;
             hero.BorderThickness = new Thickness(1);
             hero.CornerRadius = new CornerRadius(14);
-            hero.Padding = new Thickness(18, 15, 18, 15);
+            hero.Padding = new Thickness(18, 14, 18, 13);
             hero.Margin = new Thickness(0, 0, 0, 12);
 
             StackPanel hs = new StackPanel();
@@ -2482,25 +3026,24 @@ namespace DevOps2027Tracker
             hTop.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
             StackPanel hl = new StackPanel();
-            hl.Children.Add(new TextBlock { Text = "TODAY'S WORK  ·  " + DateTime.Today.ToString("dddd, MMM dd, yyyy").ToUpperInvariant() + "  ·  " + wk.Id + " (" + wk.Phase + ")", FontSize = 11, FontWeight = FontWeights.Bold, Foreground = inSlot ? Theme.Green : Theme.Sky });
-            hl.Children.Add(new TextBlock { Text = wk.Title, FontSize = 18, FontWeight = FontWeights.Bold, Foreground = Theme.Text, Margin = new Thickness(0, 4, 0, 2) });
-            hl.Children.Add(new TextBlock { Text = (inSlot ? "● " : "○ ") + slotTxt + "   ·   Target: " + dayHrs + " hrs today   ·   Exit Gate: " + wk.Gate, FontSize = 12, Foreground = Theme.Muted });
+            hl.Children.Add(new TextBlock { Text = DateTime.Today.ToString("dddd, MMM dd, yyyy").ToUpperInvariant() + "  ·  " + wk.Id + " (" + wk.Phase + ")  ·  TARGET " + dayHrs + "H", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = inSlot ? Theme.Green : Theme.Sky });
+            hl.Children.Add(new TextBlock { Text = wk.Title, FontSize = 18, FontWeight = FontWeights.ExtraBold, Foreground = Theme.Text, Margin = new Thickness(0, 3, 0, 2) });
+            hl.Children.Add(new TextBlock { Text = "Exit Gate: " + wk.Gate, FontSize = 11.5, Foreground = Theme.Muted });
             hTop.Children.Add(hl);
 
-            Border streakBadge = new Border { Background = Theme.GreenBg, BorderBrush = Theme.GreenBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 8, 14, 8), VerticalAlignment = VerticalAlignment.Center };
+            Border streakBadge = new Border { Background = Theme.GreenBg, BorderBrush = Theme.GreenBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(16, 8, 16, 8), VerticalAlignment = VerticalAlignment.Center };
             StackPanel sbPanel = new StackPanel();
-            sbPanel.Children.Add(new TextBlock { Text = td + " / " + tt + " DONE", FontSize = 14, FontWeight = FontWeights.ExtraBold, Foreground = Theme.GreenText, HorizontalAlignment = System.Windows.HorizontalAlignment.Center });
-            sbPanel.Children.Add(new TextBlock { Text = "Streak: " + streak + " day" + (streak == 1 ? "" : "s"), FontSize = 10.5, Foreground = Theme.BlueText, HorizontalAlignment = System.Windows.HorizontalAlignment.Center });
+            sbPanel.Children.Add(new TextBlock { Text = td + " / " + tt + " DONE", FontSize = 14.5, FontWeight = FontWeights.ExtraBold, Foreground = Theme.GreenText, HorizontalAlignment = HorizontalAlignment.Center });
+            sbPanel.Children.Add(new TextBlock { Text = "Streak: " + streak + " day" + (streak == 1 ? "" : "s"), FontSize = 10.5, Foreground = Theme.BlueText, HorizontalAlignment = HorizontalAlignment.Center });
             streakBadge.Child = sbPanel;
             Grid.SetColumn(streakBadge, 1);
             hTop.Children.Add(streakBadge);
             hs.Children.Add(hTop);
 
-            Border pb = Theme.ProgressBar(pct, Theme.Green, 8);
-            pb.Margin = new Thickness(0, 12, 0, 10);
+            Border pb = Theme.ProgressBar(pct, Theme.AccentGradient(), 7);
+            pb.Margin = new Thickness(0, 11, 0, 10);
             hs.Children.Add(pb);
 
-            // Schedule time-block pills for today
             WrapPanel blocks = new WrapPanel();
             if (isWeekend)
             {
@@ -2512,39 +3055,72 @@ namespace DevOps2027Tracker
             {
                 blocks.Children.Add(TimeBlockPill("08:00–09:00 AM", "YouTube Module (60m)", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText));
                 blocks.Children.Add(TimeBlockPill("09:00–09:45 AM", "Hands-On Lab (45m)", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText));
-                blocks.Children.Add(TimeBlockPill("09:45–10:00 AM", "D+1 Active Recall (15m)", Theme.Card, Theme.Warn, Theme.Warn));
+                blocks.Children.Add(TimeBlockPill("09:45–10:00 AM", "D+1 Active Recall (15m)", Theme.WarnBg, Theme.Warn, Theme.Warn));
             }
             hs.Children.Add(blocks);
-
-            // Interactive Study-Slot Focus Timer bar
-            Border tBar = new Border { Background = Theme.PanelSoft, BorderBrush = _host.TimerRunning ? Theme.Warn : Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 10, 0, 0) };
-            WrapPanel tw = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
-            tw.Children.Add(new TextBlock { Text = "FOCUS TIMER  ", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, VerticalAlignment = VerticalAlignment.Center });
-            TextBlock tRead = new TextBlock { Text = _host.TimerText + "  (" + _host.TimerLabel + ")", FontSize = 14, FontWeight = FontWeights.ExtraBold, Foreground = _host.TimerRunning ? Theme.Warn : Theme.BlueText, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
-            _timerReadout = tRead;
-            tw.Children.Add(tRead);
-            Button t60 = Theme.ActionButton("60m Video", Theme.Card, Theme.Border, Theme.BlueText, 9, 3, 10.5);
-            t60.Margin = new Thickness(0, 0, 5, 0);
-            t60.Click += delegate { _host.SetTimer(60, "Video Block"); RenderActiveTab(_eng.CurrentWeek()); };
-            Button t45 = Theme.ActionButton("45m Lab", Theme.Card, Theme.Border, Theme.GreenText, 9, 3, 10.5);
-            t45.Margin = new Thickness(0, 0, 5, 0);
-            t45.Click += delegate { _host.SetTimer(45, "Hands-On Lab"); RenderActiveTab(_eng.CurrentWeek()); };
-            Button t15 = Theme.ActionButton("15m Recall", Theme.Card, Theme.Border, Theme.Warn, 9, 3, 10.5);
-            t15.Margin = new Thickness(0, 0, 5, 0);
-            t15.Click += delegate { _host.SetTimer(15, "D+1 Recall"); RenderActiveTab(_eng.CurrentWeek()); };
-            Button t25 = Theme.ActionButton("25m Pomo", Theme.Card, Theme.Border, Theme.Indigo, 9, 3, 10.5);
-            t25.Margin = new Thickness(0, 0, 10, 0);
-            t25.Click += delegate { _host.SetTimer(25, "Pomodoro"); RenderActiveTab(_eng.CurrentWeek()); };
-            Button tGo = Theme.ActionButton(_host.TimerRunning ? "Pause" : "Start", _host.TimerRunning ? Theme.Card : Theme.GreenBg, _host.TimerRunning ? Theme.Warn : Theme.GreenBorder, _host.TimerRunning ? Theme.Warn : Theme.GreenText, 11, 3, 11);
-            tGo.Margin = new Thickness(0, 0, 5, 0);
-            tGo.Click += delegate { _host.ToggleTimer(); RenderActiveTab(_eng.CurrentWeek()); };
-            Button tRst = Theme.ActionButton("Reset", Theme.Card, Theme.Border, Theme.Muted, 9, 3, 10.5);
-            tRst.Click += delegate { _host.ResetTimer(); RenderActiveTab(_eng.CurrentWeek()); };
-            tw.Children.Add(t60); tw.Children.Add(t45); tw.Children.Add(t15); tw.Children.Add(t25); tw.Children.Add(tGo); tw.Children.Add(tRst);
-            tBar.Child = tw;
-            hs.Children.Add(tBar);
             hero.Child = hs;
             sp.Children.Add(hero);
+
+            // Responsive 2-Column Workspace Grid
+            Grid twoCol = new Grid();
+            twoCol.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.48, GridUnitType.Star) });
+            twoCol.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(14) });
+            twoCol.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.0, GridUnitType.Star) });
+            StackPanel leftCol = new StackPanel();
+            StackPanel rightCol = new StackPanel();
+            Grid.SetColumn(leftCol, 0);
+            Grid.SetColumn(rightCol, 2);
+            twoCol.Children.Add(leftCol);
+            twoCol.Children.Add(rightCol);
+
+            // Dedicated Focus Timer Card (Right Column Top!)
+            Border timerCard = Theme.SectionCard(new Thickness(16, 14, 16, 14), new Thickness(0, 0, 0, 12), _host.TimerRunning ? Theme.Warn : Theme.BorderStrong);
+            StackPanel ts = new StackPanel();
+            Grid th = new Grid();
+            th.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            th.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            th.Children.Add(new TextBlock { Text = "FOCUS TIMER  ·  " + _host.TimerLabel.ToUpperInvariant(), FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, VerticalAlignment = VerticalAlignment.Center });
+            Border tState = Theme.Pill(_host.TimerRunning ? "RUNNING" : "READY", _host.TimerRunning ? Theme.WarnBg : Theme.Card, _host.TimerRunning ? Theme.Warn : Theme.Border, _host.TimerRunning ? Theme.Warn : Theme.Muted, 9);
+            Grid.SetColumn(tState, 1); th.Children.Add(tState);
+            ts.Children.Add(th);
+
+            TextBlock tRead = new TextBlock
+            {
+                Text = _host.TimerText,
+                FontFamily = new MediaFontFamily("Consolas"),
+                FontSize = 36,
+                FontWeight = FontWeights.Bold,
+                Foreground = _host.TimerRunning ? Theme.Warn : Theme.BlueText,
+                Margin = new Thickness(0, 6, 0, 8)
+            };
+            _timerReadout = tRead;
+            ts.Children.Add(tRead);
+
+            UniformGrid tPresets = new UniformGrid { Columns = 4, Margin = new Thickness(0, 0, 0, 8) };
+            Button t60 = Theme.ActionButton("60m", Theme.Card, Theme.Border, Theme.BlueText, 4, 4, 10.5); t60.Margin = new Thickness(0, 0, 4, 0);
+            t60.Click += delegate { _host.SetTimer(60, "Video Block"); RenderActiveTab(_eng.CurrentWeek()); };
+            Button t45 = Theme.ActionButton("45m", Theme.Card, Theme.Border, Theme.GreenText, 4, 4, 10.5); t45.Margin = new Thickness(0, 0, 4, 0);
+            t45.Click += delegate { _host.SetTimer(45, "Hands-On Lab"); RenderActiveTab(_eng.CurrentWeek()); };
+            Button t15 = Theme.ActionButton("15m", Theme.Card, Theme.Border, Theme.Warn, 4, 4, 10.5); t15.Margin = new Thickness(0, 0, 4, 0);
+            t15.Click += delegate { _host.SetTimer(15, "D+1 Recall"); RenderActiveTab(_eng.CurrentWeek()); };
+            Button t25 = Theme.ActionButton("25m", Theme.Card, Theme.Border, Theme.Indigo, 4, 4, 10.5);
+            t25.Click += delegate { _host.SetTimer(25, "Pomodoro"); RenderActiveTab(_eng.CurrentWeek()); };
+            tPresets.Children.Add(t60); tPresets.Children.Add(t45); tPresets.Children.Add(t15); tPresets.Children.Add(t25);
+            ts.Children.Add(tPresets);
+
+            Grid tCtrls = new Grid();
+            tCtrls.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.6, GridUnitType.Star) });
+            tCtrls.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(6) });
+            tCtrls.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            Button tGo = Theme.ActionButton(_host.TimerRunning ? "⏸ Pause" : "▶ Start Focus Block", _host.TimerRunning ? Theme.WarnBg : Theme.GreenBg, _host.TimerRunning ? Theme.Warn : Theme.GreenBorder, _host.TimerRunning ? Theme.Warn : Theme.GreenText, 10, 6, 11.5);
+            tGo.Click += delegate { _host.ToggleTimer(); RenderActiveTab(_eng.CurrentWeek()); };
+            Button tRst = Theme.ActionButton("Reset", Theme.Card, Theme.Border, Theme.Muted, 8, 6, 11);
+            tRst.Click += delegate { _host.ResetTimer(); RenderActiveTab(_eng.CurrentWeek()); };
+            Grid.SetColumn(tGo, 0); Grid.SetColumn(tRst, 2);
+            tCtrls.Children.Add(tGo); tCtrls.Children.Add(tRst);
+            ts.Children.Add(tCtrls);
+            timerCard.Child = ts;
+            rightCol.Children.Add(timerCard);
 
             // Day-Wise Videos & Direct Watch Queue Card
             int todayIdx = TrackerEngine.TodayDayIndex(wk);
@@ -2573,6 +3149,7 @@ namespace DevOps2027Tracker
                     sp.Children.Add(yBan);
                 }
             }
+            sp.Children.Add(twoCol);
 
             Border vidBox = new Border { Background = Theme.Panel, BorderBrush = carriedVids.Count > 0 ? Theme.Warn : Theme.BlueBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(16, 14, 16, 14), Margin = new Thickness(0, 0, 0, 12) };
             StackPanel vs = new StackPanel();
@@ -2718,57 +3295,46 @@ namespace DevOps2027Tracker
                 }
             }
             vidBox.Child = vs;
-            sp.Children.Add(vidBox);
+            leftCol.Children.Add(vidBox);
 
-            // Day-Wise Pillars: Hands-On Lab | Revision | English & Speaking (Duolingo)
+            // Day-Wise Pillars stacked cleanly in Right Column
             DailyLog viewLog = _eng.EnsureLogForDate(viewDate);
             DayExtras ex = _eng.GetDayExtras(wk, _viewDayIdx);
             int engStreak = _eng.EnglishStreak();
-            Grid pillars = new Grid { Margin = new Thickness(0, 0, 0, 12) };
-            pillars.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            pillars.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            pillars.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-            // Card 1: Lab
             Border labCard = BuildPillarCard(
                 "HANDS-ON LAB  ·  " + ex.LabSlot, ex.LabTitle, ex.LabTask, viewLog.LabDone, Theme.Sky,
                 delegate(bool v) { viewLog.LabDone = v; _eng.SaveState(); },
                 ex.LabUrl.StartsWith("app:") ? "Open Lab" : "Open Lab ↗", ex.LabUrl, null, null);
-            labCard.Margin = new Thickness(0, 0, 6, 0);
-            Grid.SetColumn(labCard, 0);
-            pillars.Children.Add(labCard);
+            labCard.Margin = new Thickness(0, 0, 0, 10);
+            rightCol.Children.Add(labCard);
 
-            // Card 2: Revision
             Border revCard = BuildPillarCard(
                 "REVISION  ·  " + ex.RevSlot, ex.RevTitle, ex.RevTask, viewLog.RevDone, Theme.Indigo,
                 delegate(bool v) { viewLog.RevDone = v; _eng.SaveState(); },
                 "Q&A Bank", ex.RevQuizUrl, "Recap Plan", ex.RevUrl);
-            revCard.Margin = new Thickness(3, 0, 3, 0);
-            Grid.SetColumn(revCard, 1);
-            pillars.Children.Add(revCard);
+            revCard.Margin = new Thickness(0, 0, 0, 10);
+            rightCol.Children.Add(revCard);
 
-            // Card 3: English & Communication
             Border engCard = BuildPillarCard(
                 "ENGLISH & SPEAKING  ·  STREAK: " + engStreak + "D", "15m Duolingo + 5m Explain Aloud", ex.EngPrompt, viewLog.EnglishDone, Theme.Warn,
                 delegate(bool v) { viewLog.EnglishDone = v; _eng.SaveState(); },
                 "Duolingo ↗", "https://www.duolingo.com/", "Interview Hooks", "doc:01-Roadmap/interview-memory-short-notes.md");
-            engCard.Margin = new Thickness(6, 0, 0, 0);
-            Grid.SetColumn(engCard, 2);
-            pillars.Children.Add(engCard);
-            sp.Children.Add(pillars);
+            engCard.Margin = new Thickness(0, 0, 0, 12);
+            rightCol.Children.Add(engCard);
 
-            // Today's 3-Question Snap Check (direct from 770-Q&A Bank)
+            // Today's 3-Question Snap Check (spans neatly below 2-col or in main stack)
             List<QaItem> snapQs = _eng.GetTodaySnapQuestions(wk, _viewDayIdx, 3);
             if (snapQs.Count > 0)
             {
-                Border qBox = new Border { Background = Theme.Panel, BorderBrush = Theme.Indigo, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(16, 14, 16, 14), Margin = new Thickness(0, 0, 0, 12) };
+                Border qBox = Theme.SectionCard(new Thickness(16, 14, 16, 14), new Thickness(0, 4, 0, 12), Theme.Indigo);
                 StackPanel qs = new StackPanel();
                 Grid qh = new Grid { Margin = new Thickness(0, 0, 0, 8) };
                 qh.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 qh.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-                qh.Children.Add(new TextBlock { Text = "DAILY 3-QUESTION SNAP CHECK  ·  FROM COMPLETED/STARTED TOPICS: " + string.Join(", ", _eng.GetUnlockedQaTopics().ToArray()).ToUpperInvariant(), FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = Theme.Indigo, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap });
-                Button allQaBtn = Theme.ActionButton("Open Full " + _eng.TotalQaCount() + " Q&A Bank →", Theme.Card, Theme.Border, Theme.Sky, 10, 4, 10.5);
-                allQaBtn.Click += delegate { _activeTab = "qa"; RenderTabs(); RenderActiveTab(_eng.CurrentWeek()); };
+                qh.Children.Add(new TextBlock { Text = "DAILY 3-QUESTION SNAP CHECK  ·  " + string.Join(", ", _eng.GetUnlockedQaTopics().ToArray()).ToUpperInvariant(), FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = Theme.Indigo, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap });
+                Button allQaBtn = Theme.ActionButton("Full " + _eng.TotalQaCount() + " Q&A Bank →", Theme.Card, Theme.Border, Theme.Sky, 10, 4, 10.5);
+                allQaBtn.Click += delegate { SwitchToTab("qa"); };
                 Grid.SetColumn(allQaBtn, 1);
                 qh.Children.Add(allQaBtn);
                 qs.Children.Add(qh);
@@ -2856,32 +3422,32 @@ namespace DevOps2027Tracker
             addRow.Children.Add(addBtn);
             ls.Children.Add(addRow);
             listBox.Child = ls;
-            sp.Children.Add(listBox);
+            leftCol.Children.Add(listBox);
 
-            // Daily 60-Second Log Note
-            Border noteBox = new Border { Background = Theme.Panel, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(16, 14, 16, 14), Margin = new Thickness(0, 0, 0, 12) };
+            // Daily 60-Second Log Note (Right Column bottom!)
+            Border noteBox = Theme.SectionCard(new Thickness(15, 13, 15, 13), new Thickness(0, 0, 0, 12), Theme.Border);
             StackPanel ns = new StackPanel();
-            ns.Children.Add(new TextBlock { Text = "60-SECOND DAILY WIN / FOCUS LOG  (" + TrackerEngine.TodayKey() + ")", FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, Margin = new Thickness(0, 0, 0, 7) });
-            TextBox noteIn = new TextBox { Text = log.Note, AcceptsReturn = true, Height = 64, TextWrapping = TextWrapping.Wrap, Background = Theme.PanelSoft, Foreground = Theme.Text, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), Padding = new Thickness(10, 8, 10, 8), FontSize = 12.5, CaretBrush = Theme.Sky };
+            ns.Children.Add(new TextBlock { Text = "60-SECOND DAILY WIN LOG  ·  " + TrackerEngine.TodayKey(), FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, Margin = new Thickness(0, 0, 0, 7) });
+            TextBox noteIn = new TextBox { Text = log.Note, AcceptsReturn = true, Height = 68, TextWrapping = TextWrapping.Wrap, VerticalContentAlignment = VerticalAlignment.Top, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Padding = new Thickness(10, 8, 10, 8), FontSize = 12 };
             ns.Children.Add(noteIn);
             StackPanel nBar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
-            TextBlock savedLbl = new TextBlock { FontSize = 11.5, Foreground = Theme.GreenText, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) };
-            Button saveNoteBtn = Theme.ActionButton("Save Daily Log", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 12, 6, 11.5);
+            TextBlock savedLbl = new TextBlock { FontSize = 11, Foreground = Theme.GreenText, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
+            Button saveNoteBtn = Theme.ActionButton("Save Log", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 12, 5, 11);
             saveNoteBtn.Click += delegate
             {
                 log.Note = noteIn.Text.Trim();
                 _eng.SaveState();
-                savedLbl.Text = "Saved to progress.json!";
+                savedLbl.Text = "Saved!";
             };
             nBar.Children.Add(saveNoteBtn);
             nBar.Children.Add(savedLbl);
-            Button openLab = Theme.ActionButton("Open Phase 1 Labs", Theme.Card, Theme.Border, Theme.Sky, 12, 6, 11.5);
+            Button openLab = Theme.ActionButton("Phase 1 Labs", Theme.Card, Theme.Border, Theme.Sky, 11, 5, 11);
             openLab.Margin = new Thickness(8, 0, 0, 0);
             openLab.Click += delegate { HandleNavTarget("app:labs"); };
             nBar.Children.Add(openLab);
             ns.Children.Add(nBar);
             noteBox.Child = ns;
-            sp.Children.Add(noteBox);
+            rightCol.Children.Add(noteBox);
 
             return sp;
         }
@@ -2953,13 +3519,45 @@ namespace DevOps2027Tracker
             return b;
         }
 
+        private Border MakeKpiCard(string label, string val, string note, MediaBrush color, double pct, int col, int lastCol)
+        {
+            Border c = Theme.SectionCard(new Thickness(14, 12, 14, 12), new Thickness(col == 0 ? 0 : 5, 0, col == lastCol ? 0 : 5, 0), Theme.Border);
+            StackPanel sp = new StackPanel();
+            sp.Children.Add(new TextBlock { Text = label, FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = Theme.Subtle });
+            sp.Children.Add(new TextBlock { Text = val, FontSize = 23, FontWeight = FontWeights.ExtraBold, Foreground = color, Margin = new Thickness(0, 3, 0, 3) });
+            if (pct >= 0)
+            {
+                Border pb = Theme.ProgressBar(pct, color, 5);
+                pb.Margin = new Thickness(0, 3, 0, 5);
+                sp.Children.Add(pb);
+            }
+            sp.Children.Add(new TextBlock { Text = note, FontSize = 10.5, Foreground = Theme.Muted });
+            c.Child = sp;
+            Grid.SetColumn(c, col);
+            return c;
+        }
+
         private UIElement BuildOverview(WeekDef wk)
         {
             StackPanel sp = new StackPanel();
 
+            // 5-KPI Metric Strip (cleanly scoped to Overview so other tabs stay spacious!)
+            Grid kpi = new Grid { Margin = new Thickness(0, 0, 0, 12) };
+            for (int i = 0; i < 5; i++) kpi.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            int ds = _eng.DoneSkills(); int ip = _eng.InProgressSkills();
+            int dw = _eng.DoneWeeks(); int dp = _eng.DoneProjects();
+            int azD = TrackerEngine.DaysUntil("2027-02-21");
+            int ckaD = TrackerEngine.DaysUntil("2027-04-11");
+            kpi.Children.Add(MakeKpiCard("35 CORE SKILLS", ds + " / 35", ip > 0 ? (ip + " in progress (blue)") : "Click Skills to track", Theme.Green, ds * 100.0 / 35.0, 0, 4));
+            kpi.Children.Add(MakeKpiCard("48 WEEKS (960H)", dw + " / 48", "Active: " + wk.Id + " · " + wk.Phase, Theme.Sky, dw * 100.0 / 48.0, 1, 4));
+            kpi.Children.Add(MakeKpiCard("18 PROJECTS", dp + " / 18", "8 AWS · 8 AZ · CAP · OCP", Theme.Indigo, dp * 100.0 / 18.0, 2, 4));
+            kpi.Children.Add(MakeKpiCard("AZ-104 EXAM", azD > 0 ? azD + "d" : "Due!", "Target: Sun Feb 21, 2027", Theme.Sky, -1, 3, 4));
+            kpi.Children.Add(MakeKpiCard("CKA EXAM", ckaD > 0 ? ckaD + "d" : "Due!", "Target: Sun Apr 11, 2027", Theme.Green, -1, 4, 4));
+            sp.Children.Add(kpi);
+
             // Active Week hero card
             Border aw = new Border();
-            aw.Background = Theme.BrushArgb(255, 16, 30, 52);
+            aw.Background = Theme.BrushHex("#0E1A30");
             aw.BorderBrush = Theme.BlueBorder;
             aw.BorderThickness = new Thickness(1);
             aw.CornerRadius = new CornerRadius(14);
@@ -3097,67 +3695,60 @@ namespace DevOps2027Tracker
             return b;
         }
 
-        private UIElement BuildSkills()
+        private void PopulateSkillsGrid()
         {
-            StackPanel sp = new StackPanel();
-            StackPanel filt = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 10) };
-            string[][] opts = new string[][] {
-                new string[] { "all", "All (35)" },
-                new string[] { "done", "Done (Green)" },
-                new string[] { "in-progress", "In Progress (Blue)" },
-                new string[] { "pending", "Pending" }
-            };
-            for (int i = 0; i < opts.Length; i++)
-            {
-                string fv = opts[i][0];
-                bool act = (_skillFilter == fv);
-                Button fb = Theme.ActionButton(opts[i][1], act ? Theme.BlueBg : Theme.Card, act ? Theme.BlueBorder : Theme.Border, act ? Theme.BlueText : Theme.Muted, 11, 5, 11.5);
-                fb.Margin = new Thickness(0, 0, 6, 0);
-                fb.Click += delegate { _skillFilter = fv; RenderActiveTab(_eng.CurrentWeek()); };
-                filt.Children.Add(fb);
-            }
-            TextBlock hint = new TextBlock { Text = "  Click a card to toggle Done (Green). Click ↗ to open web page.", FontSize = 11.5, Foreground = Theme.Muted, VerticalAlignment = VerticalAlignment.Center };
-            filt.Children.Add(hint);
-            sp.Children.Add(filt);
-
-            WrapPanel grid = new WrapPanel();
+            if (_skillGridHost == null) return;
+            _skillGridHost.Children.Clear();
+            string q = (_skillQuery ?? "").Trim().ToLowerInvariant();
             for (int i = 0; i < Catalog.Skills.Count; i++)
             {
                 SkillDef sk = Catalog.Skills[i];
                 string lbl;
                 string st = _eng.GetSkillState(sk, out lbl);
                 if (_skillFilter != "all" && st != _skillFilter) continue;
+                if (!string.IsNullOrEmpty(q))
+                {
+                    string hay = (sk.Name + " " + sk.Category + " " + sk.WeeksText + " " + sk.Slug).ToLowerInvariant();
+                    if (!hay.Contains(q)) continue;
+                }
 
                 Border card = new Border();
-                card.Width = 255;
+                card.Width = 252;
                 card.Margin = new Thickness(0, 0, 9, 9);
-                card.CornerRadius = new CornerRadius(11);
+                card.CornerRadius = new CornerRadius(10);
                 card.BorderThickness = new Thickness(1);
-                card.Padding = new Thickness(12, 10, 10, 10);
                 card.Cursor = Cursors.Hand;
+                MediaBrush accent = st == "done" ? Theme.Green : (st == "in-progress" ? Theme.Sky : Theme.BorderStrong);
                 if (st == "done") { card.Background = Theme.GreenBg; card.BorderBrush = Theme.GreenBorder; }
                 else if (st == "in-progress") { card.Background = Theme.BlueBg; card.BorderBrush = Theme.BlueBorder; }
                 else { card.Background = Theme.Panel; card.BorderBrush = Theme.Border; }
 
                 Grid cg = new Grid();
+                cg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(3) });
                 cg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 cg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-                StackPanel left = new StackPanel();
-                string pill = !string.IsNullOrEmpty(lbl) ? "  [" + lbl + "]" : "";
+                Border stripe = new Border { Background = accent, CornerRadius = new CornerRadius(3, 0, 0, 3) };
+                cg.Children.Add(stripe);
+
+                StackPanel left = new StackPanel { Margin = new Thickness(11, 10, 8, 10) };
+                string pill = !string.IsNullOrEmpty(lbl) ? "  ·  " + lbl : "";
                 left.Children.Add(new TextBlock { Text = sk.Name + pill, FontSize = 12.5, FontWeight = FontWeights.SemiBold, Foreground = (st == "done") ? Theme.GreenText : (st == "in-progress" ? Theme.BlueText : Theme.Text), TextWrapping = TextWrapping.Wrap });
-                left.Children.Add(new TextBlock { Text = sk.Category + " · " + sk.WeeksText, FontSize = 10.5, Foreground = Theme.Muted, Margin = new Thickness(0, 2, 0, 0) });
+                left.Children.Add(new TextBlock { Text = sk.Category + " · " + sk.WeeksText, FontSize = 10.5, Foreground = Theme.Muted, Margin = new Thickness(0, 3, 0, 0) });
+                Grid.SetColumn(left, 1);
                 cg.Children.Add(left);
 
-                Button webBtn = Theme.ActionButton("↗", Theme.BrushArgb(80, 7, 11, 20), Theme.Border, Theme.Sky, 7, 3, 11);
+                Button webBtn = Theme.ActionButton("↗", Theme.PanelSoft, Theme.Border, Theme.Sky, 7, 3, 10.5);
                 webBtn.VerticalAlignment = VerticalAlignment.Center;
+                webBtn.Margin = new Thickness(0, 0, 9, 0);
+                webBtn.ToolTip = "Open web page for " + sk.Name;
                 SkillDef cap = sk;
                 webBtn.Click += delegate(object s, RoutedEventArgs e)
                 {
                     e.Handled = true;
                     TrackerEngine.OpenUrl(Catalog.WebBase + "detail.html?topic=" + cap.Slug);
                 };
-                Grid.SetColumn(webBtn, 1);
+                Grid.SetColumn(webBtn, 2);
                 cg.Children.Add(webBtn);
 
                 card.Child = cg;
@@ -3168,39 +3759,79 @@ namespace DevOps2027Tracker
                     if (!Theme.ConfirmToggle(cap.Name, markDone)) return;
                     _eng.ToggleSkill(cap);
                 };
-                grid.Children.Add(card);
+                _skillGridHost.Children.Add(card);
             }
-            sp.Children.Add(grid);
+        }
+
+        private UIElement BuildSkills()
+        {
+            StackPanel sp = new StackPanel();
+            int cDone = 0, cIp = 0, cPend = 0;
+            for (int i = 0; i < Catalog.Skills.Count; i++)
+            {
+                string l; string st = _eng.GetSkillState(Catalog.Skills[i], out l);
+                if (st == "done") cDone++; else if (st == "in-progress") cIp++; else cPend++;
+            }
+
+            Border bar = Theme.SectionCard(new Thickness(12, 10, 12, 10), new Thickness(0, 0, 0, 12), Theme.Border);
+            WrapPanel filt = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+            string[][] opts = new string[][] {
+                new string[] { "all", "All (" + Catalog.Skills.Count + ")" },
+                new string[] { "done", "Done (" + cDone + ")" },
+                new string[] { "in-progress", "In Progress (" + cIp + ")" },
+                new string[] { "pending", "Pending (" + cPend + ")" }
+            };
+            for (int i = 0; i < opts.Length; i++)
+            {
+                string fv = opts[i][0];
+                bool act = (_skillFilter == fv);
+                Button fb = Theme.ActionButton(opts[i][1], act ? Theme.BlueBg : Theme.Card, act ? Theme.BlueBorder : Theme.Border, act ? Theme.BlueText : Theme.Muted, 11, 5, 11.5);
+                fb.Margin = new Thickness(0, 0, 6, 0);
+                fb.Click += delegate { _skillFilter = fv; RenderActiveTab(_eng.CurrentWeek()); };
+                filt.Children.Add(fb);
+            }
+            TextBox skSearch = new TextBox { Text = _skillQuery, Width = 200, Padding = new Thickness(9, 5, 9, 5), FontSize = 11.5, Margin = new Thickness(6, 0, 8, 0), ToolTip = "Filter skills by name or category" };
+            skSearch.TextChanged += delegate { _skillQuery = skSearch.Text; PopulateSkillsGrid(); };
+            filt.Children.Add(skSearch);
+            filt.Children.Add(new TextBlock { Text = "Click any card to toggle Done", FontSize = 11, Foreground = Theme.Subtle, VerticalAlignment = VerticalAlignment.Center });
+            bar.Child = filt;
+            sp.Children.Add(bar);
+
+            _skillGridHost = new WrapPanel();
+            PopulateSkillsGrid();
+            sp.Children.Add(_skillGridHost);
             return sp;
         }
 
-        private UIElement BuildWeeks()
+        private void PopulateWeeksList()
         {
-            StackPanel sp = new StackPanel();
-            TextBox search = new TextBox { Text = _weekQuery, Background = Theme.PanelSoft, Foreground = Theme.Text, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), Padding = new Thickness(10, 7, 10, 7), FontSize = 12.5, Margin = new Thickness(0, 0, 0, 10), CaretBrush = Theme.Sky };
-            search.TextChanged += delegate { _weekQuery = search.Text.Trim().ToLowerInvariant(); RenderActiveTab(_eng.CurrentWeek()); };
-            // Put placeholder header
-            StackPanel srow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) };
-            srow.Children.Add(new TextBlock { Text = "Filter weeks (e.g. W01, Azure, CKA, OpenShift):  ", FontSize = 12, Foreground = Theme.Muted, VerticalAlignment = VerticalAlignment.Center });
-            search.Width = 280; search.Margin = new Thickness(0);
-            srow.Children.Add(search);
-            sp.Children.Add(srow);
-
+            if (_weekListHost == null) return;
+            _weekListHost.Children.Clear();
+            string q = (_weekQuery ?? "").Trim().ToLowerInvariant();
+            string curId = _eng.CurrentWeek().Id;
             for (int i = 0; i < Catalog.Weeks.Count; i++)
             {
                 WeekDef wk = Catalog.Weeks[i];
+                if (_weekPhaseFilter == "current" && wk.Id != curId) continue;
+                if (_weekPhaseFilter == "p1-4" && !Regex.IsMatch(wk.Phase, @"^P[1-4]$")) continue;
+                if (_weekPhaseFilter == "p5-8" && !Regex.IsMatch(wk.Phase, @"^P[5-8]$")) continue;
+                if (_weekPhaseFilter == "p9-12" && !Regex.IsMatch(wk.Phase, @"^P(9|1[0-2])$")) continue;
+
                 string hay = (wk.Id + " " + wk.Phase + " " + wk.Title + " " + wk.Gate + " " + wk.Dates).ToLowerInvariant();
-                if (!string.IsNullOrEmpty(_weekQuery) && !hay.Contains(_weekQuery)) continue;
+                if (!string.IsNullOrEmpty(q) && !hay.Contains(q)) continue;
                 bool done = false;
                 _eng.State.Weeks.TryGetValue(wk.Id, out done);
+                bool isCur = (wk.Id == curId);
 
-                Border row = new Border();
-                row.Background = done ? Theme.GreenBg : Theme.Panel;
-                row.BorderBrush = done ? Theme.GreenBorder : Theme.Border;
-                row.BorderThickness = new Thickness(1);
-                row.CornerRadius = new CornerRadius(10);
-                row.Padding = new Thickness(12, 9, 12, 9);
-                row.Margin = new Thickness(0, 0, 0, 6);
+                Border row = new Border
+                {
+                    Background = done ? Theme.GreenBg : (isCur ? Theme.BlueBg : Theme.Panel),
+                    BorderBrush = done ? Theme.GreenBorder : (isCur ? Theme.BlueBorder : Theme.Border),
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(10),
+                    Padding = new Thickness(12, 9, 12, 9),
+                    Margin = new Thickness(0, 0, 0, 6)
+                };
 
                 Grid rg = new Grid();
                 rg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -3218,8 +3849,9 @@ namespace DevOps2027Tracker
                 };
                 rg.Children.Add(cb);
 
-                StackPanel info = new StackPanel();
-                info.Children.Add(new TextBlock { Text = wk.Id + " (" + wk.Phase + ") · " + wk.Title, FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = done ? Theme.GreenText : Theme.Text });
+                StackPanel info = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+                string curTag = isCur ? "  ·  ACTIVE" : "";
+                info.Children.Add(new TextBlock { Text = wk.Id + " (" + wk.Phase + ")" + curTag + "  ·  " + wk.Title, FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = done ? Theme.GreenText : (isCur ? Theme.BlueText : Theme.Text) });
                 info.Children.Add(new TextBlock { Text = wk.Dates + "   ·   Gate: " + wk.Gate, FontSize = 11, Foreground = Theme.Muted, Margin = new Thickness(0, 2, 0, 0) });
                 Grid.SetColumn(info, 1);
                 rg.Children.Add(info);
@@ -3231,8 +3863,48 @@ namespace DevOps2027Tracker
                 rg.Children.Add(ob);
 
                 row.Child = rg;
-                sp.Children.Add(row);
+                _weekListHost.Children.Add(row);
             }
+            if (_weekListHost.Children.Count == 0)
+            {
+                _weekListHost.Children.Add(new TextBlock { Text = "No weeks match your filter.", FontSize = 12, Foreground = Theme.Muted, Margin = new Thickness(4, 12, 0, 0) });
+            }
+        }
+
+        private UIElement BuildWeeks()
+        {
+            StackPanel sp = new StackPanel();
+            Border bar = Theme.SectionCard(new Thickness(12, 10, 12, 10), new Thickness(0, 0, 0, 12), Theme.Border);
+            WrapPanel srow = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+
+            string[][] pOpts = new string[][] {
+                new string[] { "all", "All 48" },
+                new string[] { "current", "Current" },
+                new string[] { "p1-4", "P1–P4" },
+                new string[] { "p5-8", "P5–P8" },
+                new string[] { "p9-12", "P9–P12" }
+            };
+            for (int i = 0; i < pOpts.Length; i++)
+            {
+                string pv = pOpts[i][0];
+                bool act = (_weekPhaseFilter == pv);
+                Button pb = Theme.ActionButton(pOpts[i][1], act ? Theme.BlueBg : Theme.Card, act ? Theme.BlueBorder : Theme.Border, act ? Theme.BlueText : Theme.Muted, 10, 5, 11);
+                pb.Margin = new Thickness(0, 0, 5, 0);
+                pb.Click += delegate { _weekPhaseFilter = pv; RenderActiveTab(_eng.CurrentWeek()); };
+                srow.Children.Add(pb);
+            }
+
+            TextBlock lbl = new TextBlock { Text = "   Search:  ", FontSize = 11.5, Foreground = Theme.Muted, VerticalAlignment = VerticalAlignment.Center };
+            srow.Children.Add(lbl);
+            TextBox search = new TextBox { Text = _weekQuery, Width = 260, Padding = new Thickness(10, 5, 10, 5), FontSize = 12, ToolTip = "Search W01, Azure, CKA, OpenShift... (never loses focus!)" };
+            search.TextChanged += delegate { _weekQuery = search.Text; PopulateWeeksList(); };
+            srow.Children.Add(search);
+            bar.Child = srow;
+            sp.Children.Add(bar);
+
+            _weekListHost = new StackPanel();
+            PopulateWeeksList();
+            sp.Children.Add(_weekListHost);
             return sp;
         }
 
@@ -3338,14 +4010,41 @@ namespace DevOps2027Tracker
             return card;
         }
 
+        private void PopulateQaList()
+        {
+            if (_qaListHost == null) return;
+            _qaListHost.Children.Clear();
+            string q = (_qaQuery ?? "").Trim().ToLowerInvariant();
+            List<QaItem> items = _qaOrder != null ? _qaOrder : GetFilteredQaPool();
+            if (!string.IsNullOrEmpty(q))
+            {
+                items = items.Where(it =>
+                    it.Question.ToLowerInvariant().Contains(q) ||
+                    it.Answer.ToLowerInvariant().Contains(q) ||
+                    it.Topic.ToLowerInvariant().Contains(q)
+                ).ToList();
+            }
+            int showCap = Math.Min(items.Count, 80);
+            if (_qaCountTxt != null)
+            {
+                _qaCountTxt.Text = (_qaCompletedOnly && items.Count == 0)
+                    ? "No questions unlocked yet — complete videos or mark a topic Done in 35 Skills to unlock its Q&As!"
+                    : ("Showing " + showCap + " of " + items.Count + " questions" + (_qaCompletedOnly ? " (unlocked from your completed/started topics)" : "") + (items.Count > 80 ? " — pick a topic or search to narrow down" : ""));
+            }
+            for (int i = 0; i < showCap; i++)
+            {
+                _qaListHost.Children.Add(BuildQaCard(items[i], _qaExpandAll));
+            }
+        }
+
         private UIElement BuildQaBank()
         {
             StackPanel sp = new StackPanel();
-            Border bar = new Border { Background = Theme.Panel, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 11, 14, 11), Margin = new Thickness(0, 0, 0, 12) };
-            WrapPanel wp = new WrapPanel();
+            Border bar = Theme.SectionCard(new Thickness(14, 11, 14, 11), new Thickness(0, 0, 0, 12), Theme.Border);
+            WrapPanel wp = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
 
             List<string> unlockedTopics = _eng.GetUnlockedQaTopics();
-            CheckBox onlyDoneCb = new CheckBox { Content = " Completed / Started topics only (" + unlockedTopics.Count + " of 35)", IsChecked = _qaCompletedOnly, Foreground = Theme.GreenText, FontSize = 11.5, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 4), Cursor = Cursors.Hand };
+            CheckBox onlyDoneCb = new CheckBox { Content = "Completed / Started only (" + unlockedTopics.Count + "/35)", IsChecked = _qaCompletedOnly, Foreground = Theme.GreenText, FontSize = 11.5, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 4), Cursor = Cursors.Hand };
             onlyDoneCb.Click += delegate
             {
                 _qaCompletedOnly = (onlyDoneCb.IsChecked == true);
@@ -3367,16 +4066,16 @@ namespace DevOps2027Tracker
                 {
                     _qaTopic = topicBox.SelectedItem.ToString();
                     _qaOrder = null;
-                    RenderActiveTab(_eng.CurrentWeek());
+                    PopulateQaList();
                 }
             };
             wp.Children.Add(topicBox);
 
-            TextBox srch = new TextBox { Text = _qaQuery, Width = 240, Background = Theme.PanelSoft, Foreground = Theme.Text, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), Padding = new Thickness(9, 5, 9, 5), FontSize = 12, Margin = new Thickness(0, 0, 8, 4), CaretBrush = Theme.Sky };
-            srch.TextChanged += delegate { _qaQuery = srch.Text.Trim().ToLowerInvariant(); RenderActiveTab(_eng.CurrentWeek()); };
+            TextBox srch = new TextBox { Text = _qaQuery, Width = 240, Padding = new Thickness(9, 5, 9, 5), FontSize = 12, Margin = new Thickness(0, 0, 8, 4), ToolTip = "Search questions & answers (never loses focus!)" };
+            srch.TextChanged += delegate { _qaQuery = srch.Text; PopulateQaList(); };
             wp.Children.Add(srch);
 
-            Button expBtn = Theme.ActionButton(_qaExpandAll ? "Hide All Answers" : "Reveal All Answers", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 10, 5, 11);
+            Button expBtn = Theme.ActionButton(_qaExpandAll ? "Hide Answers" : "Reveal All", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 10, 5, 11);
             expBtn.Margin = new Thickness(0, 0, 6, 4);
             expBtn.Click += delegate { _qaExpandAll = !_qaExpandAll; RenderActiveTab(_eng.CurrentWeek()); };
             wp.Children.Add(expBtn);
@@ -3393,7 +4092,7 @@ namespace DevOps2027Tracker
                     QaItem tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
                 }
                 _qaOrder = pool;
-                RenderActiveTab(_eng.CurrentWeek());
+                PopulateQaList();
             };
             wp.Children.Add(shufBtn);
 
@@ -3401,32 +4100,11 @@ namespace DevOps2027Tracker
             bar.Child = wp;
             sp.Children.Add(bar);
 
-            List<QaItem> items = _qaOrder != null ? _qaOrder : GetFilteredQaPool();
-            if (!string.IsNullOrEmpty(_qaQuery))
-            {
-                items = items.Where(q =>
-                    q.Question.ToLowerInvariant().Contains(_qaQuery) ||
-                    q.Answer.ToLowerInvariant().Contains(_qaQuery) ||
-                    q.Topic.ToLowerInvariant().Contains(_qaQuery)
-                ).ToList();
-            }
-
-            int showCap = Math.Min(items.Count, 80);
-            string emptyMsg = (_qaCompletedOnly && items.Count == 0)
-                ? "No questions unlocked yet — complete videos or mark a topic Done in 35 Skills to unlock its Q&As!"
-                : ("Showing " + showCap + " of " + items.Count + " questions" + (_qaCompletedOnly ? " (unlocked from your completed/started topics)" : "") + (items.Count > 80 ? " — pick a topic or search to narrow down" : ""));
-            sp.Children.Add(new TextBlock
-            {
-                Text = emptyMsg,
-                FontSize = 11.5,
-                Foreground = Theme.Muted,
-                TextWrapping = TextWrapping.Wrap,
-                Margin = new Thickness(2, 0, 0, 8)
-            });
-            for (int i = 0; i < showCap; i++)
-            {
-                sp.Children.Add(BuildQaCard(items[i], _qaExpandAll));
-            }
+            _qaCountTxt = new TextBlock { FontSize = 11.5, Foreground = Theme.Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 0, 0, 8) };
+            sp.Children.Add(_qaCountTxt);
+            _qaListHost = new StackPanel();
+            PopulateQaList();
+            sp.Children.Add(_qaListHost);
             return sp;
         }
 
@@ -3461,17 +4139,22 @@ namespace DevOps2027Tracker
         {
             StackPanel sp = new StackPanel();
 
-            // Git Sync Card
-            Border gc = new Border { Background = Theme.Panel, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(16, 14, 16, 14), Margin = new Thickness(0, 0, 0, 12) };
+            // 2-Column Control Deck: Git Sync | Preferences & Backups
+            Grid deck = new Grid { Margin = new Thickness(0, 0, 0, 14) };
+            deck.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.25, GridUnitType.Star) });
+            deck.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(12) });
+            deck.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+            Border gc = Theme.SectionCard(new Thickness(16, 14, 16, 14), new Thickness(0), Theme.BorderStrong);
             StackPanel gs = new StackPanel();
-            gs.Children.Add(new TextBlock { Text = "GIT SYNC & WINDOWS STARTUP", FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, Margin = new Thickness(0, 0, 0, 6) });
-            gs.Children.Add(new TextBlock { Text = "Latest Commit: " + _eng.Repo.LastCommit, FontSize = 12.5, Foreground = Theme.Text });
-            gs.Children.Add(new TextBlock { Text = "Working Tree: " + _eng.Repo.GitSummary, FontSize = 12, Foreground = Theme.Muted, Margin = new Thickness(0, 2, 0, 10) });
+            gs.Children.Add(new TextBlock { Text = "GIT SYNC & TRACKER AUTOMATION", FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = Theme.Sky, Margin = new Thickness(0, 0, 0, 6) });
+            gs.Children.Add(new TextBlock { Text = "Latest: " + _eng.Repo.LastCommit, FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = Theme.Text, TextWrapping = TextWrapping.Wrap });
+            gs.Children.Add(new TextBlock { Text = "Working Tree: " + _eng.Repo.GitSummary, FontSize = 11.5, Foreground = Theme.Muted, Margin = new Thickness(0, 2, 0, 12) });
 
             TextBlock syncOut = new TextBlock { FontSize = 11.5, Foreground = Theme.GreenText, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
             WrapPanel bar = new WrapPanel();
-            Button syncBtn = Theme.ActionButton("Commit & Push Notes + Progress to GitHub", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 13, 7, 12);
-            syncBtn.Margin = new Thickness(0, 0, 10, 6);
+            Button syncBtn = Theme.ActionButton("Commit & Push to GitHub", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 13, 7, 11.5);
+            syncBtn.Margin = new Thickness(0, 0, 8, 6);
             syncBtn.Click += delegate
             {
                 syncBtn.IsEnabled = false;
@@ -3488,8 +4171,8 @@ namespace DevOps2027Tracker
             };
             bar.Children.Add(syncBtn);
 
-            Button syncMdBtn = Theme.ActionButton("Sync Trackers Now", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 12, 7, 12);
-            syncMdBtn.Margin = new Thickness(0, 0, 10, 6);
+            Button syncMdBtn = Theme.ActionButton("Sync Trackers Now", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 12, 7, 11.5);
+            syncMdBtn.Margin = new Thickness(0, 0, 8, 6);
             syncMdBtn.ToolTip = "Update Markdown video tables (Pending → Done) & data/week-notes.js from progress.json without pushing";
             syncMdBtn.Click += delegate
             {
@@ -3499,9 +4182,34 @@ namespace DevOps2027Tracker
             };
             bar.Children.Add(syncMdBtn);
 
-            Button bakBtn = Theme.ActionButton("Backups (" + _eng.BackupCount() + ")", Theme.Card, Theme.Border, Theme.Sky, 11, 7, 11.5);
-            bakBtn.Margin = new Thickness(0, 0, 10, 6);
-            bakBtn.ToolTip = "Open local 30-day rolling backup folder (desktop-app/backups/)";
+            Button repoBtn = Theme.ActionButton("Open Folder", Theme.Card, Theme.Border, Theme.Text, 11, 7, 11.5);
+            repoBtn.Margin = new Thickness(0, 0, 0, 6);
+            repoBtn.Click += delegate { TrackerEngine.OpenUrl(_eng.RepoRoot); };
+            bar.Children.Add(repoBtn);
+            gs.Children.Add(bar);
+            gs.Children.Add(syncOut);
+            gc.Child = gs;
+            Grid.SetColumn(gc, 0);
+            deck.Children.Add(gc);
+
+            Border pc = Theme.SectionCard(new Thickness(16, 14, 16, 14), new Thickness(0), Theme.Border);
+            StackPanel ps = new StackPanel();
+            ps.Children.Add(new TextBlock { Text = "PREFERENCES & LOCAL BACKUPS", FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = Theme.Indigo, Margin = new Thickness(0, 0, 0, 8) });
+
+            CheckBox autoCb = new CheckBox { Content = "Auto-start Widget on Windows boot", IsChecked = TrackerEngine.IsAutoStartEnabled(), Foreground = Theme.Text, FontSize = 12, Margin = new Thickness(0, 0, 0, 8), Cursor = Cursors.Hand };
+            autoCb.Click += delegate
+            {
+                try { TrackerEngine.SetAutoStart(autoCb.IsChecked == true); syncOut.Text = (autoCb.IsChecked == true) ? "Startup shortcut enabled!" : "Startup shortcut removed."; }
+                catch (Exception ex) { syncOut.Text = "Startup shortcut error: " + ex.Message; }
+            };
+            ps.Children.Add(autoCb);
+
+            CheckBox remCb = new CheckBox { Content = "Study-slot tray reminders (08:00 / 09:00 / 09:45)", IsChecked = _eng.State.SlotReminders, Foreground = Theme.Text, FontSize = 12, Margin = new Thickness(0, 0, 0, 12), Cursor = Cursors.Hand };
+            remCb.Click += delegate { _eng.State.SlotReminders = (remCb.IsChecked == true); _eng.SaveState(); syncOut.Text = "Reminders " + (_eng.State.SlotReminders ? "enabled." : "muted."); };
+            ps.Children.Add(remCb);
+
+            Button bakBtn = Theme.ActionButton("Open 30-Day Backups (" + _eng.BackupCount() + ")", Theme.Card, Theme.BorderStrong, Theme.Sky, 12, 6, 11.5);
+            bakBtn.HorizontalAlignment = HorizontalAlignment.Left;
             bakBtn.Click += delegate
             {
                 try
@@ -3511,23 +4219,12 @@ namespace DevOps2027Tracker
                 }
                 catch { }
             };
-            bar.Children.Add(bakBtn);
+            ps.Children.Add(bakBtn);
+            pc.Child = ps;
+            Grid.SetColumn(pc, 2);
+            deck.Children.Add(pc);
 
-            CheckBox autoCb = new CheckBox { Content = " Start Desktop Widget automatically when Windows boots", IsChecked = TrackerEngine.IsAutoStartEnabled(), Foreground = Theme.Text, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 6), Cursor = Cursors.Hand };
-            autoCb.Click += delegate
-            {
-                try { TrackerEngine.SetAutoStart(autoCb.IsChecked == true); syncOut.Text = (autoCb.IsChecked == true) ? "Startup shortcut enabled!" : "Startup shortcut removed."; }
-                catch (Exception ex) { syncOut.Text = "Startup shortcut error: " + ex.Message; }
-            };
-            bar.Children.Add(autoCb);
-
-            CheckBox remCb = new CheckBox { Content = " Study-slot tray reminders (08:00 / 09:00 / 09:45 / 09:55 & weekends)", IsChecked = _eng.State.SlotReminders, Foreground = Theme.Text, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 6), Cursor = Cursors.Hand };
-            remCb.Click += delegate { _eng.State.SlotReminders = (remCb.IsChecked == true); _eng.SaveState(); syncOut.Text = "Reminders " + (_eng.State.SlotReminders ? "enabled." : "muted."); };
-            bar.Children.Add(remCb);
-            gs.Children.Add(bar);
-            gs.Children.Add(syncOut);
-            gc.Child = gs;
-            sp.Children.Add(gc);
+            sp.Children.Add(deck);
 
             // Logged Notes List
             sp.Children.Add(new TextBlock { Text = "LOGGED NOTES & LAB LINKS (FROM data/week-notes.js)", FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, Margin = new Thickness(2, 0, 0, 8) });
@@ -3637,6 +4334,7 @@ namespace DevOps2027Tracker
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
+            Theme.InstallGlobalStyles(this);
             _eng = new TrackerEngine();
             _widget = new WidgetWindow(_eng, this);
             _dash = new DashboardWindow(_eng, this);
@@ -3665,7 +4363,7 @@ namespace DevOps2027Tracker
                     _focusTick.Stop();
                     NotifyBalloon("DevOps 2027 Timer Done!", TimerLabel + " complete — switch to your next block!");
                 }
-                if (_widget != null && _widget.IsVisible) _widget.Render();
+                if (_widget != null && _widget.IsVisible) _widget.UpdateTimerText();
                 if (_dash != null && _dash.IsVisible) _dash.RefreshTimerOnly();
             };
 
@@ -3754,6 +4452,13 @@ namespace DevOps2027Tracker
                 _watcher.EnableRaisingEvents = true;
             }
             catch { }
+        }
+
+        public void ShowDashboardTab(string tabId)
+        {
+            if (_dash == null) return;
+            _dash.SwitchToTab(tabId);
+            ShowDashboard();
         }
 
         public void ShowDashboard()

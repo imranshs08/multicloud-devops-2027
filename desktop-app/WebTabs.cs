@@ -719,18 +719,78 @@ namespace DevOps2027Tracker
                     sideItems.Add(new KeyValuePair<string, Button>((lbl + " " + rel).ToLowerInvariant(), db));
                 }
 
-                // Automatically list any additional .md files found in the repo
+                // Automatically group additional .md files: Visual Field Manuals vs Trackers vs Other
+                TextBlock fmHdr = null;
+                List<Button> fmBtns = new List<Button>();
+                TextBlock trHdr = null;
+                List<Button> trBtns = new List<Button>();
                 try
                 {
                     string[] allMd = Directory.GetFiles(eng.RepoRoot, "*.md", SearchOption.AllDirectories);
+                    List<string> fieldManuals = new List<string>();
+                    List<string> trackers = new List<string>();
                     List<string> extras = new List<string>();
                     for (int i = 0; i < allMd.Length; i++)
                     {
                         if (allMd[i].IndexOf(@"\.git\", StringComparison.OrdinalIgnoreCase) >= 0) continue;
                         string rel = allMd[i].Substring(eng.RepoRoot.Length).TrimStart('\\', '/').Replace('\\', '/');
-                        if (!shown.Contains(rel)) extras.Add(rel);
+                        if (shown.Contains(rel)) continue;
+                        string file = IOPath.GetFileName(rel);
+                        if (file.EndsWith("-notes.md", StringComparison.OrdinalIgnoreCase) && !rel.StartsWith("01-Roadmap/"))
+                            fieldManuals.Add(rel);
+                        else if (string.Equals(file, "README.md", StringComparison.OrdinalIgnoreCase) && rel.IndexOf('/') >= 0)
+                            trackers.Add(rel);
+                        else
+                            extras.Add(rel);
                     }
+                    fieldManuals.Sort(StringComparer.OrdinalIgnoreCase);
+                    trackers.Sort(StringComparer.OrdinalIgnoreCase);
                     extras.Sort(StringComparer.OrdinalIgnoreCase);
+
+                    if (fieldManuals.Count > 0)
+                    {
+                        fmHdr = new TextBlock { Text = "VISUAL FIELD MANUALS (" + fieldManuals.Count + ")", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Theme.GreenText, Margin = new Thickness(2, 10, 0, 5) };
+                        side.Children.Add(fmHdr);
+                        for (int i = 0; i < fieldManuals.Count; i++)
+                        {
+                            string rel = fieldManuals[i];
+                            string[] segs = rel.Split('/');
+                            string folder = segs.Length >= 2 ? Regex.Replace(segs[segs.Length - 2], @"^\d+-", "").Replace('-', ' ') : IOPath.GetFileNameWithoutExtension(rel);
+                            bool act = string.Equals(selectedRel.Replace('\\', '/'), rel, StringComparison.OrdinalIgnoreCase);
+                            Button fb = Theme.ActionButton("📘 " + folder, act ? Theme.BlueBg : Theme.Card, act ? Theme.BlueBorder : Theme.Border, act ? Theme.BlueText : Theme.Text, 8, 4, 10.5);
+                            fb.HorizontalContentAlignment = HorizontalAlignment.Left;
+                            fb.Margin = new Thickness(0, 0, 0, 3);
+                            fb.ToolTip = rel;
+                            string capRel = rel;
+                            fb.Click += delegate { onSelect(capRel); };
+                            side.Children.Add(fb);
+                            sideItems.Add(new KeyValuePair<string, Button>((folder + " " + rel).ToLowerInvariant(), fb));
+                            fmBtns.Add(fb);
+                        }
+                    }
+
+                    if (trackers.Count > 0)
+                    {
+                        trHdr = new TextBlock { Text = "MODULE TRACKERS (" + trackers.Count + ")", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, Margin = new Thickness(2, 10, 0, 5) };
+                        side.Children.Add(trHdr);
+                        for (int i = 0; i < trackers.Count; i++)
+                        {
+                            string rel = trackers[i];
+                            string[] segs = rel.Split('/');
+                            string folder = segs.Length >= 2 ? Regex.Replace(segs[segs.Length - 2], @"^\d+-", "").Replace('-', ' ') : rel;
+                            bool act = string.Equals(selectedRel.Replace('\\', '/'), rel, StringComparison.OrdinalIgnoreCase);
+                            Button tb = Theme.ActionButton("☐ " + folder, act ? Theme.BlueBg : Theme.PanelSoft, act ? Theme.BlueBorder : Theme.Border, act ? Theme.BlueText : Theme.Muted, 8, 4, 10);
+                            tb.HorizontalContentAlignment = HorizontalAlignment.Left;
+                            tb.Margin = new Thickness(0, 0, 0, 3);
+                            tb.ToolTip = rel;
+                            string capRel = rel;
+                            tb.Click += delegate { onSelect(capRel); };
+                            side.Children.Add(tb);
+                            sideItems.Add(new KeyValuePair<string, Button>((folder + " readme " + rel).ToLowerInvariant(), tb));
+                            trBtns.Add(tb);
+                        }
+                    }
+
                     if (extras.Count > 0)
                     {
                         otherHdr = new TextBlock { Text = "OTHER REPO .MD FILES (" + extras.Count + ")", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, Margin = new Thickness(2, 10, 0, 5) };
@@ -768,6 +828,18 @@ namespace DevOps2027Tracker
                     {
                         bool match = string.IsNullOrEmpty(q) || sideItems[i].Key.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0;
                         sideItems[i].Value.Visibility = match ? Visibility.Visible : Visibility.Collapsed;
+                    }
+                    if (fmHdr != null)
+                    {
+                        int vis = fmBtns.Count(b => b.Visibility == Visibility.Visible);
+                        fmHdr.Visibility = vis > 0 ? Visibility.Visible : Visibility.Collapsed;
+                        fmHdr.Text = "VISUAL FIELD MANUALS (" + vis + ")";
+                    }
+                    if (trHdr != null)
+                    {
+                        int vis = trBtns.Count(b => b.Visibility == Visibility.Visible);
+                        trHdr.Visibility = vis > 0 ? Visibility.Visible : Visibility.Collapsed;
+                        trHdr.Text = "MODULE TRACKERS (" + vis + ")";
                     }
                     if (otherHdr != null)
                     {
