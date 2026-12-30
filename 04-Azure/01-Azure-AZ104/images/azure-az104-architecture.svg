@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="660" viewBox="0 0 1280 660">
+  <defs><style>
+    .bg{fill:#0b1120}.t{font-family:'Segoe UI',Arial,sans-serif;fill:#f8fafc;font-weight:700}.m{font-family:'Segoe UI',Arial,sans-serif;fill:#cbd5e1;font-weight:500}.s{font-family:'Segoe UI',Arial,sans-serif;fill:#94a3b8;font-weight:500}.c{font-family:'Consolas',monospace;fill:#bae6fd;font-weight:700}
+  </style></defs>
+  <rect width="1280" height="660" class="bg"/>
+  <text x="640" y="50" text-anchor="middle" class="t" font-size="30">Microsoft Azure (AZ-104) Hierarchy, RBAC &amp; Hub-Spoke Networking</text>
+  <text x="640" y="80" text-anchor="middle" class="s" font-size="15">Analogy: Office building — Entra ID (badge system), MG/Sub/RG (floors &amp; rooms), Policy (building rules), RBAC (door keys)</text>
+
+  <!-- Left: Governance Hierarchy -->
+  <rect x="44" y="108" width="540" height="512" fill="#11192a" stroke="#38bdf8" stroke-width="2" rx="14"/>
+  <text x="314" y="142" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI,Arial" font-weight="700" font-size="19">1. Scope Hierarchy (RBAC &amp; Policy Inherit Down!)</text>
+
+  <rect x="86" y="166" width="456" height="64" fill="#1e1b4b" stroke="#818cf8" stroke-width="2" rx="10"/>
+  <text x="314" y="196" text-anchor="middle" class="t" font-size="16">Microsoft Entra ID (Tenant)</text>
+  <text x="314" y="218" text-anchor="middle" class="s" font-size="12">Users, Groups, Managed Identities, Conditional Access, PIM</text>
+
+  <rect x="106" y="246" width="416" height="60" fill="#13263e" stroke="#38bdf8" stroke-width="2" rx="10"/>
+  <text x="314" y="274" text-anchor="middle" class="t" font-size="16">Management Groups (up to 6 levels)</text>
+  <text x="314" y="294" text-anchor="middle" class="s" font-size="12">Org-wide Azure Policy guardrails (allowed regions/SKUs)</text>
+
+  <rect x="126" y="322" width="376" height="60" fill="#064e3b" stroke="#34d399" stroke-width="2" rx="10"/>
+  <text x="314" y="350" text-anchor="middle" class="t" font-size="16">Subscription (Billing &amp; Quota Boundary)</text>
+  <text x="314" y="370" text-anchor="middle" class="s" font-size="12">Prod · Non-Prod · Shared Services</text>
+
+  <rect x="146" y="398" width="336" height="60" fill="#3a2c12" stroke="#fbbf24" stroke-width="2" rx="10"/>
+  <text x="314" y="426" text-anchor="middle" class="t" font-size="16">Resource Group (Lifecycle Container)</text>
+  <text x="314" y="446" text-anchor="middle" class="s" font-size="12">az group delete -n rg-lab --yes --no-wait ($0!)</text>
+
+  <rect x="166" y="474" width="296" height="54" fill="#1e293b" stroke="#64748b" rx="9"/>
+  <text x="314" y="506" text-anchor="middle" class="c" font-size="14">Resources: VM · AKS · Storage · KV · SQL</text>
+
+  <rect x="86" y="544" width="456" height="56" fill="#3b1d23" stroke="#f87171" rx="9"/>
+  <text x="314" y="568" text-anchor="middle" fill="#fca5a5" font-family="Segoe UI,Arial" font-weight="700" font-size="13">Deny Assignment / Resource Lock (CanNotDelete / ReadOnly)</text>
+  <text x="314" y="588" text-anchor="middle" class="s" font-size="11.5">Blocks even Owner from accidental delete until lock is removed!</text>
+
+  <!-- Right: Hub-Spoke & Exam Key Services -->
+  <rect x="606" y="108" width="630" height="512" fill="#11192a" stroke="#34d399" stroke-width="2" rx="14"/>
+  <text x="921" y="142" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI,Arial" font-weight="700" font-size="19">2. Hub-Spoke VNet &amp; Core AZ-104 Domains</text>
+
+  <rect x="640" y="170" width="562" height="104" fill="#0f172a" stroke="#38bdf8" stroke-width="2" rx="10"/>
+  <text x="921" y="198" text-anchor="middle" class="c" font-size="15">Hub VNet (10.0.0.0/16) — Shared Security &amp; Connectivity</text>
+  <text x="921" y="226" text-anchor="middle" class="m" font-size="13">Azure Firewall · Bastion · VPN / ExpressRoute GW · Private DNS Zones</text>
+  <text x="921" y="250" text-anchor="middle" class="s" font-size="12">Peering is NON-transitive → UDR (0.0.0.0/0 → Firewall) + Gateway Transit!</text>
+
+  <rect x="640" y="294" width="270" height="90" fill="#064e3b" stroke="#34d399" rx="10"/>
+  <text x="775" y="324" text-anchor="middle" class="t" font-size="15">Spoke 1: App / AKS</text>
+  <text x="775" y="348" text-anchor="middle" class="c" font-size="12">10.1.0.0/16 (-5 IPs!)</text>
+  <text x="775" y="368" text-anchor="middle" class="s" font-size="11.5">NSG + Private Endpoint</text>
+
+  <rect x="932" y="294" width="270" height="90" fill="#2e2a55" stroke="#818cf8" rx="10"/>
+  <text x="1067" y="324" text-anchor="middle" class="t" font-size="15">Spoke 2: Data / SQL</text>
+  <text x="1067" y="348" text-anchor="middle" class="c" font-size="12">10.2.0.0/16 (-5 IPs!)</text>
+  <text x="1067" y="368" text-anchor="middle" class="s" font-size="11.5">Zero Public IP + KV</text>
+
+  <rect x="640" y="404" width="562" height="196" fill="#0f172a" stroke="#fbbf24" rx="10"/>
+  <text x="921" y="434" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI,Arial" font-weight="700" font-size="15">AZ-104 High-Yield Exam Traps</text>
+  <text x="662" y="466" class="m" font-size="13">• <tspan fill="#bae6fd" font-family="Consolas">Storage Redundancy:</tspan> LRS (3× local) · ZRS (3 AZ) · GRS (6× geo) · GZRS</text>
+  <text x="662" y="494" class="m" font-size="13">• <tspan fill="#bae6fd" font-family="Consolas">Managed Identity:</tspan> System-assigned (tied to VM) vs User-assigned (shared)</text>
+  <text x="662" y="522" class="m" font-size="13">• <tspan fill="#bae6fd" font-family="Consolas">Private Endpoint</tspan> (private IP in VNet) vs <tspan fill="#bae6fd" font-family="Consolas">Service Endpoint</tspan> (MS backbone)</text>
+  <text x="662" y="550" class="m" font-size="13">• <tspan fill="#bae6fd" font-family="Consolas">Availability Sets</tspan> (rack/host) vs <tspan fill="#bae6fd" font-family="Consolas">Availability Zones</tspan> (99.99% SLA!)</text>
+  <text x="662" y="578" class="m" font-size="13">• <tspan fill="#bae6fd" font-family="Consolas">RBAC + Policy:</tspan> Azure AD RBAC is additive; explicit Policy Deny overrides!</text>
+</svg>

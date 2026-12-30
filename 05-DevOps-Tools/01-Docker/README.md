@@ -6,7 +6,7 @@
 | Pillar | Done / Total | Status | Standard |
 |--------|--------------|--------|----------|
 | **🎥 Videos / Playlists** | **0 / 2** | ⬜ Pending | Auto-updates via `Sync Trackers Now` / `Commit & Push` |
-| **📝 Deep Visual Notes** | **0 / 10 gates** | ⬜ Pending | Create `docker-notes.md` + `images/` per [notes-template.md](../../01-Roadmap/notes-template.md) |
+| **📝 Deep Visual Notes** | **10 / 10 gates** | ✅ Complete | [docker-notes.md](docker-notes.md) + 1 diagram (Multi-Stage & Overlay2) |
 | **🎤 Senior 5-YOE Q&A Bank** | **0 / 22** | ⬜ Pending | Drill cold in Desktop App `Q&A Bank` tab |
 | **🛠️ Hands-On Labs** | Per Week Gate | ⬜ Pending | Zero-skip — finish & clean up every lab |
 
@@ -21,11 +21,11 @@
 | 1 | ⬜ Pending | Visual & Clear | `2h 46m` | [TechWorld with Nana — Docker Tutorial for Beginners](https://www.youtube.com/watch?v=3c-iBn73dDE) | — |
 | 2 | ⬜ Pending | Multi-Stage & Prod | `31:30` | [Abhishek Veeramalla — Multi-Stage Docker Builds & Distroless](https://www.youtube.com/watch?v=yyJrZgoNal0) | — |
 
-## Deep Study Notes (10-Point Gold-Standard Gate)
+## Deep Study Notes (10-Point Gold-Standard Gate — Complete ✅)
 - Target file: `docker-notes.md` + `images/<slug>.svg` + `images/<slug>.png` *(1280px dark #0b1120 theme)*
 - Follow the mandatory rubric in [01-Roadmap/notes-template.md](../../01-Roadmap/notes-template.md) (gold example: [hardware-notes.md](../../02-Foundations/01-Hardware-and-Networking/hardware-notes.md)):
-  - [ ] 1. Plain-English Definition · 2. Real-World Analogy · 3. 2–5 Dark-Mode Diagrams · 4. Deep Internals & Exact Numbers · 5. 2–3 Worked Math Examples
-  - [ ] 6. Runnable Code/Config/YAML/CLI · 7. Multi-Cloud & SRE Bridge · 8. Security/HA/Cost · 9. 2 Incident Playbooks · 10. 5–7 Senior 5-YOE Q&As w/ Model Answers
+  - [x] 1. Plain-English Definition · 2. Real-World Analogy · 3. 2–5 Dark-Mode Diagrams · 4. Deep Internals & Exact Numbers · 5. 2–3 Worked Math Examples
+  - [x] 6. Runnable Code/Config/YAML/CLI · 7. Multi-Cloud & SRE Bridge · 8. Security/HA/Cost · 9. 2 Incident Playbooks · 10. 5–7 Senior 5-YOE Q&As w/ Model Answers
 
 ## Senior 5-YOE Q&A Bank Checklist (0 / 22 Mastered)
 > Full model answers live in the Desktop App (**`Q&A Bank`** tab) and [detail.html?topic=docker#quiz](../../detail.html?topic=docker#quiz).

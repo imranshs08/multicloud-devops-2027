@@ -6,7 +6,7 @@
 | Pillar | Done / Total | Status | Standard |
 |--------|--------------|--------|----------|
 | **🎥 Videos / Playlists** | **0 / 3** | ⬜ Pending | Auto-updates via `Sync Trackers Now` / `Commit & Push` |
-| **📝 Deep Visual Notes** | **0 / 10 gates** | ⬜ Pending | Create `db-ops-notes.md` + `images/` per [notes-template.md](../../01-Roadmap/notes-template.md) |
+| **📝 Deep Visual Notes** | **10 / 10 gates** | ✅ Complete | [db-ops-notes.md](db-ops-notes.md) + 1 diagram (HA, Pooling & PITR) |
 | **🎤 Senior 5-YOE Q&A Bank** | **0 / 22** | ⬜ Pending | Drill cold in Desktop App `Q&A Bank` tab |
 | **🛠️ Hands-On Labs** | Per Week Gate | ⬜ Pending | Zero-skip — finish & clean up every lab |
 
@@ -22,11 +22,11 @@
 | 2 | ⬜ Pending | Zero-Downtime Migrations | `8:35` | [Expand and Contract Schema Migrations Explained](https://www.youtube.com/watch?v=2XhMr0UvU0c) | — |
 | 3 | ⬜ Pending | RDS HA / Proxy | `7:26` | [AWS RDS Multi-AZ, Read Replicas & RDS Proxy](https://www.youtube.com/watch?v=fW_prKJR79Y) | — |
 
-## Deep Study Notes (10-Point Gold-Standard Gate)
+## Deep Study Notes (10-Point Gold-Standard Gate — Complete ✅)
 - Target file: `db-ops-notes.md` + `images/<slug>.svg` + `images/<slug>.png` *(1280px dark #0b1120 theme)*
 - Follow the mandatory rubric in [01-Roadmap/notes-template.md](../../01-Roadmap/notes-template.md) (gold example: [hardware-notes.md](../../02-Foundations/01-Hardware-and-Networking/hardware-notes.md)):
-  - [ ] 1. Plain-English Definition · 2. Real-World Analogy · 3. 2–5 Dark-Mode Diagrams · 4. Deep Internals & Exact Numbers · 5. 2–3 Worked Math Examples
-  - [ ] 6. Runnable Code/Config/YAML/CLI · 7. Multi-Cloud & SRE Bridge · 8. Security/HA/Cost · 9. 2 Incident Playbooks · 10. 5–7 Senior 5-YOE Q&As w/ Model Answers
+  - [x] 1. Plain-English Definition · 2. Real-World Analogy · 3. 2–5 Dark-Mode Diagrams · 4. Deep Internals & Exact Numbers · 5. 2–3 Worked Math Examples
+  - [x] 6. Runnable Code/Config/YAML/CLI · 7. Multi-Cloud & SRE Bridge · 8. Security/HA/Cost · 9. 2 Incident Playbooks · 10. 5–7 Senior 5-YOE Q&As w/ Model Answers
 
 ## Senior 5-YOE Q&A Bank Checklist (0 / 22 Mastered)
 > Full model answers live in the Desktop App (**`Q&A Bank`** tab) and [detail.html?topic=db-ops#quiz](../../detail.html?topic=db-ops#quiz).

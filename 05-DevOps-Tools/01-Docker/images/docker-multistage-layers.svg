@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="620" viewBox="0 0 1280 620">
+  <defs><style>
+    .bg{fill:#0b1120}.t{font-family:'Segoe UI',Arial,sans-serif;fill:#f8fafc;font-weight:700}.m{font-family:'Segoe UI',Arial,sans-serif;fill:#cbd5e1;font-weight:500}.s{font-family:'Segoe UI',Arial,sans-serif;fill:#94a3b8;font-weight:500}.c{font-family:'Consolas',monospace;fill:#bae6fd;font-weight:700}
+  </style>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#34d399"/></marker>
+  </defs>
+  <rect width="1280" height="620" class="bg"/>
+  <text x="640" y="50" text-anchor="middle" class="t" font-size="30">Docker Multi-Stage Builds, Overlay2 Layers &amp; Security</text>
+  <text x="640" y="80" text-anchor="middle" class="s" font-size="15">Analogy: Baking a cake — Stage 1 uses messy bowls &amp; ovens (SDK/compilers); Stage 2 ships ONLY the finished cake!</text>
+
+  <!-- Multi-stage flow -->
+  <rect x="44" y="116" width="540" height="236" fill="#3a2c12" stroke="#fbbf24" stroke-width="2" rx="14"/>
+  <text x="314" y="150" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI,Arial" font-weight="800" font-size="19">Stage 1: Builder (golang / maven / node)</text>
+  <text x="314" y="176" text-anchor="middle" class="s" font-size="13">Bloated ~900 MB — discarded after build!</text>
+  <rect x="74" y="196" width="480" height="36" fill="#0f172a" rx="7"/><text x="314" y="219" text-anchor="middle" class="c" font-size="12.5">COPY go.mod go.sum ./ &amp;&amp; RUN go mod download   (CACHED!)</text>
+  <rect x="74" y="242" width="480" height="36" fill="#0f172a" rx="7"/><text x="314" y="265" text-anchor="middle" class="c" font-size="12.5">COPY . . &amp;&amp; RUN CGO_ENABLED=0 go build -o /app/server</text>
+  <text x="314" y="316" text-anchor="middle" class="m" font-size="13">Compiles static binary · SDK, gcc, curl &amp; git NEVER enter prod!</text>
+
+  <line x1="588" y1="234" x2="668" y2="234" stroke="#34d399" stroke-width="4" marker-end="url(#arr)"/>
+  <text x="628" y="218" text-anchor="middle" fill="#6ee7b7" font-family="Consolas,monospace" font-weight="700" font-size="11.5">COPY --from</text>
+
+  <rect x="674" y="116" width="562" height="236" fill="#064e3b" stroke="#34d399" stroke-width="2.5" rx="14"/>
+  <text x="955" y="150" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI,Arial" font-weight="800" font-size="19">Stage 2: Runtime (distroless / alpine)</text>
+  <text x="955" y="176" text-anchor="middle" fill="#a7f3d0" font-size="13">Tiny ~20 MB · Zero shell · Non-root UID 10001!</text>
+  <rect x="704" y="196" width="502" height="36" fill="#052e23" rx="7"/><text x="955" y="219" text-anchor="middle" class="c" font-size="12.5">FROM gcr.io/distroless/static-debian12:nonroot</text>
+  <rect x="704" y="242" width="502" height="36" fill="#052e23" rx="7"/><text x="955" y="265" text-anchor="middle" class="c" font-size="12.5">COPY --from=builder /app/server /server  ·  USER 10001</text>
+  <text x="955" y="316" text-anchor="middle" fill="#d1fae5" font-size="13">97% smaller image · Fast K8s pull · Minimal Trivy CVEs!</text>
+
+  <!-- Bottom 3 Cards -->
+  <rect x="44" y="382" width="380" height="196" fill="#11192a" stroke="#38bdf8" stroke-width="2" rx="12"/>
+  <text x="234" y="416" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI,Arial" font-weight="700" font-size="16">Containers ≠ VMs</text>
+  <text x="68" y="450" class="m" font-size="12.5">• Share the HOST Linux kernel</text>
+  <text x="68" y="476" class="m" font-size="12.5">• Namespaces: PID, net, mnt, ipc, uts, user</text>
+  <text x="68" y="502" class="m" font-size="12.5">• Cgroups: CPU/RAM caps (OOM = exit 137!)</text>
+  <text x="68" y="528" class="m" font-size="12.5">• Overlay2: R/O layers + thin R/W top</text>
+  <text x="68" y="554" class="s" font-size="11.5">Starts in ms (vs minutes for a VM)</text>
+
+  <rect x="450" y="382" width="380" height="196" fill="#11192a" stroke="#fbbf24" stroke-width="2" rx="12"/>
+  <text x="640" y="416" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI,Arial" font-weight="700" font-size="16">Exec vs Shell Form (SIGTERM Trap!)</text>
+  <text x="474" y="452" fill="#6ee7b7" font-family="Consolas,monospace" font-weight="700" font-size="12.5">CMD ["/server"]          ✅ PID 1</text>
+  <text x="474" y="476" class="s" font-size="11.5">Receives SIGTERM directly (clean drain)</text>
+  <text x="474" y="512" fill="#fca5a5" font-family="Consolas,monospace" font-weight="700" font-size="12.5">CMD /server              ❌ /bin/sh -c</text>
+  <text x="474" y="536" class="s" font-size="11.5">Shell swallows SIGTERM → 30s hang → SIGKILL!</text>
+
+  <rect x="856" y="382" width="380" height="196" fill="#11192a" stroke="#818cf8" stroke-width="2" rx="12"/>
+  <text x="1046" y="416" text-anchor="middle" fill="#c7d2fe" font-family="Segoe UI,Arial" font-weight="700" font-size="16">Networking &amp; Storage</text>
+  <text x="880" y="450" class="m" font-size="12.5">• bridge (default) · host · none · overlay</text>
+  <text x="880" y="476" class="m" font-size="12.5">• Named volumes (managed) vs bind mounts</text>
+  <text x="880" y="502" class="m" font-size="12.5">• .dockerignore keeps .git/.env out!</text>
+  <text x="880" y="528" class="m" font-size="12.5">• Never bake secrets into ENV / ARG layers</text>
+  <text x="880" y="554" class="s" font-size="11.5">Use --mount=type=secret for BuildKit builds</text>
+</svg>

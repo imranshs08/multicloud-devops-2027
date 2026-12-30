@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="660" viewBox="0 0 1280 660">
+  <defs><style>
+    .bg{fill:#0b1120}.t{font-family:'Segoe UI',Arial,sans-serif;fill:#f8fafc;font-weight:700}.m{font-family:'Segoe UI',Arial,sans-serif;fill:#cbd5e1;font-weight:500}.s{font-family:'Segoe UI',Arial,sans-serif;fill:#94a3b8;font-weight:500}.c{font-family:'Consolas',monospace;fill:#bae6fd;font-weight:700}
+  </style></defs>
+  <rect width="1280" height="660" class="bg"/>
+  <text x="640" y="50" text-anchor="middle" class="t" font-size="30">Kubernetes (CKA) Control Plane &amp; Worker Node Architecture</text>
+  <text x="640" y="80" text-anchor="middle" class="s" font-size="15">Analogy: Ship captain &amp; bridge (Control Plane) directing cargo decks (Workers) — ONLY kube-apiserver talks to etcd!</text>
+
+  <!-- Control Plane -->
+  <rect x="44" y="112" width="560" height="330" fill="#11192a" stroke="#38bdf8" stroke-width="2.5" rx="14"/>
+  <text x="324" y="146" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI,Arial" font-weight="800" font-size="20">Control Plane (Odd # Nodes: 3 or 5 for Quorum!)</text>
+
+  <rect x="74" y="168" width="500" height="64" fill="#13263e" stroke="#38bdf8" stroke-width="2" rx="10"/>
+  <text x="324" y="196" text-anchor="middle" class="t" font-size="16">kube-apiserver (:6443)</text>
+  <text x="324" y="218" text-anchor="middle" class="s" font-size="12">AuthN → AuthZ (RBAC) → Admission Controllers → etcd</text>
+
+  <rect x="74" y="248" width="240" height="76" fill="#3a2c12" stroke="#fbbf24" stroke-width="2" rx="10"/>
+  <text x="194" y="278" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI,Arial" font-weight="700" font-size="16">etcd (:2379/2380)</text>
+  <text x="194" y="300" text-anchor="middle" class="s" font-size="12">Raft KV source of truth</text>
+  <text x="194" y="316" text-anchor="middle" class="s" font-size="11">Quorum = (N/2)+1</text>
+
+  <rect x="334" y="248" width="240" height="76" fill="#2e2a55" stroke="#818cf8" stroke-width="2" rx="10"/>
+  <text x="454" y="278" text-anchor="middle" fill="#c7d2fe" font-family="Segoe UI,Arial" font-weight="700" font-size="16">kube-scheduler</text>
+  <text x="454" y="300" text-anchor="middle" class="s" font-size="12">Filter → Score → Bind</text>
+  <text x="454" y="316" text-anchor="middle" class="s" font-size="11">Taints · Affinity · Requests</text>
+
+  <rect x="74" y="340" width="500" height="76" fill="#0f172a" stroke="#34d399" rx="10"/>
+  <text x="324" y="370" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI,Arial" font-weight="700" font-size="16">kube-controller-manager  (+ cloud-controller-manager)</text>
+  <text x="324" y="394" text-anchor="middle" class="s" font-size="12">Reconciliation loops: Deployment, ReplicaSet, Node, EndpointSlice, Job</text>
+
+  <!-- Worker Node -->
+  <rect x="656" y="112" width="580" height="330" fill="#11192a" stroke="#34d399" stroke-width="2.5" rx="14"/>
+  <text x="946" y="146" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI,Arial" font-weight="800" font-size="20">Worker Node (Data Plane)</text>
+
+  <rect x="686" y="168" width="250" height="82" fill="#064e3b" stroke="#34d399" rx="10"/>
+  <text x="811" y="198" text-anchor="middle" class="t" font-size="16">kubelet</text>
+  <text x="811" y="220" text-anchor="middle" class="s" font-size="12">Node agent · Probes</text>
+  <text x="811" y="238" text-anchor="middle" class="s" font-size="11">Static Pods (/etc/k8s/manifests)</text>
+
+  <rect x="956" y="168" width="250" height="82" fill="#13263e" stroke="#38bdf8" rx="10"/>
+  <text x="1081" y="198" text-anchor="middle" class="t" font-size="16">kube-proxy</text>
+  <text x="1081" y="220" text-anchor="middle" class="s" font-size="12">iptables / IPVS DNAT</text>
+  <text x="1081" y="238" text-anchor="middle" class="s" font-size="11">ClusterIP → Pod Endpoints</text>
+
+  <rect x="686" y="266" width="250" height="72" fill="#2e2a55" stroke="#818cf8" rx="10"/>
+  <text x="811" y="296" text-anchor="middle" class="t" font-size="15">containerd (CRI)</text>
+  <text x="811" y="318" text-anchor="middle" class="s" font-size="12">Runs Pods (crictl ps/logs)</text>
+
+  <rect x="956" y="266" width="250" height="72" fill="#3a2c12" stroke="#fbbf24" rx="10"/>
+  <text x="1081" y="296" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI,Arial" font-weight="700" font-size="15">CNI (Calico / Cilium)</text>
+  <text x="1081" y="318" text-anchor="middle" class="s" font-size="12">Pod IPs + NetworkPolicy</text>
+
+  <rect x="686" y="354" width="520" height="62" fill="#0f172a" stroke="#38bdf8" rx="10"/>
+  <text x="946" y="382" text-anchor="middle" class="c" font-size="14">Pods (Smallest Unit) · CoreDNS (svc.ns.svc.cluster.local)</text>
+  <text x="946" y="402" text-anchor="middle" class="s" font-size="11.5">QoS: Guaranteed (req==lim) · Burstable · BestEffort (evicted first!)</text>
+
+  <!-- Bottom Debug Strip -->
+  <rect x="44" y="468" width="1192" height="154" fill="#11192a" stroke="#fbbf24" stroke-width="2" rx="14"/>
+  <text x="640" y="500" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI,Arial" font-weight="800" font-size="18">Top 4 CKA Exam &amp; Production Triage Signals</text>
+  <rect x="68" y="518" width="276" height="84" fill="#0f172a" stroke="#f87171" rx="9"/>
+  <text x="206" y="546" text-anchor="middle" fill="#fca5a5" font-family="Consolas,monospace" font-weight="700" font-size="13">CrashLoopBackOff</text>
+  <text x="206" y="568" text-anchor="middle" class="s" font-size="11.5">logs --previous · exit 137</text>
+  <text x="206" y="586" text-anchor="middle" class="s" font-size="11.5">(OOM) · bad command/probe</text>
+
+  <rect x="358" y="518" width="276" height="84" fill="#0f172a" stroke="#fbbf24" rx="9"/>
+  <text x="496" y="546" text-anchor="middle" fill="#fcd34d" font-family="Consolas,monospace" font-weight="700" font-size="13">Pending</text>
+  <text x="496" y="568" text-anchor="middle" class="s" font-size="11.5">Insufficient CPU/RAM · Taint</text>
+  <text x="496" y="586" text-anchor="middle" class="s" font-size="11.5">Unbound PVC · NodeSelector</text>
+
+  <rect x="648" y="518" width="276" height="84" fill="#0f172a" stroke="#38bdf8" rx="9"/>
+  <text x="786" y="546" text-anchor="middle" class="c" font-size="13">ImagePullBackOff</text>
+  <text x="786" y="568" text-anchor="middle" class="s" font-size="11.5">Bad tag · missing imagePullSecret</text>
+  <text x="786" y="586" text-anchor="middle" class="s" font-size="11.5">ECR/ACR IAM/role mismatch</text>
+
+  <rect x="938" y="518" width="276" height="84" fill="#0f172a" stroke="#34d399" rx="9"/>
+  <text x="1076" y="546" text-anchor="middle" fill="#6ee7b7" font-family="Consolas,monospace" font-weight="700" font-size="13">etcd Snapshot &lt; 6 min</text>
+  <text x="1076" y="568" text-anchor="middle" class="s" font-size="11.5">ETCDCTL_API=3 snapshot save</text>
+  <text x="1076" y="586" text-anchor="middle" class="s" font-size="11.5">Restore → new data-dir path!</text>
+</svg>

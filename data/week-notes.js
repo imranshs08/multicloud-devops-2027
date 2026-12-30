@@ -97,6 +97,11 @@ window.WEEK_NOTES = {
                     "title":  "Microsoft Azure — Videos, 22 Q\u0026As \u0026 Notes Checklist",
                     "file":  "04-Azure/01-Azure-AZ104/README.md",
                     "type":  "⬜ Tracker · Microsoft Azure"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "Microsoft Azure (AZ-104) Field Manual (10/10 Gates)",
+                    "file":  "04-Azure/01-Azure-AZ104/azure-notes.md"
                 }
             ],
     "W05":  [
@@ -104,6 +109,11 @@ window.WEEK_NOTES = {
                     "title":  "Microsoft Azure — Videos, 22 Q\u0026As \u0026 Notes Checklist",
                     "file":  "04-Azure/01-Azure-AZ104/README.md",
                     "type":  "⬜ Tracker · Microsoft Azure"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "Microsoft Azure (AZ-104) Field Manual (10/10 Gates)",
+                    "file":  "04-Azure/01-Azure-AZ104/azure-notes.md"
                 }
             ],
     "W06":  [
@@ -111,6 +121,11 @@ window.WEEK_NOTES = {
                     "title":  "Microsoft Azure — Videos, 22 Q\u0026As \u0026 Notes Checklist",
                     "file":  "04-Azure/01-Azure-AZ104/README.md",
                     "type":  "⬜ Tracker · Microsoft Azure"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "Microsoft Azure (AZ-104) Field Manual (10/10 Gates)",
+                    "file":  "04-Azure/01-Azure-AZ104/azure-notes.md"
                 }
             ],
     "W07":  [
@@ -118,6 +133,11 @@ window.WEEK_NOTES = {
                     "title":  "Microsoft Azure — Videos, 22 Q\u0026As \u0026 Notes Checklist",
                     "file":  "04-Azure/01-Azure-AZ104/README.md",
                     "type":  "⬜ Tracker · Microsoft Azure"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "Microsoft Azure (AZ-104) Field Manual (10/10 Gates)",
+                    "file":  "04-Azure/01-Azure-AZ104/azure-notes.md"
                 }
             ],
     "W08":  [
@@ -125,6 +145,11 @@ window.WEEK_NOTES = {
                     "title":  "Microsoft Azure — Videos, 22 Q\u0026As \u0026 Notes Checklist",
                     "file":  "04-Azure/01-Azure-AZ104/README.md",
                     "type":  "⬜ Tracker · Microsoft Azure"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "Microsoft Azure (AZ-104) Field Manual (10/10 Gates)",
+                    "file":  "04-Azure/01-Azure-AZ104/azure-notes.md"
                 }
             ],
     "W09":  [
@@ -132,6 +157,11 @@ window.WEEK_NOTES = {
                     "title":  "Docker — Videos, 22 Q\u0026As \u0026 Notes Checklist",
                     "file":  "05-DevOps-Tools/01-Docker/README.md",
                     "type":  "⬜ Tracker · Docker"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "Docker Field Manual (10/10 Gates)",
+                    "file":  "05-DevOps-Tools/01-Docker/docker-notes.md"
                 }
             ],
     "W10":  [
@@ -139,6 +169,11 @@ window.WEEK_NOTES = {
                     "title":  "Kubernetes (CKA) — Videos, 22 Q\u0026As \u0026 Notes Checklist",
                     "file":  "05-DevOps-Tools/02-Kubernetes/README.md",
                     "type":  "⬜ Tracker · Kubernetes (CKA)"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "Kubernetes (CKA) Field Manual (10/10 Gates)",
+                    "file":  "05-DevOps-Tools/02-Kubernetes/kubernetes-notes.md"
                 }
             ],
     "W11":  [
@@ -146,6 +181,11 @@ window.WEEK_NOTES = {
                     "title":  "Kubernetes (CKA) — Videos, 22 Q\u0026As \u0026 Notes Checklist",
                     "file":  "05-DevOps-Tools/02-Kubernetes/README.md",
                     "type":  "⬜ Tracker · Kubernetes (CKA)"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "Kubernetes (CKA) Field Manual (10/10 Gates)",
+                    "file":  "05-DevOps-Tools/02-Kubernetes/kubernetes-notes.md"
                 }
             ],
     "W12":  [
@@ -153,6 +193,11 @@ window.WEEK_NOTES = {
                     "title":  "Kubernetes (CKA) — Videos, 22 Q\u0026As \u0026 Notes Checklist",
                     "file":  "05-DevOps-Tools/02-Kubernetes/README.md",
                     "type":  "⬜ Tracker · Kubernetes (CKA)"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "Kubernetes (CKA) Field Manual (10/10 Gates)",
+                    "file":  "05-DevOps-Tools/02-Kubernetes/kubernetes-notes.md"
                 }
             ],
     "W13":  [
@@ -160,6 +205,11 @@ window.WEEK_NOTES = {
                     "title":  "Kubernetes (CKA) — Videos, 22 Q\u0026As \u0026 Notes Checklist",
                     "file":  "05-DevOps-Tools/02-Kubernetes/README.md",
                     "type":  "⬜ Tracker · Kubernetes (CKA)"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "Kubernetes (CKA) Field Manual (10/10 Gates)",
+                    "file":  "05-DevOps-Tools/02-Kubernetes/kubernetes-notes.md"
                 }
             ],
     "W14":  [
@@ -167,6 +217,11 @@ window.WEEK_NOTES = {
                     "title":  "Kubernetes (CKA) — Videos, 22 Q\u0026As \u0026 Notes Checklist",
                     "file":  "05-DevOps-Tools/02-Kubernetes/README.md",
                     "type":  "⬜ Tracker · Kubernetes (CKA)"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "Kubernetes (CKA) Field Manual (10/10 Gates)",
+                    "file":  "05-DevOps-Tools/02-Kubernetes/kubernetes-notes.md"
                 }
             ],
     "W15":  [
@@ -174,6 +229,11 @@ window.WEEK_NOTES = {
                     "title":  "Kubernetes (CKA) — Videos, 22 Q\u0026As \u0026 Notes Checklist",
                     "file":  "05-DevOps-Tools/02-Kubernetes/README.md",
                     "type":  "⬜ Tracker · Kubernetes (CKA)"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "Kubernetes (CKA) Field Manual (10/10 Gates)",
+                    "file":  "05-DevOps-Tools/02-Kubernetes/kubernetes-notes.md"
                 }
             ],
     "W16":  [
@@ -181,6 +241,11 @@ window.WEEK_NOTES = {
                     "title":  "AWS (30+ Services) — Videos, 22 Q\u0026As \u0026 Notes Checklist",
                     "file":  "03-AWS/01-AWS-Core/README.md",
                     "type":  "⬜ Tracker · AWS (30+ Services)"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "AWS (30+ Services) Field Manual (10/10 Gates)",
+                    "file":  "03-AWS/01-AWS-Core/aws-notes.md"
                 }
             ],
     "W17":  [
@@ -188,6 +253,11 @@ window.WEEK_NOTES = {
                     "title":  "AWS (30+ Services) — Videos, 22 Q\u0026As \u0026 Notes Checklist",
                     "file":  "03-AWS/01-AWS-Core/README.md",
                     "type":  "⬜ Tracker · AWS (30+ Services)"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "AWS (30+ Services) Field Manual (10/10 Gates)",
+                    "file":  "03-AWS/01-AWS-Core/aws-notes.md"
                 }
             ],
     "W18":  [
@@ -195,6 +265,11 @@ window.WEEK_NOTES = {
                     "title":  "AWS (30+ Services) — Videos, 22 Q\u0026As \u0026 Notes Checklist",
                     "file":  "03-AWS/01-AWS-Core/README.md",
                     "type":  "⬜ Tracker · AWS (30+ Services)"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "AWS (30+ Services) Field Manual (10/10 Gates)",
+                    "file":  "03-AWS/01-AWS-Core/aws-notes.md"
                 }
             ],
     "W19":  [
@@ -202,6 +277,11 @@ window.WEEK_NOTES = {
                     "title":  "AWS (30+ Services) — Videos, 22 Q\u0026As \u0026 Notes Checklist",
                     "file":  "03-AWS/01-AWS-Core/README.md",
                     "type":  "⬜ Tracker · AWS (30+ Services)"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "AWS (30+ Services) Field Manual (10/10 Gates)",
+                    "file":  "03-AWS/01-AWS-Core/aws-notes.md"
                 }
             ],
     "W20":  [
@@ -209,6 +289,11 @@ window.WEEK_NOTES = {
                     "title":  "DB Ops (RDS/PG) — Videos, 22 Q\u0026As \u0026 Notes Checklist",
                     "file":  "02-Foundations/08-DB-Ops/README.md",
                     "type":  "⬜ Tracker · DB Ops (RDS/PG)"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "DB Ops (RDS/PG) Field Manual (10/10 Gates)",
+                    "file":  "02-Foundations/08-DB-Ops/db-ops-notes.md"
                 }
             ],
     "W21":  [
@@ -216,6 +301,11 @@ window.WEEK_NOTES = {
                     "title":  "AWS (30+ Services) — Videos, 22 Q\u0026As \u0026 Notes Checklist",
                     "file":  "03-AWS/01-AWS-Core/README.md",
                     "type":  "⬜ Tracker · AWS (30+ Services)"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "AWS (30+ Services) Field Manual (10/10 Gates)",
+                    "file":  "03-AWS/01-AWS-Core/aws-notes.md"
                 }
             ],
     "W22":  [
@@ -233,6 +323,21 @@ window.WEEK_NOTES = {
                     "title":  "Kubernetes (CKA) — Videos, 22 Q\u0026As \u0026 Notes Checklist",
                     "file":  "05-DevOps-Tools/02-Kubernetes/README.md",
                     "type":  "⬜ Tracker · Kubernetes (CKA)"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "Microsoft Azure (AZ-104) Field Manual (10/10 Gates)",
+                    "file":  "04-Azure/01-Azure-AZ104/azure-notes.md"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "Kubernetes (CKA) Field Manual (10/10 Gates)",
+                    "file":  "05-DevOps-Tools/02-Kubernetes/kubernetes-notes.md"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "AWS (30+ Services) Field Manual (10/10 Gates)",
+                    "file":  "03-AWS/01-AWS-Core/aws-notes.md"
                 }
             ],
     "W23":  [
@@ -315,6 +420,11 @@ window.WEEK_NOTES = {
                     "title":  "Trivy + SBOM/cosign — Videos, 22 Q\u0026As \u0026 Notes Checklist",
                     "file":  "05-DevOps-Tools/05-Trivy-SBOM/README.md",
                     "type":  "⬜ Tracker · Trivy + SBOM/cosign"
+                },
+                {
+                    "type":  "📝 Deep SRE Notes",
+                    "title":  "Docker Field Manual (10/10 Gates)",
+                    "file":  "05-DevOps-Tools/01-Docker/docker-notes.md"
                 }
             ],
     "W29":  [

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="620" viewBox="0 0 1280 620">
+  <defs><style>
+    .bg{fill:#0b1120}.t{font-family:'Segoe UI',Arial,sans-serif;fill:#f8fafc;font-weight:700}.m{font-family:'Segoe UI',Arial,sans-serif;fill:#cbd5e1;font-weight:500}.s{font-family:'Segoe UI',Arial,sans-serif;fill:#94a3b8;font-weight:500}.c{font-family:'Consolas',monospace;fill:#bae6fd;font-weight:700}
+  </style>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8"/></marker>
+  </defs>
+  <rect width="1280" height="620" class="bg"/>
+  <text x="640" y="50" text-anchor="middle" class="t" font-size="30">AWS Reference Multi-AZ Architecture &amp; IAM Evaluation</text>
+  <text x="640" y="80" text-anchor="middle" class="s" font-size="15">Route 53 → CloudFront (OAC) → WAF → ALB → Private EKS/EC2 → Isolated RDS Multi-AZ · Private S3 Gateway Endpoint</text>
+
+  <!-- Request Flow -->
+  <rect x="44" y="114" width="166" height="84" fill="#2e2a55" stroke="#818cf8" rx="10"/>
+  <text x="127" y="150" text-anchor="middle" class="t" font-size="14">Route 53</text><text x="127" y="172" text-anchor="middle" class="s" font-size="11.5">Alias + Failover</text>
+  <line x1="212" y1="156" x2="236" y2="156" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <rect x="238" y="114" width="196" height="84" fill="#13263e" stroke="#38bdf8" rx="10"/>
+  <text x="336" y="150" text-anchor="middle" class="t" font-size="14">CloudFront + WAF</text><text x="336" y="172" text-anchor="middle" class="s" font-size="11.5">Edge TLS · OAC → S3</text>
+  <line x1="436" y1="156" x2="460" y2="156" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <rect x="462" y="114" width="186" height="84" fill="#13263e" stroke="#38bdf8" rx="10"/>
+  <text x="555" y="150" text-anchor="middle" class="t" font-size="14">Public ALB</text><text x="555" y="172" text-anchor="middle" class="s" font-size="11.5">L7 · 10.10.0–1.0/24</text>
+  <line x1="650" y1="156" x2="674" y2="156" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <rect x="676" y="114" width="216" height="84" fill="#064e3b" stroke="#34d399" rx="10"/>
+  <text x="784" y="150" text-anchor="middle" class="t" font-size="14">Private EKS / EC2</text><text x="784" y="172" text-anchor="middle" class="s" font-size="11.5">IMDSv2 · 1 NAT GW/AZ</text>
+  <line x1="894" y1="156" x2="918" y2="156" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <rect x="920" y="114" width="166" height="84" fill="#2e2a55" stroke="#818cf8" rx="10"/>
+  <text x="1003" y="150" text-anchor="middle" class="t" font-size="14">RDS Multi-AZ</text><text x="1003" y="172" text-anchor="middle" class="s" font-size="11.5">Isolated Subnet</text>
+
+  <rect x="1100" y="114" width="136" height="84" fill="#3a2c12" stroke="#fbbf24" rx="10"/>
+  <text x="1168" y="150" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI,Arial" font-weight="700" font-size="14">S3 / DDB</text><text x="1168" y="172" text-anchor="middle" class="s" font-size="11">FREE GW EP!</text>
+
+  <!-- IAM Evaluation Order -->
+  <rect x="44" y="232" width="1192" height="176" fill="#11192a" stroke="#f87171" stroke-width="2" rx="14"/>
+  <text x="640" y="266" text-anchor="middle" fill="#fca5a5" font-family="Segoe UI,Arial" font-weight="800" font-size="19">IAM Policy Evaluation Order (Explicit DENY Always Wins!)</text>
+
+  <rect x="70" y="288" width="214" height="96" fill="#450a0a" stroke="#ef4444" rx="10"/>
+  <text x="177" y="324" text-anchor="middle" fill="#fca5a5" font-family="Segoe UI,Arial" font-weight="800" font-size="15">1. Explicit DENY</text>
+  <text x="177" y="348" text-anchor="middle" class="s" font-size="11.5">ANY policy saying Deny</text>
+  <text x="177" y="366" text-anchor="middle" class="s" font-size="11.5">stops request instantly!</text>
+
+  <rect x="302" y="288" width="224" height="96" fill="#3a2c12" stroke="#fbbf24" rx="10"/>
+  <text x="414" y="324" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI,Arial" font-weight="800" font-size="15">2. Org SCPs</text>
+  <text x="414" y="348" text-anchor="middle" class="s" font-size="11.5">Guardrail ceiling — blocks</text>
+  <text x="414" y="366" text-anchor="middle" class="s" font-size="11.5">even Account Admin/Root!</text>
+
+  <rect x="544" y="288" width="224" height="96" fill="#2e2a55" stroke="#818cf8" rx="10"/>
+  <text x="656" y="324" text-anchor="middle" fill="#c7d2fe" font-family="Segoe UI,Arial" font-weight="800" font-size="15">3. Boundary / Session</text>
+  <text x="656" y="348" text-anchor="middle" class="s" font-size="11.5">Intersection limit — never</text>
+  <text x="656" y="366" text-anchor="middle" class="s" font-size="11.5">grants new permissions</text>
+
+  <rect x="786" y="288" width="214" height="96" fill="#064e3b" stroke="#34d399" rx="10"/>
+  <text x="893" y="324" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI,Arial" font-weight="800" font-size="15">4. Explicit ALLOW</text>
+  <text x="893" y="348" text-anchor="middle" class="s" font-size="11.5">Identity or Resource</text>
+  <text x="893" y="366" text-anchor="middle" class="s" font-size="11.5">(X-Acct needs BOTH!)</text>
+
+  <rect x="1018" y="288" width="194" height="96" fill="#1e293b" stroke="#64748b" rx="10"/>
+  <text x="1115" y="324" text-anchor="middle" class="t" font-size="15">5. Implicit DENY</text>
+  <text x="1115" y="348" text-anchor="middle" class="s" font-size="11.5">Default deny if no</text>
+  <text x="1115" y="366" text-anchor="middle" class="s" font-size="11.5">matching Allow exists</text>
+
+  <!-- Bottom traps -->
+  <rect x="44" y="432" width="1192" height="148" fill="#0f172a" stroke="#34d399" stroke-width="1.8" rx="14"/>
+  <text x="640" y="466" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI,Arial" font-weight="700" font-size="17">Top AWS SAA-C03 &amp; FinOps Rules</text>
+  <text x="72" y="500" class="m" font-size="13">• <tspan fill="#bae6fd" font-family="Consolas">Transit Gateway</tspan> replaces non-transitive VPC Peering mesh past ~5–10 VPCs · <tspan fill="#bae6fd" font-family="Consolas">IMDSv2</tspan> blocks SSRF token theft!</text>
+  <text x="72" y="528" class="m" font-size="13">• <tspan fill="#bae6fd" font-family="Consolas">SQS</tspan> (decouple/queue, DLQ!) vs <tspan fill="#bae6fd" font-family="Consolas">SNS</tspan> (fan-out pub/sub) vs <tspan fill="#bae6fd" font-family="Consolas">EventBridge</tspan> (rule bus) · <tspan fill="#bae6fd" font-family="Consolas">gp3</tspan> saves ~20% vs gp2!</text>
+  <text x="72" y="556" class="m" font-size="13">• <tspan fill="#bae6fd" font-family="Consolas">IAM Roles + OIDC</tspan> everywhere — zero static IAM user access keys in CI/CD or EC2!</text>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="580" viewBox="0 0 1280 580">
+  <defs><style>
+    .bg{fill:#0b1120}.t{font-family:'Segoe UI',Arial,sans-serif;fill:#f8fafc;font-weight:700}.m{font-family:'Segoe UI',Arial,sans-serif;fill:#cbd5e1;font-weight:500}.s{font-family:'Segoe UI',Arial,sans-serif;fill:#94a3b8;font-weight:500}.c{font-family:'Consolas',monospace;fill:#bae6fd;font-weight:700}
+  </style></defs>
+  <rect width="1280" height="580" class="bg"/>
+  <text x="640" y="50" text-anchor="middle" class="t" font-size="30">Production DB Ops (RDS / PostgreSQL): HA, Pooling &amp; PITR</text>
+  <text x="640" y="80" text-anchor="middle" class="s" font-size="15">Multi-AZ = Standby HA (RPO ≈ 0) · Read Replica = Read Scale (async lag!) · PgBouncer = Connection Protection</text>
+
+  <rect x="44" y="120" width="380" height="224" fill="#13263e" stroke="#38bdf8" stroke-width="2" rx="14"/>
+  <text x="234" y="154" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI,Arial" font-weight="800" font-size="18">Multi-AZ (HA · Sync)</text>
+  <text x="234" y="186" text-anchor="middle" class="m" font-size="13">Primary (AZ-a) ═══ Standby (AZ-b)</text>
+  <text x="234" y="218" text-anchor="middle" class="s" font-size="12.5">Synchronous block replication</text>
+  <text x="234" y="242" text-anchor="middle" class="s" font-size="12.5">Auto DNS failover in ~60–120s</text>
+  <text x="234" y="274" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI,Arial" font-weight="700" font-size="12.5">Cannot serve reads from Standby!</text>
+  <text x="234" y="302" text-anchor="middle" class="c" font-size="12">RPO ≈ 0 · RTO ≈ 1–2 min</text>
+
+  <rect x="450" y="120" width="380" height="224" fill="#064e3b" stroke="#34d399" stroke-width="2" rx="14"/>
+  <text x="640" y="154" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI,Arial" font-weight="800" font-size="18">Read Replicas (Async)</text>
+  <text x="640" y="186" text-anchor="middle" class="m" font-size="13">Primary ───► Replica 1, 2 (or Cross-Reg)</text>
+  <text x="640" y="218" text-anchor="middle" class="s" font-size="12.5">Offloads BI, reporting &amp; read APIs</text>
+  <text x="640" y="242" text-anchor="middle" class="s" font-size="12.5">Watch replication lag (seconds!)</text>
+  <text x="640" y="274" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI,Arial" font-weight="700" font-size="12.5">Promotable for DR across Regions</text>
+  <text x="640" y="302" text-anchor="middle" class="c" font-size="12">Eventual consistency!</text>
+
+  <rect x="856" y="120" width="380" height="224" fill="#2e2a55" stroke="#818cf8" stroke-width="2" rx="14"/>
+  <text x="1046" y="154" text-anchor="middle" fill="#c7d2fe" font-family="Segoe UI,Arial" font-weight="800" font-size="18">Backups &amp; PITR</text>
+  <text x="1046" y="186" text-anchor="middle" class="m" font-size="13">Daily Snapshot + WAL Archive (S3)</text>
+  <text x="1046" y="218" text-anchor="middle" class="s" font-size="12.5">Restore to exact second before</text>
+  <text x="1046" y="242" text-anchor="middle" class="s" font-size="12.5">accidental DROP TABLE!</text>
+  <text x="1046" y="274" text-anchor="middle" fill="#fca5a5" font-family="Segoe UI,Arial" font-weight="700" font-size="12.5">Untested backup = NO backup!</text>
+  <text x="1046" y="302" text-anchor="middle" class="c" font-size="12">Restores to a NEW endpoint</text>
+
+  <rect x="44" y="376" width="1192" height="162" fill="#11192a" stroke="#fbbf24" stroke-width="2" rx="14"/>
+  <text x="640" y="410" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI,Arial" font-weight="800" font-size="18">PostgreSQL SRE Essentials: Connections, Indexes, Vacuum &amp; Zero-Downtime Migrations</text>
+  <text x="72" y="446" class="m" font-size="13">• <tspan fill="#bae6fd" font-family="Consolas">PgBouncer / RDS Proxy:</tspan> 500 Pods × 10 conns = 5,000 conns (melts PG!) → pool down to 50–100 backend conns!</text>
+  <text x="72" y="476" class="m" font-size="13">• <tspan fill="#bae6fd" font-family="Consolas">EXPLAIN ANALYZE:</tspan> Hunt <tspan fill="#fca5a5" font-family="Consolas">Seq Scan</tspan> on large tables → add B-Tree index <tspan fill="#6ee7b7" font-family="Consolas">CONCURRENTLY</tspan> (zero write locks!).</text>
+  <text x="72" y="506" class="m" font-size="13">• <tspan fill="#bae6fd" font-family="Consolas">VACUUM / Autovacuum:</tspan> Reclaims dead tuples (MVCC bloat) &amp; prevents XID wraparound freeze outage!</text>
+</svg>
