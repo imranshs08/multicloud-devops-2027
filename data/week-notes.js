@@ -807,5 +807,6 @@ window.WEEK_NOTES = {
 // Repo-tracked topic status shown as green ("done") or blue ("in-progress") on index.html
 // Automatically maintained by Desktop App's Sync Trackers Now / Commit & Push!
 window.TOPIC_STATUS = {
-  "hardware": { status: "done", label: "11/11" }
+  "hardware": { status: "done", label: "11/11" },
+  "networking": { status: "in-progress", label: "2/18" }
 };
