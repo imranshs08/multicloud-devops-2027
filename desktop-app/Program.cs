@@ -52,6 +52,7 @@ namespace DevOps2027Tracker
         public Dictionary<string, bool> Weeks { get; set; }
         public Dictionary<string, bool> Topics { get; set; }
         public Dictionary<string, bool> Projects { get; set; }
+        public Dictionary<string, bool> WatchedVideos { get; set; }
         public Dictionary<string, DailyLog> DailyLogs { get; set; }
         public double WidgetLeft { get; set; }
         public double WidgetTop { get; set; }
@@ -62,11 +63,21 @@ namespace DevOps2027Tracker
             Weeks = new Dictionary<string, bool>();
             Topics = new Dictionary<string, bool>();
             Projects = new Dictionary<string, bool>();
+            WatchedVideos = new Dictionary<string, bool>();
             DailyLogs = new Dictionary<string, DailyLog>();
             WidgetLeft = -1;
             WidgetTop = -1;
             WidgetTopmost = false;
         }
+    }
+
+    public class VideoItem
+    {
+        public string Topic { get; set; }
+        public int Index { get; set; }
+        public string Label { get; set; }
+        public string Title { get; set; }
+        public string Url { get; set; }
     }
 
     public class SkillDef
@@ -115,6 +126,7 @@ namespace DevOps2027Tracker
     public class RepoData
     {
         public Dictionary<string, RepoTopicStatus> TopicStatuses { get; set; }
+        public Dictionary<string, List<VideoItem>> VideosByTopic { get; set; }
         public List<NoteEntry> Notes { get; set; }
         public int SyllabusDone { get; set; }
         public int SyllabusTotal { get; set; }
@@ -125,6 +137,7 @@ namespace DevOps2027Tracker
         public RepoData()
         {
             TopicStatuses = new Dictionary<string, RepoTopicStatus>();
+            VideosByTopic = new Dictionary<string, List<VideoItem>>();
             Notes = new List<NoteEntry>();
             LastCommit = "Unavailable";
             GitSummary = "";
@@ -475,6 +488,7 @@ namespace DevOps2027Tracker
                         if (st.Weeks == null) st.Weeks = new Dictionary<string, bool>();
                         if (st.Topics == null) st.Topics = new Dictionary<string, bool>();
                         if (st.Projects == null) st.Projects = new Dictionary<string, bool>();
+                        if (st.WatchedVideos == null) st.WatchedVideos = new Dictionary<string, bool>();
                         if (st.DailyLogs == null) st.DailyLogs = new Dictionary<string, DailyLog>();
                         return st;
                     }
@@ -554,6 +568,61 @@ namespace DevOps2027Tracker
                 }
             }
             catch { }
+
+            // 1b. Parse data/yt-resources.js (live video catalog across all 35 topics)
+            try
+            {
+                string ytPath = IOPath.Combine(RepoRoot, "data", "yt-resources.js");
+                if (File.Exists(ytPath))
+                {
+                    string ytTxt = File.ReadAllText(ytPath, Encoding.UTF8);
+                    Match mYt = Regex.Match(ytTxt, @"window\.YT_PICKS\s*=\s*(\{[\s\S]*?\});\s*window\.YT_GUIDE");
+                    if (mYt.Success)
+                    {
+                        _json.MaxJsonLength = 8 * 1024 * 1024;
+                        Dictionary<string, object> dict = _json.Deserialize<Dictionary<string, object>>(mYt.Groups[1].Value);
+                        if (dict != null)
+                        {
+                            foreach (KeyValuePair<string, object> kv in dict)
+                            {
+                                System.Collections.ArrayList arr = kv.Value as System.Collections.ArrayList;
+                                if (arr == null) continue;
+                                List<VideoItem> list = new List<VideoItem>();
+                                for (int i = 0; i < arr.Count; i++)
+                                {
+                                    System.Collections.ArrayList row = arr[i] as System.Collections.ArrayList;
+                                    if (row == null || row.Count < 3) continue;
+                                    list.Add(new VideoItem
+                                    {
+                                        Topic = kv.Key,
+                                        Index = i + 1,
+                                        Label = Convert.ToString(row[0]),
+                                        Title = Convert.ToString(row[1]),
+                                        Url = Convert.ToString(row[2])
+                                    });
+                                }
+                                rd.VideosByTopic[kv.Key] = list;
+                            }
+                        }
+                    }
+                }
+            }
+            catch { }
+
+            // Auto-seed the 9 completed Hardware & RAID videos on first run
+            if (State.WatchedVideos.Count == 0 && rd.VideosByTopic.ContainsKey("hardware"))
+            {
+                List<VideoItem> hw = rd.VideosByTopic["hardware"];
+                for (int i = 0; i < Math.Min(9, hw.Count); i++)
+                {
+                    State.WatchedVideos[hw[i].Url] = true;
+                }
+                try
+                {
+                    File.WriteAllText(StatePath, _json.Serialize(State), new UTF8Encoding(false));
+                }
+                catch { }
+            }
 
             // 2. Count syllabus-tracker.md checkboxes
             try
@@ -787,6 +856,92 @@ namespace DevOps2027Tracker
                 log.Tasks.Add(new DailyTask { Id = "t4", Slot = "09:45–10:00", Text = "D+1 Active Recall (close notes, answer 3 Q&As aloud) & log notes" });
             }
             return log;
+        }
+
+        public List<VideoItem> GetVideosForDay(WeekDef wk, int dayIdx, out string dayFocus)
+        {
+            List<VideoItem> outList = new List<VideoItem>();
+            string[] names = new string[] { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
+            string dName = (dayIdx >= 0 && dayIdx < 7) ? names[dayIdx] : "Today";
+
+            // Exact curated day-by-day plan for W01 (Hardware & Networking)
+            if (wk.Id == "W01")
+            {
+                List<VideoItem> hw = Repo.VideosByTopic.ContainsKey("hardware") ? Repo.VideosByTopic["hardware"] : new List<VideoItem>();
+                List<VideoItem> net = Repo.VideosByTopic.ContainsKey("networking") ? Repo.VideosByTopic["networking"] : new List<VideoItem>();
+                if (dayIdx == 0) { dayFocus = "Hardware #1–#5 · A+ 220-1201, Hyper-Threading, vCPU, Cache & ECC"; AddRange(outList, hw, 1, 5); return outList; }
+                if (dayIdx == 1) { dayFocus = "Hardware #6–#9 · Swap/OOM, NUMA, UEFI/GPT & NVMe vs SATA vs HDD"; AddRange(outList, hw, 6, 9); return outList; }
+                if (dayIdx == 2) { dayFocus = "Finish Hardware (17m 26s) + Start Networking (OSI, Devices, Ports)"; AddRange(outList, hw, 10, 11); AddRange(outList, net, 3, 5); return outList; }
+                if (dayIdx == 3) { dayFocus = "Subnetting & TCP/UDP Deep Dive + Python CIDR Verifier Lab"; AddRange(outList, net, 6, 7); return outList; }
+                if (dayIdx == 4) { dayFocus = "Core Cloud Services: NAT, VLANs, DHCP, DNS & Time Sync"; AddRange(outList, net, 8, 13); return outList; }
+                if (dayIdx == 5) { dayFocus = "HTTP/1/2/3, 502/504, TLS 1.3, mTLS, CLI Tools + Full W01 Cleanup"; AddRange(outList, net, 14, 18); return outList; }
+                dayFocus = "Optional Visual Subnetting Recap + D+7 Recall + Paper CIDR Drill";
+                AddRange(outList, net, 1, 2);
+                return outList;
+            }
+
+            // Automatic distribution across Mon–Sun for W02–W48
+            List<VideoItem> pool = new List<VideoItem>();
+            for (int i = 0; i < Catalog.Skills.Count; i++)
+            {
+                SkillDef sk = Catalog.Skills[i];
+                if (sk.WeekIds.Contains(wk.Id) && Repo.VideosByTopic.ContainsKey(sk.Slug))
+                {
+                    pool.AddRange(Repo.VideosByTopic[sk.Slug]);
+                }
+            }
+            if (pool.Count == 0)
+            {
+                dayFocus = dName + " · Execution, Mock & Lab Review (" + wk.Title + ")";
+                return outList;
+            }
+            for (int i = 0; i < pool.Count; i++)
+            {
+                if (i % 7 == dayIdx) outList.Add(pool[i]);
+            }
+            dayFocus = dName + " · " + wk.Id + " Scheduled Queue (" + outList.Count + " of " + pool.Count + " links)";
+            return outList;
+        }
+
+        private static void AddRange(List<VideoItem> dst, List<VideoItem> src, int from1Based, int to1Based)
+        {
+            for (int i = from1Based - 1; i <= to1Based - 1; i++)
+            {
+                if (i >= 0 && i < src.Count) dst.Add(src[i]);
+            }
+        }
+
+        public static int TodayDayIndex(WeekDef wk)
+        {
+            DateTime start = DateTime.Parse(wk.StartIso);
+            int idx = (int)(DateTime.Today - start).TotalDays;
+            if (idx < 0) return 0;
+            if (idx > 6) return 6;
+            return idx;
+        }
+
+        public bool IsVideoWatched(VideoItem v)
+        {
+            bool d;
+            return State.WatchedVideos.TryGetValue(v.Url, out d) && d;
+        }
+
+        public void ToggleVideo(VideoItem v)
+        {
+            State.WatchedVideos[v.Url] = !IsVideoWatched(v);
+            SaveState();
+        }
+
+        public VideoItem NextUnwatchedVideoToday()
+        {
+            WeekDef wk = CurrentWeek();
+            string dummy;
+            List<VideoItem> list = GetVideosForDay(wk, TodayDayIndex(wk), out dummy);
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (!IsVideoWatched(list[i])) return list[i];
+            }
+            return null;
         }
 
         public void GetTodayCounts(out int done, out int total)
@@ -1050,6 +1205,16 @@ namespace DevOps2027Tracker
             AddMiniBar("Weeks", dw + " / 48", dw * 100.0 / 48.0, Theme.Sky);
             AddMiniBar("Projects", dp + " / 18", dp * 100.0 / 18.0, Theme.Indigo);
 
+            VideoItem nextVid = _eng.NextUnwatchedVideoToday();
+            if (nextVid != null)
+            {
+                string shortT = nextVid.Title.Length > 30 ? nextVid.Title.Substring(0, 29) + "…" : nextVid.Title;
+                Button vBtn = Theme.ActionButton("▶ Next: " + shortT + " ↗", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 8, 5, 10);
+                vBtn.Margin = new Thickness(0, 0, 0, 7);
+                vBtn.Click += delegate { TrackerEngine.OpenUrl(nextVid.Url); };
+                _body.Children.Add(vBtn);
+            }
+
             // Exam countdown strip
             Grid cd = new Grid { Margin = new Thickness(0, 7, 0, 9) };
             cd.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -1118,6 +1283,7 @@ namespace DevOps2027Tracker
         private readonly TrackerEngine _eng;
         private readonly AppHost _host;
         private string _activeTab = "today";
+        private int _viewDayIdx = -1;
         private string _skillFilter = "all";
         private string _weekQuery = "";
         private readonly Grid _kpiRow = new Grid();
@@ -1398,6 +1564,112 @@ namespace DevOps2027Tracker
             hs.Children.Add(blocks);
             hero.Child = hs;
             sp.Children.Add(hero);
+
+            // Day-Wise Videos & Direct Watch Queue Card
+            int todayIdx = TrackerEngine.TodayDayIndex(wk);
+            if (_viewDayIdx < 0 || _viewDayIdx > 6) _viewDayIdx = todayIdx;
+            DateTime viewDate = DateTime.Parse(wk.StartIso).AddDays(_viewDayIdx);
+            string dayFocus;
+            List<VideoItem> dayVids = _eng.GetVideosForDay(wk, _viewDayIdx, out dayFocus);
+            int vDone = 0;
+            for (int i = 0; i < dayVids.Count; i++) if (_eng.IsVideoWatched(dayVids[i])) vDone++;
+
+            Border vidBox = new Border { Background = Theme.Panel, BorderBrush = Theme.BlueBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(16, 14, 16, 14), Margin = new Thickness(0, 0, 0, 12) };
+            StackPanel vs = new StackPanel();
+
+            Grid vHead = new Grid { Margin = new Thickness(0, 0, 0, 8) };
+            vHead.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            vHead.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            StackPanel vhl = new StackPanel();
+            vhl.Children.Add(new TextBlock { Text = "DAY-WISE YOUTUBE VIDEOS  ·  " + viewDate.ToString("ddd MMM dd").ToUpperInvariant() + (_viewDayIdx == todayIdx ? " (TODAY)" : "") + "  ·  " + vDone + " / " + dayVids.Count + " WATCHED", FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Theme.Sky });
+            vhl.Children.Add(new TextBlock { Text = dayFocus, FontSize = 12, Foreground = Theme.Muted, Margin = new Thickness(0, 2, 0, 0) });
+            vHead.Children.Add(vhl);
+
+            StackPanel dNav = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            Button prevD = Theme.ActionButton("← Prev", Theme.Card, Theme.Border, Theme.Text, 8, 4, 11);
+            prevD.Margin = new Thickness(0, 0, 4, 0);
+            prevD.IsEnabled = (_viewDayIdx > 0);
+            prevD.Click += delegate { _viewDayIdx--; RenderActiveTab(_eng.CurrentWeek()); };
+            Button todD = Theme.ActionButton("Today", _viewDayIdx == todayIdx ? Theme.BlueBg : Theme.Card, _viewDayIdx == todayIdx ? Theme.BlueBorder : Theme.Border, _viewDayIdx == todayIdx ? Theme.BlueText : Theme.Text, 8, 4, 11);
+            todD.Margin = new Thickness(0, 0, 4, 0);
+            todD.Click += delegate { _viewDayIdx = todayIdx; RenderActiveTab(_eng.CurrentWeek()); };
+            Button nextD = Theme.ActionButton("Next →", Theme.Card, Theme.Border, Theme.Text, 8, 4, 11);
+            nextD.IsEnabled = (_viewDayIdx < 6);
+            nextD.Click += delegate { _viewDayIdx++; RenderActiveTab(_eng.CurrentWeek()); };
+            dNav.Children.Add(prevD);
+            dNav.Children.Add(todD);
+            dNav.Children.Add(nextD);
+            Grid.SetColumn(dNav, 1);
+            vHead.Children.Add(dNav);
+            vs.Children.Add(vHead);
+
+            // Quick direct links for this week's labs & notes
+            WrapPanel resRow = new WrapPanel { Margin = new Thickness(0, 0, 0, 10) };
+            for (int i = 0; i < _eng.Repo.Notes.Count; i++)
+            {
+                NoteEntry ne = _eng.Repo.Notes[i];
+                if (ne.Week != wk.Id) continue;
+                Button rb = Theme.ActionButton(ne.Type + " ↗", Theme.Card, Theme.Border, Theme.BlueText, 9, 4, 10.5);
+                rb.Margin = new Thickness(0, 0, 6, 4);
+                NoteEntry capNe = ne;
+                rb.Click += delegate
+                {
+                    if (capNe.IsUrl) TrackerEngine.OpenUrl(Catalog.WebBase + capNe.Target);
+                    else TrackerEngine.OpenUrl(Catalog.WebBase + "viewer.html?file=" + Uri.EscapeDataString(capNe.Target));
+                };
+                resRow.Children.Add(rb);
+            }
+            Button wkWebBtn = Theme.ActionButton("Full " + wk.Id + " Page ↗", Theme.Card, Theme.Border, Theme.Text, 9, 4, 10.5);
+            wkWebBtn.Margin = new Thickness(0, 0, 6, 4);
+            wkWebBtn.Click += delegate { TrackerEngine.OpenUrl(Catalog.WebBase + "detail.html?week=" + wk.Id); };
+            resRow.Children.Add(wkWebBtn);
+            vs.Children.Add(resRow);
+
+            if (dayVids.Count == 0)
+            {
+                vs.Children.Add(new TextBlock { Text = "No videos scheduled for this day — focus on labs, mocks & review!", FontSize = 12, Foreground = Theme.Muted, Margin = new Thickness(0, 4, 0, 2) });
+            }
+            else
+            {
+                for (int i = 0; i < dayVids.Count; i++)
+                {
+                    VideoItem v = dayVids[i];
+                    bool watched = _eng.IsVideoWatched(v);
+                    Border vr = new Border { Background = watched ? Theme.GreenBg : Theme.PanelSoft, BorderBrush = watched ? Theme.GreenBorder : Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(9), Padding = new Thickness(12, 8, 10, 8), Margin = new Thickness(0, 0, 0, 6) };
+                    Grid vg = new Grid();
+                    vg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                    vg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                    vg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                    CheckBox vcb = new CheckBox { IsChecked = watched, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 11, 0), Cursor = Cursors.Hand };
+                    VideoItem capV = v;
+                    vcb.Click += delegate { _eng.ToggleVideo(capV); };
+                    vg.Children.Add(vcb);
+
+                    StackPanel vl = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Cursor = Cursors.Hand };
+                    vl.Children.Add(new TextBlock { Text = v.Topic.ToUpperInvariant() + "  ·  " + v.Label, FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = watched ? Theme.GreenText : Theme.Muted });
+                    vl.Children.Add(new TextBlock { Text = v.Title, FontSize = 12.5, FontWeight = FontWeights.SemiBold, Foreground = watched ? Theme.GreenText : Theme.BlueText, TextWrapping = TextWrapping.Wrap });
+                    vl.MouseLeftButtonUp += delegate { TrackerEngine.OpenUrl(capV.Url); };
+                    Grid.SetColumn(vl, 1);
+                    vg.Children.Add(vl);
+
+                    Button wBtn = Theme.ActionButton(watched ? "Rewatch ↗" : "Watch ↗",
+                        watched ? Theme.GreenBg : Theme.BlueBg,
+                        watched ? Theme.GreenBorder : Theme.BlueBorder,
+                        watched ? Theme.GreenText : Theme.BlueText, 11, 5, 11);
+                    wBtn.VerticalAlignment = VerticalAlignment.Center;
+                    wBtn.Margin = new Thickness(8, 0, 0, 0);
+                    wBtn.Click += delegate { TrackerEngine.OpenUrl(capV.Url); };
+                    Grid.SetColumn(wBtn, 2);
+                    vg.Children.Add(wBtn);
+
+                    vr.Child = vg;
+                    vs.Children.Add(vr);
+                }
+            }
+            vidBox.Child = vs;
+            sp.Children.Add(vidBox);
 
             // Task Checklist Card
             Border listBox = new Border { Background = Theme.Panel, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(16, 14, 16, 14), Margin = new Thickness(0, 0, 0, 12) };
