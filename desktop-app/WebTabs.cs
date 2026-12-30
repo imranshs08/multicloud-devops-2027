@@ -464,7 +464,13 @@ namespace DevOps2027Tracker
 
                 CheckBox cb = new CheckBox { IsChecked = done, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0), Cursor = Cursors.Hand };
                 RecapRow cap = r;
-                cb.Click += delegate { eng.State.RecapDone[cap.Id] = (cb.IsChecked == true); eng.SaveState(); };
+                cb.Click += delegate
+                {
+                    bool target = (cb.IsChecked == true);
+                    if (!Theme.ConfirmToggle(cap.Id + " · " + cap.Topic, target)) { cb.IsChecked = !target; return; }
+                    eng.State.RecapDone[cap.Id] = target;
+                    eng.SaveState();
+                };
                 g.Children.Add(cb);
 
                 StackPanel c1 = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
@@ -604,7 +610,13 @@ namespace DevOps2027Tracker
                 hdr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 CheckBox cb = new CheckBox { IsChecked = done, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0), Cursor = Cursors.Hand };
                 LabStepItem cap = st;
-                cb.Click += delegate { eng.State.LabsDone[cap.Id] = (cb.IsChecked == true); eng.SaveState(); };
+                cb.Click += delegate
+                {
+                    bool target = (cb.IsChecked == true);
+                    if (!Theme.ConfirmToggle(cap.Title, target)) { cb.IsChecked = !target; return; }
+                    eng.State.LabsDone[cap.Id] = target;
+                    eng.SaveState();
+                };
                 hdr.Children.Add(cb);
                 TextBlock ttl = new TextBlock { Text = st.Title + "   [" + st.TagLabel + "]", FontSize = 12.5, FontWeight = FontWeights.Bold, Foreground = done ? Theme.GreenText : Theme.Text, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
                 Grid.SetColumn(ttl, 1); hdr.Children.Add(ttl);

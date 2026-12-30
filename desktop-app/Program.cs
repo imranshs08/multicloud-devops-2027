@@ -233,6 +233,21 @@ namespace DevOps2027Tracker
             return g;
         }
 
+        public static bool ConfirmToggle(string itemLabel, bool markDone)
+        {
+            string action = markDone ? "mark as COMPLETED" : "REMOVE completion from";
+            string msg = "Are you sure you want to " + action + ":\n\n" + itemLabel + "?";
+            return MessageBox.Show(msg, markDone ? "Confirm Completion" : "Confirm Uncheck",
+                MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+        }
+
+        public static bool ConfirmDelete(string itemLabel)
+        {
+            string msg = "Are you sure you want to DELETE this task?\n\n" + itemLabel;
+            return MessageBox.Show(msg, "Confirm Delete",
+                MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
+        }
+
         public static Border ProgressBar(double pct, MediaBrush fill, double height)
         {
             if (pct < 0) pct = 0;
@@ -2626,7 +2641,12 @@ namespace DevOps2027Tracker
 
                     CheckBox vcb = new CheckBox { IsChecked = false, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 11, 0), Cursor = Cursors.Hand };
                     VideoItem capV = v;
-                    vcb.Click += delegate { _eng.ToggleVideo(capV); };
+                    vcb.Click += delegate
+                    {
+                        bool target = (vcb.IsChecked == true);
+                        if (!Theme.ConfirmToggle(capV.Title, target)) { vcb.IsChecked = !target; return; }
+                        _eng.ToggleVideo(capV);
+                    };
                     vg.Children.Add(vcb);
 
                     StackPanel vl = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Cursor = Cursors.Hand };
@@ -2668,7 +2688,12 @@ namespace DevOps2027Tracker
 
                     CheckBox vcb = new CheckBox { IsChecked = watched, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 11, 0), Cursor = Cursors.Hand };
                     VideoItem capV = v;
-                    vcb.Click += delegate { _eng.ToggleVideo(capV); };
+                    vcb.Click += delegate
+                    {
+                        bool target = (vcb.IsChecked == true);
+                        if (!Theme.ConfirmToggle(capV.Title, target)) { vcb.IsChecked = !target; return; }
+                        _eng.ToggleVideo(capV);
+                    };
                     vg.Children.Add(vcb);
 
                     StackPanel vl = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Cursor = Cursors.Hand };
@@ -2772,7 +2797,13 @@ namespace DevOps2027Tracker
 
                 CheckBox cb = new CheckBox { IsChecked = t.Done, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 11, 0), Cursor = Cursors.Hand };
                 DailyTask cap = t;
-                cb.Click += delegate { cap.Done = (cb.IsChecked == true); _eng.SaveState(); };
+                cb.Click += delegate
+                {
+                    bool target = (cb.IsChecked == true);
+                    if (!Theme.ConfirmToggle(cap.Text, target)) { cb.IsChecked = !target; return; }
+                    cap.Done = target;
+                    _eng.SaveState();
+                };
                 rg.Children.Add(cb);
 
                 StackPanel tl = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
@@ -2786,7 +2817,12 @@ namespace DevOps2027Tracker
 
                 Button del = Theme.ActionButton("✕", Theme.BrushArgb(70, 30, 41, 59), Theme.Border, Theme.Muted, 7, 3, 10.5);
                 del.VerticalAlignment = VerticalAlignment.Center;
-                del.Click += delegate { log.Tasks.Remove(cap); _eng.SaveState(); };
+                del.Click += delegate
+                {
+                    if (!Theme.ConfirmDelete(cap.Text)) return;
+                    log.Tasks.Remove(cap);
+                    _eng.SaveState();
+                };
                 Grid.SetColumn(del, 2);
                 rg.Children.Add(del);
 
@@ -2869,7 +2905,12 @@ namespace DevOps2027Tracker
             top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             CheckBox cb = new CheckBox { IsChecked = done, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0), Cursor = Cursors.Hand };
-            cb.Click += delegate { onToggle(cb.IsChecked == true); };
+            cb.Click += delegate
+            {
+                bool target = (cb.IsChecked == true);
+                if (!Theme.ConfirmToggle(title, target)) { cb.IsChecked = !target; return; }
+                onToggle(target);
+            };
             top.Children.Add(cb);
             TextBlock eb = new TextBlock { Text = eyebrow, FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = done ? Theme.GreenText : accent, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap };
             Grid.SetColumn(eb, 1);
@@ -2945,7 +2986,13 @@ namespace DevOps2027Tracker
                     12, 6, 12);
                 chip.Margin = new Thickness(0, 0, 8, 6);
                 SkillDef cap = sk;
-                chip.Click += delegate { _eng.ToggleSkill(cap); };
+                chip.Click += delegate
+                {
+                    string curLbl;
+                    bool markDone = (_eng.GetSkillState(cap, out curLbl) != "done");
+                    if (!Theme.ConfirmToggle(cap.Name, markDone)) return;
+                    _eng.ToggleSkill(cap);
+                };
                 wkSkills.Children.Add(chip);
             }
             aws.Children.Add(wkSkills);
@@ -3114,7 +3161,13 @@ namespace DevOps2027Tracker
                 cg.Children.Add(webBtn);
 
                 card.Child = cg;
-                card.MouseLeftButtonUp += delegate { _eng.ToggleSkill(cap); };
+                card.MouseLeftButtonUp += delegate
+                {
+                    string curLbl;
+                    bool markDone = (_eng.GetSkillState(cap, out curLbl) != "done");
+                    if (!Theme.ConfirmToggle(cap.Name, markDone)) return;
+                    _eng.ToggleSkill(cap);
+                };
                 grid.Children.Add(card);
             }
             sp.Children.Add(grid);
@@ -3158,7 +3211,9 @@ namespace DevOps2027Tracker
                 WeekDef cap = wk;
                 cb.Click += delegate
                 {
-                    _eng.State.Weeks[cap.Id] = (cb.IsChecked == true);
+                    bool target = (cb.IsChecked == true);
+                    if (!Theme.ConfirmToggle(cap.Id + " · " + cap.Title, target)) { cb.IsChecked = !target; return; }
+                    _eng.State.Weeks[cap.Id] = target;
                     _eng.SaveState();
                 };
                 rg.Children.Add(cb);
@@ -3209,7 +3264,9 @@ namespace DevOps2027Tracker
                 {
                     bool cur;
                     _eng.State.Projects.TryGetValue(cap.Id, out cur);
-                    _eng.State.Projects[cap.Id] = !cur;
+                    bool markDone = !cur;
+                    if (!Theme.ConfirmToggle(cap.Id + " · " + cap.Title, markDone)) return;
+                    _eng.State.Projects[cap.Id] = markDone;
                     _eng.SaveState();
                 };
                 grid.Children.Add(card);
@@ -3237,7 +3294,12 @@ namespace DevOps2027Tracker
 
             CheckBox cb = new CheckBox { IsChecked = mastered, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 10, 0), Cursor = Cursors.Hand, ToolTip = "Mark Mastered" };
             QaItem capQ = q;
-            cb.Click += delegate { _eng.ToggleQa(capQ); };
+            cb.Click += delegate
+            {
+                bool target = (cb.IsChecked == true);
+                if (!Theme.ConfirmToggle(capQ.Topic.ToUpperInvariant() + " Q#" + (capQ.Index + 1) + ": " + capQ.Question, target)) { cb.IsChecked = !target; return; }
+                _eng.ToggleQa(capQ);
+            };
             top.Children.Add(cb);
 
             StackPanel ql = new StackPanel();
