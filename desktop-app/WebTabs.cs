@@ -924,20 +924,18 @@ namespace DevOps2027Tracker
 
             Button zOut = Theme.ActionButton("A−", Theme.Card, Theme.Border, Theme.Text, 8, 3, 11);
             zOut.Margin = new Thickness(0, 0, 4, 4);
-            zOut.ToolTip = "Decrease text size";
-            zOut.Click += delegate { onZoom(Math.Max(10.0, fontSize - 1.5)); };
+            zOut.ToolTip = "Decrease text size (keeps your scroll position!)";
             rTop.Children.Add(zOut);
 
-            Button zReset = Theme.ActionButton(Math.Round((fontSize / 13.5) * 100) + "%", Theme.PanelSoft, Theme.Border, Theme.Muted, 7, 3, 10.5);
+            double initialZoom = Math.Max(70.0, Math.Min(240.0, Math.Round((fontSize / 13.5) * 100.0)));
+            Button zReset = Theme.ActionButton(Math.Round(initialZoom) + "%", Theme.PanelSoft, Theme.Border, Theme.Muted, 7, 3, 10.5);
             zReset.Margin = new Thickness(0, 0, 4, 4);
             zReset.ToolTip = "Reset text size to 100%";
-            zReset.Click += delegate { onZoom(13.5); };
             rTop.Children.Add(zReset);
 
             Button zIn = Theme.ActionButton("A+", Theme.Card, Theme.Border, Theme.Text, 8, 3, 11);
             zIn.Margin = new Thickness(0, 0, 8, 4);
-            zIn.ToolTip = "Increase text size";
-            zIn.Click += delegate { onZoom(Math.Min(26.0, fontSize + 1.5)); };
+            zIn.ToolTip = "Increase text size (keeps your scroll position!)";
             rTop.Children.Add(zIn);
 
             Button maxBtn = Theme.ActionButton(maximized ? "Restore View" : "Maximize Reader",
@@ -945,7 +943,6 @@ namespace DevOps2027Tracker
                 maximized ? Theme.GreenBorder : Theme.BlueBorder,
                 maximized ? Theme.GreenText : Theme.BlueText, 10, 3, 11);
             maxBtn.Margin = new Thickness(0, 0, 8, 4);
-            maxBtn.Click += delegate { onToggleMax(); };
             rTop.Children.Add(maxBtn);
 
             Button openWebBtn = Theme.ActionButton("Web ↗", Theme.Card, Theme.Border, Theme.Sky, 9, 3, 10.5);
@@ -966,7 +963,8 @@ namespace DevOps2027Tracker
             string content = File.Exists(fullPath) ? File.ReadAllText(fullPath, Encoding.UTF8) : ("File not found:\n" + fullPath);
             string baseDir = normRel.Contains("/") ? normRel.Substring(0, normRel.LastIndexOf('/') + 1) : "";
 
-            FlowDocument fd = RenderMarkdownToFlowDoc(content, baseDir, eng.RepoRoot, fontSize, onSelect);
+            // Render at base 13.5pt and apply smooth GPU vector Zoom so A+/A- never resets scroll!
+            FlowDocument fd = RenderMarkdownToFlowDoc(content, baseDir, eng.RepoRoot, 13.5, onSelect);
             FlowDocumentScrollViewer viewer = new FlowDocumentScrollViewer
             {
                 Document = fd,
@@ -976,7 +974,62 @@ namespace DevOps2027Tracker
                 BorderThickness = new Thickness(1),
                 Padding = new Thickness(8, 6, 8, 6),
                 IsToolBarVisible = false,
-                Zoom = 100
+                Zoom = initialZoom,
+                MinZoom = 70,
+                MaxZoom = 240
+            };
+
+            double curZoom = initialZoom;
+            Action<double> applyZoomInPlace = delegate(double nextZoom)
+            {
+                double clamped = Math.Max(70.0, Math.Min(240.0, Math.Round(nextZoom)));
+                ScrollViewer innerSv = FindVisualScrollViewer(viewer);
+                double ratio = 0.0;
+                if (innerSv != null && innerSv.ScrollableHeight > 1.0)
+                    ratio = innerSv.VerticalOffset / innerSv.ScrollableHeight;
+
+                curZoom = clamped;
+                viewer.Zoom = clamped;
+                zReset.Content = Math.Round(clamped) + "%";
+                onZoom(Math.Round(13.5 * clamped / 100.0, 2));
+
+                if (ratio > 0.001)
+                {
+                    viewer.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(delegate
+                    {
+                        ScrollViewer sv2 = FindVisualScrollViewer(viewer);
+                        if (sv2 != null && sv2.ScrollableHeight > 1.0)
+                            sv2.ScrollToVerticalOffset(ratio * sv2.ScrollableHeight);
+                    }));
+                }
+            };
+
+            zOut.Click += delegate { applyZoomInPlace(curZoom - 12.0); };
+            zReset.Click += delegate { applyZoomInPlace(100.0); };
+            zIn.Click += delegate { applyZoomInPlace(curZoom + 12.0); };
+
+            if (!string.Equals(_lastDocRel, normRel, StringComparison.OrdinalIgnoreCase))
+            {
+                _lastDocRel = normRel;
+                _savedDocScrollRatio = 0.0;
+            }
+            viewer.Loaded += delegate
+            {
+                if (_savedDocScrollRatio > 0.001)
+                {
+                    viewer.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(delegate
+                    {
+                        ScrollViewer svLoad = FindVisualScrollViewer(viewer);
+                        if (svLoad != null && svLoad.ScrollableHeight > 1.0)
+                            svLoad.ScrollToVerticalOffset(_savedDocScrollRatio * svLoad.ScrollableHeight);
+                    }));
+                }
+            };
+            maxBtn.Click += delegate
+            {
+                ScrollViewer svNow = FindVisualScrollViewer(viewer);
+                _savedDocScrollRatio = (svNow != null && svNow.ScrollableHeight > 1.0) ? (svNow.VerticalOffset / svNow.ScrollableHeight) : 0.0;
+                onToggleMax();
             };
 
             List<TextRange> matches = new List<TextRange>();
@@ -1008,7 +1061,7 @@ namespace DevOps2027Tracker
                 onFind(findBox.Text ?? "");
                 matches.Clear();
                 matchIdx = -1;
-                FlowDocument fresh = RenderMarkdownToFlowDoc(content, baseDir, eng.RepoRoot, fontSize, onSelect);
+                FlowDocument fresh = RenderMarkdownToFlowDoc(content, baseDir, eng.RepoRoot, 13.5, onSelect);
                 viewer.Document = fresh;
                 if (string.IsNullOrEmpty(q))
                 {
@@ -1055,6 +1108,22 @@ namespace DevOps2027Tracker
             Grid.SetColumn(reader, maximized ? 0 : 1);
             g.Children.Add(reader);
             return g;
+        }
+
+        private static string _lastDocRel = "";
+        private static double _savedDocScrollRatio = 0.0;
+
+        private static ScrollViewer FindVisualScrollViewer(DependencyObject root)
+        {
+            if (root == null) return null;
+            if (root is ScrollViewer) return (ScrollViewer)root;
+            int count = VisualTreeHelper.GetChildrenCount(root);
+            for (int i = 0; i < count; i++)
+            {
+                ScrollViewer found = FindVisualScrollViewer(VisualTreeHelper.GetChild(root, i));
+                if (found != null) return found;
+            }
+            return null;
         }
 
         private static List<TextRange> FindAllTextRanges(FlowDocument doc, string query)

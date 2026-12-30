@@ -985,7 +985,7 @@ namespace DevOps2027Tracker
             catch { return 0; }
         }
 
-        public void SaveState()
+        public void SaveStateQuiet()
         {
             try
             {
@@ -993,6 +993,11 @@ namespace DevOps2027Tracker
                 WriteStateAtomic(raw);
             }
             catch { }
+        }
+
+        public void SaveState()
+        {
+            SaveStateQuiet();
             if (Changed != null) Changed();
         }
 
@@ -2237,7 +2242,7 @@ namespace DevOps2027Tracker
                     try { DragMove(); } catch { }
                     _eng.State.WidgetLeft = Left;
                     _eng.State.WidgetTop = Top;
-                    _eng.SaveState();
+                    _eng.SaveStateQuiet();
                 }
             };
 
@@ -2810,7 +2815,7 @@ namespace DevOps2027Tracker
         {
             _eng.State.UiScale = Math.Max(0.90, Math.Min(1.55, val));
             ApplyUiScale();
-            _eng.SaveState();
+            _eng.SaveStateQuiet();
         }
 
         public void ApplyUiScale()
@@ -3036,7 +3041,7 @@ namespace DevOps2027Tracker
                     delegate { if (_docHistIdx < _docHistory.Count - 1) { _docHistIdx++; _docRel = _docHistory[_docHistIdx]; RenderActiveTab(_eng.CurrentWeek()); } },
                     delegate(string flt) { _docFilter = flt; },
                     delegate(string fnd) { _docFind = fnd; },
-                    delegate(double sz) { _eng.State.DocFontSize = sz; _eng.SaveState(); },
+                    delegate(double sz) { _eng.State.DocFontSize = sz; _eng.SaveStateQuiet(); },
                     delegate { _docMaximized = !_docMaximized; RenderActiveTab(_eng.CurrentWeek()); });
                 return;
             }
