@@ -70,6 +70,7 @@ namespace DevOps2027Tracker
         public Dictionary<string, bool> Topics { get; set; }
         public Dictionary<string, bool> Projects { get; set; }
         public Dictionary<string, bool> WatchedVideos { get; set; }
+        public Dictionary<string, bool> MasteredQAs { get; set; }
         public Dictionary<string, DailyLog> DailyLogs { get; set; }
         public double WidgetLeft { get; set; }
         public double WidgetTop { get; set; }
@@ -81,11 +82,21 @@ namespace DevOps2027Tracker
             Topics = new Dictionary<string, bool>();
             Projects = new Dictionary<string, bool>();
             WatchedVideos = new Dictionary<string, bool>();
+            MasteredQAs = new Dictionary<string, bool>();
             DailyLogs = new Dictionary<string, DailyLog>();
             WidgetLeft = -1;
             WidgetTop = -1;
             WidgetTopmost = false;
         }
+    }
+
+    public class QaItem
+    {
+        public string Key { get; set; }
+        public string Topic { get; set; }
+        public int Index { get; set; }
+        public string Question { get; set; }
+        public string Answer { get; set; }
     }
 
     public class VideoItem
@@ -144,6 +155,7 @@ namespace DevOps2027Tracker
     {
         public Dictionary<string, RepoTopicStatus> TopicStatuses { get; set; }
         public Dictionary<string, List<VideoItem>> VideosByTopic { get; set; }
+        public Dictionary<string, List<QaItem>> QaByTopic { get; set; }
         public List<NoteEntry> Notes { get; set; }
         public int SyllabusDone { get; set; }
         public int SyllabusTotal { get; set; }
@@ -155,6 +167,7 @@ namespace DevOps2027Tracker
         {
             TopicStatuses = new Dictionary<string, RepoTopicStatus>();
             VideosByTopic = new Dictionary<string, List<VideoItem>>();
+            QaByTopic = new Dictionary<string, List<QaItem>>();
             Notes = new List<NoteEntry>();
             LastCommit = "Unavailable";
             GitSummary = "";
@@ -506,6 +519,7 @@ namespace DevOps2027Tracker
                         if (st.Topics == null) st.Topics = new Dictionary<string, bool>();
                         if (st.Projects == null) st.Projects = new Dictionary<string, bool>();
                         if (st.WatchedVideos == null) st.WatchedVideos = new Dictionary<string, bool>();
+                        if (st.MasteredQAs == null) st.MasteredQAs = new Dictionary<string, bool>();
                         if (st.DailyLogs == null) st.DailyLogs = new Dictionary<string, DailyLog>();
                         return st;
                     }
@@ -640,6 +654,46 @@ namespace DevOps2027Tracker
                 }
                 catch { }
             }
+
+            // 1c. Parse all 4 data/q-*.js files (770 Senior 5-YOE Interview Q&As)
+            try
+            {
+                string[] qFiles = new string[] {
+                    "q-cloud-foundations.js", "q-cicd-iac.js", "q-containers-sec.js", "q-obs-ai.js"
+                };
+                _json.MaxJsonLength = 8 * 1024 * 1024;
+                for (int f = 0; f < qFiles.Length; f++)
+                {
+                    string qp = IOPath.Combine(RepoRoot, "data", qFiles[f]);
+                    if (!File.Exists(qp)) continue;
+                    string qt = File.ReadAllText(qp, Encoding.UTF8);
+                    Match mObj = Regex.Match(qt, @"Object\.assign\s*\(\s*window\.INTERVIEW_BANK\s*,\s*(\{[\s\S]*\})\s*\)\s*;");
+                    if (!mObj.Success) continue;
+                    Dictionary<string, object> dict = _json.Deserialize<Dictionary<string, object>>(mObj.Groups[1].Value);
+                    if (dict == null) continue;
+                    foreach (KeyValuePair<string, object> kv in dict)
+                    {
+                        System.Collections.ArrayList arr = kv.Value as System.Collections.ArrayList;
+                        if (arr == null) continue;
+                        List<QaItem> list = new List<QaItem>();
+                        for (int i = 0; i < arr.Count; i++)
+                        {
+                            System.Collections.ArrayList pair = arr[i] as System.Collections.ArrayList;
+                            if (pair == null || pair.Count < 2) continue;
+                            list.Add(new QaItem
+                            {
+                                Key = kv.Key + "_" + i,
+                                Topic = kv.Key,
+                                Index = i,
+                                Question = Convert.ToString(pair[0]),
+                                Answer = Convert.ToString(pair[1])
+                            });
+                        }
+                        rd.QaByTopic[kv.Key] = list;
+                    }
+                }
+            }
+            catch { }
 
             // 2. Count syllabus-tracker.md checkboxes
             try
@@ -1059,6 +1113,77 @@ namespace DevOps2027Tracker
             return idx;
         }
 
+        public int TotalQaCount()
+        {
+            int c = 0;
+            foreach (KeyValuePair<string, List<QaItem>> kv in Repo.QaByTopic) c += kv.Value.Count;
+            return c;
+        }
+
+        public int MasteredQaCount()
+        {
+            int c = 0;
+            foreach (KeyValuePair<string, List<QaItem>> kv in Repo.QaByTopic)
+            {
+                for (int i = 0; i < kv.Value.Count; i++)
+                {
+                    bool d;
+                    if (State.MasteredQAs.TryGetValue(kv.Value[i].Key, out d) && d) c++;
+                }
+            }
+            return c;
+        }
+
+        public bool IsQaMastered(QaItem q)
+        {
+            bool d;
+            return State.MasteredQAs.TryGetValue(q.Key, out d) && d;
+        }
+
+        public void ToggleQa(QaItem q)
+        {
+            State.MasteredQAs[q.Key] = !IsQaMastered(q);
+            SaveState();
+        }
+
+        public List<QaItem> GetTodaySnapQuestions(WeekDef wk, int dayIdx, int count)
+        {
+            List<QaItem> pool = new List<QaItem>();
+            if (wk.Id == "W01")
+            {
+                string topic = (dayIdx <= 1) ? "hardware" : "networking";
+                if (Repo.QaByTopic.ContainsKey(topic)) pool.AddRange(Repo.QaByTopic[topic]);
+                if (dayIdx == 2 && Repo.QaByTopic.ContainsKey("hardware"))
+                {
+                    // Mix 1 remaining hardware + 2 networking for Wed Dec 30
+                    List<QaItem> mix = new List<QaItem>();
+                    List<QaItem> hw = Repo.QaByTopic["hardware"];
+                    List<QaItem> net = Repo.QaByTopic.ContainsKey("networking") ? Repo.QaByTopic["networking"] : new List<QaItem>();
+                    if (hw.Count > 0) mix.Add(hw[0]);
+                    if (net.Count > 0) mix.Add(net[0]);
+                    if (net.Count > 1) mix.Add(net[1]);
+                    return mix;
+                }
+            }
+            else
+            {
+                for (int i = 0; i < Catalog.Skills.Count; i++)
+                {
+                    SkillDef sk = Catalog.Skills[i];
+                    if (sk.WeekIds.Contains(wk.Id) && Repo.QaByTopic.ContainsKey(sk.Slug))
+                        pool.AddRange(Repo.QaByTopic[sk.Slug]);
+                }
+            }
+            List<QaItem> res = new List<QaItem>();
+            if (pool.Count == 0) return res;
+            int start = (dayIdx * count) % pool.Count;
+            for (int i = 0; i < Math.Min(count, pool.Count); i++)
+            {
+                res.Add(pool[(start + i) % pool.Count]);
+            }
+            return res;
+        }
+
         public bool IsVideoWatched(VideoItem v)
         {
             bool d;
@@ -1468,6 +1593,10 @@ namespace DevOps2027Tracker
         private string _activeTab = "today";
         private int _viewDayIdx = -1;
         private string _skillFilter = "all";
+        private string _qaTopic = "all";
+        private string _qaQuery = "";
+        private bool _qaExpandAll = false;
+        private List<QaItem> _qaOrder = null;
         private string _weekQuery = "";
         private readonly Grid _kpiRow = new Grid();
         private readonly StackPanel _tabBar = new StackPanel { Orientation = Orientation.Horizontal };
@@ -1652,6 +1781,7 @@ namespace DevOps2027Tracker
                 new string[] { "skills", "35 Skills (" + _eng.DoneSkills() + "/35)" },
                 new string[] { "weeks", "48 Weeks (" + _eng.DoneWeeks() + "/48)" },
                 new string[] { "projects", "18 Projects (" + _eng.DoneProjects() + "/18)" },
+                new string[] { "qa", "Q&A Bank (" + _eng.MasteredQaCount() + "/" + _eng.TotalQaCount() + ")" },
                 new string[] { "notes", "Notes & Git (" + _eng.Repo.Notes.Count + ")" }
             };
             for (int i = 0; i < tabs.Length; i++)
@@ -1680,6 +1810,7 @@ namespace DevOps2027Tracker
             else if (_activeTab == "skills") _content.Content = BuildSkills();
             else if (_activeTab == "weeks") _content.Content = BuildWeeks();
             else if (_activeTab == "projects") _content.Content = BuildProjects();
+            else if (_activeTab == "qa") _content.Content = BuildQaBank();
             else _content.Content = BuildNotesAndGit();
         }
 
@@ -1890,6 +2021,30 @@ namespace DevOps2027Tracker
             Grid.SetColumn(engCard, 2);
             pillars.Children.Add(engCard);
             sp.Children.Add(pillars);
+
+            // Today's 3-Question Snap Check (direct from 770-Q&A Bank)
+            List<QaItem> snapQs = _eng.GetTodaySnapQuestions(wk, _viewDayIdx, 3);
+            if (snapQs.Count > 0)
+            {
+                Border qBox = new Border { Background = Theme.Panel, BorderBrush = Theme.Indigo, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(16, 14, 16, 14), Margin = new Thickness(0, 0, 0, 12) };
+                StackPanel qs = new StackPanel();
+                Grid qh = new Grid { Margin = new Thickness(0, 0, 0, 8) };
+                qh.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                qh.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                qh.Children.Add(new TextBlock { Text = "DAILY 3-QUESTION INTERVIEW SNAP CHECK  (ANSWER ALOUD FIRST!)", FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Theme.Indigo, VerticalAlignment = VerticalAlignment.Center });
+                Button allQaBtn = Theme.ActionButton("Open Full " + _eng.TotalQaCount() + " Q&A Bank →", Theme.Card, Theme.Border, Theme.Sky, 10, 4, 10.5);
+                allQaBtn.Click += delegate { _activeTab = "qa"; RenderTabs(); RenderActiveTab(_eng.CurrentWeek()); };
+                Grid.SetColumn(allQaBtn, 1);
+                qh.Children.Add(allQaBtn);
+                qs.Children.Add(qh);
+
+                for (int i = 0; i < snapQs.Count; i++)
+                {
+                    qs.Children.Add(BuildQaCard(snapQs[i], false));
+                }
+                qBox.Child = qs;
+                sp.Children.Add(qBox);
+            }
 
             // Task Checklist Card
             Border listBox = new Border { Background = Theme.Panel, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(16, 14, 16, 14), Margin = new Thickness(0, 0, 0, 12) };
@@ -2322,6 +2477,154 @@ namespace DevOps2027Tracker
                 grid.Children.Add(card);
             }
             return grid;
+        }
+
+        private Border BuildQaCard(QaItem q, bool startOpen)
+        {
+            bool mastered = _eng.IsQaMastered(q);
+            Border card = new Border
+            {
+                Background = mastered ? Theme.GreenBg : Theme.PanelSoft,
+                BorderBrush = mastered ? Theme.GreenBorder : Theme.Border,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(9),
+                Padding = new Thickness(12, 9, 12, 9),
+                Margin = new Thickness(0, 0, 0, 7)
+            };
+            StackPanel cs = new StackPanel();
+            Grid top = new Grid();
+            top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            CheckBox cb = new CheckBox { IsChecked = mastered, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 10, 0), Cursor = Cursors.Hand, ToolTip = "Mark Mastered" };
+            QaItem capQ = q;
+            cb.Click += delegate { _eng.ToggleQa(capQ); };
+            top.Children.Add(cb);
+
+            StackPanel ql = new StackPanel();
+            ql.Children.Add(new TextBlock { Text = q.Topic.ToUpperInvariant() + "  ·  Q#" + (q.Index + 1) + (mastered ? "  ·  MASTERED" : ""), FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = mastered ? Theme.GreenText : Theme.Muted });
+            ql.Children.Add(new TextBlock { Text = q.Question, FontSize = 12.5, FontWeight = FontWeights.SemiBold, Foreground = mastered ? Theme.GreenText : Theme.Text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 1, 0, 0) });
+            Grid.SetColumn(ql, 1);
+            top.Children.Add(ql);
+
+            Border ansBox = new Border
+            {
+                Visibility = startOpen ? Visibility.Visible : Visibility.Collapsed,
+                Background = Theme.BrushArgb(90, 52, 211, 153),
+                BorderBrush = Theme.Green,
+                BorderThickness = new Thickness(3, 0, 0, 0),
+                CornerRadius = new CornerRadius(0, 6, 6, 0),
+                Padding = new Thickness(10, 7, 10, 7),
+                Margin = new Thickness(26, 7, 0, 2)
+            };
+            ansBox.Child = new TextBlock { Text = q.Answer, FontSize = 12, Foreground = Theme.Text, TextWrapping = TextWrapping.Wrap };
+
+            Button revBtn = Theme.ActionButton(startOpen ? "Hide" : "Answer", Theme.Card, Theme.Border, Theme.Sky, 9, 4, 10.5);
+            revBtn.VerticalAlignment = VerticalAlignment.Top;
+            revBtn.Margin = new Thickness(8, 0, 0, 0);
+            revBtn.Click += delegate
+            {
+                bool open = (ansBox.Visibility == Visibility.Visible);
+                ansBox.Visibility = open ? Visibility.Collapsed : Visibility.Visible;
+                revBtn.Content = open ? "Answer" : "Hide";
+            };
+            Grid.SetColumn(revBtn, 2);
+            top.Children.Add(revBtn);
+
+            cs.Children.Add(top);
+            cs.Children.Add(ansBox);
+            card.Child = cs;
+            return card;
+        }
+
+        private UIElement BuildQaBank()
+        {
+            StackPanel sp = new StackPanel();
+            Border bar = new Border { Background = Theme.Panel, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 11, 14, 11), Margin = new Thickness(0, 0, 0, 12) };
+            WrapPanel wp = new WrapPanel();
+
+            ComboBox topicBox = new ComboBox { Width = 175, Margin = new Thickness(0, 0, 8, 4), FontSize = 12 };
+            topicBox.Items.Add("all");
+            foreach (string key in _eng.Repo.QaByTopic.Keys.OrderBy(k => k)) topicBox.Items.Add(key);
+            topicBox.SelectedItem = _qaTopic;
+            topicBox.SelectionChanged += delegate
+            {
+                if (topicBox.SelectedItem != null)
+                {
+                    _qaTopic = topicBox.SelectedItem.ToString();
+                    _qaOrder = null;
+                    RenderActiveTab(_eng.CurrentWeek());
+                }
+            };
+            wp.Children.Add(topicBox);
+
+            TextBox srch = new TextBox { Text = _qaQuery, Width = 240, Background = Theme.PanelSoft, Foreground = Theme.Text, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), Padding = new Thickness(9, 5, 9, 5), FontSize = 12, Margin = new Thickness(0, 0, 8, 4), CaretBrush = Theme.Sky };
+            srch.TextChanged += delegate { _qaQuery = srch.Text.Trim().ToLowerInvariant(); RenderActiveTab(_eng.CurrentWeek()); };
+            wp.Children.Add(srch);
+
+            Button expBtn = Theme.ActionButton(_qaExpandAll ? "Hide All Answers" : "Reveal All Answers", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 10, 5, 11);
+            expBtn.Margin = new Thickness(0, 0, 6, 4);
+            expBtn.Click += delegate { _qaExpandAll = !_qaExpandAll; RenderActiveTab(_eng.CurrentWeek()); };
+            wp.Children.Add(expBtn);
+
+            Button shufBtn = Theme.ActionButton("Shuffle", Theme.Card, Theme.Border, Theme.Warn, 10, 5, 11);
+            shufBtn.Margin = new Thickness(0, 0, 10, 4);
+            shufBtn.Click += delegate
+            {
+                List<QaItem> pool = GetFilteredQaPool();
+                Random rng = new Random();
+                for (int i = pool.Count - 1; i > 0; i--)
+                {
+                    int j = rng.Next(i + 1);
+                    QaItem tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+                }
+                _qaOrder = pool;
+                RenderActiveTab(_eng.CurrentWeek());
+            };
+            wp.Children.Add(shufBtn);
+
+            wp.Children.Add(new TextBlock { Text = "Mastered: " + _eng.MasteredQaCount() + " / " + _eng.TotalQaCount(), FontSize = 12, FontWeight = FontWeights.Bold, Foreground = Theme.GreenText, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(2, 0, 0, 4) });
+            bar.Child = wp;
+            sp.Children.Add(bar);
+
+            List<QaItem> items = _qaOrder != null ? _qaOrder : GetFilteredQaPool();
+            if (!string.IsNullOrEmpty(_qaQuery))
+            {
+                items = items.Where(q =>
+                    q.Question.ToLowerInvariant().Contains(_qaQuery) ||
+                    q.Answer.ToLowerInvariant().Contains(_qaQuery) ||
+                    q.Topic.ToLowerInvariant().Contains(_qaQuery)
+                ).ToList();
+            }
+
+            int showCap = Math.Min(items.Count, 80);
+            sp.Children.Add(new TextBlock
+            {
+                Text = "Showing " + showCap + " of " + items.Count + " questions" + (items.Count > 80 ? " (pick a topic or search to narrow down)" : ""),
+                FontSize = 11.5,
+                Foreground = Theme.Muted,
+                Margin = new Thickness(2, 0, 0, 8)
+            });
+            for (int i = 0; i < showCap; i++)
+            {
+                sp.Children.Add(BuildQaCard(items[i], _qaExpandAll));
+            }
+            return sp;
+        }
+
+        private List<QaItem> GetFilteredQaPool()
+        {
+            List<QaItem> pool = new List<QaItem>();
+            if (_qaTopic == "all")
+            {
+                foreach (KeyValuePair<string, List<QaItem>> kv in _eng.Repo.QaByTopic) pool.AddRange(kv.Value);
+            }
+            else if (_eng.Repo.QaByTopic.ContainsKey(_qaTopic))
+            {
+                pool.AddRange(_eng.Repo.QaByTopic[_qaTopic]);
+            }
+            return pool;
         }
 
         private UIElement BuildNotesAndGit()
