@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Installation &amp; Troubleshooting Guide — Multi-Cloud &amp; DevOps 2027</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: rgba(17, 25, 42, 0.9);
+      --panel-2: rgba(15, 23, 42, 0.78);
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 6%, rgba(56,189,248,0.14), transparent 34%),
+        radial-gradient(circle at 88% 8%, rgba(251,191,36,0.09), transparent 34%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 9px;
+      padding: 11px 20px;
+      background: rgba(7, 11, 20, 0.93);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+    }
+    .topbar a, .topbar button {
+      text-decoration: none; color: var(--text);
+      background: rgba(30,41,59,0.75); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 12px; font-size: 0.82rem;
+      cursor: pointer; font-family: inherit; transition: 0.15s ease;
+    }
+    .topbar a:hover, .topbar button:hover { border-color: var(--accent); color: var(--accent); }
+    .topbar button.active { border-color: var(--ok); color: var(--ok); background: rgba(52,211,153,0.12); }
+    .spacer { flex: 1; }
+    .wrap { max-width: 1080px; margin: 22px auto 72px; padding: 0 16px; transition: max-width 0.2s ease, padding 0.2s ease; }
+    body.full-page .wrap { max-width: none; width: 100%; margin: 14px 0 72px; padding: 0 28px; }
+    body.full-page .topbar { padding: 11px 28px; }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(17,25,42,0.95), rgba(30,41,59,0.72));
+      border: 1px solid rgba(56,189,248,0.28);
+      border-radius: 20px; padding: 24px 26px; margin-bottom: 16px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+    .hero h1 { margin: 0 0 8px; font-size: clamp(1.45rem, 3vw, 2.05rem); letter-spacing: -0.02em; }
+    .hero p { margin: 0; color: var(--muted); font-size: 0.94rem; }
+    .badges { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+    .badge {
+      font-size: 0.74rem; padding: 4px 10px; border-radius: 999px;
+      background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.3); color: #bae6fd; font-weight: 600;
+    }
+    .badge.ok { background: rgba(52,211,153,0.12); border-color: rgba(52,211,153,0.32); color: #a7f3d0; }
+    .badge.warn { background: rgba(251,191,36,0.12); border-color: rgba(251,191,36,0.32); color: #fde68a; }
+    .badge.danger { background: rgba(248,113,113,0.12); border-color: rgba(248,113,113,0.34); color: #fecaca; }
+
+    .controls {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 16px;
+    }
+    .search-box {
+      flex: 1; min-width: 220px;
+      background: rgba(7,11,20,0.75); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 12px; font-size: 0.86rem; font-family: inherit;
+    }
+    .search-box:focus { outline: none; border-color: var(--accent); }
+    .filter-btn {
+      font-size: 0.79rem; padding: 6px 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: rgba(15,23,42,0.78); color: var(--text);
+      cursor: pointer; font-family: inherit;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      border-color: var(--accent); color: var(--accent); background: rgba(56,189,248,0.12);
+    }
+
+    .jump-bar { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+    .jump-bar a {
+      text-decoration: none; font-size: 0.77rem; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: rgba(15,23,42,0.65); color: var(--muted);
+    }
+    .jump-bar a:hover { border-color: var(--accent); color: var(--accent); }
+
+    .callout {
+      background: rgba(251,191,36,0.09); border: 1px solid rgba(251,191,36,0.35);
+      border-left: 4px solid var(--warn);
+      border-radius: 12px; padding: 13px 16px; margin: 14px 0; font-size: 0.88rem; color: #fef3c7;
+    }
+    .callout.ok {
+      background: rgba(52,211,153,0.08); border-color: rgba(52,211,153,0.35);
+      border-left-color: var(--ok); color: #d1fae5;
+    }
+
+    .section-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px;
+      margin: 28px 0 12px; padding-bottom: 8px;
+      border-bottom: 1px solid rgba(56,189,248,0.22);
+      scroll-margin-top: 72px;
+    }
+    .section-head h2 { margin: 0; font-size: 1.24rem; color: #f8fafc; }
+    .section-head span { font-size: 0.8rem; color: var(--muted); }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 15px 17px; margin-bottom: 11px;
+      transition: border-color 0.15s ease;
+    }
+    .card:hover { border-color: rgba(56,189,248,0.36); }
+    .card.err { border-left: 4px solid var(--danger); }
+    .card.setup { border-left: 4px solid var(--ok); }
+    .card.tip { border-left: 4px solid var(--accent); }
+    .card.warn { border-left: 4px solid var(--warn); }
+
+    .card-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px;
+      margin-bottom: 6px;
+    }
+    .card-title { font-size: 0.98rem; font-weight: 700; color: #f8fafc; }
+    .tag {
+      font-size: 0.69rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap;
+      border: 1px solid var(--border); color: var(--muted); background: rgba(15,23,42,0.8);
+    }
+    .tag.wsl { color: #a7f3d0; border-color: rgba(52,211,153,0.4); background: rgba(52,211,153,0.12); }
+    .tag.bios { color: #fde68a; border-color: rgba(251,191,36,0.4); background: rgba(251,191,36,0.12); }
+    .tag.labs { color: #bae6fd; border-color: rgba(56,189,248,0.4); background: rgba(56,189,248,0.12); }
+    .tag.git { color: #ddd6fe; border-color: rgba(167,139,250,0.42); background: rgba(167,139,250,0.12); }
+    .tag.app { color: #fecaca; border-color: rgba(248,113,113,0.4); background: rgba(248,113,113,0.12); }
+
+    .symptom {
+      font-size: 0.82rem; color: #fca5a5; margin: 4px 0 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.2);
+      border-radius: 8px; padding: 6px 10px;
+    }
+    .desc { font-size: 0.88rem; color: #cbd5e1; margin: 4px 0 8px; }
+    .desc ul, .desc ol { margin: 6px 0; padding-left: 20px; }
+    .desc li { margin-bottom: 3px; }
+    code.inline {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82em; background: rgba(15,23,42,0.85); color: #bae6fd;
+      border: 1px solid rgba(148,163,184,0.22); border-radius: 5px; padding: 1px 5px;
+    }
+    .cmd-wrap {
+      position: relative; margin: 8px 0 4px;
+      background: #050811; border: 1px solid var(--border); border-radius: 10px;
+      overflow: hidden;
+    }
+    .cmd-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 4px 10px; background: rgba(15,23,42,0.9); border-bottom: 1px solid var(--border);
+      font-size: 0.72rem; color: var(--muted); font-family: ui-monospace, Consolas, monospace;
+    }
+    .copy-btn {
+      background: rgba(56,189,248,0.14); color: #bae6fd;
+      border: 1px solid rgba(56,189,248,0.35); border-radius: 6px;
+      padding: 2px 9px; font-size: 0.72rem; cursor: pointer; font-family: inherit;
+    }
+    .copy-btn:hover { background: rgba(56,189,248,0.24); }
+    .copy-btn.copied { color: #a7f3d0; border-color: rgba(52,211,153,0.45); background: rgba(52,211,153,0.15); }
+    pre {
+      margin: 0; padding: 10px 12px; overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem; color: #e2e8f0; line-height: 1.5;
+    }
+    .note { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+    .empty {
+      display: none; text-align: center; padding: 28px; color: var(--muted);
+      background: var(--panel); border: 1px dashed var(--border); border-radius: 14px;
+    }
+    footer { color: var(--muted); font-size: 0.78rem; margin-top: 32px; text-align: center; }
+    table {
+      width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem;
+    }
+    th, td {
+      text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border);
+    }
+    th { color: #bae6fd; background: rgba(15,23,42,0.85); font-weight: 700; }
+    tr:hover td { background: rgba(56,189,248,0.05); }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="index.html">← Dashboard</a>
+    <a href="labs-phase1.html">🛠️ Phase 1 Labs ($0)</a>
+    <a href="hours-audit.html">⏳ Hours &amp; Dates</a>
+    <a href="recap-plan.html">🔁 Spaced Recap</a>
+    <div class="spacer"></div>
+    <button id="maxBtn" type="button" title="Toggle full-page width">⛶ Full Page</button>
+  </div>
+
+  <div class="wrap">
+    <section class="hero">
+      <h1>🩺 Installation &amp; Troubleshooting Guide</h1>
+      <p>Copy-paste fixes for every setup &amp; error you'll hit on <b>Windows 11 + WSL2 Ubuntu 24.04</b>, <b>Phase 1 Local Labs</b>, <b>Git / GitHub Pages</b>, and the <b>DevOps 2027 Desktop App</b>. Zero fluff — find your exact error, copy the command, fix it in 60 seconds.</p>
+      <div class="badges">
+        <span class="badge ok">💰 100% Local &amp; Free</span>
+        <span class="badge">WSL2 · Ubuntu 24.04 · systemd</span>
+        <span class="badge warn">BIOS VT-x / AMD-V Guide</span>
+        <span class="badge danger">Exact Error Fixes</span>
+      </div>
+      <div class="controls">
+        <input id="searchBox" class="search-box" type="search" placeholder="Search error code or symptom (e.g. virtualization, reboot, systemd, CS0016, dig, index.lock)..." />
+        <button class="filter-btn active" data-f="all">All</button>
+        <button class="filter-btn" data-f="wsl">WSL2 &amp; BIOS</button>
+        <button class="filter-btn" data-f="labs">Phase 1 Labs</button>
+        <button class="filter-btn" data-f="git">Git &amp; Pages</button>
+        <button class="filter-btn" data-f="app">Desktop App</button>
+      </div>
+      <div class="jump-bar">
+        <a href="#diag">1. Quick Diagnostics</a>
+        <a href="#wsl">2. WSL2 &amp; Ubuntu Install</a>
+        <a href="#bios">3. BIOS Virtualization</a>
+        <a href="#labs">4. Phase 1 CLI Labs</a>
+        <a href="#git">5. Git &amp; GitHub Pages</a>
+        <a href="#app">6. Desktop App &amp; Sync</a>
+        <a href="#cleanup">7. $0 Cleanup Checklist</a>
+      </div>
+    </section>
+
+    <div class="callout">
+      <b>⚡ Most Common #1 Blocker Right After Enabling WSL:</b> You ran <code class="inline">wsl --install -d Ubuntu-24.04</code> and Windows enabled <b>VirtualMachinePlatform</b>, then <code class="inline">wsl --status</code> says <i>"virtualization is not enabled"</i> and <code class="inline">wsl -l -v</code> says <i>"no installed distributions"</i>. Always click <b>Start → Power → Restart</b> (<b>not</b> Shut down — Fast Startup skips applying Windows features!), then run <code class="inline">wsl --install -d Ubuntu-24.04</code> again.
+    </div>
+
+    <div id="sectionsRoot"></div>
+    <div id="emptyMsg" class="empty">No troubleshooting cards matched your search. Clear the filter to see all guides.</div>
+
+    <footer>
+      Multi-Cloud &amp; DevOps 2027 · Keep this page handy while setting up WSL2, Phase 1 Labs, Git, and the Desktop Tracker.
+    </footer>
+  </div>
+
+  <script>
+    const SECTIONS = [
+      {
+        id: "diag",
+        cat: "wsl",
+        title: "1. Quick 15-Second Diagnostics (Run First)",
+        sub: "Check what is already installed before changing anything",
+        items: [
+          {
+            cat: "wsl", style: "setup", tag: "wsl", tagLbl: "PowerShell",
+            title: "Check WSL version, reboot time, hypervisor & installed distros",
+            desc: "Run in regular Windows PowerShell. Look at <b>LastBootUpTime</b> — if it is older than when you enabled WSL features, <b>Restart Windows first</b>.",
+            lang: "powershell",
+            cmd: `wsl --version\nwsl --status\nwsl -l -v\nGet-CimInstance Win32_OperatingSystem | Select-Object Caption,BuildNumber,LastBootUpTime\nGet-CimInstance Win32_ComputerSystem | Select-Object Manufacturer,Model,HypervisorPresent\nGet-Service WSLService,vmcompute -ErrorAction SilentlyContinue | Format-Table Name,Status,StartType`
+          },
+          {
+            cat: "labs", style: "tip", tag: "labs", tagLbl: "WSL2 Ubuntu",
+            title: "Check PID 1 (systemd), disk space & installed Phase 1 tools",
+            desc: "Run inside Ubuntu 24.04 once WSL is working. PID 1 must print <code class='inline'>systemd</code> (not <code class='inline'>init</code>).",
+            lang: "bash",
+            cmd: `ps -p 1 -o comm=\ndf -h ~\nfor t in lscpu vmstat lsblk numactl fio mdadm ipcalc dig curl openssl jq shellcheck strace git python3; do command -v $t >/dev/null && echo "OK   $t" || echo "MISS $t"; done`
+          }
+        ]
+      },
+      {
+        id: "wsl",
+        cat: "wsl",
+        title: "2. WSL2 & Ubuntu 24.04 Installation + Error Fixes",
+        sub: "Clean install flow and every common Windows WSL error",
+        items: [
+          {
+            cat: "wsl", style: "setup", tag: "wsl", tagLbl: "Clean Install",
+            title: "Complete 4-Step WSL2 + Ubuntu 24.04 Setup (Windows 11)",
+            desc: "<ol><li>Open <b>PowerShell as Administrator</b> and run step 1 below.</li><li>Click <b>Start → Power → Restart</b> (never Shut down).</li><li>Open PowerShell again and run step 2 to finish installing Ubuntu 24.04 &amp; pick your username/password.</li><li>Inside Ubuntu, run step 3 to enable <code class='inline'>systemd</code>, then run <code class='inline'>wsl --shutdown</code> from PowerShell.</li></ol>",
+            lang: "powershell",
+            cmd: `# Step 1 (PowerShell Admin): enable WSL2 & platform\nwsl --install -d Ubuntu-24.04\nwsl --set-default-version 2\n\n# --- RESTART WINDOWS (Start -> Power -> Restart) ---\n\n# Step 2 (after reboot, PowerShell Admin):\nwsl --status\nwsl --install -d Ubuntu-24.04\n\n# Step 3 (inside Ubuntu terminal):\nprintf "[boot]\\nsystemd=true\\n" | sudo tee /etc/wsl.conf\nexit\n\n# Step 4 (PowerShell): restart WSL2 so systemd becomes PID 1\nwsl --shutdown`
+          },
+          {
+            cat: "wsl", style: "err", tag: "wsl", tagLbl: "Exact Error",
+            title: "WSL 2 is unable to start since virtualization is not enabled",
+            symptom: "WSL 2 is unable to start since virtualization is not enabled on this machine. / no installed distributions.",
+            desc: "Happens for one of three reasons: <b>(1)</b> Windows was not restarted after enabling <b>VirtualMachinePlatform</b> (most common!), <b>(2)</b> Windows Hypervisor launch type is <code class='inline'>off</code>, or <b>(3)</b> BIOS VT-x / AMD-V is disabled. Fix in order:",
+            lang: "powershell",
+            cmd: `# 1) Restart Windows properly (Start -> Power -> Restart)\n# 2) Verify in PowerShell (Admin):\nbcdedit /enum | findstr /i hypervisorlaunchtype\n# If it says Off, enable it and restart:\nbcdedit /set hypervisorlaunchtype auto\ndism.exe /online /enable-feature /featurename:VirtualMachinePlatform /all /norestart\n# Restart Windows again, then:\nwsl --install -d Ubuntu-24.04`
+          },
+          {
+            cat: "wsl", style: "warn", tag: "wsl", tagLbl: "Harmless Artifact",
+            title: "Weird [9;15;9;0;160;1_ error in PowerShell 5.1",
+            symptom: "At line:1 char:2 + [9;15;9;0;160;1_ + Missing type name after '['.",
+            desc: "Harmless terminal mouse-tracking escape code leaked after WSL exited or resized inside Windows PowerShell 5.1. <b>Does not mean WSL failed!</b> Just press <code class='inline'>Enter</code>, run <code class='inline'>cls</code>, or use <b>Windows Terminal</b> (modern tabbed terminal) instead of legacy PowerShell 5.1."
+          },
+          {
+            cat: "wsl", style: "err", tag: "wsl", tagLbl: "Admin Required",
+            title: "The requested operation requires elevation",
+            symptom: "The requested operation requires elevation.",
+            desc: "Enabling WSL / VirtualMachinePlatform needs Administrator rights. Right-click <b>Start → Terminal (Admin)</b> or search <b>PowerShell → Run as administrator</b> before running <code class='inline'>wsl --install</code> or <code class='inline'>dism.exe</code>."
+          },
+          {
+            cat: "wsl", style: "err", tag: "wsl", tagLbl: "WSL1 / Kernel",
+            title: "Error 0x800701bc or WSL 2 requires an update to its kernel component",
+            symptom: "WslRegisterDistribution failed with error: 0x800701bc / 0x80370102",
+            desc: "Update WSL from Microsoft's latest release and ensure default version is 2. (<code class='inline'>0x80370102</code> means virtualization is still off — check Section 3 BIOS steps.)",
+            lang: "powershell",
+            cmd: `wsl --update\nwsl --set-default-version 2\nwsl --status`
+          },
+          {
+            cat: "wsl", style: "err", tag: "wsl", tagLbl: "systemd Fix",
+            title: "systemctl says 'System has not been booted with systemd as init system'",
+            symptom: "Failed to connect to bus: Host is down / PID 1 is init",
+            desc: "Enable <code class='inline'>systemd=true</code> in <code class='inline'>/etc/wsl.conf</code> and run <code class='inline'>wsl --shutdown</code> so Ubuntu boots fresh.",
+            lang: "bash",
+            cmd: `printf "[boot]\\nsystemd=true\\n" | sudo tee /etc/wsl.conf\n# Now close Ubuntu, run 'wsl --shutdown' in PowerShell, then reopen Ubuntu & verify:\nps -p 1 -o comm=`
+          },
+          {
+            cat: "wsl", style: "tip", tag: "wsl", tagLbl: "Performance",
+            title: "Slow labs or weird file permissions (chmod does nothing)",
+            desc: "Always run Phase 1 labs inside Ubuntu's native Linux filesystem (<code class='inline'>~/devops-labs/phase1</code> or <code class='inline'>/tmp/lab-*</code>), <b>never</b> inside <code class='inline'>/mnt/c/Users/...</code>! The Windows bridge is 5–10× slower for <code class='inline'>fio</code>, Git, Docker, and permissions.",
+            lang: "bash",
+            cmd: `mkdir -p ~/devops-labs/phase1 && cd ~/devops-labs/phase1\npwd`
+          },
+          {
+            cat: "wsl", style: "warn", tag: "wsl", tagLbl: "Reset / Recovery",
+            title: "WSL freezes, uses too much RAM, or Ubuntu is broken",
+            desc: "Use <code class='inline'>wsl --shutdown</code> to safely reboot the WSL2 VM. Only use <code class='inline'>--unregister</code> if you want to wipe &amp; freshly reinstall Ubuntu (it deletes files inside Ubuntu!).",
+            lang: "powershell",
+            cmd: `# Safe restart (keeps all files):\nwsl --shutdown\n\n# Nuclear fresh Ubuntu reinstall (DELETES Ubuntu files!):\n# wsl --unregister Ubuntu-24.04\n# wsl --install -d Ubuntu-24.04`
+          }
+        ]
+      },
+      {
+        id: "bios",
+        cat: "wsl",
+        title: "3. BIOS / UEFI Virtualization Guide (VT-x / AMD-V)",
+        sub: "Only needed if WSL2 still fails after restarting Windows",
+        items: [
+          {
+            cat: "wsl", style: "warn", tag: "bios", tagLbl: "BIOS Settings",
+            title: "Enable Hardware Virtualization by Motherboard / Laptop Brand",
+            desc: "<table><thead><tr><th>Brand / Board</th><th>BIOS Key</th><th>Exact Menu Path &amp; Setting</th></tr></thead><tbody>" +
+                  "<tr><td><b>MSI (e.g. MS-7D24 / i7-12700)</b></td><td><code class='inline'>Del</code></td><td>Press <b>F7</b> (Advanced) → <b>OC</b> → <b>CPU Features</b> → <b>Intel Virtualization Tech = Enabled</b> &amp; <b>Intel VT-D Tech = Enabled</b> → <b>F10</b> Save</td></tr>" +
+                  "<tr><td><b>ASUS</b></td><td><code class='inline'>Del</code> / <code class='inline'>F2</code></td><td><b>Advanced</b> → <b>CPU Configuration</b> → <b>Intel VMX / SVM Mode = Enabled</b></td></tr>" +
+                  "<tr><td><b>Gigabyte</b></td><td><code class='inline'>Del</code></td><td><b>Tweaker / Advanced CPU</b> → <b>Intel Virtualization / SVM Mode = Enabled</b></td></tr>" +
+                  "<tr><td><b>Dell / HP / Lenovo</b></td><td><code class='inline'>F2</code> / <code class='inline'>F10</code> / <code class='inline'>F1</code></td><td><b>Virtualization / Security</b> → <b>Virtualization Technology (VTx/VTd) = Enabled</b></td></tr>" +
+                  "</tbody></table>" +
+                  "<p class='note'><b>Tip:</b> On Windows 11, <code class='inline'>VirtualizationFirmwareEnabled</code> often displays <code class='inline'>False</code> in PowerShell whenever <code class='inline'>HypervisorPresent: True</code> (even when VT-x IS turned on!). Check <b>Task Manager → Performance → CPU → Virtualization: Enabled</b> as the easiest quick proof.</p>"
+          }
+        ]
+      },
+      {
+        id: "labs",
+        cat: "labs",
+        title: "4. Phase 1 Local Labs & CLI Troubleshooting",
+        sub: "Common fixes for Ubuntu packages, mdadm RAID, DNS, fio & LVM",
+        items: [
+          {
+            cat: "labs", style: "err", tag: "labs", tagLbl: "Packages",
+            title: "Command not found or 'E: Unable to locate package'",
+            symptom: "fio: command not found / E: Unable to locate package ipcalc",
+            desc: "Run <code class='inline'>apt update</code> first on a fresh Ubuntu 24.04 image, then install all Phase 1 tools in one command.",
+            lang: "bash",
+            cmd: `sudo apt update\nsudo apt install -y fio mdadm lvm2 ipcalc numactl sysstat dnsutils net-tools jq shellcheck strace curl openssl git python3 tree`
+          },
+          {
+            cat: "labs", style: "warn", tag: "labs", tagLbl: "RAID / Kernel",
+            title: "mdadm RAID loop-file error inside WSL2",
+            symptom: "mdadm: RUN_ARRAY failed: Invalid argument / module raid1 not found",
+            desc: "Some default WSL2 kernels omit the <code class='inline'>md</code> / <code class='inline'>raid1</code> kernel module. That's completely normal on WSL2 — inspect <code class='inline'>/proc/mdstat</code> &amp; practice RAID 0/1/5/10 math/design, or test <code class='inline'>mdadm</code> in a free Linux VM / cloud sandbox when needed.",
+            lang: "bash",
+            cmd: `cat /proc/mdstat\nzgrep -iE "CONFIG_MD=|CONFIG_BLK_DEV_MD|CONFIG_MD_RAID1" /proc/config.gz 2>/dev/null || echo "Check kernel modules: ls /lib/modules/$(uname -r)/kernel/drivers/md/"`
+          },
+          {
+            cat: "labs", style: "err", tag: "labs", tagLbl: "DNS / Network",
+            title: "apt update, dig, or curl hangs / fails to resolve DNS inside WSL2",
+            symptom: "Temporary failure resolving 'archive.ubuntu.com'",
+            desc: "Often caused by a VPN (Cisco AnyConnect, Zscaler, Proton) or stale <code class='inline'>/etc/resolv.conf</code>. Test DNS first; if broken, restart WSL or switch to mirrored networking in <code class='inline'>~/.wslconfig</code>.",
+            lang: "bash",
+            cmd: `cat /etc/resolv.conf\ndig +short google.com @8.8.8.8\n# On Windows C:\\Users\\<you>\\.wslconfig (if on VPN):\n# [wsl2]\n# networkingMode=mirrored\n# dnsTunneling=true\n# Then run: wsl --shutdown`
+          },
+          {
+            cat: "labs", style: "err", tag: "labs", tagLbl: "Permissions",
+            title: "Loop device / LVM / fio cleanup says 'Device or resource busy'",
+            desc: "Unmount first, stop the md array or deactivate the VG, then detach the loop device cleanly.",
+            lang: "bash",
+            cmd: `sudo umount -f /mnt/lab-* 2>/dev/null || true\nsudo mdadm --stop /dev/md0 2>/dev/null || true\nsudo vgchange -an vg_lab 2>/dev/null || true\nsudo losetup -D\nrm -rf /tmp/lab-w01 /tmp/lab-w02 /tmp/lab-w03`
+          }
+        ]
+      },
+      {
+        id: "git",
+        cat: "git",
+        title: "5. Git, GitHub & GitHub Pages Troubleshooting",
+        sub: "Safe fixes without losing study notes or progress",
+        items: [
+          {
+            cat: "git", style: "err", tag: "git", tagLbl: "Identity",
+            title: "Commit fails: 'Author identity unknown'",
+            symptom: "Please tell me who you are. fatal: unable to auto-detect email address",
+            desc: "Set your Git name &amp; email once globally (use your GitHub email so commits appear on your contribution graph).",
+            lang: "powershell",
+            cmd: `git config --global user.name "Imran Ahmad"\ngit config --global user.email "imranshs08@gmail.com"\ngit config --global --list`
+          },
+          {
+            cat: "git", style: "err", tag: "git", tagLbl: "Lock File",
+            title: "fatal: Unable to create '.git/index.lock': File exists",
+            desc: "Another Git process crashed or is still running. Confirm no <code class='inline'>git.exe</code> is active, then remove only the stale lock file.",
+            lang: "powershell",
+            cmd: `Get-Process git -ErrorAction SilentlyContinue\nRemove-Item .git\\index.lock -ErrorAction SilentlyContinue\ngit status`
+          },
+          {
+            cat: "git", style: "err", tag: "git", tagLbl: "SSH Auth",
+            title: "Git push fails: Permission denied (publickey)",
+            desc: "Generate an <code class='inline'>ed25519</code> key, copy the public key to GitHub → Settings → SSH Keys, and verify auth.",
+            lang: "bash",
+            cmd: `ssh-keygen -t ed25519 -C "imranshs08@gmail.com"\neval "$(ssh-agent -s)"\nssh-add ~/.ssh/id_ed25519\ncat ~/.ssh/id_ed25519.pub\nssh -T git@github.com`
+          },
+          {
+            cat: "git", style: "tip", tag: "git", tagLbl: "GitHub Pages",
+            title: "GitHub Pages still shows old version after pushing",
+            desc: "GitHub Pages rebuilds take 30–90 seconds after <code class='inline'>git push</code>. Hard-refresh your browser with <b><code class='inline'>Ctrl + Shift + R</code></b> and check your repo's <b>Actions</b> tab to confirm the Pages deploy turned green."
+          }
+        ]
+      },
+      {
+        id: "app",
+        cat: "app",
+        title: "6. Desktop App (DevOps2027Tracker.exe) & Progress Sync",
+        sub: "Rebuilding, scaling, widget placement, and two-way sync",
+        items: [
+          {
+            cat: "app", style: "err", tag: "app", tagLbl: "Build Lock",
+            title: "build.ps1 fails with error CS0016 (file in use by another process)",
+            symptom: "error CS0016: Could not write to output file 'DevOps2027Tracker.exe'",
+            desc: "The old app is still running (maybe minimized in the System Tray). Close it first, rebuild, and relaunch.",
+            lang: "powershell",
+            cmd: `Stop-Process -Name "DevOps2027Tracker" -Force -ErrorAction SilentlyContinue\nStart-Sleep -Milliseconds 400\npowershell -NoProfile -ExecutionPolicy Bypass -File desktop-app\\build.ps1\nStart-Process desktop-app\\DevOps2027Tracker.exe`
+          },
+          {
+            cat: "app", style: "tip", tag: "app", tagLbl: "Display / Font",
+            title: "Fonts look too small / too big or Widget drifted off-screen",
+            desc: "<ul><li>Use <b><code class='inline'>A−</code> / <code class='inline'>120%</code> / <code class='inline'>A+</code></b> in the app header (or <b><code class='inline'>Ctrl +</code></b>, <b><code class='inline'>Ctrl −</code></b>, <b><code class='inline'>Ctrl 0</code></b>) to scale both the app and widget crisply (<code class='inline'>90%–160%</code>).</li><li>In <b>Docs &amp; PDFs</b>, use the reader's own <code class='inline'>A−</code> / <code class='inline'>%</code> / <code class='inline'>A+</code> + <b>Maximize Reader</b> + <code class='inline'>Ctrl + F</code> find.</li><li>If the floating widget moved off-screen (e.g. after unplugging a monitor), remove <code class='inline'>WidgetLeft</code> &amp; <code class='inline'>WidgetTop</code> (or set both to <code class='inline'>-1</code>) in <code class='inline'>desktop-app/progress.json</code> and restart the app.</li></ul>"
+          },
+          {
+            cat: "app", style: "setup", tag: "app", tagLbl: "Sync Bridge",
+            title: "How Desktop App ↔ Webpage Progress Sync Works",
+            desc: "<ul><li><b>Desktop → Web:</b> Your desktop app writes <code class='inline'>desktop-app/progress.json</code>. Whenever pushed to GitHub, <code class='inline'>data/progress-sync.js</code> automatically merges completed checks into browser <code class='inline'>localStorage</code> (never wipes existing browser progress).</li><li><b>Web → Desktop:</b> Click <b>Export progress.json</b> in any webpage footer, then save/replace <code class='inline'>desktop-app/progress.json</code> and click <b>↻ Refresh</b> in the app.</li><li><b>Local edits note:</b> <code class='inline'>build.ps1</code> compiles with Windows' built-in .NET 4.x <code class='inline'>csc.exe</code> (C# 5 syntax only — no <code class='inline'>$"..."</code> interpolation or <code class='inline'>?.</code>).</li></ul>"
+          }
+        ]
+      },
+      {
+        id: "cleanup",
+        cat: "labs",
+        title: "7. $0 Cloud Cost & Local Hygiene Checklist",
+        sub: "Run at the end of every lab session (09:55 AM & Sat 10:30 PM)",
+        items: [
+          {
+            cat: "labs", style: "setup", tag: "labs", tagLbl: "Daily Habit",
+            title: "Confirm Phase 1 stays spotless & $0.00 billed",
+            desc: "<ul><li>Phase 1 (W01–W03) runs <b>100% inside local WSL2 Ubuntu</b> — zero AWS/Azure resources created.</li><li>Delete temporary <code class='inline'>/tmp/lab-*</code> files after finishing W01–W03 labs (keeps <code class='inline'>~/devops-labs/phase1/healthcheck.sh</code>).</li><li>From Phase 2 (W04 Azure) onward: verify zero running VMs, NAT Gateways, Load Balancers, Public IPs, or unattached disks every night at 09:55 AM.</li></ul>",
+            lang: "bash",
+            cmd: `ls -la /tmp/lab-* 2>/dev/null || echo "Clean: no /tmp/lab-* left"\ndu -sh ~/devops-labs/phase1 2>/dev/null || true`
+          }
+        ]
+      }
+    ];
+
+    const root = document.getElementById("sectionsRoot");
+    const searchBox = document.getElementById("searchBox");
+    const emptyMsg = document.getElementById("emptyMsg");
+    let activeFilter = "all";
+
+    function esc(s) {
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    }
+
+    function render() {
+      const q = (searchBox.value || "").trim().toLowerCase();
+      root.innerHTML = "";
+      let totalShown = 0;
+
+      SECTIONS.forEach(sec => {
+        const items = sec.items.filter(it => {
+          if (activeFilter !== "all" && it.cat !== activeFilter) return false;
+          if (!q) return true;
+          const hay = (sec.title + " " + it.title + " " + (it.symptom || "") + " " + (it.desc || "") + " " + (it.cmd || "") + " " + it.tagLbl).toLowerCase();
+          return hay.includes(q);
+        });
+        if (items.length === 0) return;
+
+        const hd = document.createElement("div");
+        hd.className = "section-head";
+        hd.id = sec.id;
+        hd.innerHTML = `<h2>${esc(sec.title)}</h2><span>${esc(sec.sub)}</span>`;
+        root.appendChild(hd);
+
+        items.forEach(it => {
+          totalShown++;
+          const card = document.createElement("div");
+          card.className = "card " + (it.style || "");
+          let html = `<div class="card-head"><div class="card-title">${esc(it.title)}</div><span class="tag ${it.tag}">${esc(it.tagLbl)}</span></div>`;
+          if (it.symptom) html += `<div class="symptom">${esc(it.symptom)}</div>`;
+          if (it.desc) html += `<div class="desc">${it.desc}</div>`;
+          if (it.cmd) {
+            html += `<div class="cmd-wrap"><div class="cmd-bar"><span>${esc(it.lang || "shell")}</span><button class="copy-btn" type="button">Copy</button></div><pre>${esc(it.cmd)}</pre></div>`;
+          }
+          card.innerHTML = html;
+          const btn = card.querySelector(".copy-btn");
+          if (btn) {
+            btn.addEventListener("click", () => {
+              navigator.clipboard.writeText(it.cmd).then(() => {
+                btn.textContent = "Copied!";
+                btn.classList.add("copied");
+                setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("copied"); }, 1400);
+              }).catch(() => {
+                const ta = document.createElement("textarea");
+                ta.value = it.cmd; document.body.appendChild(ta); ta.select();
+                try { document.execCommand("copy"); btn.textContent = "Copied!"; } catch (e) {}
+                ta.remove();
+              });
+            });
+          }
+          root.appendChild(card);
+        });
+      });
+
+      emptyMsg.style.display = totalShown === 0 ? "block" : "none";
+    }
+
+    document.querySelectorAll(".filter-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        activeFilter = b.dataset.f;
+        render();
+      });
+    });
+    searchBox.addEventListener("input", render);
+
+    const maxBtn = document.getElementById("maxBtn");
+    function applyMax(on) {
+      document.body.classList.toggle("full-page", on);
+      maxBtn.classList.toggle("active", on);
+      maxBtn.textContent = on ? "🗗 Normal Width" : "⛶ Full Page";
+    }
+    applyMax(localStorage.getItem("md2027_fullpage_v1") === "1");
+    maxBtn.addEventListener("click", () => {
+      const next = !document.body.classList.contains("full-page");
+      localStorage.setItem("md2027_fullpage_v1", next ? "1" : "0");
+      applyMax(next);
+    });
+
+    render();
+  </script>
+  <script src="data/progress-sync.js"></script>
+</body>
+</html>

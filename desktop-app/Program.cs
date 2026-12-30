@@ -2549,6 +2549,7 @@ namespace DevOps2027Tracker
             WrapPanel quick = new WrapPanel();
             AddQuickBtn(quick, "Open " + wk.Id + " Web ↗", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, Catalog.WebBase + "detail.html?week=" + wk.Id);
             AddQuickBtn(quick, "Phase 1 Local Labs ($0) ↗", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, Catalog.WebBase + "labs-phase1.html");
+            AddQuickBtn(quick, "Install & Fixes ↗", Theme.Card, Theme.Danger, Theme.Danger, Catalog.WebBase + "troubleshooting-guide.html");
             AddQuickBtn(quick, "Hours & Dates Audit ↗", Theme.Card, Theme.Warn, Theme.Warn, Catalog.WebBase + "hours-audit.html");
             AddQuickBtn(quick, "Spaced Recap Plan ↗", Theme.Card, Theme.Indigo, Theme.Indigo, Catalog.WebBase + "recap-plan.html");
             AddQuickBtn(quick, "Video Audit (127) ↗", Theme.Card, Theme.Border, Theme.Text, Catalog.WebBase + "viewer.html?file=01-Roadmap/video-duration-audit.md");

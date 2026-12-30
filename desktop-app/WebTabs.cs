@@ -560,9 +560,13 @@ namespace DevOps2027Tracker
                 fb.Children.Add(b);
             }
             Button webLabsBtn = Theme.ActionButton("Web ↗", Theme.Card, Theme.Border, Theme.Sky, 10, 5, 11);
-            webLabsBtn.Margin = new Thickness(4, 0, 0, 4);
+            webLabsBtn.Margin = new Thickness(4, 0, 6, 4);
             webLabsBtn.Click += delegate { TrackerEngine.OpenUrl(Catalog.WebBase + "labs-phase1.html"); };
             fb.Children.Add(webLabsBtn);
+            Button fixBtn = Theme.ActionButton("Install & Fixes ↗", Theme.Card, Theme.Warn, Theme.Warn, 10, 5, 11);
+            fixBtn.Margin = new Thickness(0, 0, 0, 4);
+            fixBtn.Click += delegate { TrackerEngine.OpenUrl(Catalog.WebBase + "troubleshooting-guide.html"); };
+            fb.Children.Add(fixBtn);
             sp.Children.Add(fb);
 
             string lastSec = "";
