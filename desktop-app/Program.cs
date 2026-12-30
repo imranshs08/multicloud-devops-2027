@@ -71,6 +71,8 @@ namespace DevOps2027Tracker
         public Dictionary<string, bool> Projects { get; set; }
         public Dictionary<string, bool> WatchedVideos { get; set; }
         public Dictionary<string, bool> MasteredQAs { get; set; }
+        public Dictionary<string, bool> RecapDone { get; set; }
+        public Dictionary<string, bool> LabsDone { get; set; }
         public Dictionary<string, DailyLog> DailyLogs { get; set; }
         public double WidgetLeft { get; set; }
         public double WidgetTop { get; set; }
@@ -83,6 +85,8 @@ namespace DevOps2027Tracker
             Projects = new Dictionary<string, bool>();
             WatchedVideos = new Dictionary<string, bool>();
             MasteredQAs = new Dictionary<string, bool>();
+            RecapDone = new Dictionary<string, bool>();
+            LabsDone = new Dictionary<string, bool>();
             DailyLogs = new Dictionary<string, DailyLog>();
             WidgetLeft = -1;
             WidgetTop = -1;
@@ -520,6 +524,8 @@ namespace DevOps2027Tracker
                         if (st.Projects == null) st.Projects = new Dictionary<string, bool>();
                         if (st.WatchedVideos == null) st.WatchedVideos = new Dictionary<string, bool>();
                         if (st.MasteredQAs == null) st.MasteredQAs = new Dictionary<string, bool>();
+                        if (st.RecapDone == null) st.RecapDone = new Dictionary<string, bool>();
+                        if (st.LabsDone == null) st.LabsDone = new Dictionary<string, bool>();
                         if (st.DailyLogs == null) st.DailyLogs = new Dictionary<string, DailyLog>();
                         return st;
                     }
@@ -1598,8 +1604,12 @@ namespace DevOps2027Tracker
         private bool _qaExpandAll = false;
         private List<QaItem> _qaOrder = null;
         private string _weekQuery = "";
+        private string _auditFilter = "all";
+        private string _recapFilter = "all";
+        private string _labsFilter = "all";
+        private string _docRel = "01-Roadmap/5-month-master-plan.md";
         private readonly Grid _kpiRow = new Grid();
-        private readonly StackPanel _tabBar = new StackPanel { Orientation = Orientation.Horizontal };
+        private readonly WrapPanel _tabBar = new WrapPanel();
         private readonly ContentControl _content = new ContentControl();
         private TextBlock _slotBadge;
         private TextBlock _gitStatusTxt;
@@ -1672,9 +1682,9 @@ namespace DevOps2027Tracker
             Button bWidget = Theme.ActionButton("📌 Show Widget", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 11, 6, 12);
             bWidget.Margin = new Thickness(0, 0, 7, 0);
             bWidget.Click += delegate { _host.ShowWidget(); };
-            Button bWeb = Theme.ActionButton("🌐 Open Web", Theme.Card, Theme.Border, Theme.Text, 11, 6, 12);
+            Button bWeb = Theme.ActionButton("🌐 Web App", Theme.Card, Theme.Border, Theme.Text, 11, 6, 12);
             bWeb.Margin = new Thickness(0, 0, 7, 0);
-            bWeb.Click += delegate { TrackerEngine.OpenUrl(Catalog.WebBase); };
+            bWeb.Click += delegate { WebTabsUI.OpenEdgeAppMode(Catalog.WebBase); };
             Button bRef = Theme.ActionButton("↻ Refresh", Theme.Card, Theme.Border, Theme.Text, 11, 6, 12);
             bRef.Click += delegate { _eng.RefreshRepo(true); };
             hRight.Children.Add(bWidget);
@@ -1776,13 +1786,17 @@ namespace DevOps2027Tracker
             int td, tt;
             _eng.GetTodayCounts(out td, out tt);
             string[][] tabs = new string[][] {
-                new string[] { "today", "Today's Work (" + td + "/" + tt + ")" },
+                new string[] { "today", "Today (" + td + "/" + tt + ")" },
                 new string[] { "overview", "Overview" },
                 new string[] { "skills", "35 Skills (" + _eng.DoneSkills() + "/35)" },
                 new string[] { "weeks", "48 Weeks (" + _eng.DoneWeeks() + "/48)" },
                 new string[] { "projects", "18 Projects (" + _eng.DoneProjects() + "/18)" },
                 new string[] { "qa", "Q&A Bank (" + _eng.MasteredQaCount() + "/" + _eng.TotalQaCount() + ")" },
-                new string[] { "notes", "Notes & Git (" + _eng.Repo.Notes.Count + ")" }
+                new string[] { "audit", "Hours & Dates" },
+                new string[] { "recap", "Spaced Recap" },
+                new string[] { "labs", "Phase 1 Labs ($0)" },
+                new string[] { "docs", "Docs & PDFs" },
+                new string[] { "notes", "Notes & Git" }
             };
             for (int i = 0; i < tabs.Length; i++)
             {
@@ -1791,8 +1805,8 @@ namespace DevOps2027Tracker
                 Button b = Theme.ActionButton(tabs[i][1],
                     act ? Theme.BlueBg : Theme.Panel,
                     act ? Theme.BlueBorder : Theme.Border,
-                    act ? Theme.BlueText : Theme.Text, 14, 7, 12.5);
-                b.Margin = new Thickness(0, 0, 7, 0);
+                    act ? Theme.BlueText : Theme.Text, 11, 6, 11.5);
+                b.Margin = new Thickness(0, 0, 6, 6);
                 b.Click += delegate
                 {
                     _activeTab = id;
@@ -1811,6 +1825,10 @@ namespace DevOps2027Tracker
             else if (_activeTab == "weeks") _content.Content = BuildWeeks();
             else if (_activeTab == "projects") _content.Content = BuildProjects();
             else if (_activeTab == "qa") _content.Content = BuildQaBank();
+            else if (_activeTab == "audit") _content.Content = WebTabsUI.BuildHoursAudit(_eng, _auditFilter, delegate(string f) { _auditFilter = f; RenderActiveTab(_eng.CurrentWeek()); });
+            else if (_activeTab == "recap") _content.Content = WebTabsUI.BuildSpacedRecap(_eng, _recapFilter, delegate(string f) { _recapFilter = f; RenderActiveTab(_eng.CurrentWeek()); });
+            else if (_activeTab == "labs") _content.Content = WebTabsUI.BuildPhase1Labs(_eng, _labsFilter, delegate(string f) { _labsFilter = f; RenderActiveTab(_eng.CurrentWeek()); });
+            else if (_activeTab == "docs") _content.Content = WebTabsUI.BuildDocsReader(_eng, _docRel, delegate(string r) { _docRel = r; RenderActiveTab(_eng.CurrentWeek()); });
             else _content.Content = BuildNotesAndGit();
         }
 

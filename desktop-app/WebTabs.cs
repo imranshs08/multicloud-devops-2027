@@ -1,0 +1,661 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Web.Script.Serialization;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
+using MediaBrush = System.Windows.Media.Brush;
+using IOPath = System.IO.Path;
+
+namespace DevOps2027Tracker
+{
+    public class AuditRow
+    {
+        public string Sort { get; set; }
+        public string Kind { get; set; } // tool, exam, break, rev
+        public string Label { get; set; }
+        public string Dates { get; set; }
+        public string Name { get; set; }
+        public string Planned { get; set; }
+        public string Needed { get; set; }
+        public string Surplus { get; set; }
+        public string Badge { get; set; }
+        public string Note { get; set; }
+    }
+
+    public class RecapRow
+    {
+        public string Id { get; set; }
+        public string Dates { get; set; }
+        public string Topic { get; set; }
+        public string D7 { get; set; }
+        public string D30 { get; set; }
+        public string Drill { get; set; }
+        public bool IsMilestone { get; set; }
+    }
+
+    public class LabStepItem
+    {
+        public string SectionTitle { get; set; }
+        public string Id { get; set; }
+        public string Kind { get; set; }
+        public string TagLabel { get; set; }
+        public string Title { get; set; }
+        public string Desc { get; set; }
+        public string Cmd { get; set; }
+        public string Note { get; set; }
+    }
+
+    public static class WebDataParser
+    {
+        private static readonly JavaScriptSerializer Json = new JavaScriptSerializer { MaxJsonLength = 8 * 1024 * 1024 };
+
+        private static readonly Dictionary<string, string> WkStart = new Dictionary<string, string> {
+            {"W01","2026-12-28"},{"W02","2027-01-04"},{"W03","2027-01-11"},{"W04","2027-01-18"},
+            {"W05","2027-01-25"},{"W06","2027-02-01"},{"W07","2027-02-08"},{"W08","2027-02-15"},
+            {"W09","2027-02-22"},{"W10","2027-03-01"},{"W11","2027-03-08"},{"W12","2027-03-15"},
+            {"W13","2027-03-22"},{"W14","2027-03-29"},{"W15","2027-04-05"},{"W16","2027-04-12"},
+            {"W17","2027-04-19"},{"W18","2027-04-26"},{"W19","2027-05-03"},{"W20","2027-05-10"},
+            {"W21","2027-05-17"},{"W22","2027-05-24"},{"W23","2027-05-31"},{"W24","2027-06-07"},
+            {"W25","2027-06-21"},{"W26","2027-06-28"},{"W27","2027-07-05"},{"W28","2027-07-12"},
+            {"W29","2027-07-19"},{"W30","2027-08-02"},{"W31","2027-08-09"},{"W32","2027-08-16"},
+            {"W33","2027-08-23"},{"W34","2027-08-30"},{"W35","2027-09-06"},{"W36","2027-09-13"},
+            {"W37","2027-09-20"},{"W38","2027-09-27"},{"W39","2027-10-11"},{"W40","2027-10-18"},
+            {"W41","2027-10-25"},{"W42","2027-11-01"},{"W43","2027-11-08"},{"W44","2027-11-22"},
+            {"W45","2027-11-29"},{"W46","2027-12-06"},{"W47","2027-12-13"},{"W48","2027-12-20"}
+        };
+
+        private static string FormatWkRange(string wkLabel, string name)
+        {
+            if (name == "Hardware & RAID") return "Mon Dec 28 – Tue Dec 29, 2026 (2×2h)";
+            if (name == "Networking & CIDR") return "Wed Dec 30 – Sun Jan 03, 2027 (3×2h + 2×5h)";
+            string[] split = wkLabel.Split('·');
+            string part = split.Length > 1 ? split[1] : wkLabel;
+            string[] segs = part.Split(',');
+            List<string> lines = new List<string>();
+            for (int i = 0; i < segs.Length; i++)
+            {
+                Match m = Regex.Match(segs[i].Trim(), @"(W\d+)(?:\s*[–-]\s*(W\d+))?");
+                if (!m.Success) continue;
+                string w1 = m.Groups[1].Value;
+                string w2 = m.Groups[2].Success ? m.Groups[2].Value : w1;
+                if (!WkStart.ContainsKey(w1) || !WkStart.ContainsKey(w2)) continue;
+                DateTime s = DateTime.Parse(WkStart[w1]);
+                DateTime e = DateTime.Parse(WkStart[w2]).AddDays(6);
+                lines.Add(s.ToString("MMM dd") + " – " + e.ToString("MMM dd, yyyy"));
+            }
+            return string.Join(" + ", lines.ToArray());
+        }
+
+        private static string FirstIso(string wkLabel)
+        {
+            Match m = Regex.Match(wkLabel, @"W\d+");
+            if (m.Success && WkStart.ContainsKey(m.Value)) return WkStart[m.Value];
+            return "2027-12-31";
+        }
+
+        public static List<AuditRow> LoadHoursAudit(string repoRoot)
+        {
+            List<AuditRow> list = new List<AuditRow>();
+            try
+            {
+                string path = IOPath.Combine(repoRoot, "hours-audit.html");
+                if (File.Exists(path))
+                {
+                    string html = File.ReadAllText(path, Encoding.UTF8);
+                    Match m = Regex.Match(html, @"const DATA\s*=\s*(\[[\s\S]*?\]);");
+                    if (m.Success)
+                    {
+                        ArrayList rows = Json.Deserialize<ArrayList>(m.Groups[1].Value);
+                        for (int i = 0; i < rows.Count; i++)
+                        {
+                            ArrayList r = rows[i] as ArrayList;
+                            if (r == null || r.Count < 7) continue;
+                            string wk = Convert.ToString(r[0]);
+                            string name = Convert.ToString(r[1]);
+                            int pl = Convert.ToInt32(r[3]);
+                            int rl = Convert.ToInt32(r[4]);
+                            list.Add(new AuditRow
+                            {
+                                Sort = FirstIso(wk),
+                                Kind = "tool",
+                                Label = wk,
+                                Dates = FormatWkRange(wk, name),
+                                Name = name,
+                                Planned = pl + " h",
+                                Needed = rl + " h",
+                                Surplus = "+" + (pl - rl) + " h",
+                                Badge = "Enough",
+                                Note = Convert.ToString(r[6])
+                            });
+                        }
+                    }
+                }
+            }
+            catch { }
+
+            // Exams, Free/Recharge Periods & Revision / Optional Sprints
+            list.Add(new AuditRow { Sort = "2026-12-28", Kind = "rev", Label = "Built-In · W01–W48", Dates = "Inside 960h (D+1/7/30/90 + Q&A)", Name = "Spaced Recap (Built-In Revision)", Planned = "144 h*", Needed = "Core", Surplus = "—", Badge = "Built-In", Note = "Already inside 960h core (not double-counted)." });
+            list.Add(new AuditRow { Sort = "2027-02-21", Kind = "exam", Label = "Exam #1 · W08", Dates = "Sun Feb 21, 2027", Name = "Microsoft AZ-104 Exam", Planned = "0 h", Needed = "Exam", Surplus = "—", Badge = "Exam Day", Note = "Target: ≥85% mocks before booking. Nightly teardown keeps Azure $0." });
+            list.Add(new AuditRow { Sort = "2027-04-11", Kind = "exam", Label = "Exam #2 · W15", Dates = "Sun Apr 11, 2027", Name = "CKA (Kubernetes Administrator)", Planned = "0 h", Needed = "Exam", Surplus = "—", Badge = "Exam Day", Note = "7 full weeks before June 1! killer.sh ≥85–90%, etcd restore <6 min." });
+            list.Add(new AuditRow { Sort = "2027-04-12", Kind = "rev", Label = "Sprint R1 · Opt.", Dates = "After W15 (Mid Apr)", Name = "R1 · Foundations + AZ-104 + CKA", Planned = "+20 h", Needed = "Opt.", Surplus = "—", Badge = "Optional", Note = "Cross-stack drill: CIDR, lsof +L1, Entra RBAC, etcd restore & crictl." });
+            list.Add(new AuditRow { Sort = "2027-05-23", Kind = "exam", Label = "Exam #3 · W21", Dates = "Sun May 23, 2027", Name = "AWS SAA-C03 Exam (Optional)", Planned = "0 h", Needed = "Exam", Surplus = "—", Badge = "Optional", Note = "All 3 cloud/K8s certs locked before June 1! W22 = buffer week." });
+            list.Add(new AuditRow { Sort = "2027-05-30", Kind = "rev", Label = "Sprint R2 · Opt.", Dates = "After W22 (Late May)", Name = "R2 · AWS + DB Ops + Pre-June Lock", Planned = "+20 h", Needed = "Opt.", Surplus = "—", Badge = "Optional", Note = "Multi-AZ VPC + ALB + RDS restore drill + verify all 3 certs." });
+            list.Add(new AuditRow { Sort = "2027-06-14", Kind = "break", Label = "Free · Break #1", Dates = "Mon Jun 14 – Sun Jun 20, 2027", Name = "Recharge Week #1 (Post-W24)", Planned = "0 h", Needed = "Rest", Surplus = "—", Badge = "7 Free Days", Note = "Guilt-free rest after Foundations + 3 Certs + Nginx + GitLab/Maven." });
+            list.Add(new AuditRow { Sort = "2027-07-26", Kind = "break", Label = "Free · Break #2", Dates = "Mon Jul 26 – Sun Aug 01, 2027", Name = "Recharge Week #2 (Post-W29)", Planned = "0 h", Needed = "Rest", Surplus = "—", Badge = "7 Free Days", Note = "Rest after Terraform (40h), Jenkins, Trivy/cosign, OIDC & Ansible." });
+            list.Add(new AuditRow { Sort = "2027-10-03", Kind = "rev", Label = "Sprint R3 · Opt.", Dates = "After W38 (Early Oct)", Name = "R3 · TF + OIDC + Vault + GitOps + Obs", Planned = "+20 h", Needed = "Opt.", Surplus = "—", Badge = "Optional", Note = "End-to-end TF via OIDC + Vault/ESO + Argo CD + Flask → OTel/Loki/Prom." });
+            list.Add(new AuditRow { Sort = "2027-10-04", Kind = "break", Label = "Free · Break #3", Dates = "Mon Oct 04 – Sun Oct 10, 2027", Name = "Recharge Week #3 (Post-W38)", Planned = "0 h", Needed = "Rest", Surplus = "—", Badge = "7 Free Days", Note = "Rest after DevSecOps, Vault/ESO, GitOps, Python/Boto3 & Obs." });
+            list.Add(new AuditRow { Sort = "2027-11-15", Kind = "break", Label = "Free · Break #4", Dates = "Mon Nov 15 – Sun Nov 21, 2027", Name = "Recharge Week #4 (Post-W43)", Planned = "0 h", Needed = "Rest", Surplus = "—", Badge = "7 Free Days", Note = "Rest after GenAI/RAG, 4 mocks, System Design & before OpenShift 4." });
+            list.Add(new AuditRow { Sort = "2027-12-26", Kind = "exam", Label = "Exam #4 · W48", Dates = "Sun Dec 26, 2027+", Name = "Red Hat EX280 OpenShift 4 (Opt)", Planned = "0 h", Needed = "Exam", Surplus = "—", Badge = "Optional", Note = "EX280-ready after 5-week OpenShift sprint, OCP-1 & 2 timed mocks." });
+            list.Add(new AuditRow { Sort = "2027-12-26", Kind = "rev", Label = "Sprint R4 · Opt.", Dates = "After W48 (Late Dec)", Name = "R4 · Grand All-Stack Simulation", Planned = "+20 h", Needed = "Opt.", Surplus = "—", Badge = "Optional", Note = "Timed 4-hr drill across all 35 skills + OpenShift Re-encrypt Route." });
+            list.Add(new AuditRow { Sort = "2027-12-27", Kind = "break", Label = "Free · Finale", Dates = "Mon Dec 27 – Fri Dec 31, 2027", Name = "Year-End Celebration & Rest", Planned = "0 h", Needed = "Rest", Surplus = "—", Badge = "5 Free Days", Note = "Plan complete! 48 study wks (960h) + 33 free/celebration days." });
+
+            return list.OrderBy(a => a.Sort).ThenBy(a => a.Kind == "tool" ? 0 : 1).ToList();
+        }
+
+        public static List<RecapRow> LoadRecapRows(string repoRoot)
+        {
+            List<RecapRow> list = new List<RecapRow>();
+            try
+            {
+                string path = IOPath.Combine(repoRoot, "recap-plan.html");
+                if (!File.Exists(path)) return list;
+                string html = File.ReadAllText(path, Encoding.UTF8);
+                Match m = Regex.Match(html, @"const ROWS\s*=\s*(\[[\s\S]*?\]);");
+                if (!m.Success) return list;
+                ArrayList rows = Json.Deserialize<ArrayList>(m.Groups[1].Value);
+                for (int i = 0; i < rows.Count; i++)
+                {
+                    ArrayList r = rows[i] as ArrayList;
+                    if (r == null || r.Count < 9) continue;
+                    list.Add(new RecapRow
+                    {
+                        Id = Convert.ToString(r[0]),
+                        Dates = Convert.ToString(r[1]),
+                        Topic = Convert.ToString(r[2]),
+                        D7 = Convert.ToString(r[3]),
+                        D30 = Convert.ToString(r[5]),
+                        Drill = Convert.ToString(r[7]),
+                        IsMilestone = Convert.ToBoolean(r[8])
+                    });
+                }
+            }
+            catch { }
+            return list;
+        }
+
+        public static List<LabStepItem> LoadPhase1Labs(string repoRoot)
+        {
+            List<LabStepItem> list = new List<LabStepItem>();
+            try
+            {
+                string path = IOPath.Combine(repoRoot, "labs-phase1.html");
+                if (!File.Exists(path)) return list;
+                string html = File.ReadAllText(path, Encoding.UTF8);
+                Match m = Regex.Match(html, @"const SECTIONS\s*=\s*(\[[\s\S]*?\]);\s*const KEY");
+                if (!m.Success) return list;
+                string src = m.Groups[1].Value;
+
+                MatchCollection secs = Regex.Matches(src, "title:\\s*\"([^\"]+)\"[\\s\\S]*?steps:\\s*\\[([\\s\\S]*?)\\]\\s*\\}");
+                foreach (Match s in secs)
+                {
+                    string secTitle = s.Groups[1].Value;
+                    string stepsBody = s.Groups[2].Value;
+                    MatchCollection objs = Regex.Matches(stepsBody, "\\{([\\s\\S]*?)\\}(?=\\s*(?:,|\\z))");
+                    foreach (Match ob in objs)
+                    {
+                        string b = ob.Groups[1].Value;
+                        string id = Regex.Match(b, "id:\\s*\"([^\"]+)\"").Groups[1].Value;
+                        if (string.IsNullOrEmpty(id)) continue;
+                        string kind = Regex.Match(b, "kind:\\s*\"([^\"]+)\"").Groups[1].Value;
+                        string tagLabel = Regex.Match(b, "tagLabel:\\s*\"([^\"]+)\"").Groups[1].Value;
+                        string title = Regex.Match(b, "title:\\s*\"([^\"]+)\"").Groups[1].Value;
+                        string desc = Regex.Match(b, "desc:\\s*\"([^\"]+)\"").Groups[1].Value;
+                        string note = Regex.Match(b, "note:\\s*\"([^\"]+)\"").Groups[1].Value;
+                        Match mc = Regex.Match(b, "cmd:\\s*`([\\s\\S]*?)`");
+                        string cmd = mc.Success ? UnescapeJsTemplate(mc.Groups[1].Value) : "";
+                        list.Add(new LabStepItem
+                        {
+                            SectionTitle = secTitle,
+                            Id = id,
+                            Kind = kind,
+                            TagLabel = tagLabel,
+                            Title = title,
+                            Desc = desc,
+                            Cmd = cmd,
+                            Note = note
+                        });
+                    }
+                }
+            }
+            catch { }
+            return list;
+        }
+
+        private static string UnescapeJsTemplate(string raw)
+        {
+            return raw.Replace("\\n", "\n").Replace("\\\\", "\\").Replace("\\`", "`").Replace("\\\"", "\"");
+        }
+
+        public static bool IsBreakDay(DateTime d)
+        {
+            string iso = d.ToString("yyyy-MM-dd");
+            string[][] brks = new string[][] {
+                new string[] { "2027-06-14", "2027-06-20" },
+                new string[] { "2027-07-26", "2027-08-01" },
+                new string[] { "2027-10-04", "2027-10-10" },
+                new string[] { "2027-11-15", "2027-11-21" }
+            };
+            for (int i = 0; i < brks.Length; i++)
+            {
+                if (string.CompareOrdinal(iso, brks[i][0]) >= 0 && string.CompareOrdinal(iso, brks[i][1]) <= 0)
+                    return true;
+            }
+            return false;
+        }
+    }
+
+    public static class WebTabsUI
+    {
+        public static readonly string[][] DocsCatalog = new string[][] {
+            new string[] { "01-Roadmap/5-month-master-plan.md", "48-Week Zero-Gap Plan" },
+            new string[] { "01-Roadmap/weekly-must-know-concepts.md", "Weekly Must-Knows (W01–W48)" },
+            new string[] { "01-Roadmap/35-topics-short-notes.md", "35-Topic Deep Short Notes" },
+            new string[] { "01-Roadmap/interview-memory-short-notes.md", "50 Interview Memory Hooks" },
+            new string[] { "01-Roadmap/course-resources-guide.md", "YouTube Watch / Skip Guide" },
+            new string[] { "01-Roadmap/video-duration-audit.md", "Video Duration Audit (127)" },
+            new string[] { "01-Roadmap/syllabus-tracker.md", "Full Syllabus Tracker" },
+            new string[] { "01-Roadmap/daily-time-blocks.md", "Daily 2h/5h Blueprint" },
+            new string[] { "01-Roadmap/spaced-recap-plan.md", "Spaced Recap Strategy" },
+            new string[] { "02-Foundations/README.md", "02-Foundations Hub" },
+            new string[] { "02-Foundations/01-Hardware-and-Networking/README.md", "W01 Progress Log (9/11)" },
+            new string[] { "02-Foundations/01-Hardware-and-Networking/hardware-notes.md", "W01 Hardware & RAID Notes" },
+            new string[] { "07-Projects-Portfolio/README.md", "18 Projects Index" },
+            new string[] { "08-Certifications/README.md", "Certifications Hub" },
+            new string[] { "09-Interview-Prep/README.md", "Interview Prep Hub" },
+            new string[] { "10-Career-and-SoftSkills/README.md", "Career & Soft Skills" },
+            new string[] { "11-OpenShift/README.md", "OpenShift 4 Hub" }
+        };
+
+        public static void OpenEdgeAppMode(string url)
+        {
+            string[] candidates = new string[] {
+                @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+                @"C:\Program Files\Microsoft\Edge\Application\msedge.exe"
+            };
+            for (int i = 0; i < candidates.Length; i++)
+            {
+                if (File.Exists(candidates[i]))
+                {
+                    try { Process.Start(new ProcessStartInfo(candidates[i], "--app=" + url) { UseShellExecute = true }); return; } catch { }
+                }
+            }
+            TrackerEngine.OpenUrl(url);
+        }
+
+        public static UIElement BuildHoursAudit(TrackerEngine eng, string filter, Action<string> onFilter)
+        {
+            StackPanel sp = new StackPanel();
+            List<AuditRow> rows = WebDataParser.LoadHoursAudit(eng.RepoRoot);
+
+            // Interactive Hours -> Finish Date Calculator
+            Border calc = new Border { Background = Theme.Panel, BorderBrush = Theme.BlueBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 12, 14, 12), Margin = new Thickness(0, 0, 0, 11) };
+            WrapPanel cw = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+            TextBox startIn = new TextBox { Text = "2026-12-28", Width = 104, Background = Theme.PanelSoft, Foreground = Theme.Text, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), Padding = new Thickness(7, 5, 7, 5), FontSize = 12, Margin = new Thickness(0, 0, 10, 4) };
+            TextBox hrsIn = new TextBox { Text = "960", Width = 68, Background = Theme.PanelSoft, Foreground = Theme.Text, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), Padding = new Thickness(7, 5, 7, 5), FontSize = 12, Margin = new Thickness(0, 0, 10, 4) };
+            CheckBox brkCb = new CheckBox { Content = " Skip 4 breaks ", IsChecked = true, Foreground = Theme.Text, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 4) };
+            CheckBox sprCb = new CheckBox { Content = " +80h R1–R4 ", IsChecked = false, Foreground = Theme.Text, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 4) };
+            TextBlock outTxt = new TextBlock { FontSize = 13, FontWeight = FontWeights.ExtraBold, Foreground = Theme.Green, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 4) };
+
+            Action recalc = delegate
+            {
+                DateTime cur;
+                if (!DateTime.TryParse(startIn.Text.Trim(), out cur)) cur = new DateTime(2026, 12, 28);
+                int hrs;
+                if (!int.TryParse(hrsIn.Text.Trim(), out hrs) || hrs < 1) hrs = 960;
+                if (sprCb.IsChecked == true) hrs += 80;
+                int rem = hrs, days = 0, bdays = 0, guard = 0;
+                while (rem > 0 && guard++ < 3650)
+                {
+                    if (brkCb.IsChecked == true && WebDataParser.IsBreakDay(cur)) bdays++;
+                    else
+                    {
+                        int cap = (cur.DayOfWeek == DayOfWeek.Saturday || cur.DayOfWeek == DayOfWeek.Sunday) ? 5 : 2;
+                        rem -= cap;
+                        days++;
+                    }
+                    if (rem > 0) cur = cur.AddDays(1);
+                }
+                outTxt.Text = "Finish: " + cur.ToString("ddd MMM dd, yyyy") + "  (" + hrs + "h · " + days + " study days" + (bdays > 0 ? " · +" + bdays + " rest days" : "") + ")";
+            };
+            startIn.TextChanged += delegate { recalc(); };
+            hrsIn.TextChanged += delegate { recalc(); };
+            brkCb.Click += delegate { recalc(); };
+            sprCb.Click += delegate { recalc(); };
+            recalc();
+
+            cw.Children.Add(new TextBlock { Text = "Start: ", FontSize = 11.5, Foreground = Theme.Muted, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 4, 4) });
+            cw.Children.Add(startIn);
+            cw.Children.Add(new TextBlock { Text = "Hours: ", FontSize = 11.5, Foreground = Theme.Muted, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 4, 4) });
+            cw.Children.Add(hrsIn);
+            cw.Children.Add(brkCb);
+            cw.Children.Add(sprCb);
+            cw.Children.Add(outTxt);
+            calc.Child = cw;
+            sp.Children.Add(calc);
+
+            // Filter bar
+            WrapPanel fb = new WrapPanel { Margin = new Thickness(0, 0, 0, 10) };
+            string[][] opts = new string[][] {
+                new string[] { "all", "All Timeline (" + rows.Count + ")" },
+                new string[] { "tool", "Tools & Core (960h)" },
+                new string[] { "exam", "Exams & Certs (4)" },
+                new string[] { "break", "Free / Recharge (33d)" },
+                new string[] { "rev", "Revision & Sprints" }
+            };
+            for (int i = 0; i < opts.Length; i++)
+            {
+                string fv = opts[i][0];
+                bool act = (filter == fv);
+                Button b = Theme.ActionButton(opts[i][1], act ? Theme.BlueBg : Theme.Card, act ? Theme.BlueBorder : Theme.Border, act ? Theme.BlueText : Theme.Muted, 10, 5, 11);
+                b.Margin = new Thickness(0, 0, 6, 4);
+                b.Click += delegate { onFilter(fv); };
+                fb.Children.Add(b);
+            }
+            sp.Children.Add(fb);
+
+            List<AuditRow> filtered = rows.Where(r => filter == "all" || r.Kind == filter).ToList();
+            for (int i = 0; i < filtered.Count; i++)
+            {
+                AuditRow r = filtered[i];
+                MediaBrush bg = r.Kind == "exam" ? Theme.BrushArgb(255, 45, 36, 15) : (r.Kind == "break" ? Theme.BrushArgb(255, 34, 26, 56) : (r.Kind == "rev" ? Theme.BlueBg : Theme.Panel));
+                MediaBrush bd = r.Kind == "exam" ? Theme.Warn : (r.Kind == "break" ? Theme.Indigo : (r.Kind == "rev" ? Theme.BlueBorder : Theme.Border));
+                MediaBrush fg = r.Kind == "exam" ? Theme.Warn : (r.Kind == "break" ? Theme.Indigo : (r.Kind == "rev" ? Theme.BlueText : Theme.GreenText));
+
+                Border row = new Border { Background = bg, BorderBrush = bd, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(9), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 0, 0, 6) };
+                Grid g = new Grid();
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(135) });
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(220) });
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(78) });
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(95) });
+
+                TextBlock c0 = new TextBlock { Text = r.Label, FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, VerticalAlignment = VerticalAlignment.Center };
+                TextBlock c1 = new TextBlock { Text = r.Dates, FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Theme.BlueText, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
+                StackPanel c2 = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
+                c2.Children.Add(new TextBlock { Text = r.Name, FontSize = 12.5, FontWeight = FontWeights.SemiBold, Foreground = Theme.Text, TextWrapping = TextWrapping.Wrap });
+                c2.Children.Add(new TextBlock { Text = r.Note, FontSize = 10.5, Foreground = Theme.Muted, TextWrapping = TextWrapping.Wrap });
+                TextBlock c3 = new TextBlock { Text = r.Planned, FontSize = 12, FontWeight = FontWeights.Bold, Foreground = fg, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+                Border bdg = new Border { Background = Theme.PanelSoft, BorderBrush = bd, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(999), Padding = new Thickness(7, 2, 7, 2), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+                bdg.Child = new TextBlock { Text = r.Badge, FontSize = 10, FontWeight = FontWeights.Bold, Foreground = fg };
+
+                Grid.SetColumn(c0, 0); Grid.SetColumn(c1, 1); Grid.SetColumn(c2, 2); Grid.SetColumn(c3, 3); Grid.SetColumn(bdg, 4);
+                g.Children.Add(c0); g.Children.Add(c1); g.Children.Add(c2); g.Children.Add(c3); g.Children.Add(bdg);
+                row.Child = g;
+                sp.Children.Add(row);
+            }
+            return sp;
+        }
+
+        public static UIElement BuildSpacedRecap(TrackerEngine eng, string filter, Action<string> onFilter)
+        {
+            StackPanel sp = new StackPanel();
+            List<RecapRow> rows = WebDataParser.LoadRecapRows(eng.RepoRoot);
+            int doneCnt = rows.Count(r => { bool d; return eng.State.RecapDone != null && eng.State.RecapDone.TryGetValue(r.Id, out d) && d; });
+
+            Border top = new Border { Background = Theme.Panel, BorderBrush = Theme.Indigo, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 12, 14, 12), Margin = new Thickness(0, 0, 0, 10) };
+            StackPanel ts = new StackPanel();
+            ts.Children.Add(new TextBlock { Text = "SPACED RECAP & RETENTION MATRIX  ·  " + doneCnt + " / " + rows.Count + " WEEKS DONE  ·  144h Built-In + 4 Optional R1–R4 Sprints (+80h)", FontSize = 12, FontWeight = FontWeights.Bold, Foreground = Theme.Indigo });
+            Border pb = Theme.ProgressBar(rows.Count > 0 ? (doneCnt * 100.0 / rows.Count) : 0, Theme.Indigo, 6);
+            pb.Margin = new Thickness(0, 7, 0, 0);
+            ts.Children.Add(pb);
+            top.Child = ts;
+            sp.Children.Add(top);
+
+            WrapPanel fb = new WrapPanel { Margin = new Thickness(0, 0, 0, 10) };
+            string[][] opts = new string[][] {
+                new string[] { "all", "All 48 Weeks" },
+                new string[] { "todo", "Remaining" },
+                new string[] { "done", "Completed" },
+                new string[] { "mile", "Integration Milestones" }
+            };
+            for (int i = 0; i < opts.Length; i++)
+            {
+                string fv = opts[i][0];
+                bool act = (filter == fv);
+                Button b = Theme.ActionButton(opts[i][1], act ? Theme.BlueBg : Theme.Card, act ? Theme.BlueBorder : Theme.Border, act ? Theme.BlueText : Theme.Muted, 10, 5, 11);
+                b.Margin = new Thickness(0, 0, 6, 4);
+                b.Click += delegate { onFilter(fv); };
+                fb.Children.Add(b);
+            }
+            sp.Children.Add(fb);
+
+            for (int i = 0; i < rows.Count; i++)
+            {
+                RecapRow r = rows[i];
+                bool done = false;
+                if (eng.State.RecapDone != null) eng.State.RecapDone.TryGetValue(r.Id, out done);
+                if (filter == "done" && !done) continue;
+                if (filter == "todo" && done) continue;
+                if (filter == "mile" && !r.IsMilestone) continue;
+
+                Border row = new Border
+                {
+                    Background = done ? Theme.GreenBg : (r.IsMilestone ? Theme.BrushArgb(255, 42, 34, 16) : Theme.Panel),
+                    BorderBrush = done ? Theme.GreenBorder : (r.IsMilestone ? Theme.Warn : Theme.Border),
+                    BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(9), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 0, 0, 6)
+                };
+                Grid g = new Grid();
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(170) });
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+                CheckBox cb = new CheckBox { IsChecked = done, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0), Cursor = Cursors.Hand };
+                RecapRow cap = r;
+                cb.Click += delegate { eng.State.RecapDone[cap.Id] = (cb.IsChecked == true); eng.SaveState(); };
+                g.Children.Add(cb);
+
+                StackPanel c1 = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
+                c1.Children.Add(new TextBlock { Text = r.Id + (r.IsMilestone ? "  ★ MILESTONE" : ""), FontSize = 11, FontWeight = FontWeights.Bold, Foreground = r.IsMilestone ? Theme.Warn : Theme.Sky });
+                c1.Children.Add(new TextBlock { Text = r.Dates, FontSize = 10, Foreground = Theme.Muted, TextWrapping = TextWrapping.Wrap });
+                Grid.SetColumn(c1, 1); g.Children.Add(c1);
+
+                StackPanel c2 = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
+                c2.Children.Add(new TextBlock { Text = r.Topic, FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = done ? Theme.GreenText : Theme.Text, TextWrapping = TextWrapping.Wrap });
+                c2.Children.Add(new TextBlock { Text = "D+7: " + r.D7 + "  |  D+30: " + r.D30, FontSize = 10.5, Foreground = Theme.BlueText, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
+                Grid.SetColumn(c2, 2); g.Children.Add(c2);
+
+                TextBlock c3 = new TextBlock { Text = "Drill: " + r.Drill, FontSize = 11, Foreground = Theme.Muted, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
+                Grid.SetColumn(c3, 3); g.Children.Add(c3);
+
+                row.Child = g;
+                sp.Children.Add(row);
+            }
+            return sp;
+        }
+
+        public static UIElement BuildPhase1Labs(TrackerEngine eng, string filter, Action<string> onFilter)
+        {
+            StackPanel sp = new StackPanel();
+            List<LabStepItem> steps = WebDataParser.LoadPhase1Labs(eng.RepoRoot);
+            int doneCnt = steps.Count(s => { bool d; return eng.State.LabsDone != null && eng.State.LabsDone.TryGetValue(s.Id, out d) && d; });
+
+            Border top = new Border { Background = Theme.Panel, BorderBrush = Theme.GreenBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 12, 14, 12), Margin = new Thickness(0, 0, 0, 10) };
+            StackPanel ts = new StackPanel();
+            ts.Children.Add(new TextBlock { Text = "PHASE 1 LOCAL LABS (WSL2 UBUNTU · $0 CLOUD COST)  ·  " + doneCnt + " / " + steps.Count + " STEPS DONE", FontSize = 12, FontWeight = FontWeights.Bold, Foreground = Theme.Green });
+            Border pb = Theme.ProgressBar(steps.Count > 0 ? (doneCnt * 100.0 / steps.Count) : 0, Theme.Green, 6);
+            pb.Margin = new Thickness(0, 7, 0, 0);
+            ts.Children.Add(pb);
+            top.Child = ts;
+            sp.Children.Add(top);
+
+            WrapPanel fb = new WrapPanel { Margin = new Thickness(0, 0, 0, 10) };
+            string[][] opts = new string[][] {
+                new string[] { "all", "All Steps" },
+                new string[] { "setup", "Setup" },
+                new string[] { "lab", "Labs" },
+                new string[] { "verify", "Verify" },
+                new string[] { "cleanup", "Cleanup" }
+            };
+            for (int i = 0; i < opts.Length; i++)
+            {
+                string fv = opts[i][0];
+                bool act = (filter == fv);
+                Button b = Theme.ActionButton(opts[i][1], act ? Theme.BlueBg : Theme.Card, act ? Theme.BlueBorder : Theme.Border, act ? Theme.BlueText : Theme.Muted, 10, 5, 11);
+                b.Margin = new Thickness(0, 0, 6, 4);
+                b.Click += delegate { onFilter(fv); };
+                fb.Children.Add(b);
+            }
+            sp.Children.Add(fb);
+
+            string lastSec = "";
+            for (int i = 0; i < steps.Count; i++)
+            {
+                LabStepItem st = steps[i];
+                if (filter != "all" && st.Kind != filter) continue;
+                if (st.SectionTitle != lastSec)
+                {
+                    lastSec = st.SectionTitle;
+                    sp.Children.Add(new TextBlock { Text = lastSec, FontSize = 14, FontWeight = FontWeights.Bold, Foreground = Theme.Sky, Margin = new Thickness(2, 10, 0, 6) });
+                }
+                bool done = false;
+                if (eng.State.LabsDone != null) eng.State.LabsDone.TryGetValue(st.Id, out done);
+                MediaBrush bd = done ? Theme.GreenBorder : (st.Kind == "cleanup" ? Theme.Danger : (st.Kind == "setup" ? Theme.Green : Theme.Border));
+
+                Border card = new Border { Background = done ? Theme.GreenBg : Theme.Panel, BorderBrush = bd, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(13, 10, 13, 10), Margin = new Thickness(0, 0, 0, 8) };
+                StackPanel cs = new StackPanel();
+                Grid hdr = new Grid();
+                hdr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                hdr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                hdr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                CheckBox cb = new CheckBox { IsChecked = done, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0), Cursor = Cursors.Hand };
+                LabStepItem cap = st;
+                cb.Click += delegate { eng.State.LabsDone[cap.Id] = (cb.IsChecked == true); eng.SaveState(); };
+                hdr.Children.Add(cb);
+                TextBlock ttl = new TextBlock { Text = st.Title + "   [" + st.TagLabel + "]", FontSize = 12.5, FontWeight = FontWeights.Bold, Foreground = done ? Theme.GreenText : Theme.Text, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
+                Grid.SetColumn(ttl, 1); hdr.Children.Add(ttl);
+                Button copyBtn = Theme.ActionButton("Copy", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 10, 4, 11);
+                copyBtn.Click += delegate
+                {
+                    try { Clipboard.SetText(cap.Cmd); copyBtn.Content = "Copied!"; } catch { }
+                };
+                Grid.SetColumn(copyBtn, 2); hdr.Children.Add(copyBtn);
+                cs.Children.Add(hdr);
+
+                if (!string.IsNullOrEmpty(st.Desc))
+                    cs.Children.Add(new TextBlock { Text = st.Desc, FontSize = 11.5, Foreground = Theme.Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(26, 4, 0, 5) });
+
+                Border cmdBox = new Border { Background = Theme.BrushHex("#060A13"), BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(7), Padding = new Thickness(10, 8, 10, 8), Margin = new Thickness(0, 2, 0, 0) };
+                cmdBox.Child = new TextBox
+                {
+                    Text = st.Cmd,
+                    IsReadOnly = true,
+                    Background = Brushes.Transparent,
+                    BorderThickness = new Thickness(0),
+                    Foreground = Theme.Text,
+                    FontFamily = new FontFamily("Consolas"),
+                    FontSize = 11.5,
+                    TextWrapping = TextWrapping.Wrap
+                };
+                cs.Children.Add(cmdBox);
+
+                if (!string.IsNullOrEmpty(st.Note))
+                    cs.Children.Add(new TextBlock { Text = "Note: " + st.Note, FontSize = 11, Foreground = Theme.Warn, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 6, 0, 0) });
+
+                card.Child = cs;
+                sp.Children.Add(card);
+            }
+            return sp;
+        }
+
+        public static UIElement BuildDocsReader(TrackerEngine eng, string selectedRel, Action<string> onSelect)
+        {
+            Grid g = new Grid();
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(245) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+            StackPanel side = new StackPanel { Margin = new Thickness(0, 0, 12, 0) };
+            side.Children.Add(new TextBlock { Text = "DOCUMENTS & NOTES", FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, Margin = new Thickness(2, 0, 0, 6) });
+            for (int i = 0; i < DocsCatalog.Length; i++)
+            {
+                string rel = DocsCatalog[i][0];
+                string lbl = DocsCatalog[i][1];
+                bool act = (selectedRel == rel);
+                Button db = Theme.ActionButton(lbl, act ? Theme.BlueBg : Theme.Panel, act ? Theme.BlueBorder : Theme.Border, act ? Theme.BlueText : Theme.Text, 10, 6, 11.5);
+                db.HorizontalContentAlignment = HorizontalAlignment.Left;
+                db.Margin = new Thickness(0, 0, 0, 5);
+                string capRel = rel;
+                db.Click += delegate { onSelect(capRel); };
+                side.Children.Add(db);
+            }
+
+            side.Children.Add(new TextBlock { Text = "PRINTABLE PDFs", FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, Margin = new Thickness(2, 10, 0, 6) });
+            AddPdfBtn(side, eng.RepoRoot, @"print\MultiCloud-DevOps-OpenShift-2027-Master-Workbook-BW.pdf", "Workbook PDF (180 pp)");
+            AddPdfBtn(side, eng.RepoRoot, @"print\MultiCloud-DevOps-2027-Bookmark-Color.pdf", "Color Bookmarks PDF");
+            AddPdfBtn(side, eng.RepoRoot, @"print\MultiCloud-DevOps-2027-Visual-Interview-Playbook.pdf", "Visual Playbook (12 pp)");
+            Grid.SetColumn(side, 0);
+            g.Children.Add(side);
+
+            // Reader pane
+            Border reader = new Border { Background = Theme.Panel, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(18, 14, 18, 14) };
+            StackPanel rs = new StackPanel();
+            Grid rTop = new Grid { Margin = new Thickness(0, 0, 0, 10) };
+            rTop.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            rTop.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            rTop.Children.Add(new TextBlock { Text = selectedRel, FontSize = 12, FontWeight = FontWeights.Bold, Foreground = Theme.Sky, VerticalAlignment = VerticalAlignment.Center });
+            StackPanel rBtns = new StackPanel { Orientation = Orientation.Horizontal };
+            Button openFileBtn = Theme.ActionButton("Open File", Theme.Card, Theme.Border, Theme.Text, 9, 4, 11);
+            openFileBtn.Margin = new Thickness(0, 0, 6, 0);
+            openFileBtn.Click += delegate { TrackerEngine.OpenUrl(IOPath.Combine(eng.RepoRoot, selectedRel.Replace('/', IOPath.DirectorySeparatorChar))); };
+            Button openWebBtn = Theme.ActionButton("Web Viewer ↗", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 9, 4, 11);
+            openWebBtn.Click += delegate { TrackerEngine.OpenUrl(Catalog.WebBase + "viewer.html?file=" + Uri.EscapeDataString(selectedRel)); };
+            rBtns.Children.Add(openFileBtn);
+            rBtns.Children.Add(openWebBtn);
+            Grid.SetColumn(rBtns, 1);
+            rTop.Children.Add(rBtns);
+            rs.Children.Add(rTop);
+
+            string fullPath = IOPath.Combine(eng.RepoRoot, selectedRel.Replace('/', IOPath.DirectorySeparatorChar));
+            string content = File.Exists(fullPath) ? File.ReadAllText(fullPath, Encoding.UTF8) : "File not found: " + fullPath;
+            TextBox viewer = new TextBox
+            {
+                Text = content,
+                IsReadOnly = true,
+                AcceptsReturn = true,
+                TextWrapping = TextWrapping.Wrap,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                Height = 520,
+                Background = Theme.BrushHex("#080D18"),
+                BorderBrush = Theme.Border,
+                BorderThickness = new Thickness(1),
+                Foreground = Theme.Text,
+                FontFamily = new FontFamily("Consolas"),
+                FontSize = 12,
+                Padding = new Thickness(12, 10, 12, 10)
+            };
+            rs.Children.Add(viewer);
+            reader.Child = rs;
+            Grid.SetColumn(reader, 1);
+            g.Children.Add(reader);
+            return g;
+        }
+
+        private static void AddPdfBtn(StackPanel host, string repoRoot, string relPath, string label)
+        {
+            Button b = Theme.ActionButton(label + " ↗", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 10, 5, 11);
+            b.HorizontalContentAlignment = HorizontalAlignment.Left;
+            b.Margin = new Thickness(0, 0, 0, 5);
+            b.Click += delegate { TrackerEngine.OpenUrl(IOPath.Combine(repoRoot, relPath)); };
+            host.Children.Add(b);
+        }
+    }
+}

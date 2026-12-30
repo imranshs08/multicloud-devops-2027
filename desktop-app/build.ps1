@@ -8,7 +8,10 @@ if (-not (Test-Path $csc)) {
   throw "Built-in .NET Framework 4.x compiler not found at $csc"
 }
 
-$src = Join-Path $dir "Program.cs"
+$src = @(
+  (Join-Path $dir "Program.cs"),
+  (Join-Path $dir "WebTabs.cs")
+)
 $out = Join-Path $dir "DevOps2027Tracker.exe"
 $ico = Join-Path $dir "app.ico"
 $icoArgs = @()
