@@ -13,6 +13,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using MediaBrush = System.Windows.Media.Brush;
 using IOPath = System.IO.Path;
@@ -1160,6 +1161,61 @@ namespace DevOps2027Tracker
                     Border hr = new Border { Height = 1, Background = Theme.Border, Margin = new Thickness(0, 10, 0, 10) };
                     doc.Blocks.Add(new BlockUIContainer(hr));
                     continue;
+                }
+
+                // Inline Markdown image: ![Caption](relative/or/path.png)
+                Match mImg = Regex.Match(trimmed, @"^!\[([^\]]*)\]\(([^)]+)\)$");
+                if (mImg.Success)
+                {
+                    string alt = mImg.Groups[1].Value.Trim();
+                    string src = mImg.Groups[2].Value.Trim();
+                    string relImg = ResolveRelPath(baseDir, src);
+                    string absImg = IOPath.Combine(repoRoot, relImg.Replace('/', IOPath.DirectorySeparatorChar));
+                    if (File.Exists(absImg))
+                    {
+                        try
+                        {
+                            BitmapImage bi = new BitmapImage();
+                            bi.BeginInit();
+                            bi.CacheOption = BitmapCacheOption.OnLoad;
+                            bi.UriSource = new Uri(absImg, UriKind.Absolute);
+                            bi.EndInit();
+                            bi.Freeze();
+
+                            StackPanel imgWrap = new StackPanel { Margin = new Thickness(0, 8, 0, 12) };
+                            Border frame = new Border
+                            {
+                                Background = Theme.BrushHex("#0B1120"),
+                                BorderBrush = Theme.Border,
+                                BorderThickness = new Thickness(1),
+                                CornerRadius = new CornerRadius(10),
+                                Padding = new Thickness(6),
+                                HorizontalAlignment = HorizontalAlignment.Left
+                            };
+                            System.Windows.Controls.Image imgCtrl = new System.Windows.Controls.Image
+                            {
+                                Source = bi,
+                                MaxWidth = 920,
+                                Stretch = Stretch.Uniform
+                            };
+                            frame.Child = imgCtrl;
+                            imgWrap.Children.Add(frame);
+                            if (!string.IsNullOrEmpty(alt))
+                            {
+                                imgWrap.Children.Add(new TextBlock
+                                {
+                                    Text = alt,
+                                    FontSize = Math.Max(10, fontSize - 2),
+                                    FontStyle = FontStyles.Italic,
+                                    Foreground = Theme.Muted,
+                                    Margin = new Thickness(4, 4, 0, 0)
+                                });
+                            }
+                            doc.Blocks.Add(new BlockUIContainer(imgWrap));
+                            continue;
+                        }
+                        catch { }
+                    }
                 }
 
                 Match mh = Regex.Match(trimmed, @"^(#{1,4})\s+(.*)$");

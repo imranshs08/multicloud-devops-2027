@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="680" viewBox="0 0 1280 680">
+  <defs>
+    <style>
+      .bg { fill: #0b1120; }
+      .t { font-family: 'Segoe UI', Arial, sans-serif; fill: #f8fafc; font-weight: 700; }
+      .m { font-family: 'Segoe UI', Arial, sans-serif; fill: #cbd5e1; font-weight: 500; }
+      .s { font-family: 'Segoe UI', Arial, sans-serif; fill: #94a3b8; font-weight: 500; }
+      .blk { font-family: 'Consolas', monospace; fill: #0b1120; font-weight: 800; font-size: 14px; }
+    </style>
+  </defs>
+  <rect width="1280" height="680" class="bg"/>
+  <text x="640" y="54" text-anchor="middle" class="t" font-size="30">RAID 0, 1, 5, 6 &amp; 10 — Visual Cheat Sheet</text>
+  <text x="640" y="84" text-anchor="middle" class="s" font-size="16">Analogy: Striping = splitting a book across readers for speed · Mirroring = photocopies · Parity (P/Q) = math clues to rebuild a lost disk</text>
+
+  <!-- RAID 0 -->
+  <rect x="44" y="120" width="222" height="432" fill="#11192a" stroke="#f87171" stroke-width="2.5" rx="14"/>
+  <rect x="44" y="120" width="222" height="54" fill="#450a0a" rx="12"/>
+  <text x="155" y="155" text-anchor="middle" fill="#fca5a5" font-family="Segoe UI, Arial" font-weight="800" font-size="22">RAID 0</text>
+  <text x="155" y="198" text-anchor="middle" class="s" font-size="13">Striping (Min 2 disks)</text>
+  <!-- 2 disks -->
+  <rect x="86" y="218" width="58" height="148" fill="#1e293b" stroke="#64748b" rx="8"/>
+  <rect x="94" y="228" width="42" height="36" fill="#38bdf8" rx="5"/><text x="115" y="251" text-anchor="middle" class="blk">A1</text>
+  <rect x="94" y="272" width="42" height="36" fill="#34d399" rx="5"/><text x="115" y="295" text-anchor="middle" class="blk">A3</text>
+  <rect x="94" y="316" width="42" height="36" fill="#fbbf24" rx="5"/><text x="115" y="339" text-anchor="middle" class="blk">A5</text>
+
+  <rect x="166" y="218" width="58" height="148" fill="#1e293b" stroke="#64748b" rx="8"/>
+  <rect x="174" y="228" width="42" height="36" fill="#38bdf8" rx="5"/><text x="195" y="251" text-anchor="middle" class="blk">A2</text>
+  <rect x="174" y="272" width="42" height="36" fill="#34d399" rx="5"/><text x="195" y="295" text-anchor="middle" class="blk">A4</text>
+  <rect x="174" y="316" width="42" height="36" fill="#fbbf24" rx="5"/><text x="195" y="339" text-anchor="middle" class="blk">A6</text>
+
+  <text x="155" y="406" text-anchor="middle" class="t" font-size="16">100% Usable</text>
+  <text x="155" y="434" text-anchor="middle" fill="#fca5a5" font-family="Segoe UI, Arial" font-weight="700" font-size="14">0 Fault Tolerance</text>
+  <text x="155" y="464" text-anchor="middle" class="s" font-size="13">1× Write Penalty</text>
+  <text x="155" y="502" text-anchor="middle" class="m" font-size="13">Fastest, high risk</text>
+  <text x="155" y="524" text-anchor="middle" class="s" font-size="12">(Temp/scratch only)</text>
+
+  <!-- RAID 1 -->
+  <rect x="286" y="120" width="222" height="432" fill="#11192a" stroke="#38bdf8" stroke-width="2.5" rx="14"/>
+  <rect x="286" y="120" width="222" height="54" fill="#13263e" rx="12"/>
+  <text x="397" y="155" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI, Arial" font-weight="800" font-size="22">RAID 1</text>
+  <text x="397" y="198" text-anchor="middle" class="s" font-size="13">Mirroring (Min 2 disks)</text>
+  <rect x="328" y="218" width="58" height="148" fill="#1e293b" stroke="#64748b" rx="8"/>
+  <rect x="336" y="228" width="42" height="36" fill="#38bdf8" rx="5"/><text x="357" y="251" text-anchor="middle" class="blk">A1</text>
+  <rect x="336" y="272" width="42" height="36" fill="#34d399" rx="5"/><text x="357" y="295" text-anchor="middle" class="blk">A2</text>
+  <rect x="336" y="316" width="42" height="36" fill="#fbbf24" rx="5"/><text x="357" y="339" text-anchor="middle" class="blk">A3</text>
+
+  <rect x="408" y="218" width="58" height="148" fill="#1e293b" stroke="#64748b" rx="8"/>
+  <rect x="416" y="228" width="42" height="36" fill="#38bdf8" rx="5"/><text x="437" y="251" text-anchor="middle" class="blk">A1</text>
+  <rect x="416" y="272" width="42" height="36" fill="#34d399" rx="5"/><text x="437" y="295" text-anchor="middle" class="blk">A2</text>
+  <rect x="416" y="316" width="42" height="36" fill="#fbbf24" rx="5"/><text x="437" y="339" text-anchor="middle" class="blk">A3</text>
+
+  <text x="397" y="406" text-anchor="middle" class="t" font-size="16">50% Usable</text>
+  <text x="397" y="434" text-anchor="middle" fill="#38bdf8" font-family="Segoe UI, Arial" font-weight="700" font-size="14">1 Disk Loss / Pair</text>
+  <text x="397" y="464" text-anchor="middle" class="s" font-size="13">2× Write Penalty</text>
+  <text x="397" y="502" text-anchor="middle" class="m" font-size="13">Simple &amp; reliable</text>
+  <text x="397" y="524" text-anchor="middle" class="s" font-size="12">(OS / Boot volumes)</text>
+
+  <!-- RAID 5 -->
+  <rect x="528" y="120" width="222" height="432" fill="#11192a" stroke="#fbbf24" stroke-width="2.5" rx="14"/>
+  <rect x="528" y="120" width="222" height="54" fill="#3a2c12" rx="12"/>
+  <text x="639" y="155" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI, Arial" font-weight="800" font-size="22">RAID 5</text>
+  <text x="639" y="198" text-anchor="middle" class="s" font-size="13">1 Parity (Min 3 disks)</text>
+  <rect x="550" y="218" width="52" height="148" fill="#1e293b" stroke="#64748b" rx="8"/>
+  <rect x="557" y="228" width="38" height="36" fill="#38bdf8" rx="5"/><text x="576" y="251" text-anchor="middle" class="blk">A1</text>
+  <rect x="557" y="272" width="38" height="36" fill="#34d399" rx="5"/><text x="576" y="295" text-anchor="middle" class="blk">B1</text>
+  <rect x="557" y="316" width="38" height="36" fill="#fbbf24" rx="5"/><text x="576" y="339" text-anchor="middle" class="blk">P3</text>
+
+  <rect x="613" y="218" width="52" height="148" fill="#1e293b" stroke="#64748b" rx="8"/>
+  <rect x="620" y="228" width="38" height="36" fill="#38bdf8" rx="5"/><text x="639" y="251" text-anchor="middle" class="blk">A2</text>
+  <rect x="620" y="272" width="38" height="36" fill="#fbbf24" rx="5"/><text x="639" y="295" text-anchor="middle" class="blk">P2</text>
+  <rect x="620" y="316" width="38" height="36" fill="#34d399" rx="5"/><text x="639" y="339" text-anchor="middle" class="blk">C1</text>
+
+  <rect x="676" y="218" width="52" height="148" fill="#1e293b" stroke="#64748b" rx="8"/>
+  <rect x="683" y="228" width="38" height="36" fill="#fbbf24" rx="5"/><text x="702" y="251" text-anchor="middle" class="blk">P1</text>
+  <rect x="683" y="272" width="38" height="36" fill="#34d399" rx="5"/><text x="702" y="295" text-anchor="middle" class="blk">B2</text>
+  <rect x="683" y="316" width="38" height="36" fill="#38bdf8" rx="5"/><text x="702" y="339" text-anchor="middle" class="blk">C2</text>
+
+  <text x="639" y="406" text-anchor="middle" class="t" font-size="16">(N−1)/N Usable</text>
+  <text x="639" y="434" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI, Arial" font-weight="700" font-size="14">1 Disk Loss</text>
+  <text x="639" y="464" text-anchor="middle" class="s" font-size="13">4× Write Penalty</text>
+  <text x="639" y="502" text-anchor="middle" class="m" font-size="13">Risky rebuild on</text>
+  <text x="639" y="524" text-anchor="middle" class="s" font-size="12">large TB disks</text>
+
+  <!-- RAID 6 -->
+  <rect x="770" y="120" width="222" height="432" fill="#11192a" stroke="#818cf8" stroke-width="2.5" rx="14"/>
+  <rect x="770" y="120" width="222" height="54" fill="#2e2a55" rx="12"/>
+  <text x="881" y="155" text-anchor="middle" fill="#c7d2fe" font-family="Segoe UI, Arial" font-weight="800" font-size="22">RAID 6</text>
+  <text x="881" y="198" text-anchor="middle" class="s" font-size="13">2 Parity (Min 4 disks)</text>
+  <rect x="786" y="218" width="42" height="148" fill="#1e293b" stroke="#64748b" rx="7"/>
+  <rect x="791" y="228" width="32" height="36" fill="#38bdf8" rx="4"/><text x="807" y="251" text-anchor="middle" class="blk">A1</text>
+  <rect x="791" y="272" width="32" height="36" fill="#fbbf24" rx="4"/><text x="807" y="295" text-anchor="middle" class="blk">P</text>
+  <rect x="791" y="316" width="32" height="36" fill="#a78bfa" rx="4"/><text x="807" y="339" text-anchor="middle" class="blk">Q</text>
+
+  <rect x="836" y="218" width="42" height="148" fill="#1e293b" stroke="#64748b" rx="7"/>
+  <rect x="841" y="228" width="32" height="36" fill="#38bdf8" rx="4"/><text x="857" y="251" text-anchor="middle" class="blk">A2</text>
+  <rect x="841" y="272" width="32" height="36" fill="#a78bfa" rx="4"/><text x="857" y="295" text-anchor="middle" class="blk">Q</text>
+  <rect x="841" y="316" width="32" height="36" fill="#34d399" rx="4"/><text x="857" y="339" text-anchor="middle" class="blk">C1</text>
+
+  <rect x="886" y="218" width="42" height="148" fill="#1e293b" stroke="#64748b" rx="7"/>
+  <rect x="891" y="228" width="32" height="36" fill="#fbbf24" rx="4"/><text x="907" y="251" text-anchor="middle" class="blk">P</text>
+  <rect x="891" y="272" width="32" height="36" fill="#34d399" rx="4"/><text x="907" y="295" text-anchor="middle" class="blk">B1</text>
+  <rect x="891" y="316" width="32" height="36" fill="#34d399" rx="4"/><text x="907" y="339" text-anchor="middle" class="blk">C2</text>
+
+  <rect x="936" y="218" width="42" height="148" fill="#1e293b" stroke="#64748b" rx="7"/>
+  <rect x="941" y="228" width="32" height="36" fill="#a78bfa" rx="4"/><text x="957" y="251" text-anchor="middle" class="blk">Q</text>
+  <rect x="941" y="272" width="32" height="36" fill="#34d399" rx="4"/><text x="957" y="295" text-anchor="middle" class="blk">B2</text>
+  <rect x="941" y="316" width="32" height="36" fill="#fbbf24" rx="4"/><text x="957" y="339" text-anchor="middle" class="blk">P</text>
+
+  <text x="881" y="406" text-anchor="middle" class="t" font-size="16">(N−2)/N Usable</text>
+  <text x="881" y="434" text-anchor="middle" fill="#a78bfa" font-family="Segoe UI, Arial" font-weight="700" font-size="14">2 Disk Losses</text>
+  <text x="881" y="464" text-anchor="middle" class="s" font-size="13">6× Write Penalty</text>
+  <text x="881" y="502" text-anchor="middle" class="m" font-size="13">Read-heavy archives</text>
+  <text x="881" y="524" text-anchor="middle" class="s" font-size="12">&amp; NAS storage</text>
+
+  <!-- RAID 10 -->
+  <rect x="1012" y="120" width="224" height="432" fill="#11192a" stroke="#34d399" stroke-width="2.5" rx="14"/>
+  <rect x="1012" y="120" width="224" height="54" fill="#064e3b" rx="12"/>
+  <text x="1124" y="155" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI, Arial" font-weight="800" font-size="22">RAID 10</text>
+  <text x="1124" y="198" text-anchor="middle" class="s" font-size="13">Stripe + Mirror (Min 4)</text>
+
+  <rect x="1028" y="218" width="90" height="148" fill="#0f2920" stroke="#34d399" rx="8"/>
+  <text x="1073" y="238" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI, Arial" font-size="11" font-weight="700">Mirror Pair 1</text>
+  <rect x="1036" y="248" width="34" height="50" fill="#38bdf8" rx="4"/><text x="1053" y="278" text-anchor="middle" class="blk">A1</text>
+  <rect x="1076" y="248" width="34" height="50" fill="#38bdf8" rx="4"/><text x="1093" y="278" text-anchor="middle" class="blk">A1</text>
+  <rect x="1036" y="306" width="34" height="50" fill="#34d399" rx="4"/><text x="1053" y="336" text-anchor="middle" class="blk">A3</text>
+  <rect x="1076" y="306" width="34" height="50" fill="#34d399" rx="4"/><text x="1093" y="336" text-anchor="middle" class="blk">A3</text>
+
+  <rect x="1130" y="218" width="90" height="148" fill="#0f2920" stroke="#34d399" rx="8"/>
+  <text x="1175" y="238" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI, Arial" font-size="11" font-weight="700">Mirror Pair 2</text>
+  <rect x="1138" y="248" width="34" height="50" fill="#38bdf8" rx="4"/><text x="1155" y="278" text-anchor="middle" class="blk">A2</text>
+  <rect x="1178" y="248" width="34" height="50" fill="#38bdf8" rx="4"/><text x="1195" y="278" text-anchor="middle" class="blk">A2</text>
+  <rect x="1138" y="306" width="34" height="50" fill="#34d399" rx="4"/><text x="1155" y="336" text-anchor="middle" class="blk">A4</text>
+  <rect x="1178" y="306" width="34" height="50" fill="#34d399" rx="4"/><text x="1195" y="336" text-anchor="middle" class="blk">A4</text>
+
+  <text x="1124" y="406" text-anchor="middle" class="t" font-size="16">50% Usable</text>
+  <text x="1124" y="434" text-anchor="middle" fill="#34d399" font-family="Segoe UI, Arial" font-weight="700" font-size="14">1 Loss Per Pair</text>
+  <text x="1124" y="464" text-anchor="middle" class="s" font-size="13">2× Write Penalty</text>
+  <text x="1124" y="502" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI, Arial" font-weight="700" font-size="13">Gold Standard:</text>
+  <text x="1124" y="524" text-anchor="middle" class="s" font-size="12">Production OLTP DBs</text>
+
+  <!-- Golden Rule Footer -->
+  <rect x="44" y="576" width="1192" height="70" fill="#1e293b" stroke="#fbbf24" stroke-width="2" rx="12"/>
+  <text x="640" y="618" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI, Arial" font-weight="800" font-size="18">Golden Rule: RAID is NOT a Backup — It survives dead disks, NOT DROP TABLE, ransomware, or region outages.</text>
+</svg>

@@ -129,6 +129,16 @@
     article tr:nth-child(even) td { background: rgba(15, 23, 42, 0.45); }
     article input[type="checkbox"] { accent-color: var(--ok); margin-right: 6px; transform: scale(1.05); }
     article hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+    article img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 14px auto 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0b1120;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
     .status { color: var(--muted); padding: 28px 0; text-align: center; }
     .err { color: #fca5a5; }
   </style>
@@ -194,6 +204,12 @@
           el.innerHTML = "";
           el.appendChild(pre);
         }
+        // Resolve relative image paths (e.g. images/foo.png) relative to current Markdown file
+        el.querySelectorAll("img[src]").forEach(img => {
+          const src = img.getAttribute("src") || "";
+          if (/^https?:\/\//i.test(src) || src.startsWith("data:")) return;
+          img.src = `./${resolveRel(src)}`;
+        });
         // Wrap tables for mobile horizontal scroll
         el.querySelectorAll("table").forEach(t => {
           const w = document.createElement("div");

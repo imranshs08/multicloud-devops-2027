@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="680" viewBox="0 0 1280 680">
+  <defs>
+    <style>
+      .bg { fill: #0b1120; }
+      .t { font-family: 'Segoe UI', Arial, sans-serif; fill: #f8fafc; font-weight: 700; }
+      .m { font-family: 'Segoe UI', Arial, sans-serif; fill: #cbd5e1; font-weight: 500; }
+      .s { font-family: 'Segoe UI', Arial, sans-serif; fill: #94a3b8; font-weight: 500; }
+    </style>
+  </defs>
+  <rect width="1280" height="680" class="bg"/>
+  <text x="640" y="52" text-anchor="middle" class="t" font-size="30">Storage Media (HDD / SATA / NVMe) &amp; IOPS vs Throughput</text>
+  <text x="640" y="84" text-anchor="middle" class="s" font-size="16">Analogy: IOPS = how many cars/sec pass a toll gate · Block Size = passengers per car · Throughput = total people/sec</text>
+
+  <!-- HDD -->
+  <rect x="44" y="120" width="380" height="236" fill="#11192a" stroke="#64748b" stroke-width="2" rx="14"/>
+  <text x="234" y="160" text-anchor="middle" class="t" font-size="22">HDD (Spinning Disk)</text>
+  <text x="234" y="186" text-anchor="middle" class="s" font-size="14">SATA / SAS · Physical Platter + Arm</text>
+  <rect x="74" y="206" width="320" height="36" fill="#1e293b" rx="8"/>
+  <text x="234" y="230" text-anchor="middle" class="m" font-size="15">Latency: ~5 – 10 ms (slowest)</text>
+  <rect x="74" y="252" width="320" height="36" fill="#1e293b" rx="8"/>
+  <text x="234" y="276" text-anchor="middle" class="m" font-size="15">Seq Speed: ~100 – 250 MB/s</text>
+  <text x="234" y="324" text-anchor="middle" class="s" font-size="14">Best for: Cold archives, cheap backups</text>
+
+  <!-- SATA SSD -->
+  <rect x="450" y="120" width="380" height="236" fill="#13263e" stroke="#38bdf8" stroke-width="2.5" rx="14"/>
+  <text x="640" y="160" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI, Arial" font-weight="700" font-size="22">SATA SSD (AHCI)</text>
+  <text x="640" y="186" text-anchor="middle" class="s" font-size="14">1 Queue · Max 32 Commands</text>
+  <rect x="480" y="206" width="320" height="36" fill="#0f172a" rx="8"/>
+  <text x="640" y="230" text-anchor="middle" fill="#38bdf8" font-family="Segoe UI, Arial" font-weight="700" font-size="15">Latency: ~0.1 – 0.5 ms</text>
+  <rect x="480" y="252" width="320" height="36" fill="#0f172a" rx="8"/>
+  <text x="640" y="276" text-anchor="middle" class="m" font-size="15">Seq Speed: ~500 – 550 MB/s</text>
+  <text x="640" y="324" text-anchor="middle" class="s" font-size="14">Best for: OS boot, general VMs</text>
+
+  <!-- NVMe -->
+  <rect x="856" y="120" width="380" height="236" fill="#064e3b" stroke="#34d399" stroke-width="2.5" rx="14"/>
+  <text x="1046" y="160" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI, Arial" font-weight="700" font-size="22">NVMe SSD (PCIe)</text>
+  <text x="1046" y="186" text-anchor="middle" fill="#a7f3d0" font-family="Segoe UI, Arial" font-size="14">64K Queues · 64K Commands Each!</text>
+  <rect x="886" y="206" width="320" height="36" fill="#052e23" rx="8"/>
+  <text x="1046" y="230" text-anchor="middle" fill="#34d399" font-family="Segoe UI, Arial" font-weight="700" font-size="15">Latency: ~0.02 – 0.1 ms (fastest)</text>
+  <rect x="886" y="252" width="320" height="36" fill="#052e23" rx="8"/>
+  <text x="1046" y="276" text-anchor="middle" fill="#d1fae5" font-family="Segoe UI, Arial" font-weight="700" font-size="15">Seq Speed: 3,500 – 7,000+ MB/s</text>
+  <text x="1046" y="324" text-anchor="middle" fill="#a7f3d0" font-family="Segoe UI, Arial" font-size="14">Best for: Prod DBs, WAL logs, K8s builds</text>
+
+  <!-- Formula Banner -->
+  <rect x="44" y="392" width="1192" height="162" fill="#11192a" stroke="#fbbf24" stroke-width="2" rx="14"/>
+  <text x="640" y="438" text-anchor="middle" fill="#fcd34d" font-family="Consolas, monospace" font-weight="800" font-size="26">Throughput (MB/s)  =  IOPS  ×  Block Size</text>
+
+  <!-- Random 4KB -->
+  <rect x="78" y="460" width="530" height="72" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" rx="10"/>
+  <rect x="100" y="482" width="20" height="26" fill="#38bdf8" rx="3"/>
+  <rect x="128" y="482" width="20" height="26" fill="#38bdf8" rx="3"/>
+  <rect x="156" y="482" width="20" height="26" fill="#38bdf8" rx="3"/>
+  <rect x="184" y="482" width="20" height="26" fill="#38bdf8" rx="3"/>
+  <text x="226" y="492" class="t" font-size="15">Small Random 4 KB (High IOPS)</text>
+  <text x="226" y="514" class="s" font-size="13">OLTP Databases, Redis WAL, API metadata</text>
+
+  <!-- Seq 1MB -->
+  <rect x="672" y="460" width="530" height="72" fill="#0f172a" stroke="#34d399" stroke-width="1.5" rx="10"/>
+  <rect x="694" y="482" width="140" height="26" fill="#34d399" rx="4"/>
+  <text x="854" y="492" class="t" font-size="15">Large Seq 1 MB (High MB/s)</text>
+  <text x="854" y="514" class="s" font-size="13">Backups, video streaming, analytics scans</text>
+
+  <!-- Cloud Trap -->
+  <rect x="44" y="574" width="1192" height="72" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5" rx="10"/>
+  <text x="640" y="606" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI, Arial" font-weight="700" font-size="15">Cloud Storage Tip: Prefer AWS gp3 (decoupled 3,000 IOPS + 125 MB/s free) over legacy gp2 burst credits!</text>
+  <text x="640" y="630" text-anchor="middle" class="s" font-size="13">Warning: Ephemeral NVMe Instance Store wipes ALL data on stop/start or host failure — use EBS / Managed Disks for persistent state.</text>
+</svg>

@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <style>
+      .bg { fill: #0b1120; }
+      .card { fill: #11192a; stroke: #334155; stroke-width: 2; rx: 14; }
+      .inner { fill: #0f172a; stroke: #38bdf8; stroke-width: 1.5; rx: 10; }
+      .t { font-family: 'Segoe UI', Arial, sans-serif; fill: #f8fafc; font-weight: 700; }
+      .m { font-family: 'Segoe UI', Arial, sans-serif; fill: #94a3b8; font-weight: 500; }
+      .b { font-family: 'Segoe UI', Arial, sans-serif; fill: #bae6fd; font-weight: 700; }
+      .g { font-family: 'Segoe UI', Arial, sans-serif; fill: #6ee7b7; font-weight: 700; }
+      .w { font-family: 'Segoe UI', Arial, sans-serif; fill: #fcd34d; font-weight: 700; }
+    </style>
+    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrW" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#fbbf24"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" class="bg"/>
+  <text x="640" y="54" text-anchor="middle" class="t" font-size="30">CPU Hyper-Threading (SMT), L1/L2/L3 Cache &amp; NUMA</text>
+  <text x="640" y="84" text-anchor="middle" class="m" font-size="16">Why 1 vCPU ≠ 1 Physical Core on x86, and why cache hits &amp; local RAM cut tail latency</text>
+
+  <!-- LEFT: SMT & Cache Hierarchy -->
+  <rect x="44" y="114" width="580" height="560" class="card"/>
+  <text x="334" y="152" text-anchor="middle" class="b" font-size="20">1. Physical Core (SMT / Hyper-Threading)</text>
+  <text x="334" y="176" text-anchor="middle" class="m" font-size="13">Analogy: 1 Chef with 2 ticket rails — cooks B while A waits on the oven</text>
+
+  <rect x="86" y="198" width="224" height="68" fill="#13263e" stroke="#38bdf8" stroke-width="2" rx="10"/>
+  <text x="198" y="228" text-anchor="middle" class="t" font-size="16">Thread 0 (vCPU 0)</text>
+  <text x="198" y="250" text-anchor="middle" class="m" font-size="12">Own registers &amp; IP</text>
+
+  <rect x="358" y="198" width="224" height="68" fill="#13263e" stroke="#38bdf8" stroke-width="2" rx="10"/>
+  <text x="470" y="228" text-anchor="middle" class="t" font-size="16">Thread 1 (vCPU 1)</text>
+  <text x="470" y="250" text-anchor="middle" class="m" font-size="12">Own registers &amp; IP</text>
+
+  <rect x="86" y="284" width="496" height="52" fill="#1e293b" stroke="#818cf8" stroke-width="2" rx="10"/>
+  <text x="334" y="316" text-anchor="middle" class="t" font-size="16">Shared Execution Units &amp; Decoders (+15–30% real uplift)</text>
+
+  <text x="334" y="370" text-anchor="middle" class="b" font-size="17">2. Memory Hierarchy (Fastest → Slowest)</text>
+
+  <rect x="136" y="388" width="396" height="48" fill="#064e3b" stroke="#34d399" stroke-width="2" rx="9"/>
+  <text x="334" y="418" text-anchor="middle" class="g" font-size="16">L1 Cache (Per Core) · 32–64 KB · ~1 ns</text>
+
+  <rect x="108" y="446" width="452" height="48" fill="#103647" stroke="#38bdf8" stroke-width="2" rx="9"/>
+  <text x="334" y="476" text-anchor="middle" class="b" font-size="16">L2 Cache (Per Core) · 256 KB–1 MB · ~4 ns</text>
+
+  <rect x="86" y="504" width="496" height="48" fill="#2e2a55" stroke="#818cf8" stroke-width="2" rx="9"/>
+  <text x="334" y="534" text-anchor="middle" class="t" font-size="16">L3 Cache (Shared on Socket) · MBs · ~15 ns</text>
+
+  <rect x="70" y="562" width="528" height="48" fill="#3a2c12" stroke="#fbbf24" stroke-width="2" rx="9"/>
+  <text x="334" y="592" text-anchor="middle" class="w" font-size="16">Main RAM (DRAM) · GBs–TBs · ~80–100+ ns</text>
+
+  <text x="334" y="646" text-anchor="middle" class="m" font-size="13">ARM / Graviton EC2: 1 vCPU = 1 Full Physical Core (no SMT sharing)</text>
+
+  <!-- RIGHT: NUMA -->
+  <rect x="656" y="114" width="580" height="560" class="card"/>
+  <text x="946" y="152" text-anchor="middle" class="b" font-size="20">3. Multi-Socket NUMA Topology</text>
+  <text x="946" y="176" text-anchor="middle" class="m" font-size="13">Analogy: 2 kitchens — grab spices from your counter (local) vs next room (remote)</text>
+
+  <!-- Node 0 -->
+  <rect x="694" y="210" width="218" height="114" fill="#13263e" stroke="#38bdf8" stroke-width="2" rx="12"/>
+  <text x="803" y="252" text-anchor="middle" class="t" font-size="18">Socket 0</text>
+  <text x="803" y="280" text-anchor="middle" class="b" font-size="14">Cores 0 – 15</text>
+  <text x="803" y="304" text-anchor="middle" class="m" font-size="12">L1 / L2 / L3 Cache</text>
+
+  <line x1="916" y1="267" x2="984" y2="267" stroke="#34d399" stroke-width="4" marker-end="url(#arrG)" marker-start="url(#arrG)"/>
+  <text x="950" y="252" text-anchor="middle" class="g" font-size="12">FAST</text>
+
+  <rect x="990" y="210" width="208" height="114" fill="#064e3b" stroke="#34d399" stroke-width="2" rx="12"/>
+  <text x="1094" y="254" text-anchor="middle" class="t" font-size="18">RAM Node 0</text>
+  <text x="1094" y="282" text-anchor="middle" class="g" font-size="14">Local Memory</text>
+  <text x="1094" y="305" text-anchor="middle" class="m" font-size="12">Lowest latency</text>
+
+  <!-- Interconnect -->
+  <line x1="803" y1="330" x2="803" y2="414" stroke="#fbbf24" stroke-width="3.5" stroke-dasharray="8 6" marker-end="url(#arrW)" marker-start="url(#arrW)"/>
+  <rect x="830" y="352" width="320" height="42" fill="#3a2c12" stroke="#fbbf24" stroke-width="1.5" rx="8"/>
+  <text x="990" y="378" text-anchor="middle" class="w" font-size="14">UPI / Infinity Fabric (Slower Remote Hop!)</text>
+
+  <!-- Node 1 -->
+  <rect x="694" y="420" width="218" height="114" fill="#13263e" stroke="#38bdf8" stroke-width="2" rx="12"/>
+  <text x="803" y="462" text-anchor="middle" class="t" font-size="18">Socket 1</text>
+  <text x="803" y="490" text-anchor="middle" class="b" font-size="14">Cores 16 – 31</text>
+  <text x="803" y="514" text-anchor="middle" class="m" font-size="12">L1 / L2 / L3 Cache</text>
+
+  <line x1="916" y1="477" x2="984" y2="477" stroke="#34d399" stroke-width="4" marker-end="url(#arrG)" marker-start="url(#arrG)"/>
+  <text x="950" y="462" text-anchor="middle" class="g" font-size="12">FAST</text>
+
+  <rect x="990" y="420" width="208" height="114" fill="#064e3b" stroke="#34d399" stroke-width="2" rx="12"/>
+  <text x="1094" y="464" text-anchor="middle" class="t" font-size="18">RAM Node 1</text>
+  <text x="1094" y="492" text-anchor="middle" class="g" font-size="14">Local Memory</text>
+  <text x="1094" y="515" text-anchor="middle" class="m" font-size="12">Lowest latency</text>
+
+  <!-- K8s Fix box -->
+  <rect x="694" y="562" width="504" height="84" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" rx="10"/>
+  <text x="946" y="592" text-anchor="middle" class="b" font-size="15">K8s &amp; Docker Fix (Keep CPU + RAM on Same Node)</text>
+  <text x="946" y="616" text-anchor="middle" class="m" font-size="13">Docker: --cpuset-cpus &amp; --cpuset-mems</text>
+  <text x="946" y="636" text-anchor="middle" class="m" font-size="13">K8s: CPU Manager (static) + Topology Manager (single-numa-node)</text>
+</svg>
