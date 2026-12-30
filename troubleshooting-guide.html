@@ -318,6 +318,13 @@
             cmd: `printf "[boot]\\nsystemd=true\\n" | sudo tee /etc/wsl.conf\n# Now close Ubuntu, run 'wsl --shutdown' in PowerShell, then reopen Ubuntu & verify:\nps -p 1 -o comm=`
           },
           {
+            cat: "wsl", style: "tip", tag: "wsl", tagLbl: "Password Reset",
+            title: "Forgot WSL2 Ubuntu sudo password (or reset safely anytime)",
+            desc: "Never store your password inside this public GitHub repo (commit history is permanent &amp; recruiters review DevOps repos). You can reset your Ubuntu password anytime from Windows PowerShell without knowing the old one:",
+            lang: "powershell",
+            cmd: `# Reset password for user imran_pc (replace username if different):\nwsl -d Ubuntu-24.04 -u root -- passwd imran_pc\n\n# Or check your default Linux username:\nwsl -d Ubuntu-24.04 -- whoami`
+          },
+          {
             cat: "wsl", style: "tip", tag: "wsl", tagLbl: "Performance",
             title: "Slow labs or weird file permissions (chmod does nothing)",
             desc: "Always run Phase 1 labs inside Ubuntu's native Linux filesystem (<code class='inline'>~/devops-labs/phase1</code> or <code class='inline'>/tmp/lab-*</code>), <b>never</b> inside <code class='inline'>/mnt/c/Users/...</code>! The Windows bridge is 5–10× slower for <code class='inline'>fio</code>, Git, Docker, and permissions.",
