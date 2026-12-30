@@ -1826,6 +1826,14 @@ namespace DevOps2027Tracker
             }
         }
 
+        private void OpenDocInApp(string relPath)
+        {
+            _docRel = relPath.Replace('\\', '/').TrimStart('/');
+            _activeTab = "docs";
+            RenderTabs();
+            RenderActiveTab(_eng.CurrentWeek());
+        }
+
         private void RenderActiveTab(WeekDef curWk)
         {
             if (_activeTab == "today") _content.Content = BuildTodayWork(curWk);
@@ -1957,7 +1965,7 @@ namespace DevOps2027Tracker
                 rb.Click += delegate
                 {
                     if (capNe.IsUrl) TrackerEngine.OpenUrl(Catalog.WebBase + capNe.Target);
-                    else TrackerEngine.OpenUrl(Catalog.WebBase + "viewer.html?file=" + Uri.EscapeDataString(capNe.Target));
+                    else OpenDocInApp(capNe.Target);
                 };
                 resRow.Children.Add(rb);
             }
@@ -2308,9 +2316,9 @@ namespace DevOps2027Tracker
             ss.Children.Add(spb);
             ss.Children.Add(new TextBlock { Text = "Logged Notes & Trackers: " + _eng.Repo.Notes.Count, FontSize = 12.5, Foreground = Theme.BlueText });
             ss.Children.Add(new TextBlock { Text = "Git: " + _eng.Repo.GitSummary, FontSize = 12, Foreground = Theme.Muted, Margin = new Thickness(0, 4, 0, 10) });
-            Button openSyl = Theme.ActionButton("Open syllabus-tracker.md", Theme.Card, Theme.Border, Theme.Text, 11, 6, 11.5);
+            Button openSyl = Theme.ActionButton("Read syllabus-tracker.md", Theme.Card, Theme.Border, Theme.Sky, 11, 6, 11.5);
             openSyl.HorizontalAlignment = System.Windows.HorizontalAlignment.Left;
-            openSyl.Click += delegate { TrackerEngine.OpenUrl(IOPath.Combine(_eng.RepoRoot, "01-Roadmap", "syllabus-tracker.md")); };
+            openSyl.Click += delegate { OpenDocInApp("01-Roadmap/syllabus-tracker.md"); };
             ss.Children.Add(openSyl);
             sylBox.Child = ss;
             Grid.SetColumn(sylBox, 1);
@@ -2740,12 +2748,16 @@ namespace DevOps2027Tracker
                 nl.Children.Add(new TextBlock { Text = ne.Week + "  ·  " + ne.Type, FontSize = 10.5, Foreground = Theme.Sky, FontWeight = FontWeights.Bold });
                 nl.Children.Add(new TextBlock { Text = ne.Title, FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = Theme.Text, Margin = new Thickness(0, 2, 0, 0) });
                 ng.Children.Add(nl);
-                Button op = Theme.ActionButton("Open ↗", Theme.Card, Theme.Border, Theme.Sky, 10, 5, 11);
+                Button op = Theme.ActionButton(ne.IsUrl ? "Open" : "Read In App", Theme.Card, Theme.Border, Theme.Sky, 10, 5, 11);
                 NoteEntry cap = ne;
                 op.Click += delegate
                 {
-                    if (cap.IsUrl) TrackerEngine.OpenUrl(Catalog.WebBase + cap.Target);
-                    else TrackerEngine.OpenUrl(IOPath.Combine(_eng.RepoRoot, cap.Target.Replace('/', IOPath.DirectorySeparatorChar)));
+                    if (cap.IsUrl)
+                    {
+                        if (cap.Target.StartsWith("labs-phase1")) { _activeTab = "labs"; RenderTabs(); RenderActiveTab(_eng.CurrentWeek()); }
+                        else TrackerEngine.OpenUrl(Catalog.WebBase + cap.Target);
+                    }
+                    else OpenDocInApp(cap.Target);
                 };
                 Grid.SetColumn(op, 1);
                 ng.Children.Add(op);

@@ -10,6 +10,7 @@ using System.Web.Script.Serialization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using MediaBrush = System.Windows.Media.Brush;
@@ -580,73 +581,344 @@ namespace DevOps2027Tracker
         public static UIElement BuildDocsReader(TrackerEngine eng, string selectedRel, Action<string> onSelect)
         {
             Grid g = new Grid();
-            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(245) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(255) });
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-            StackPanel side = new StackPanel { Margin = new Thickness(0, 0, 12, 0) };
-            side.Children.Add(new TextBlock { Text = "DOCUMENTS & NOTES", FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, Margin = new Thickness(2, 0, 0, 6) });
+            ScrollViewer sideScroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Height = 580, Margin = new Thickness(0, 0, 12, 0), Padding = new Thickness(0, 0, 4, 0) };
+            StackPanel side = new StackPanel();
+            side.Children.Add(new TextBlock { Text = "QUICK DOCS & NOTES", FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, Margin = new Thickness(2, 0, 0, 6) });
+            HashSet<string> shown = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             for (int i = 0; i < DocsCatalog.Length; i++)
             {
                 string rel = DocsCatalog[i][0];
                 string lbl = DocsCatalog[i][1];
-                bool act = (selectedRel == rel);
+                shown.Add(rel.Replace('\\', '/'));
+                bool act = string.Equals(selectedRel.Replace('\\', '/'), rel.Replace('\\', '/'), StringComparison.OrdinalIgnoreCase);
                 Button db = Theme.ActionButton(lbl, act ? Theme.BlueBg : Theme.Panel, act ? Theme.BlueBorder : Theme.Border, act ? Theme.BlueText : Theme.Text, 10, 6, 11.5);
                 db.HorizontalContentAlignment = HorizontalAlignment.Left;
-                db.Margin = new Thickness(0, 0, 0, 5);
+                db.Margin = new Thickness(0, 0, 0, 4);
                 string capRel = rel;
                 db.Click += delegate { onSelect(capRel); };
                 side.Children.Add(db);
             }
 
+            // Automatically list any additional .md files found in the repo
+            try
+            {
+                string[] allMd = Directory.GetFiles(eng.RepoRoot, "*.md", SearchOption.AllDirectories);
+                List<string> extras = new List<string>();
+                for (int i = 0; i < allMd.Length; i++)
+                {
+                    if (allMd[i].IndexOf(@"\.git\", StringComparison.OrdinalIgnoreCase) >= 0) continue;
+                    string rel = allMd[i].Substring(eng.RepoRoot.Length).TrimStart('\\', '/').Replace('\\', '/');
+                    if (!shown.Contains(rel)) extras.Add(rel);
+                }
+                extras.Sort(StringComparer.OrdinalIgnoreCase);
+                if (extras.Count > 0)
+                {
+                    side.Children.Add(new TextBlock { Text = "OTHER REPO .MD FILES (" + extras.Count + ")", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, Margin = new Thickness(2, 10, 0, 5) });
+                    for (int i = 0; i < extras.Count; i++)
+                    {
+                        string rel = extras[i];
+                        bool act = string.Equals(selectedRel.Replace('\\', '/'), rel, StringComparison.OrdinalIgnoreCase);
+                        Button eb = Theme.ActionButton(rel, act ? Theme.BlueBg : Theme.PanelSoft, act ? Theme.BlueBorder : Theme.Border, act ? Theme.BlueText : Theme.Muted, 8, 4, 10);
+                        eb.HorizontalContentAlignment = HorizontalAlignment.Left;
+                        eb.Margin = new Thickness(0, 0, 0, 3);
+                        string capRel = rel;
+                        eb.Click += delegate { onSelect(capRel); };
+                        side.Children.Add(eb);
+                    }
+                }
+            }
+            catch { }
+
             side.Children.Add(new TextBlock { Text = "PRINTABLE PDFs", FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, Margin = new Thickness(2, 10, 0, 6) });
             AddPdfBtn(side, eng.RepoRoot, @"print\MultiCloud-DevOps-OpenShift-2027-Master-Workbook-BW.pdf", "Workbook PDF (180 pp)");
             AddPdfBtn(side, eng.RepoRoot, @"print\MultiCloud-DevOps-2027-Bookmark-Color.pdf", "Color Bookmarks PDF");
             AddPdfBtn(side, eng.RepoRoot, @"print\MultiCloud-DevOps-2027-Visual-Interview-Playbook.pdf", "Visual Playbook (12 pp)");
-            Grid.SetColumn(side, 0);
-            g.Children.Add(side);
+            sideScroll.Content = side;
+            Grid.SetColumn(sideScroll, 0);
+            g.Children.Add(sideScroll);
 
-            // Reader pane
-            Border reader = new Border { Background = Theme.Panel, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(18, 14, 18, 14) };
+            // Rich in-app Markdown reader pane
+            Border reader = new Border { Background = Theme.Panel, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(16, 12, 16, 12) };
             StackPanel rs = new StackPanel();
-            Grid rTop = new Grid { Margin = new Thickness(0, 0, 0, 10) };
+            Grid rTop = new Grid { Margin = new Thickness(0, 0, 0, 8) };
             rTop.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             rTop.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            rTop.Children.Add(new TextBlock { Text = selectedRel, FontSize = 12, FontWeight = FontWeights.Bold, Foreground = Theme.Sky, VerticalAlignment = VerticalAlignment.Center });
+            rTop.Children.Add(new TextBlock { Text = selectedRel.Replace('\\', '/'), FontSize = 12, FontWeight = FontWeights.Bold, Foreground = Theme.Sky, VerticalAlignment = VerticalAlignment.Center });
             StackPanel rBtns = new StackPanel { Orientation = Orientation.Horizontal };
-            Button openFileBtn = Theme.ActionButton("Open File", Theme.Card, Theme.Border, Theme.Text, 9, 4, 11);
-            openFileBtn.Margin = new Thickness(0, 0, 6, 0);
-            openFileBtn.Click += delegate { TrackerEngine.OpenUrl(IOPath.Combine(eng.RepoRoot, selectedRel.Replace('/', IOPath.DirectorySeparatorChar))); };
-            Button openWebBtn = Theme.ActionButton("Web Viewer ↗", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 9, 4, 11);
-            openWebBtn.Click += delegate { TrackerEngine.OpenUrl(Catalog.WebBase + "viewer.html?file=" + Uri.EscapeDataString(selectedRel)); };
-            rBtns.Children.Add(openFileBtn);
+            Button openWebBtn = Theme.ActionButton("Web Viewer ↗", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 9, 4, 10.5);
+            openWebBtn.Margin = new Thickness(0, 0, 6, 0);
+            openWebBtn.Click += delegate { TrackerEngine.OpenUrl(Catalog.WebBase + "viewer.html?file=" + Uri.EscapeDataString(selectedRel.Replace('\\', '/'))); };
+            Button editExtBtn = Theme.ActionButton("Edit Externally", Theme.Card, Theme.Border, Theme.Muted, 9, 4, 10.5);
+            editExtBtn.Click += delegate { TrackerEngine.OpenUrl(IOPath.Combine(eng.RepoRoot, selectedRel.Replace('/', IOPath.DirectorySeparatorChar))); };
             rBtns.Children.Add(openWebBtn);
+            rBtns.Children.Add(editExtBtn);
             Grid.SetColumn(rBtns, 1);
             rTop.Children.Add(rBtns);
             rs.Children.Add(rTop);
 
-            string fullPath = IOPath.Combine(eng.RepoRoot, selectedRel.Replace('/', IOPath.DirectorySeparatorChar));
-            string content = File.Exists(fullPath) ? File.ReadAllText(fullPath, Encoding.UTF8) : "File not found: " + fullPath;
-            TextBox viewer = new TextBox
+            string normRel = selectedRel.Replace('\\', '/').TrimStart('/');
+            string fullPath = IOPath.Combine(eng.RepoRoot, normRel.Replace('/', IOPath.DirectorySeparatorChar));
+            string content = File.Exists(fullPath) ? File.ReadAllText(fullPath, Encoding.UTF8) : ("File not found:\n" + fullPath);
+            string baseDir = normRel.Contains("/") ? normRel.Substring(0, normRel.LastIndexOf('/') + 1) : "";
+
+            FlowDocument fd = RenderMarkdownToFlowDoc(content, baseDir, eng.RepoRoot, onSelect);
+            FlowDocumentScrollViewer viewer = new FlowDocumentScrollViewer
             {
-                Text = content,
-                IsReadOnly = true,
-                AcceptsReturn = true,
-                TextWrapping = TextWrapping.Wrap,
+                Document = fd,
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-                Height = 520,
+                Height = 530,
                 Background = Theme.BrushHex("#080D18"),
                 BorderBrush = Theme.Border,
                 BorderThickness = new Thickness(1),
-                Foreground = Theme.Text,
-                FontFamily = new FontFamily("Consolas"),
-                FontSize = 12,
-                Padding = new Thickness(12, 10, 12, 10)
+                Padding = new Thickness(10, 6, 10, 6),
+                IsToolBarVisible = false
             };
             rs.Children.Add(viewer);
             reader.Child = rs;
             Grid.SetColumn(reader, 1);
             g.Children.Add(reader);
             return g;
+        }
+
+        private static string ResolveRelPath(string baseDir, string rel)
+        {
+            string combined = baseDir + rel;
+            string[] parts = combined.Replace('\\', '/').Split('/');
+            List<string> outParts = new List<string>();
+            for (int i = 0; i < parts.Length; i++)
+            {
+                string p = parts[i];
+                if (string.IsNullOrEmpty(p) || p == ".") continue;
+                if (p == "..") { if (outParts.Count > 0) outParts.RemoveAt(outParts.Count - 1); }
+                else outParts.Add(p);
+            }
+            return string.Join("/", outParts.ToArray());
+        }
+
+        public static FlowDocument RenderMarkdownToFlowDoc(string md, string baseDir, string repoRoot, Action<string> onOpenMd)
+        {
+            FlowDocument doc = new FlowDocument();
+            doc.Background = Theme.BrushHex("#080D18");
+            doc.Foreground = Theme.Text;
+            doc.FontFamily = Theme.Font;
+            doc.FontSize = 13.5;
+            doc.PagePadding = new Thickness(16, 12, 16, 18);
+
+            string[] lines = md.Replace("\r\n", "\n").Split('\n');
+            bool inCode = false;
+            StringBuilder codeBuf = new StringBuilder();
+            List<string[]> tableBuf = null;
+
+            Action flushTable = delegate
+            {
+                if (tableBuf == null || tableBuf.Count == 0) { tableBuf = null; return; }
+                Table tbl = new Table { CellSpacing = 0, Margin = new Thickness(0, 8, 0, 12), BorderBrush = Theme.Border, BorderThickness = new Thickness(1) };
+                int maxCols = tableBuf.Max(r => r.Length);
+                for (int c = 0; c < maxCols; c++) tbl.Columns.Add(new TableColumn());
+                TableRowGroup trg = new TableRowGroup();
+                for (int r = 0; r < tableBuf.Count; r++)
+                {
+                    if (r == 1 && tableBuf[r].All(cell => Regex.IsMatch(cell.Trim(), @"^:?-{2,}:?$"))) continue;
+                    bool isHdr = (r == 0);
+                    TableRow tr = new TableRow();
+                    tr.Background = isHdr ? Theme.BrushHex("#18253C") : (r % 2 == 0 ? Theme.BrushHex("#0D1526") : Theme.BrushHex("#0A101D"));
+                    for (int c = 0; c < maxCols; c++)
+                    {
+                        string cellTxt = c < tableBuf[r].Length ? tableBuf[r][c].Trim() : "";
+                        Paragraph cp = new Paragraph { Margin = new Thickness(0), LineHeight = 18 };
+                        AddInlineMarkdown(cp.Inlines, cellTxt, baseDir, onOpenMd, isHdr);
+                        TableCell tc = new TableCell(cp)
+                        {
+                            BorderBrush = Theme.Border,
+                            BorderThickness = new Thickness(0, 0, 1, 1),
+                            Padding = new Thickness(8, 5, 8, 5)
+                        };
+                        if (isHdr) tc.FontWeight = FontWeights.Bold;
+                        tr.Cells.Add(tc);
+                    }
+                    trg.Rows.Add(tr);
+                }
+                tbl.RowGroups.Add(trg);
+                doc.Blocks.Add(tbl);
+                tableBuf = null;
+            };
+
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string line = lines[i];
+                if (line.TrimStart().StartsWith("```"))
+                {
+                    flushTable();
+                    if (!inCode) { inCode = true; codeBuf.Clear(); }
+                    else
+                    {
+                        inCode = false;
+                        Paragraph codeP = new Paragraph(new Run(codeBuf.ToString().TrimEnd('\n')))
+                        {
+                            FontFamily = new FontFamily("Consolas"),
+                            FontSize = 12,
+                            Foreground = Theme.BlueText,
+                            Background = Theme.BrushHex("#050811"),
+                            BorderBrush = Theme.Border,
+                            BorderThickness = new Thickness(1),
+                            Padding = new Thickness(12, 9, 12, 9),
+                            Margin = new Thickness(0, 6, 0, 10)
+                        };
+                        doc.Blocks.Add(codeP);
+                    }
+                    continue;
+                }
+                if (inCode) { codeBuf.AppendLine(line); continue; }
+
+                string trimmed = line.Trim();
+                if (trimmed.StartsWith("|") && trimmed.EndsWith("|"))
+                {
+                    string inner = trimmed.Trim('|');
+                    if (tableBuf == null) tableBuf = new List<string[]>();
+                    tableBuf.Add(inner.Split('|'));
+                    continue;
+                }
+                flushTable();
+
+                if (string.IsNullOrWhiteSpace(trimmed)) continue;
+
+                if (Regex.IsMatch(trimmed, @"^-{3,}$"))
+                {
+                    Border hr = new Border { Height = 1, Background = Theme.Border, Margin = new Thickness(0, 10, 0, 10) };
+                    doc.Blocks.Add(new BlockUIContainer(hr));
+                    continue;
+                }
+
+                Match mh = Regex.Match(trimmed, @"^(#{1,4})\s+(.*)$");
+                if (mh.Success)
+                {
+                    int lvl = mh.Groups[1].Value.Length;
+                    string htxt = Regex.Replace(mh.Groups[2].Value, @"<[^>]+>", "");
+                    Paragraph hp = new Paragraph
+                    {
+                        FontSize = lvl == 1 ? 21 : (lvl == 2 ? 17 : (lvl == 3 ? 14.5 : 13.5)),
+                        FontWeight = FontWeights.Bold,
+                        Foreground = lvl == 1 ? Theme.Text : (lvl == 2 ? Theme.BlueText : Theme.Sky),
+                        Margin = new Thickness(0, lvl == 1 ? 4 : 14, 0, lvl == 1 ? 8 : 5)
+                    };
+                    if (lvl <= 2) { hp.BorderBrush = Theme.Border; hp.BorderThickness = new Thickness(0, 0, 0, 1); hp.Padding = new Thickness(0, 0, 0, 4); }
+                    AddInlineMarkdown(hp.Inlines, htxt, baseDir, onOpenMd, true);
+                    doc.Blocks.Add(hp);
+                    continue;
+                }
+
+                if (trimmed.StartsWith(">"))
+                {
+                    Paragraph bq = new Paragraph
+                    {
+                        Background = Theme.BrushArgb(55, 56, 189, 248),
+                        BorderBrush = Theme.Sky,
+                        BorderThickness = new Thickness(3, 0, 0, 0),
+                        Padding = new Thickness(12, 7, 10, 7),
+                        Margin = new Thickness(0, 6, 0, 8),
+                        Foreground = Theme.BlueText
+                    };
+                    AddInlineMarkdown(bq.Inlines, trimmed.TrimStart('>', ' '), baseDir, onOpenMd, false);
+                    doc.Blocks.Add(bq);
+                    continue;
+                }
+
+                Match mChk = Regex.Match(line, @"^\s*[-*]\s+\[([xX ])\]\s+(.*)$");
+                if (mChk.Success)
+                {
+                    bool chk = (mChk.Groups[1].Value.Trim().ToLowerInvariant() == "x");
+                    Paragraph cp = new Paragraph { Margin = new Thickness(10, 2, 0, 3) };
+                    cp.Inlines.Add(new Run(chk ? "☑ " : "☐ ") { Foreground = chk ? Theme.Green : Theme.Muted, FontWeight = FontWeights.Bold });
+                    AddInlineMarkdown(cp.Inlines, mChk.Groups[2].Value, baseDir, onOpenMd, false);
+                    doc.Blocks.Add(cp);
+                    continue;
+                }
+
+                Match mBul = Regex.Match(line, @"^(\s*)[-*]\s+(.*)$");
+                if (mBul.Success)
+                {
+                    int indent = Math.Min(3, mBul.Groups[1].Value.Length / 2);
+                    Paragraph bp = new Paragraph { Margin = new Thickness(12 + indent * 14, 2, 0, 3) };
+                    bp.Inlines.Add(new Run("• ") { Foreground = Theme.Sky, FontWeight = FontWeights.Bold });
+                    AddInlineMarkdown(bp.Inlines, mBul.Groups[2].Value, baseDir, onOpenMd, false);
+                    doc.Blocks.Add(bp);
+                    continue;
+                }
+
+                Paragraph pp = new Paragraph { Margin = new Thickness(0, 3, 0, 6), LineHeight = 20 };
+                AddInlineMarkdown(pp.Inlines, trimmed, baseDir, onOpenMd, false);
+                doc.Blocks.Add(pp);
+            }
+            flushTable();
+            return doc;
+        }
+
+        private static void AddInlineMarkdown(InlineCollection inlines, string text, string baseDir, Action<string> onOpenMd, bool isHeader)
+        {
+            // Tokenize links, bold, inline code
+            Regex rx = new Regex(@"(\[[^\]]+\]\([^)]+\)|`[^`]+`|\*\*[^*]+\*\*)");
+            int pos = 0;
+            foreach (Match m in rx.Matches(text))
+            {
+                if (m.Index > pos) inlines.Add(new Run(text.Substring(pos, m.Index - pos)));
+                string tok = m.Value;
+                if (tok.StartsWith("["))
+                {
+                    Match ml = Regex.Match(tok, @"^\[([^\]]+)\]\(([^)]+)\)$");
+                    if (ml.Success)
+                    {
+                        string ltxt = ml.Groups[1].Value;
+                        string lurl = ml.Groups[2].Value.Trim();
+                        Hyperlink hl = new Hyperlink(new Run(ltxt))
+                        {
+                            Foreground = Theme.Sky,
+                            TextDecorations = null,
+                            Cursor = Cursors.Hand
+                        };
+                        string capUrl = lurl;
+                        hl.Click += delegate
+                        {
+                            if (capUrl.StartsWith("http://") || capUrl.StartsWith("https://"))
+                            {
+                                TrackerEngine.OpenUrl(capUrl);
+                            }
+                            else if (capUrl.Split('#')[0].EndsWith(".md", StringComparison.OrdinalIgnoreCase))
+                            {
+                                string pathOnly = capUrl.Split('#')[0];
+                                onOpenMd(ResolveRelPath(baseDir, pathOnly));
+                            }
+                            else if (capUrl.Split('#')[0].Split('?')[0].EndsWith(".html", StringComparison.OrdinalIgnoreCase))
+                            {
+                                string beforeHash = capUrl.Split('#')[0];
+                                string pathOnly = beforeHash.Split('?')[0];
+                                string query = beforeHash.Contains("?") ? beforeHash.Substring(beforeHash.IndexOf('?')) : "";
+                                TrackerEngine.OpenUrl(Catalog.WebBase + ResolveRelPath(baseDir, pathOnly) + query);
+                            }
+                        };
+                        inlines.Add(hl);
+                    }
+                    else inlines.Add(new Run(tok));
+                }
+                else if (tok.StartsWith("`"))
+                {
+                    inlines.Add(new Run(tok.Trim('`'))
+                    {
+                        FontFamily = new FontFamily("Consolas"),
+                        FontSize = isHeader ? 12.5 : 12,
+                        Foreground = Theme.BlueText,
+                        Background = Theme.BrushHex("#101B30")
+                    });
+                }
+                else if (tok.StartsWith("**"))
+                {
+                    inlines.Add(new Run(tok.Substring(2, tok.Length - 4)) { FontWeight = FontWeights.Bold, Foreground = isHeader ? Theme.BlueText : Theme.Text });
+                }
+                pos = m.Index + m.Length;
+            }
+            if (pos < text.Length) inlines.Add(new Run(text.Substring(pos)));
         }
 
         private static void AddPdfBtn(StackPanel host, string repoRoot, string relPath, string label)
