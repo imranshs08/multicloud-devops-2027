@@ -14,7 +14,7 @@
 - **Watch:** Verified watch time: 3h 40m for the 16 direct cards alone, 6h 09m for Messer 24 + 5 unique cards (recommended zero-overlap, 4h 06m at 1.5x), or 8h 12m if adding NetworkChuck's 9 subnetting vids (2h 03m). In Professor Messer N10-009 (87 vids, 12h 55m total), watch ONLY 24 videos (4h 52m): #2–4 (1.1–1.2 OSI/Devices), #7–8 (1.4 IP/Ports), #20–26 (1.7 Binary/Subnetting/CIDR), #32–36 (2.1–2.2 Routing/NAT/VLANs), #54–55, #57–60 (3.4–3.5 DHCP/DNS/NTP/VPN), #85 (5.5 CLI Tools). Don't re-watch the 11 Messer cards listed below!
 - **Skip:** SKIP 63 N10-009 videos (saves 8h 03m): Fiber/Copper cabling & connectors (#12–17), Wireless/RF (#11, #39–42, #83), Power/HVAC (#44–45), Physical tools (#86), Social Engineering/Malware/Compliance (#65, #72–73). Optional bonus if curious: #31 IPv6 (13:50), #81 Routing/IP Issues (9:37).
 
-## Resource Tracker (2 / 18 Completed)
+## Resource Tracker (3 / 18 Completed)
 
 | # | Status | Category | Duration | Resource | Date Logged |
 |---|--------|----------|----------|----------|-------------|
@@ -22,7 +22,7 @@
 | 2 | ⬜ Pending | CIDR · Subnetting (9 Lessons) | `2h 03m` | [NetworkChuck — You Suck at Subnetting Playlist](https://www.youtube.com/playlist?list=PLIhvC56v63IKrRHh3gvZZBAGvsvOhwrRF) | — |
 | 3 | ✅ Done | L1–L7 · OSI Model (Messer #02) | `13:51` | [Professor Messer — Understanding the OSI Model (1.1)](https://www.youtube.com/watch?v=AYgXr1dynKU) | 2026-12-30 |
 | 4 | ✅ Done | Devices · Switch/Router/FW/LB (Messer #03) | `14:31` | [Professor Messer — Networking Devices (1.2)](https://www.youtube.com/watch?v=iqjj4ZSPV08) | 2026-12-30 |
-| 5 | ⬜ Pending | Ports & Protocols (Messer #08) | `20:22` | [Professor Messer — Common Ports (1.4)](https://www.youtube.com/watch?v=jX1pobYmZdE) | — |
+| 5 | ✅ Done | Ports & Protocols (Messer #08) | `20:22` | [Professor Messer — Common Ports (1.4)](https://www.youtube.com/watch?v=jX1pobYmZdE) | 2026-12-31 |
 | 6 | ⬜ Pending | IPv4 · Seven-Second Subnetting (Messer #26) | `17:02` | [Professor Messer — Seven Second Subnetting (1.7)](https://www.youtube.com/watch?v=I3LBYMXBhus) | — |
 | 7 | ⬜ Pending | L4 · TCP 3-Way vs UDP (Unique) | `40:29` | [Hussein Nasser — TCP vs UDP Crash Course (40m)](https://www.youtube.com/watch?v=qqRYkcta6IE) | — |
 | 8 | ⬜ Pending | L3 · NAT / SNAT / DNAT / PAT (Messer #35) | `7:02` | [Professor Messer — Network Address Translation (2.1)](https://www.youtube.com/watch?v=UILwCNOC5EI) | — |
