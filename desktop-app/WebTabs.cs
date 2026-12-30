@@ -528,6 +528,18 @@ namespace DevOps2027Tracker
             top.Child = ts;
             sp.Children.Add(top);
 
+            Border boxInfo = new Border { Background = Theme.PanelSoft, BorderBrush = Theme.GreenBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 0, 0, 10) };
+            WrapPanel bi = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+            bi.Children.Add(new TextBlock { Text = "LOCAL WSL2 SANDBOX:  Ubuntu-24.04  ·  user: imran_pc  ·  host: Imran-PC  ·  ~/devops-labs/phase1   ", FontSize = 11.5, FontWeight = FontWeights.SemiBold, Foreground = Theme.BlueText, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 2) });
+            Button launchWsl = Theme.ActionButton("Launch Ubuntu ↗", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 9, 3, 10.5);
+            launchWsl.Click += delegate
+            {
+                try { Process.Start(new ProcessStartInfo("wsl.exe", "-d Ubuntu-24.04 --cd ~") { UseShellExecute = true }); } catch { }
+            };
+            bi.Children.Add(launchWsl);
+            boxInfo.Child = bi;
+            sp.Children.Add(boxInfo);
+
             WrapPanel fb = new WrapPanel { Margin = new Thickness(0, 0, 0, 10), VerticalAlignment = VerticalAlignment.Center };
             CheckBox onlyCb = new CheckBox
             {
