@@ -279,8 +279,6 @@ namespace DevOps2027Tracker
             new string[] { "01-Roadmap/daily-time-blocks.md", "Daily 2h/5h Blueprint" },
             new string[] { "01-Roadmap/spaced-recap-plan.md", "Spaced Recap Strategy" },
             new string[] { "02-Foundations/README.md", "02-Foundations Hub" },
-            new string[] { "02-Foundations/01-Hardware-and-Networking/README.md", "W01 Progress Log (9/11)" },
-            new string[] { "02-Foundations/01-Hardware-and-Networking/hardware-notes.md", "W01 Hardware & RAID Notes" },
             new string[] { "07-Projects-Portfolio/README.md", "18 Projects Index" },
             new string[] { "08-Certifications/README.md", "Certifications Hub" },
             new string[] { "09-Interview-Prep/README.md", "Interview Prep Hub" },
@@ -756,6 +754,7 @@ namespace DevOps2027Tracker
                             string rel = fieldManuals[i];
                             string[] segs = rel.Split('/');
                             string folder = segs.Length >= 2 ? Regex.Replace(segs[segs.Length - 2], @"^\d+-", "").Replace('-', ' ') : IOPath.GetFileNameWithoutExtension(rel);
+                            if (folder.Equals("Hardware and Networking", StringComparison.OrdinalIgnoreCase)) folder = "Hardware & RAID";
                             bool act = string.Equals(selectedRel.Replace('\\', '/'), rel, StringComparison.OrdinalIgnoreCase);
                             Button fb = Theme.ActionButton("📘 " + folder, act ? Theme.BlueBg : Theme.Card, act ? Theme.BlueBorder : Theme.Border, act ? Theme.BlueText : Theme.Text, 8, 4, 10.5);
                             fb.HorizontalContentAlignment = HorizontalAlignment.Left;
@@ -778,6 +777,7 @@ namespace DevOps2027Tracker
                             string rel = trackers[i];
                             string[] segs = rel.Split('/');
                             string folder = segs.Length >= 2 ? Regex.Replace(segs[segs.Length - 2], @"^\d+-", "").Replace('-', ' ') : rel;
+                            if (folder.Equals("Hardware and Networking", StringComparison.OrdinalIgnoreCase)) folder = "Hardware & RAID";
                             bool act = string.Equals(selectedRel.Replace('\\', '/'), rel, StringComparison.OrdinalIgnoreCase);
                             Button tb = Theme.ActionButton("☐ " + folder, act ? Theme.BlueBg : Theme.PanelSoft, act ? Theme.BlueBorder : Theme.Border, act ? Theme.BlueText : Theme.Muted, 8, 4, 10);
                             tb.HorizontalContentAlignment = HorizontalAlignment.Left;
