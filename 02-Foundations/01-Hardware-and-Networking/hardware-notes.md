@@ -61,10 +61,18 @@ Think of a server as a **commercial restaurant kitchen**:
 | `198` | Offline Uncorrectable | Unreadable sectors found on self-test | Replace drive |
 | `177` / `231` | Wear Leveling / SSD Life Left | Remaining NAND P/E write cycles | Plan replacement before `0%` |
 
+4. **Server NICs & Hardware Offloading (`TSO` / `GSO` / `RSS`):**
+   - **Definition:** Modern network interface cards (NICs) offload repetitive packet math from the CPU onto dedicated NIC silicon.
+   - **Analogy:** A **mailroom sorting machine** stamping & bundling envelopes instead of asking the CEO (CPU) to lick every stamp by hand.
+   - **TSO** (*TCP Segmentation Offload*): Hands one big 64 KB buffer to the NIC, which slices it into 1,500-byte MTU frames in hardware.
+   - **GSO** (*Generic Segmentation Offload*): Software/driver deferral until just before the NIC (falls back cleanly when hardware lacks TSO).
+   - **RSS** (*Receive Side Scaling*): Hashes incoming connections across multiple RX queues so **different CPU cores** handle interrupts in parallel instead of saturating Core 0!
+
 ```bash
-# Check CPU virtualization flags & SMART health on bare-metal/Linux
+# Check CPU virtualization flags, SMART health & NIC offloading features
 grep -E 'vmx|svm' /proc/cpuinfo | head -n 4
 sudo smartctl -a /dev/nvme0n1 | grep -iE 'health|media|spare|percentage|temperature'
+ethtool -k eth0 | grep -E 'segmentation-offload|receive-hashing|checksum-offload'
 ```
 
 ---

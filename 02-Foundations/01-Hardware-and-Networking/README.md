@@ -25,8 +25,32 @@
 - Skipped 52 non-cloud/server videos (laptops, mobile, displays, cables, printers, power/cooling/mobo form factors).
 
 ## Study Notes
-- [hardware-notes.md](hardware-notes.md) — Complete SRE notes for all 11 completed Hardware & RAID topics.
+- [hardware-notes.md](hardware-notes.md) — Full **10-Point Gold-Standard SRE Field Manual & Visual Guide** (all 11 topics + NIC offloading `TSO/GSO/RSS`, 4 dark-mode `.svg`/`.png` diagrams, 2 incident playbooks & 7 model 5-YOE interview answers).
+
+## Hardware & Day-0 Full Mastery Scorecard (Synced from `progress.json` · `2026-12-30`)
+| Pillar | Done / Total | Status | Remaining (Zero-Skip Carry-Forward) |
+|--------|--------------|--------|-------------------------------------|
+| **🎥 Hardware Videos** | **11 / 11** | ✅ Complete | — |
+| **📝 Visual SRE Notes** | **10 / 10 gates** | ✅ Complete | — |
+| **🎤 Senior 5-YOE Q&A Bank** | **10 / 22** | 🔵 In Progress | `#11–#22` (`NIC offloading`, `%st`, `T3/B-series`, `thrashing`, `IOPS math`, `queue depth`, `SMT off`, `SMART`, `R/E vs C/F`, `hot-plug`, `cache miss`, `gp2 vs gp3`) |
+| **🐧 Day-0 WSL2 Setup** | **4 / 6** | 🔵 In Progress | `0.5` (lab folder + Git + `ed25519` SSH), `0.6` (verify PID 1 `systemd` + CLI tools) |
+| **🛠️ Hardware Local Labs** | **2 / 4** | 🔵 In Progress | `1.1` (CPU/Cache/NUMA/RAM inspect), `1.2` (`fio` 4KB random vs 1MB sequential) |
+| **📅 Daily Pillars (`2026-12-30`)** | **3 / 3** | ✅ Complete | Lab ✅ · Revision ✅ · English ✅ *(task `t2`: start Networking & CIDR carries forward!)* |
+
+### Day-0 & Hardware Lab Step Status
+| Step | Status | Title |
+|------|--------|-------|
+| `0.1` | ✅ Done | Install WSL2 + Ubuntu 24.04 & verify version 2 |
+| `0.2` | ✅ Done | Enable `systemd` inside WSL2 Ubuntu (`/etc/wsl.conf`) |
+| `0.3` | ✅ Done | Restart WSL2 so `systemd` boots as PID 1 |
+| `0.4` | ✅ Done | Install all Phase 1 CLI tools in one shot |
+| `0.5` | ⬜ Pending | Create `~/devops-labs/phase1`, configure Git & generate `ed25519` SSH key |
+| `0.6` | ⬜ Pending | Verify PID 1 is `systemd` & every Phase 1 tool prints `OK` |
+| `1.1` | ⬜ Pending | Inspect CPU cores, hyperthreads, L1–L3 cache, NUMA & RAM |
+| `1.2` | ⬜ Pending | Benchmark random 4KB IOPS vs sequential 1MB throughput (`fio`) |
+| `1.3` | ✅ Done | Safe loop-file RAID 1 mirror test (`mdadm`) |
+| `1.6` | ✅ Done | Clean up W01 `fio` & RAID loop files |
 
 ## Next Up in W01
-1. Complete Hardware & RAID labs (`1.1`, `1.2`, `1.3`, `1.6`) in [labs-phase1.html](../../labs-phase1.html) *(and mark them checked)*.
-2. Move to **Networking & CIDR Subnetting** (18 videos in [course-resources-guide.md](../../01-Roadmap/course-resources-guide.md)).
+1. Finish remaining **Hardware Q&As (`#11–#22`)**, **Day-0 (`0.5–0.6`)**, and **Hardware Labs (`1.1–1.2`)** — nothing skipped!
+2. Start **Networking & CIDR Subnetting** (18 videos in [course-resources-guide.md](../../01-Roadmap/course-resources-guide.md)) — apply the exact same [notes-template.md](../../01-Roadmap/notes-template.md) 10-point standard (`networking-notes.md` + `images/`).
