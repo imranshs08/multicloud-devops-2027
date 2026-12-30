@@ -166,6 +166,7 @@ namespace DevOps2027Tracker
         public Dictionary<string, RepoTopicStatus> TopicStatuses { get; set; }
         public Dictionary<string, List<VideoItem>> VideosByTopic { get; set; }
         public Dictionary<string, List<QaItem>> QaByTopic { get; set; }
+        public Dictionary<string, string> NotePathByTopic { get; set; }
         public List<NoteEntry> Notes { get; set; }
         public int SyllabusDone { get; set; }
         public int SyllabusTotal { get; set; }
@@ -178,6 +179,7 @@ namespace DevOps2027Tracker
             TopicStatuses = new Dictionary<string, RepoTopicStatus>();
             VideosByTopic = new Dictionary<string, List<VideoItem>>();
             QaByTopic = new Dictionary<string, List<QaItem>>();
+            NotePathByTopic = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             Notes = new List<NoteEntry>();
             LastCommit = "Unavailable";
             GitSummary = "";
@@ -1026,34 +1028,92 @@ namespace DevOps2027Tracker
                         }
                     }
 
-                    // Parse WEEK_NOTES
+                    // Parse WEEK_NOTES (supports both quoted JSON and unquoted JS keys + \u0026 escapes!)
                     Match mWn = Regex.Match(txt, @"window\.WEEK_NOTES\s*=\s*(\{[\s\S]*?\})\s*;");
                     if (mWn.Success)
                     {
-                        MatchCollection wkBlocks = Regex.Matches(mWn.Groups[1].Value, "\"(W\\d+)\"\\s*:\\s*\\[([\\s\\S]*?)\\]");
-                        foreach (Match wb in wkBlocks)
+                        bool parsedJson = false;
+                        try
                         {
-                            string wk = wb.Groups[1].Value;
-                            MatchCollection objs = Regex.Matches(wb.Groups[2].Value, "\\{([^{}]*)\\}");
-                            foreach (Match ob in objs)
+                            _json.MaxJsonLength = 8 * 1024 * 1024;
+                            Dictionary<string, object> wnDict = _json.Deserialize<Dictionary<string, object>>(mWn.Groups[1].Value);
+                            if (wnDict != null)
                             {
-                                string body = ob.Groups[1].Value;
-                                string type = Regex.Match(body, "type\\s*:\\s*\"([^\"]+)\"").Groups[1].Value;
-                                string title = Regex.Match(body, "title\\s*:\\s*\"([^\"]+)\"").Groups[1].Value;
-                                string file = Regex.Match(body, "file\\s*:\\s*\"([^\"]+)\"").Groups[1].Value;
-                                string url = Regex.Match(body, "url\\s*:\\s*\"([^\"]+)\"").Groups[1].Value;
-                                if (!string.IsNullOrEmpty(title))
+                                foreach (KeyValuePair<string, object> kv in wnDict)
                                 {
-                                    NoteEntry ne = new NoteEntry();
-                                    ne.Week = wk;
-                                    ne.Type = type;
-                                    ne.Title = title;
-                                    ne.IsUrl = !string.IsNullOrEmpty(url);
-                                    ne.Target = ne.IsUrl ? url : file;
-                                    rd.Notes.Add(ne);
+                                    System.Collections.ArrayList arr = kv.Value as System.Collections.ArrayList;
+                                    if (arr == null) continue;
+                                    for (int i = 0; i < arr.Count; i++)
+                                    {
+                                        Dictionary<string, object> item = arr[i] as Dictionary<string, object>;
+                                        if (item == null) continue;
+                                        string title = item.ContainsKey("title") ? Convert.ToString(item["title"]) : "";
+                                        string type = item.ContainsKey("type") ? Convert.ToString(item["type"]) : "";
+                                        string file = item.ContainsKey("file") ? Convert.ToString(item["file"]) : "";
+                                        string url = item.ContainsKey("url") ? Convert.ToString(item["url"]) : "";
+                                        if (!string.IsNullOrEmpty(title))
+                                        {
+                                            NoteEntry ne = new NoteEntry();
+                                            ne.Week = kv.Key;
+                                            ne.Type = type;
+                                            ne.Title = title;
+                                            ne.IsUrl = !string.IsNullOrEmpty(url);
+                                            ne.Target = ne.IsUrl ? url : file;
+                                            rd.Notes.Add(ne);
+                                        }
+                                    }
+                                }
+                                parsedJson = true;
+                            }
+                        }
+                        catch { }
+
+                        if (!parsedJson)
+                        {
+                            MatchCollection wkBlocks = Regex.Matches(mWn.Groups[1].Value, "\"(W\\d+)\"\\s*:\\s*\\[([\\s\\S]*?)\\]");
+                            foreach (Match wb in wkBlocks)
+                            {
+                                string wk = wb.Groups[1].Value;
+                                MatchCollection objs = Regex.Matches(wb.Groups[2].Value, "\\{([^{}]*)\\}");
+                                foreach (Match ob in objs)
+                                {
+                                    string body = ob.Groups[1].Value;
+                                    string type = Regex.Match(body, "\"?type\"?\\s*:\\s*\"([^\"]+)\"").Groups[1].Value;
+                                    string title = Regex.Match(body, "\"?title\"?\\s*:\\s*\"([^\"]+)\"").Groups[1].Value;
+                                    string file = Regex.Match(body, "\"?file\"?\\s*:\\s*\"([^\"]+)\"").Groups[1].Value;
+                                    string url = Regex.Match(body, "\"?url\"?\\s*:\\s*\"([^\"]+)\"").Groups[1].Value;
+                                    if (!string.IsNullOrEmpty(title))
+                                    {
+                                        NoteEntry ne = new NoteEntry();
+                                        ne.Week = wk;
+                                        ne.Type = type;
+                                        ne.Title = title;
+                                        ne.IsUrl = !string.IsNullOrEmpty(url);
+                                        ne.Target = ne.IsUrl ? url : file;
+                                        rd.Notes.Add(ne);
+                                    }
                                 }
                             }
                         }
+                    }
+                }
+            }
+            catch { }
+
+            // 1a. Discover all 35 <slug>-notes.md paths for instant 1-click note jumps!
+            try
+            {
+                string[] noteFiles = Directory.GetFiles(RepoRoot, "*-notes.md", SearchOption.AllDirectories);
+                for (int i = 0; i < noteFiles.Length; i++)
+                {
+                    if (noteFiles[i].IndexOf(@"\.git\", StringComparison.OrdinalIgnoreCase) >= 0) continue;
+                    string rel = noteFiles[i].Substring(RepoRoot.Length).TrimStart('\\', '/').Replace('\\', '/');
+                    if (rel.StartsWith("01-Roadmap/", StringComparison.OrdinalIgnoreCase)) continue;
+                    string fn = IOPath.GetFileNameWithoutExtension(noteFiles[i]);
+                    if (fn.EndsWith("-notes", StringComparison.OrdinalIgnoreCase))
+                    {
+                        string slug = fn.Substring(0, fn.Length - 6).ToLowerInvariant();
+                        rd.NotePathByTopic[slug] = rel;
                     }
                 }
             }
@@ -3182,23 +3242,48 @@ namespace DevOps2027Tracker
             vHead.Children.Add(dNav);
             vs.Children.Add(vHead);
 
-            // Quick direct links for this week's labs & notes
+            // Quick direct links for this week's field manuals, trackers & labs
             WrapPanel resRow = new WrapPanel { Margin = new Thickness(0, 0, 0, 10) };
             for (int i = 0; i < _eng.Repo.Notes.Count; i++)
             {
                 NoteEntry ne = _eng.Repo.Notes[i];
                 if (ne.Week != wk.Id) continue;
-                Button rb = Theme.ActionButton(ne.Type + " ↗", Theme.Card, Theme.Border, Theme.BlueText, 9, 4, 10.5);
+                bool isDeepNote = (!ne.IsUrl && ne.Target.EndsWith("-notes.md", StringComparison.OrdinalIgnoreCase));
+                bool isLabUrl = (ne.IsUrl && ne.Target.StartsWith("labs-phase1", StringComparison.OrdinalIgnoreCase));
+                string btnLabel;
+                if (isDeepNote)
+                {
+                    string shortName = ne.Title.Replace(" Field Manual (10/10 Gates)", "").Replace(" (10/10 Gates · 4 Diagrams)", "").Replace(" (11/11 Done · 4 Diagrams)", "");
+                    if (shortName.Length > 26) shortName = shortName.Substring(0, 25) + "…";
+                    btnLabel = "📘 " + shortName;
+                }
+                else if (isLabUrl)
+                {
+                    btnLabel = "🛠 Local Labs ($0)";
+                }
+                else
+                {
+                    string tShort = ne.Title.Replace(" — Videos, 22 Q&As & Notes Checklist", " Tracker").Replace(" Mastery Tracker", " Tracker").Replace(" (Videos + 22 Q&As + Labs)", "");
+                    if (tShort.Length > 28) tShort = tShort.Substring(0, 27) + "…";
+                    btnLabel = (ne.Type.StartsWith("✅") ? "✅ " : "☐ ") + tShort;
+                }
+                Button rb = Theme.ActionButton(btnLabel,
+                    isDeepNote ? Theme.BlueBg : (isLabUrl ? Theme.GreenBg : Theme.Card),
+                    isDeepNote ? Theme.BlueBorder : (isLabUrl ? Theme.GreenBorder : Theme.Border),
+                    isDeepNote ? Theme.BlueText : (isLabUrl ? Theme.GreenText : Theme.Text), 9, 4, 10.5);
                 rb.Margin = new Thickness(0, 0, 6, 4);
+                rb.ToolTip = ne.Title + (ne.IsUrl ? "" : ("\nOpens in Docs Reader: " + ne.Target));
                 NoteEntry capNe = ne;
+                bool capLab = isLabUrl;
                 rb.Click += delegate
                 {
-                    if (capNe.IsUrl) TrackerEngine.OpenUrl(Catalog.WebBase + capNe.Target);
+                    if (capLab) SwitchToTab("labs");
+                    else if (capNe.IsUrl) TrackerEngine.OpenUrl(Catalog.WebBase + capNe.Target);
                     else OpenDocInApp(capNe.Target);
                 };
                 resRow.Children.Add(rb);
             }
-            Button wkWebBtn = Theme.ActionButton("Full " + wk.Id + " Page ↗", Theme.Card, Theme.Border, Theme.Text, 9, 4, 10.5);
+            Button wkWebBtn = Theme.ActionButton("Full " + wk.Id + " Page ↗", Theme.Card, Theme.Border, Theme.Muted, 9, 4, 10.5);
             wkWebBtn.Margin = new Thickness(0, 0, 6, 4);
             wkWebBtn.Click += delegate { TrackerEngine.OpenUrl(Catalog.WebBase + "detail.html?week=" + wk.Id); };
             resRow.Children.Add(wkWebBtn);
@@ -3233,12 +3318,22 @@ namespace DevOps2027Tracker
                     Grid.SetColumn(vl, 1);
                     vg.Children.Add(vl);
 
+                    StackPanel vActions = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
+                    string noteRelC;
+                    if (_eng.Repo.NotePathByTopic.TryGetValue(v.Topic, out noteRelC))
+                    {
+                        string capNoteC = noteRelC;
+                        Button nBtn = Theme.ActionButton("Notes", Theme.Card, Theme.BorderStrong, Theme.BlueText, 9, 5, 10.5);
+                        nBtn.Margin = new Thickness(0, 0, 5, 0);
+                        nBtn.ToolTip = "Open " + v.Topic + " field manual in app (" + noteRelC + ")";
+                        nBtn.Click += delegate { OpenDocInApp(capNoteC); };
+                        vActions.Children.Add(nBtn);
+                    }
                     Button wBtn = Theme.ActionButton("Catch Up ↗", Theme.Card, Theme.Warn, Theme.Warn, 11, 5, 11);
-                    wBtn.VerticalAlignment = VerticalAlignment.Center;
-                    wBtn.Margin = new Thickness(8, 0, 0, 0);
                     wBtn.Click += delegate { TrackerEngine.OpenUrl(capV.Url); };
-                    Grid.SetColumn(wBtn, 2);
-                    vg.Children.Add(wBtn);
+                    vActions.Children.Add(wBtn);
+                    Grid.SetColumn(vActions, 2);
+                    vg.Children.Add(vActions);
 
                     vr.Child = vg;
                     vs.Children.Add(vr);
@@ -3280,15 +3375,25 @@ namespace DevOps2027Tracker
                     Grid.SetColumn(vl, 1);
                     vg.Children.Add(vl);
 
+                    StackPanel vActions = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
+                    string noteRel;
+                    if (_eng.Repo.NotePathByTopic.TryGetValue(v.Topic, out noteRel))
+                    {
+                        string capNote = noteRel;
+                        Button nBtn = Theme.ActionButton("Notes", Theme.Card, Theme.BorderStrong, Theme.BlueText, 9, 5, 10.5);
+                        nBtn.Margin = new Thickness(0, 0, 5, 0);
+                        nBtn.ToolTip = "Open " + v.Topic + " field manual in app (" + noteRel + ")";
+                        nBtn.Click += delegate { OpenDocInApp(capNote); };
+                        vActions.Children.Add(nBtn);
+                    }
                     Button wBtn = Theme.ActionButton(watched ? "Rewatch ↗" : "Watch ↗",
                         watched ? Theme.GreenBg : Theme.BlueBg,
                         watched ? Theme.GreenBorder : Theme.BlueBorder,
                         watched ? Theme.GreenText : Theme.BlueText, 11, 5, 11);
-                    wBtn.VerticalAlignment = VerticalAlignment.Center;
-                    wBtn.Margin = new Thickness(8, 0, 0, 0);
                     wBtn.Click += delegate { TrackerEngine.OpenUrl(capV.Url); };
-                    Grid.SetColumn(wBtn, 2);
-                    vg.Children.Add(wBtn);
+                    vActions.Children.Add(wBtn);
+                    Grid.SetColumn(vActions, 2);
+                    vg.Children.Add(vActions);
 
                     vr.Child = vg;
                     vs.Children.Add(vr);
@@ -3738,9 +3843,22 @@ namespace DevOps2027Tracker
                 Grid.SetColumn(left, 1);
                 cg.Children.Add(left);
 
+                StackPanel skBtns = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
+                string skNoteRel;
+                if (_eng.Repo.NotePathByTopic.TryGetValue(sk.Slug, out skNoteRel))
+                {
+                    string capSkNote = skNoteRel;
+                    Button nBtn = Theme.ActionButton("📘", Theme.PanelSoft, Theme.Border, Theme.BlueText, 6, 3, 10.5);
+                    nBtn.Margin = new Thickness(0, 0, 4, 0);
+                    nBtn.ToolTip = "Read " + sk.Name + " field manual in app";
+                    nBtn.Click += delegate(object s, RoutedEventArgs e)
+                    {
+                        e.Handled = true;
+                        OpenDocInApp(capSkNote);
+                    };
+                    skBtns.Children.Add(nBtn);
+                }
                 Button webBtn = Theme.ActionButton("↗", Theme.PanelSoft, Theme.Border, Theme.Sky, 7, 3, 10.5);
-                webBtn.VerticalAlignment = VerticalAlignment.Center;
-                webBtn.Margin = new Thickness(0, 0, 9, 0);
                 webBtn.ToolTip = "Open web page for " + sk.Name;
                 SkillDef cap = sk;
                 webBtn.Click += delegate(object s, RoutedEventArgs e)
@@ -3748,8 +3866,9 @@ namespace DevOps2027Tracker
                     e.Handled = true;
                     TrackerEngine.OpenUrl(Catalog.WebBase + "detail.html?topic=" + cap.Slug);
                 };
-                Grid.SetColumn(webBtn, 2);
-                cg.Children.Add(webBtn);
+                skBtns.Children.Add(webBtn);
+                Grid.SetColumn(skBtns, 2);
+                cg.Children.Add(skBtns);
 
                 card.Child = cg;
                 card.MouseLeftButtonUp += delegate
