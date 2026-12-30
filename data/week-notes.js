@@ -21,6 +21,11 @@ window.WEEK_NOTES = {
                     "title":  "Networking \u0026 CIDR Tracker (Videos + 22 Q\u0026As + Labs)",
                     "file":  "02-Foundations/02-Networking-and-CIDR/README.md",
                     "type":  "⬜ Tracker · Networking"
+                },
+                {
+                    "title":  "Networking \u0026 CIDR Notes (10/10 Gates · 4 Diagrams)",
+                    "file":  "02-Foundations/02-Networking-and-CIDR/networking-notes.md",
+                    "type":  "📝 Deep SRE Notes"
                 }
             ],
     "W02":  [

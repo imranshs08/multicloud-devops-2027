@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="680" viewBox="0 0 1280 680">
+  <defs>
+    <style>
+      .bg { fill: #0b1120; }
+      .t { font-family: 'Segoe UI', Arial, sans-serif; fill: #f8fafc; font-weight: 700; }
+      .m { font-family: 'Segoe UI', Arial, sans-serif; fill: #cbd5e1; font-weight: 500; }
+      .s { font-family: 'Segoe UI', Arial, sans-serif; fill: #94a3b8; font-weight: 500; }
+      .c { font-family: 'Consolas', monospace; fill: #bae6fd; font-weight: 700; }
+    </style>
+    <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrW" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#fbbf24"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="680" class="bg"/>
+  <text x="640" y="50" text-anchor="middle" class="t" font-size="30">TCP 3-Way Handshake, NAT (SNAT/DNAT/PAT) &amp; DHCP DORA</text>
+  <text x="640" y="80" text-anchor="middle" class="s" font-size="15">Three core packet sequences every SRE traces in tcpdump, VPC Flow Logs &amp; K8s outages</text>
+
+  <!-- PANEL 1: TCP 3-Way + TIME_WAIT -->
+  <rect x="44" y="108" width="388" height="532" fill="#11192a" stroke="#38bdf8" stroke-width="2" rx="14"/>
+  <text x="238" y="142" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI, Arial" font-weight="700" font-size="19">1. TCP 3-Way Handshake</text>
+
+  <rect x="76" y="160" width="96" height="36" fill="#13263e" stroke="#38bdf8" rx="8"/>
+  <text x="124" y="183" text-anchor="middle" class="t" font-size="13">Client</text>
+  <rect x="304" y="160" width="96" height="36" fill="#064e3b" stroke="#34d399" rx="8"/>
+  <text x="352" y="183" text-anchor="middle" class="t" font-size="13">Server</text>
+
+  <line x1="124" y1="196" x2="124" y2="410" stroke="#475569" stroke-width="2" stroke-dasharray="5 5"/>
+  <line x1="352" y1="196" x2="352" y2="410" stroke="#475569" stroke-width="2" stroke-dasharray="5 5"/>
+
+  <!-- SYN -->
+  <line x1="128" y1="234" x2="346" y2="262" stroke="#38bdf8" stroke-width="3" marker-end="url(#arrB)"/>
+  <text x="238" y="232" text-anchor="middle" class="c" font-size="13">SYN (seq=100)</text>
+
+  <!-- SYN-ACK -->
+  <line x1="348" y1="292" x2="130" y2="320" stroke="#34d399" stroke-width="3" marker-end="url(#arrG)"/>
+  <text x="238" y="290" text-anchor="middle" fill="#6ee7b7" font-family="Consolas, monospace" font-weight="700" font-size="13">SYN+ACK (ack=101)</text>
+
+  <!-- ACK -->
+  <line x1="128" y1="352" x2="346" y2="380" stroke="#38bdf8" stroke-width="3" marker-end="url(#arrB)"/>
+  <text x="238" y="350" text-anchor="middle" class="c" font-size="13">ACK (ack=301) → ESTABLISHED</text>
+
+  <!-- Teardown / TIME_WAIT -->
+  <rect x="68" y="424" width="340" height="196" fill="#0f172a" stroke="#fbbf24" stroke-width="1.5" rx="10"/>
+  <text x="238" y="452" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI, Arial" font-weight="700" font-size="15">Close &amp; TIME_WAIT Trap</text>
+  <text x="238" y="478" text-anchor="middle" class="m" font-size="12.5">FIN → ACK → FIN → ACK (4-way close)</text>
+  <text x="238" y="502" text-anchor="middle" class="s" font-size="12">Initiator waits 2×MSL (~60s on Linux)</text>
+  <text x="238" y="524" text-anchor="middle" class="s" font-size="12">in TIME_WAIT to absorb stray packets.</text>
+  <text x="238" y="556" text-anchor="middle" fill="#fca5a5" font-family="Segoe UI, Arial" font-weight="700" font-size="12.5">High churn w/o Keep-Alive exhausts</text>
+  <text x="238" y="576" text-anchor="middle" fill="#fca5a5" font-family="Segoe UI, Arial" font-weight="700" font-size="12.5">ephemeral ports (32768–60999)!</text>
+  <text x="238" y="602" text-anchor="middle" class="c" font-size="12">Fix: HTTP Keep-Alive / Conn Pooling</text>
+
+  <!-- PANEL 2: NAT / SNAT / DNAT / PAT -->
+  <rect x="448" y="108" width="388" height="532" fill="#11192a" stroke="#34d399" stroke-width="2" rx="14"/>
+  <text x="642" y="142" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI, Arial" font-weight="700" font-size="19">2. NAT: SNAT · DNAT · PAT</text>
+
+  <!-- SNAT / PAT -->
+  <rect x="472" y="168" width="340" height="202" fill="#0f172a" stroke="#34d399" stroke-width="1.5" rx="10"/>
+  <text x="642" y="196" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI, Arial" font-weight="700" font-size="15">SNAT + PAT (Outbound — NAT GW)</text>
+  <text x="642" y="220" text-anchor="middle" class="s" font-size="12">Rewrites SOURCE IP (+ Port for PAT)</text>
+
+  <rect x="488" y="236" width="132" height="56" fill="#13263e" rx="7"/>
+  <text x="554" y="259" text-anchor="middle" class="c" font-size="12">10.10.4.25:51234</text>
+  <text x="554" y="278" text-anchor="middle" class="s" font-size="11">Private App Pod</text>
+
+  <line x1="624" y1="264" x2="658" y2="264" stroke="#34d399" stroke-width="3" marker-end="url(#arrG)"/>
+
+  <rect x="664" y="236" width="132" height="56" fill="#064e3b" rx="7"/>
+  <text x="730" y="259" text-anchor="middle" class="c" font-size="12">203.0.113.9:40001</text>
+  <text x="730" y="278" text-anchor="middle" class="s" font-size="11">NAT GW Public IP</text>
+
+  <text x="642" y="320" text-anchor="middle" class="m" font-size="12">One public IP shares ~55K–64K outbound</text>
+  <text x="642" y="340" text-anchor="middle" class="m" font-size="12">flows by assigning unique source ports!</text>
+  <text x="642" y="358" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI, Arial" font-weight="600" font-size="11.5">Cloud HA: 1 NAT GW per AZ (avoid x-AZ fee!)</text>
+
+  <!-- DNAT -->
+  <rect x="472" y="388" width="340" height="232" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" rx="10"/>
+  <text x="642" y="416" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI, Arial" font-weight="700" font-size="15">DNAT (Inbound — ALB / K8s Service)</text>
+  <text x="642" y="440" text-anchor="middle" class="s" font-size="12">Rewrites DESTINATION IP (+ Port)</text>
+
+  <rect x="488" y="456" width="132" height="56" fill="#2e2a55" rx="7"/>
+  <text x="554" y="479" text-anchor="middle" class="c" font-size="12">203.0.113.9:443</text>
+  <text x="554" y="498" text-anchor="middle" class="s" font-size="11">Public VIP / LB</text>
+
+  <line x1="624" y1="484" x2="658" y2="484" stroke="#38bdf8" stroke-width="3" marker-end="url(#arrB)"/>
+
+  <rect x="664" y="456" width="132" height="56" fill="#13263e" rx="7"/>
+  <text x="730" y="479" text-anchor="middle" class="c" font-size="12">10.10.4.25:8080</text>
+  <text x="730" y="498" text-anchor="middle" class="s" font-size="11">Backend Pod</text>
+
+  <text x="642" y="544" text-anchor="middle" class="m" font-size="12">Used by Kubernetes kube-proxy (iptables/</text>
+  <text x="642" y="564" text-anchor="middle" class="m" font-size="12">IPVS), NodePort, ALB target groups &amp;</text>
+  <text x="642" y="584" text-anchor="middle" class="m" font-size="12">router port forwarding.</text>
+  <text x="642" y="606" text-anchor="middle" class="c" font-size="11.5">conntrack tracks return packets cleanly</text>
+
+  <!-- PANEL 3: DHCP DORA -->
+  <rect x="852" y="108" width="384" height="532" fill="#11192a" stroke="#fbbf24" stroke-width="2" rx="14"/>
+  <text x="1044" y="142" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI, Arial" font-weight="700" font-size="19">3. DHCP DORA (UDP 67/68)</text>
+  <text x="1044" y="166" text-anchor="middle" class="s" font-size="12">How a fresh server gets IP, Mask, GW &amp; DNS</text>
+
+  <rect x="880" y="186" width="328" height="82" fill="#3a2c12" stroke="#fbbf24" rx="10"/>
+  <text x="908" y="218" fill="#fcd34d" font-family="Segoe UI, Arial" font-weight="800" font-size="22">D</text>
+  <text x="938" y="216" class="t" font-size="15">Discover (Broadcast)</text>
+  <text x="938" y="238" class="m" font-size="12">Client → 255.255.255.255:67</text>
+  <text x="938" y="256" class="s" font-size="11.5">"Is any DHCP server out there?"</text>
+
+  <rect x="880" y="280" width="328" height="82" fill="#13263e" stroke="#38bdf8" rx="10"/>
+  <text x="908" y="312" fill="#38bdf8" font-family="Segoe UI, Arial" font-weight="800" font-size="22">O</text>
+  <text x="938" y="310" class="t" font-size="15">Offer (Unicast/Bcast)</text>
+  <text x="938" y="332" class="m" font-size="12">Server → Proposed IP + Lease + GW</text>
+  <text x="938" y="350" class="s" font-size="11.5">"You can rent 10.10.4.25 for 24h"</text>
+
+  <rect x="880" y="374" width="328" height="82" fill="#3a2c12" stroke="#fbbf24" rx="10"/>
+  <text x="908" y="406" fill="#fcd34d" font-family="Segoe UI, Arial" font-weight="800" font-size="22">R</text>
+  <text x="938" y="404" class="t" font-size="15">Request (Broadcast)</text>
+  <text x="938" y="426" class="m" font-size="12">Client → Accepts chosen Offer</text>
+  <text x="938" y="444" class="s" font-size="11.5">"Yes! I'll take 10.10.4.25 please"</text>
+
+  <rect x="880" y="468" width="328" height="82" fill="#064e3b" stroke="#34d399" rx="10"/>
+  <text x="908" y="500" fill="#34d399" font-family="Segoe UI, Arial" font-weight="800" font-size="22">A</text>
+  <text x="938" y="498" class="t" font-size="15">Acknowledge (ACK)</text>
+  <text x="938" y="520" class="m" font-size="12">Server → Confirms lease + DNS/NTP</text>
+  <text x="938" y="538" class="s" font-size="11.5">"Locked! Lease renews at 50% (T1)"</text>
+
+  <rect x="880" y="566" width="328" height="54" fill="#0f172a" stroke="#64748b" rx="9"/>
+  <text x="1044" y="590" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI, Arial" font-weight="700" font-size="12">No DHCP reply? Client gets APIPA</text>
+  <text x="1044" y="608" text-anchor="middle" class="c" font-size="12">169.254.x.x (link-local, no routing!)</text>
+</svg>

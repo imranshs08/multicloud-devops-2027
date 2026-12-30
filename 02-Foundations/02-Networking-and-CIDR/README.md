@@ -6,7 +6,7 @@
 | Pillar | Done / Total | Status | Standard |
 |--------|--------------|--------|----------|
 | **🎥 Videos / Playlists** | **0 / 18** | ⬜ Pending | Auto-updates via `Sync Trackers Now` / `Commit & Push` |
-| **📝 Deep Visual Notes** | **0 / 10 gates** | ⬜ Pending | Create `networking-notes.md` + `images/` per [notes-template.md](../../01-Roadmap/notes-template.md) |
+| **📝 Deep Visual Notes** | **10 / 10 gates** | ✅ Complete | [networking-notes.md](networking-notes.md) + 4 dark-mode diagrams (`images/`) |
 | **🎤 Senior 5-YOE Q&A Bank** | **0 / 22** | ⬜ Pending | Drill cold in Desktop App `Q&A Bank` tab |
 | **🛠️ Hands-On Labs** | **0 / 2** | ⬜ Pending | Zero-skip — finish & clean up every lab |
 
@@ -37,11 +37,11 @@
 | 17 | ⬜ Pending | Security · mTLS (Mutual TLS) (Unique) | `5:49` | [ByteMonk — What is mTLS? Microservices Security (5m)](https://www.youtube.com/watch?v=uWmZZyaHFEY) | — |
 | 18 | ⬜ Pending | CLI · Troubleshooting Tools (Messer #85) | `17:59` | [Professor Messer — Network Command Line Tools (5.5)](https://www.youtube.com/watch?v=iYojIK1173k) | — |
 
-## Deep Study Notes (10-Point Gold-Standard Gate)
-- Target file: `networking-notes.md` + `images/<slug>.svg` + `images/<slug>.png` *(1280px dark #0b1120 theme)*
-- Follow the mandatory rubric in [01-Roadmap/notes-template.md](../../01-Roadmap/notes-template.md) (gold example: [hardware-notes.md](../../02-Foundations/01-Hardware-and-Networking/hardware-notes.md)):
-  - [ ] 1. Plain-English Definition · 2. Real-World Analogy · 3. 2–5 Dark-Mode Diagrams · 4. Deep Internals & Exact Numbers · 5. 2–3 Worked Math Examples
-  - [ ] 6. Runnable Code/Config/YAML/CLI · 7. Multi-Cloud & SRE Bridge · 8. Security/HA/Cost · 9. 2 Incident Playbooks · 10. 5–7 Senior 5-YOE Q&As w/ Model Answers
+## Deep Study Notes (10-Point Gold-Standard Gate — Complete ✅)
+- **[networking-notes.md](networking-notes.md)** — Full 10-Point SRE Field Manual & Visual Guide (OSI/TCP-IP, CIDR `-5` math + Python verifier, VLAN/MTU black holes, LPM/SNAT/DNAT/PAT, TCP `TIME_WAIT`, DHCP DORA, DNS, NTP, HTTP/1/2/3, TLS 1.3 & mTLS, multi-cloud bridge, 2 incident playbooks & 7 model 5-YOE answers)
+- **4 Diagrams (`images/`):** `osi-tcpip-devices-ports.png` · `cidr-subnet-aws-azure.png` · `tcp-handshake-nat-dora.png` · `curl-https-dns-tls13.png`
+  - [x] 1. Plain-English Definition · 2. Real-World Analogy · 3. 4 Dark-Mode Diagrams · 4. Deep Internals & Exact Numbers · 5. 3+ Worked Math Examples
+  - [x] 6. Runnable Python/CLI Commands · 7. Multi-Cloud & K8s Bridge · 8. Security/HA/Cost · 9. 2 Incident Playbooks · 10. 7 Senior 5-YOE Q&As w/ Model Answers
 
 ## Phase 1 Local Labs (WSL2 Ubuntu · `$0`)
 > Open [labs-phase1.html](../../labs-phase1.html) or the Desktop App's **`Phase 1 Labs ($0)`** tab for copy-paste commands & cleanup.

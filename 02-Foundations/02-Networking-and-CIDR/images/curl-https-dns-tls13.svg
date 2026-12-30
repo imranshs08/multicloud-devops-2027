@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="700" viewBox="0 0 1280 700">
+  <defs>
+    <style>
+      .bg { fill: #0b1120; }
+      .t { font-family: 'Segoe UI', Arial, sans-serif; fill: #f8fafc; font-weight: 700; }
+      .m { font-family: 'Segoe UI', Arial, sans-serif; fill: #cbd5e1; font-weight: 500; }
+      .s { font-family: 'Segoe UI', Arial, sans-serif; fill: #94a3b8; font-weight: 500; }
+      .c { font-family: 'Consolas', monospace; fill: #bae6fd; font-weight: 700; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="700" class="bg"/>
+  <text x="640" y="50" text-anchor="middle" class="t" font-size="30">End-to-End: curl https://api.example.com (DNS → TLS 1.3 → HTTP)</text>
+  <text x="640" y="80" text-anchor="middle" class="s" font-size="15">The #1 Senior DevOps Interview Walkthrough — know every hop, latency cost &amp; failure code!</text>
+
+  <!-- 6-step horizontal pipeline -->
+  <rect x="38" y="120" width="184" height="176" fill="#13263e" stroke="#38bdf8" stroke-width="2" rx="12"/>
+  <circle cx="130" cy="156" r="18" fill="#38bdf8"/><text x="130" y="162" text-anchor="middle" fill="#0b1120" font-family="Segoe UI, Arial" font-weight="800" font-size="15">1</text>
+  <text x="130" y="196" text-anchor="middle" class="t" font-size="16">DNS Lookup</text>
+  <text x="130" y="218" text-anchor="middle" class="c" font-size="11.5">UDP/TCP 53</text>
+  <text x="130" y="242" text-anchor="middle" class="m" font-size="11.5">Cache → Resolver →</text>
+  <text x="130" y="259" text-anchor="middle" class="m" font-size="11.5">Root → .com → Auth</text>
+  <text x="130" y="280" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI, Arial" font-weight="700" font-size="11">~1–50 ms</text>
+
+  <line x1="224" y1="208" x2="244" y2="208" stroke="#64748b" stroke-width="3" marker-end="url(#arr)"/>
+
+  <rect x="246" y="120" width="184" height="176" fill="#3a2c12" stroke="#fbbf24" stroke-width="2" rx="12"/>
+  <circle cx="338" cy="156" r="18" fill="#fbbf24"/><text x="338" y="162" text-anchor="middle" fill="#0b1120" font-family="Segoe UI, Arial" font-weight="800" font-size="15">2</text>
+  <text x="338" y="196" text-anchor="middle" class="t" font-size="16">Route &amp; ARP</text>
+  <text x="338" y="218" text-anchor="middle" class="c" font-size="11.5">L3 + L2</text>
+  <text x="338" y="242" text-anchor="middle" class="m" font-size="11.5">Longest-prefix match</text>
+  <text x="338" y="259" text-anchor="middle" class="m" font-size="11.5">ARP finds GW MAC</text>
+  <text x="338" y="280" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI, Arial" font-weight="700" font-size="11">&lt; 1 ms</text>
+
+  <line x1="432" y1="208" x2="452" y2="208" stroke="#64748b" stroke-width="3" marker-end="url(#arr)"/>
+
+  <rect x="454" y="120" width="184" height="176" fill="#13263e" stroke="#38bdf8" stroke-width="2" rx="12"/>
+  <circle cx="546" cy="156" r="18" fill="#38bdf8"/><text x="546" y="162" text-anchor="middle" fill="#0b1120" font-family="Segoe UI, Arial" font-weight="800" font-size="15">3</text>
+  <text x="546" y="196" text-anchor="middle" class="t" font-size="16">TCP 3-Way</text>
+  <text x="546" y="218" text-anchor="middle" class="c" font-size="11.5">Port 443</text>
+  <text x="546" y="242" text-anchor="middle" class="m" font-size="11.5">SYN → SYN+ACK → ACK</text>
+  <text x="546" y="259" text-anchor="middle" class="m" font-size="11.5">(Checks SG &amp; NACL)</text>
+  <text x="546" y="280" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI, Arial" font-weight="700" font-size="11">1 RTT</text>
+
+  <line x1="640" y1="208" x2="660" y2="208" stroke="#64748b" stroke-width="3" marker-end="url(#arr)"/>
+
+  <rect x="662" y="120" width="184" height="176" fill="#2e2a55" stroke="#818cf8" stroke-width="2" rx="12"/>
+  <circle cx="754" cy="156" r="18" fill="#818cf8"/><text x="754" y="162" text-anchor="middle" fill="#0b1120" font-family="Segoe UI, Arial" font-weight="800" font-size="15">4</text>
+  <text x="754" y="196" text-anchor="middle" class="t" font-size="16">TLS 1.3</text>
+  <text x="754" y="218" text-anchor="middle" fill="#c7d2fe" font-family="Consolas, monospace" font-weight="700" font-size="11.5">1-RTT (vs 2 in 1.2)</text>
+  <text x="754" y="242" text-anchor="middle" class="m" font-size="11.5">Key share + Cert verify</text>
+  <text x="754" y="259" text-anchor="middle" class="m" font-size="11.5">+ PFS (ECDHE)</text>
+  <text x="754" y="280" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI, Arial" font-weight="700" font-size="11">1 RTT (0-RTT resume)</text>
+
+  <line x1="848" y1="208" x2="868" y2="208" stroke="#64748b" stroke-width="3" marker-end="url(#arr)"/>
+
+  <rect x="870" y="120" width="184" height="176" fill="#064e3b" stroke="#34d399" stroke-width="2" rx="12"/>
+  <circle cx="962" cy="156" r="18" fill="#34d399"/><text x="962" y="162" text-anchor="middle" fill="#0b1120" font-family="Segoe UI, Arial" font-weight="800" font-size="15">5</text>
+  <text x="962" y="196" text-anchor="middle" class="t" font-size="16">HTTP Request</text>
+  <text x="962" y="218" text-anchor="middle" fill="#6ee7b7" font-family="Consolas, monospace" font-weight="700" font-size="11.5">GET / (TLS tunnel)</text>
+  <text x="962" y="242" text-anchor="middle" class="m" font-size="11.5">LB / Nginx routes to</text>
+  <text x="962" y="259" text-anchor="middle" class="m" font-size="11.5">healthy upstream Pod</text>
+  <text x="962" y="280" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI, Arial" font-weight="700" font-size="11">TTFB</text>
+
+  <line x1="1056" y1="208" x2="1076" y2="208" stroke="#64748b" stroke-width="3" marker-end="url(#arr)"/>
+
+  <rect x="1078" y="120" width="164" height="176" fill="#1e293b" stroke="#38bdf8" stroke-width="2" rx="12"/>
+  <circle cx="1160" cy="156" r="18" fill="#38bdf8"/><text x="1160" y="162" text-anchor="middle" fill="#0b1120" font-family="Segoe UI, Arial" font-weight="800" font-size="15">6</text>
+  <text x="1160" y="196" text-anchor="middle" class="t" font-size="16">Response</text>
+  <text x="1160" y="218" text-anchor="middle" class="c" font-size="11.5">200 OK / JSON</text>
+  <text x="1160" y="242" text-anchor="middle" class="m" font-size="11.5">Keep-Alive reuses</text>
+  <text x="1160" y="259" text-anchor="middle" class="m" font-size="11.5">socket (saves 2 RTT!)</text>
+
+  <!-- HTTP/1.1 vs 2 vs 3 -->
+  <rect x="38" y="330" width="600" height="180" fill="#11192a" stroke="#38bdf8" stroke-width="1.8" rx="14"/>
+  <text x="338" y="362" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI, Arial" font-weight="700" font-size="17">HTTP/1.1 vs HTTP/2 vs HTTP/3 (QUIC)</text>
+  <rect x="60" y="380" width="174" height="110" fill="#0f172a" stroke="#64748b" rx="9"/>
+  <text x="147" y="408" text-anchor="middle" class="t" font-size="15">HTTP/1.1</text>
+  <text x="147" y="432" text-anchor="middle" class="s" font-size="12">TCP · Text headers</text>
+  <text x="147" y="454" text-anchor="middle" fill="#fca5a5" font-family="Segoe UI, Arial" font-weight="600" font-size="11.5">HTTP Head-of-Line</text>
+  <text x="147" y="472" text-anchor="middle" class="s" font-size="11.5">6 conns/browser</text>
+
+  <rect x="251" y="380" width="174" height="110" fill="#13263e" stroke="#38bdf8" rx="9"/>
+  <text x="338" y="408" text-anchor="middle" class="t" font-size="15">HTTP/2</text>
+  <text x="338" y="432" text-anchor="middle" class="s" font-size="12">TCP · Binary · HPACK</text>
+  <text x="338" y="454" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI, Arial" font-weight="600" font-size="11.5">Multiplexed streams</text>
+  <text x="338" y="472" text-anchor="middle" class="s" font-size="11.5">(TCP HoL on packet loss)</text>
+
+  <rect x="442" y="380" width="174" height="110" fill="#064e3b" stroke="#34d399" rx="9"/>
+  <text x="529" y="408" text-anchor="middle" class="t" font-size="15">HTTP/3 (QUIC)</text>
+  <text x="529" y="432" text-anchor="middle" class="s" font-size="12">UDP 443 · Built-in TLS</text>
+  <text x="529" y="454" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI, Arial" font-weight="600" font-size="11.5">NO TCP HoL blocking!</text>
+  <text x="529" y="472" text-anchor="middle" class="s" font-size="11.5">Survives Wi-Fi→5G roam</text>
+
+  <!-- 502 / 503 / 504 & mTLS -->
+  <rect x="658" y="330" width="584" height="180" fill="#11192a" stroke="#f87171" stroke-width="1.8" rx="14"/>
+  <text x="950" y="362" text-anchor="middle" fill="#fca5a5" font-family="Segoe UI, Arial" font-weight="700" font-size="17">502 vs 503 vs 504 &amp; 401 vs 403 (Prod Debug!)</text>
+
+  <rect x="680" y="380" width="172" height="110" fill="#3b1d23" stroke="#f87171" rx="9"/>
+  <text x="766" y="410" text-anchor="middle" fill="#fca5a5" font-family="Consolas, monospace" font-weight="800" font-size="22">502</text>
+  <text x="766" y="434" text-anchor="middle" class="t" font-size="13">Bad Gateway</text>
+  <text x="766" y="456" text-anchor="middle" class="s" font-size="11.5">App crashed, bad port,</text>
+  <text x="766" y="474" text-anchor="middle" class="s" font-size="11.5">or keep-alive race reset</text>
+
+  <rect x="864" y="380" width="172" height="110" fill="#3a2c12" stroke="#fbbf24" rx="9"/>
+  <text x="950" y="410" text-anchor="middle" fill="#fcd34d" font-family="Consolas, monospace" font-weight="800" font-size="22">503</text>
+  <text x="950" y="434" text-anchor="middle" class="t" font-size="13">Unavailable</text>
+  <text x="950" y="456" text-anchor="middle" class="s" font-size="11.5">0 healthy backends,</text>
+  <text x="950" y="474" text-anchor="middle" class="s" font-size="11.5">maintenance / overload</text>
+
+  <rect x="1048" y="380" width="172" height="110" fill="#2e2a55" stroke="#818cf8" rx="9"/>
+  <text x="1134" y="410" text-anchor="middle" fill="#c7d2fe" font-family="Consolas, monospace" font-weight="800" font-size="22">504</text>
+  <text x="1134" y="434" text-anchor="middle" class="t" font-size="13">Gateway Timeout</text>
+  <text x="1134" y="456" text-anchor="middle" class="s" font-size="11.5">SG drop / hung DB query</text>
+  <text x="1134" y="474" text-anchor="middle" class="s" font-size="11.5">&gt; ALB/Nginx timeout</text>
+
+  <!-- mTLS + 401/403 Strip -->
+  <rect x="38" y="534" width="1204" height="116" fill="#0f172a" stroke="#34d399" stroke-width="1.8" rx="14"/>
+  <text x="640" y="568" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI, Arial" font-weight="700" font-size="17">One-Way TLS vs mTLS (Mutual TLS — Zero-Trust Microservices / Istio / OpenShift)</text>
+  <text x="640" y="598" text-anchor="middle" class="m" font-size="14">Standard TLS: Client verifies Server cert ("Is this really api.example.com?")  ·  mTLS: BOTH verify certs ("Who is this Pod/service calling me?")</text>
+  <text x="640" y="628" text-anchor="middle" class="c" font-size="13">Auth Check:  401 Unauthorized = Missing/Bad Identity ("Who are you?")   |   403 Forbidden = Valid Identity, No Permission ("You can't access this!")</text>
+</svg>

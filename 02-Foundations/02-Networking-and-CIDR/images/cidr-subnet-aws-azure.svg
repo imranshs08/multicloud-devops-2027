@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="680" viewBox="0 0 1280 680">
+  <defs>
+    <style>
+      .bg { fill: #0b1120; }
+      .t { font-family: 'Segoe UI', Arial, sans-serif; fill: #f8fafc; font-weight: 700; }
+      .m { font-family: 'Segoe UI', Arial, sans-serif; fill: #cbd5e1; font-weight: 500; }
+      .s { font-family: 'Segoe UI', Arial, sans-serif; fill: #94a3b8; font-weight: 500; }
+      .c { font-family: 'Consolas', monospace; fill: #bae6fd; font-weight: 700; }
+    </style>
+  </defs>
+  <rect width="1280" height="680" class="bg"/>
+  <text x="640" y="50" text-anchor="middle" class="t" font-size="30">CIDR Subnetting, Cloud -5 Reserved IPs &amp; 2-AZ VPC Split</text>
+  <text x="640" y="80" text-anchor="middle" class="s" font-size="15">Formula: Total IPs = 2^(32 − prefix)  ·  Linux Usable = Total − 2  ·  AWS / Azure Usable = Total − 5</text>
+
+  <!-- TOP: Quick Binary / Prefix Table -->
+  <rect x="44" y="106" width="1192" height="196" fill="#11192a" stroke="#38bdf8" stroke-width="2" rx="14"/>
+  <text x="640" y="138" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI, Arial" font-weight="700" font-size="18">Instant 7-Second CIDR Reference (Last Octet Bit Values: 128 · 64 · 32 · 16 · 8 · 4 · 2 · 1)</text>
+
+  <!-- 6 mini cards -->
+  <rect x="68" y="156" width="176" height="124" fill="#0f172a" stroke="#334155" rx="10"/>
+  <text x="156" y="186" text-anchor="middle" fill="#38bdf8" font-family="Consolas, monospace" font-weight="800" font-size="22">/22</text>
+  <text x="156" y="212" text-anchor="middle" class="m" font-size="13">255.255.252.0</text>
+  <text x="156" y="236" text-anchor="middle" class="t" font-size="14">1,024 total IPs</text>
+  <text x="156" y="260" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI, Arial" font-weight="700" font-size="13">1,019 AWS/Azure</text>
+
+  <rect x="262" y="156" width="176" height="124" fill="#0f172a" stroke="#334155" rx="10"/>
+  <text x="350" y="186" text-anchor="middle" fill="#38bdf8" font-family="Consolas, monospace" font-weight="800" font-size="22">/24</text>
+  <text x="350" y="212" text-anchor="middle" class="m" font-size="13">255.255.255.0</text>
+  <text x="350" y="236" text-anchor="middle" class="t" font-size="14">256 total IPs</text>
+  <text x="350" y="260" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI, Arial" font-weight="700" font-size="13">251 AWS/Azure</text>
+
+  <rect x="456" y="156" width="176" height="124" fill="#0f172a" stroke="#334155" rx="10"/>
+  <text x="544" y="186" text-anchor="middle" fill="#38bdf8" font-family="Consolas, monospace" font-weight="800" font-size="22">/26</text>
+  <text x="544" y="212" text-anchor="middle" class="m" font-size="13">255.255.255.192</text>
+  <text x="544" y="236" text-anchor="middle" class="t" font-size="14">64 total IPs</text>
+  <text x="544" y="260" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI, Arial" font-weight="700" font-size="13">59 AWS/Azure</text>
+
+  <rect x="650" y="156" width="176" height="124" fill="#0f172a" stroke="#334155" rx="10"/>
+  <text x="738" y="186" text-anchor="middle" fill="#38bdf8" font-family="Consolas, monospace" font-weight="800" font-size="22">/27</text>
+  <text x="738" y="212" text-anchor="middle" class="m" font-size="13">255.255.255.224</text>
+  <text x="738" y="236" text-anchor="middle" class="t" font-size="14">32 total IPs</text>
+  <text x="738" y="260" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI, Arial" font-weight="700" font-size="13">27 AWS/Azure</text>
+
+  <rect x="844" y="156" width="176" height="124" fill="#0f172a" stroke="#fbbf24" rx="10"/>
+  <text x="932" y="186" text-anchor="middle" fill="#fcd34d" font-family="Consolas, monospace" font-weight="800" font-size="22">/28</text>
+  <text x="932" y="212" text-anchor="middle" class="m" font-size="13">255.255.255.240</text>
+  <text x="932" y="236" text-anchor="middle" class="t" font-size="14">16 total IPs</text>
+  <text x="932" y="260" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI, Arial" font-weight="700" font-size="13">11 AWS/Azure!</text>
+
+  <rect x="1038" y="156" width="174" height="124" fill="#0f172a" stroke="#334155" rx="10"/>
+  <text x="1125" y="186" text-anchor="middle" fill="#818cf8" font-family="Consolas, monospace" font-weight="800" font-size="22">/32</text>
+  <text x="1125" y="212" text-anchor="middle" class="m" font-size="13">255.255.255.255</text>
+  <text x="1125" y="236" text-anchor="middle" class="t" font-size="14">1 single host IP</text>
+  <text x="1125" y="260" text-anchor="middle" class="s" font-size="12">SG rule / Route</text>
+
+  <!-- BOTTOM LEFT: Worked 2-AZ VPC Split -->
+  <rect x="44" y="324" width="760" height="318" fill="#11192a" stroke="#34d399" stroke-width="2" rx="14"/>
+  <text x="424" y="358" text-anchor="middle" fill="#6ee7b7" font-family="Segoe UI, Arial" font-weight="700" font-size="18">Worked 2-AZ Production Split: 10.10.0.0/16 (65,536 IPs — Zero Overlap!)</text>
+
+  <!-- AZ-a -->
+  <rect x="70" y="378" width="340" height="240" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" rx="10"/>
+  <text x="240" y="404" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI, Arial" font-weight="700" font-size="15">Availability Zone A (AZ-a)</text>
+
+  <rect x="88" y="418" width="304" height="52" fill="#13263e" stroke="#38bdf8" rx="7"/>
+  <text x="240" y="440" text-anchor="middle" class="c" font-size="14">Public-A: 10.10.0.0/24</text>
+  <text x="240" y="459" text-anchor="middle" class="s" font-size="12">ALB, NAT GW, Bastion (251 usable)</text>
+
+  <rect x="88" y="482" width="304" height="58" fill="#064e3b" stroke="#34d399" rx="7"/>
+  <text x="240" y="506" text-anchor="middle" class="c" font-size="14">Private-App-A: 10.10.4.0/22</text>
+  <text x="240" y="527" text-anchor="middle" class="s" font-size="12">EKS/AKS Nodes &amp; Pods (1,019 usable)</text>
+
+  <rect x="88" y="552" width="304" height="52" fill="#2e2a55" stroke="#818cf8" rx="7"/>
+  <text x="240" y="574" text-anchor="middle" class="c" font-size="14">Isolated-DB-A: 10.10.20.0/24</text>
+  <text x="240" y="593" text-anchor="middle" class="s" font-size="12">RDS / PG (no IGW/NAT! · 251 usable)</text>
+
+  <!-- AZ-b -->
+  <rect x="438" y="378" width="340" height="240" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" rx="10"/>
+  <text x="608" y="404" text-anchor="middle" fill="#bae6fd" font-family="Segoe UI, Arial" font-weight="700" font-size="15">Availability Zone B (AZ-b)</text>
+
+  <rect x="456" y="418" width="304" height="52" fill="#13263e" stroke="#38bdf8" rx="7"/>
+  <text x="608" y="440" text-anchor="middle" class="c" font-size="14">Public-B: 10.10.1.0/24</text>
+  <text x="608" y="459" text-anchor="middle" class="s" font-size="12">ALB, NAT GW (251 usable)</text>
+
+  <rect x="456" y="482" width="304" height="58" fill="#064e3b" stroke="#34d399" rx="7"/>
+  <text x="608" y="506" text-anchor="middle" class="c" font-size="14">Private-App-B: 10.10.8.0/22</text>
+  <text x="608" y="527" text-anchor="middle" class="s" font-size="12">EKS/AKS Nodes &amp; Pods (1,019 usable)</text>
+
+  <rect x="456" y="552" width="304" height="52" fill="#2e2a55" stroke="#818cf8" rx="7"/>
+  <text x="608" y="574" text-anchor="middle" class="c" font-size="14">Isolated-DB-B: 10.10.21.0/24</text>
+  <text x="608" y="593" text-anchor="middle" class="s" font-size="12">RDS Standby (no IGW/NAT! · 251 usable)</text>
+
+  <!-- BOTTOM RIGHT: AWS / Azure 5 Reserved IPs -->
+  <rect x="826" y="324" width="410" height="318" fill="#11192a" stroke="#fbbf24" stroke-width="2" rx="14"/>
+  <text x="1031" y="358" text-anchor="middle" fill="#fcd34d" font-family="Segoe UI, Arial" font-weight="700" font-size="18">5 Reserved IPs (10.10.0.0/24)</text>
+  <text x="1031" y="382" text-anchor="middle" class="s" font-size="13">Why AWS &amp; Azure subtract 5, not 2!</text>
+
+  <rect x="850" y="398" width="362" height="38" fill="#3a2c12" rx="7"/>
+  <text x="866" y="422" class="c" font-size="13">.0   </text><text x="920" y="422" class="m" font-size="13">Network address (all hosts = 0)</text>
+
+  <rect x="850" y="444" width="362" height="38" fill="#3a2c12" rx="7"/>
+  <text x="866" y="468" class="c" font-size="13">.1   </text><text x="920" y="468" class="m" font-size="13">VPC Router / Azure Default GW</text>
+
+  <rect x="850" y="490" width="362" height="38" fill="#3a2c12" rx="7"/>
+  <text x="866" y="514" class="c" font-size="13">.2   </text><text x="920" y="514" class="m" font-size="13">AWS DNS / Azure DNS mapping</text>
+
+  <rect x="850" y="536" width="362" height="38" fill="#3a2c12" rx="7"/>
+  <text x="866" y="560" class="c" font-size="13">.3   </text><text x="920" y="560" class="m" font-size="13">Reserved for future cloud use</text>
+
+  <rect x="850" y="582" width="362" height="38" fill="#3a2c12" rx="7"/>
+  <text x="866" y="606" class="c" font-size="13">.255 </text><text x="920" y="606" class="m" font-size="13">Network Broadcast address</text>
+</svg>
