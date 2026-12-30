@@ -51,5 +51,6 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Compiled desktop app binary (source & progress.json are tracked)
+# Compiled desktop app binary & rolling local backups (source & progress.json are tracked)
 desktop-app/*.exe
+desktop-app/backups/

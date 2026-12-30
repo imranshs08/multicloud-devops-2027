@@ -481,6 +481,7 @@ namespace DevOps2027Tracker
     {
         public string RepoRoot { get; private set; }
         public string StatePath { get; private set; }
+        public string BackupDir { get; private set; }
         public ProgressState State { get; private set; }
         public RepoData Repo { get; private set; }
         public event Action Changed;
@@ -493,6 +494,7 @@ namespace DevOps2027Tracker
             string appDir = IOPath.Combine(RepoRoot, "desktop-app");
             if (!Directory.Exists(appDir)) Directory.CreateDirectory(appDir);
             StatePath = IOPath.Combine(appDir, "progress.json");
+            BackupDir = IOPath.Combine(appDir, "backups");
             State = LoadState();
             Repo = new RepoData();
             RefreshRepo(false);
@@ -515,25 +517,47 @@ namespace DevOps2027Tracker
             return Directory.Exists(fallback) ? fallback : AppDomain.CurrentDomain.BaseDirectory;
         }
 
-        private ProgressState LoadState()
+        private ProgressState TryDeserializeState(string path)
         {
             try
             {
-                if (File.Exists(StatePath))
+                if (!File.Exists(path)) return null;
+                string txt = File.ReadAllText(path, Encoding.UTF8);
+                ProgressState st = _json.Deserialize<ProgressState>(txt);
+                if (st == null) return null;
+                if (st.Weeks == null) st.Weeks = new Dictionary<string, bool>();
+                if (st.Topics == null) st.Topics = new Dictionary<string, bool>();
+                if (st.Projects == null) st.Projects = new Dictionary<string, bool>();
+                if (st.WatchedVideos == null) st.WatchedVideos = new Dictionary<string, bool>();
+                if (st.MasteredQAs == null) st.MasteredQAs = new Dictionary<string, bool>();
+                if (st.RecapDone == null) st.RecapDone = new Dictionary<string, bool>();
+                if (st.LabsDone == null) st.LabsDone = new Dictionary<string, bool>();
+                if (st.DailyLogs == null) st.DailyLogs = new Dictionary<string, DailyLog>();
+                return st;
+            }
+            catch { return null; }
+        }
+
+        private ProgressState LoadState()
+        {
+            ProgressState st = TryDeserializeState(StatePath);
+            if (st != null) return st;
+
+            // Crash-recovery fallback: load newest valid rolling backup
+            try
+            {
+                if (Directory.Exists(BackupDir))
                 {
-                    string txt = File.ReadAllText(StatePath, Encoding.UTF8);
-                    ProgressState st = _json.Deserialize<ProgressState>(txt);
-                    if (st != null)
+                    string[] baks = Directory.GetFiles(BackupDir, "progress-*.json");
+                    Array.Sort(baks, StringComparer.OrdinalIgnoreCase);
+                    for (int i = baks.Length - 1; i >= 0; i--)
                     {
-                        if (st.Weeks == null) st.Weeks = new Dictionary<string, bool>();
-                        if (st.Topics == null) st.Topics = new Dictionary<string, bool>();
-                        if (st.Projects == null) st.Projects = new Dictionary<string, bool>();
-                        if (st.WatchedVideos == null) st.WatchedVideos = new Dictionary<string, bool>();
-                        if (st.MasteredQAs == null) st.MasteredQAs = new Dictionary<string, bool>();
-                        if (st.RecapDone == null) st.RecapDone = new Dictionary<string, bool>();
-                        if (st.LabsDone == null) st.LabsDone = new Dictionary<string, bool>();
-                        if (st.DailyLogs == null) st.DailyLogs = new Dictionary<string, DailyLog>();
-                        return st;
+                        ProgressState rec = TryDeserializeState(baks[i]);
+                        if (rec != null)
+                        {
+                            try { File.Copy(baks[i], StatePath, true); } catch { }
+                            return rec;
+                        }
                     }
                 }
             }
@@ -541,12 +565,79 @@ namespace DevOps2027Tracker
             return new ProgressState();
         }
 
+        private readonly object _saveLock = new object();
+
+        private void WriteStateAtomic(string raw)
+        {
+            lock (_saveLock)
+            {
+                string dir = IOPath.GetDirectoryName(StatePath);
+                if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir)) Directory.CreateDirectory(dir);
+                string tmp = StatePath + ".tmp";
+
+                // 1) Atomic write: write & flush temp file, then replace progress.json
+                using (FileStream fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
+                {
+                    byte[] bytes = new UTF8Encoding(false).GetBytes(raw);
+                    fs.Write(bytes, 0, bytes.Length);
+                    fs.Flush(true);
+                }
+                if (File.Exists(StatePath))
+                {
+                    try { File.Replace(tmp, StatePath, null); }
+                    catch
+                    {
+                        File.Copy(tmp, StatePath, true);
+                        try { File.Delete(tmp); } catch { }
+                    }
+                }
+                else
+                {
+                    File.Move(tmp, StatePath);
+                }
+
+                // 2) Rolling daily backup (keeps last 30 days in desktop-app/backups/)
+                try
+                {
+                    if (!Directory.Exists(BackupDir)) Directory.CreateDirectory(BackupDir);
+                    string todayBak = IOPath.Combine(BackupDir, "progress-" + DateTime.Today.ToString("yyyy-MM-dd") + ".json");
+                    File.Copy(StatePath, todayBak, true);
+
+                    string[] all = Directory.GetFiles(BackupDir, "progress-*.json");
+                    DateTime cutoff = DateTime.Today.AddDays(-30);
+                    for (int i = 0; i < all.Length; i++)
+                    {
+                        string name = IOPath.GetFileNameWithoutExtension(all[i]);
+                        if (name.Length == 19 && name.StartsWith("progress-"))
+                        {
+                            DateTime dt;
+                            if (DateTime.TryParseExact(name.Substring(9), "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out dt))
+                            {
+                                if (dt < cutoff) { try { File.Delete(all[i]); } catch { } }
+                            }
+                        }
+                    }
+                }
+                catch { }
+            }
+        }
+
+        public int BackupCount()
+        {
+            try
+            {
+                if (!Directory.Exists(BackupDir)) return 0;
+                return Directory.GetFiles(BackupDir, "progress-*.json").Length;
+            }
+            catch { return 0; }
+        }
+
         public void SaveState()
         {
             try
             {
                 string raw = _json.Serialize(State);
-                File.WriteAllText(StatePath, raw, new UTF8Encoding(false));
+                WriteStateAtomic(raw);
             }
             catch { }
             if (Changed != null) Changed();
@@ -662,7 +753,7 @@ namespace DevOps2027Tracker
                 }
                 try
                 {
-                    File.WriteAllText(StatePath, _json.Serialize(State), new UTF8Encoding(false));
+                    WriteStateAtomic(_json.Serialize(State));
                 }
                 catch { }
             }
@@ -1070,7 +1161,7 @@ namespace DevOps2027Tracker
                 log = BuildDefaultTodayLog();
                 CarryForwardTasksFromPreviousDays(date, log);
                 State.DailyLogs[key] = log;
-                try { File.WriteAllText(StatePath, _json.Serialize(State), new UTF8Encoding(false)); } catch { }
+                try { WriteStateAtomic(_json.Serialize(State)); } catch { }
                 return log;
             }
             log = new DailyLog();
@@ -3345,6 +3436,20 @@ namespace DevOps2027Tracker
                 syncOut.Text = msg;
             };
             bar.Children.Add(syncMdBtn);
+
+            Button bakBtn = Theme.ActionButton("Backups (" + _eng.BackupCount() + ")", Theme.Card, Theme.Border, Theme.Sky, 11, 7, 11.5);
+            bakBtn.Margin = new Thickness(0, 0, 10, 6);
+            bakBtn.ToolTip = "Open local 30-day rolling backup folder (desktop-app/backups/)";
+            bakBtn.Click += delegate
+            {
+                try
+                {
+                    if (!Directory.Exists(_eng.BackupDir)) Directory.CreateDirectory(_eng.BackupDir);
+                    TrackerEngine.OpenUrl(_eng.BackupDir);
+                }
+                catch { }
+            };
+            bar.Children.Add(bakBtn);
 
             CheckBox autoCb = new CheckBox { Content = " Start Desktop Widget automatically when Windows boots", IsChecked = TrackerEngine.IsAutoStartEnabled(), Foreground = Theme.Text, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 6), Cursor = Cursors.Hand };
             autoCb.Click += delegate
