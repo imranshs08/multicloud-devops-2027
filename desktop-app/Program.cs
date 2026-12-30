@@ -1152,33 +1152,41 @@ namespace DevOps2027Tracker
             SaveState();
         }
 
-        public List<QaItem> GetTodaySnapQuestions(WeekDef wk, int dayIdx, int count)
+        public List<string> GetUnlockedQaTopics()
         {
-            List<QaItem> pool = new List<QaItem>();
-            if (wk.Id == "W01")
+            List<string> unlocked = new List<string>();
+            for (int i = 0; i < Catalog.Skills.Count; i++)
             {
-                string topic = (dayIdx <= 1) ? "hardware" : "networking";
-                if (Repo.QaByTopic.ContainsKey(topic)) pool.AddRange(Repo.QaByTopic[topic]);
-                if (dayIdx == 2 && Repo.QaByTopic.ContainsKey("hardware"))
+                SkillDef sk = Catalog.Skills[i];
+                if (!Repo.QaByTopic.ContainsKey(sk.Slug)) continue;
+                string lbl;
+                string st = GetSkillState(sk, out lbl);
+                bool hasWatched = false;
+                if (Repo.VideosByTopic.ContainsKey(sk.Slug))
                 {
-                    // Mix 1 remaining hardware + 2 networking for Wed Dec 30
-                    List<QaItem> mix = new List<QaItem>();
-                    List<QaItem> hw = Repo.QaByTopic["hardware"];
-                    List<QaItem> net = Repo.QaByTopic.ContainsKey("networking") ? Repo.QaByTopic["networking"] : new List<QaItem>();
-                    if (hw.Count > 0) mix.Add(hw[0]);
-                    if (net.Count > 0) mix.Add(net[0]);
-                    if (net.Count > 1) mix.Add(net[1]);
-                    return mix;
+                    List<VideoItem> vids = Repo.VideosByTopic[sk.Slug];
+                    for (int v = 0; v < vids.Count; v++)
+                    {
+                        if (IsVideoWatched(vids[v])) { hasWatched = true; break; }
+                    }
+                }
+                if (st == "done" || st == "in-progress" || hasWatched)
+                {
+                    unlocked.Add(sk.Slug);
                 }
             }
-            else
+            return unlocked;
+        }
+
+        public List<QaItem> GetTodaySnapQuestions(WeekDef wk, int dayIdx, int count)
+        {
+            // Only show questions from topics already completed or actively started so far!
+            List<string> unlocked = GetUnlockedQaTopics();
+            List<QaItem> pool = new List<QaItem>();
+            for (int i = 0; i < unlocked.Count; i++)
             {
-                for (int i = 0; i < Catalog.Skills.Count; i++)
-                {
-                    SkillDef sk = Catalog.Skills[i];
-                    if (sk.WeekIds.Contains(wk.Id) && Repo.QaByTopic.ContainsKey(sk.Slug))
-                        pool.AddRange(Repo.QaByTopic[sk.Slug]);
-                }
+                if (Repo.QaByTopic.ContainsKey(unlocked[i]))
+                    pool.AddRange(Repo.QaByTopic[unlocked[i]]);
             }
             List<QaItem> res = new List<QaItem>();
             if (pool.Count == 0) return res;
@@ -1602,6 +1610,7 @@ namespace DevOps2027Tracker
         private string _qaTopic = "all";
         private string _qaQuery = "";
         private bool _qaExpandAll = false;
+        private bool _qaCompletedOnly = true;
         private List<QaItem> _qaOrder = null;
         private string _weekQuery = "";
         private string _auditFilter = "all";
@@ -2049,7 +2058,7 @@ namespace DevOps2027Tracker
                 Grid qh = new Grid { Margin = new Thickness(0, 0, 0, 8) };
                 qh.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 qh.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-                qh.Children.Add(new TextBlock { Text = "DAILY 3-QUESTION INTERVIEW SNAP CHECK  (ANSWER ALOUD FIRST!)", FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Theme.Indigo, VerticalAlignment = VerticalAlignment.Center });
+                qh.Children.Add(new TextBlock { Text = "DAILY 3-QUESTION SNAP CHECK  ·  FROM COMPLETED/STARTED TOPICS: " + string.Join(", ", _eng.GetUnlockedQaTopics().ToArray()).ToUpperInvariant(), FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = Theme.Indigo, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap });
                 Button allQaBtn = Theme.ActionButton("Open Full " + _eng.TotalQaCount() + " Q&A Bank →", Theme.Card, Theme.Border, Theme.Sky, 10, 4, 10.5);
                 allQaBtn.Click += delegate { _activeTab = "qa"; RenderTabs(); RenderActiveTab(_eng.CurrentWeek()); };
                 Grid.SetColumn(allQaBtn, 1);
@@ -2562,9 +2571,22 @@ namespace DevOps2027Tracker
             Border bar = new Border { Background = Theme.Panel, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 11, 14, 11), Margin = new Thickness(0, 0, 0, 12) };
             WrapPanel wp = new WrapPanel();
 
-            ComboBox topicBox = new ComboBox { Width = 175, Margin = new Thickness(0, 0, 8, 4), FontSize = 12 };
+            List<string> unlockedTopics = _eng.GetUnlockedQaTopics();
+            CheckBox onlyDoneCb = new CheckBox { Content = " Completed / Started topics only (" + unlockedTopics.Count + " of 35)", IsChecked = _qaCompletedOnly, Foreground = Theme.GreenText, FontSize = 11.5, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 4), Cursor = Cursors.Hand };
+            onlyDoneCb.Click += delegate
+            {
+                _qaCompletedOnly = (onlyDoneCb.IsChecked == true);
+                _qaTopic = "all";
+                _qaOrder = null;
+                RenderActiveTab(_eng.CurrentWeek());
+            };
+            wp.Children.Add(onlyDoneCb);
+
+            ComboBox topicBox = new ComboBox { Width = 165, Margin = new Thickness(0, 0, 8, 4), FontSize = 12 };
             topicBox.Items.Add("all");
-            foreach (string key in _eng.Repo.QaByTopic.Keys.OrderBy(k => k)) topicBox.Items.Add(key);
+            IEnumerable<string> topicKeys = _qaCompletedOnly ? unlockedTopics.OrderBy(k => k) : _eng.Repo.QaByTopic.Keys.OrderBy(k => k);
+            foreach (string key in topicKeys) topicBox.Items.Add(key);
+            if (!topicBox.Items.Contains(_qaTopic)) _qaTopic = "all";
             topicBox.SelectedItem = _qaTopic;
             topicBox.SelectionChanged += delegate
             {
@@ -2617,11 +2639,15 @@ namespace DevOps2027Tracker
             }
 
             int showCap = Math.Min(items.Count, 80);
+            string emptyMsg = (_qaCompletedOnly && items.Count == 0)
+                ? "No questions unlocked yet — complete videos or mark a topic Done in 35 Skills to unlock its Q&As!"
+                : ("Showing " + showCap + " of " + items.Count + " questions" + (_qaCompletedOnly ? " (unlocked from your completed/started topics)" : "") + (items.Count > 80 ? " — pick a topic or search to narrow down" : ""));
             sp.Children.Add(new TextBlock
             {
-                Text = "Showing " + showCap + " of " + items.Count + " questions" + (items.Count > 80 ? " (pick a topic or search to narrow down)" : ""),
+                Text = emptyMsg,
                 FontSize = 11.5,
                 Foreground = Theme.Muted,
+                TextWrapping = TextWrapping.Wrap,
                 Margin = new Thickness(2, 0, 0, 8)
             });
             for (int i = 0; i < showCap; i++)
@@ -2634,13 +2660,26 @@ namespace DevOps2027Tracker
         private List<QaItem> GetFilteredQaPool()
         {
             List<QaItem> pool = new List<QaItem>();
+            List<string> unlocked = _eng.GetUnlockedQaTopics();
             if (_qaTopic == "all")
             {
-                foreach (KeyValuePair<string, List<QaItem>> kv in _eng.Repo.QaByTopic) pool.AddRange(kv.Value);
+                if (_qaCompletedOnly)
+                {
+                    for (int i = 0; i < unlocked.Count; i++)
+                    {
+                        if (_eng.Repo.QaByTopic.ContainsKey(unlocked[i]))
+                            pool.AddRange(_eng.Repo.QaByTopic[unlocked[i]]);
+                    }
+                }
+                else
+                {
+                    foreach (KeyValuePair<string, List<QaItem>> kv in _eng.Repo.QaByTopic) pool.AddRange(kv.Value);
+                }
             }
             else if (_eng.Repo.QaByTopic.ContainsKey(_qaTopic))
             {
-                pool.AddRange(_eng.Repo.QaByTopic[_qaTopic]);
+                if (!_qaCompletedOnly || unlocked.Contains(_qaTopic))
+                    pool.AddRange(_eng.Repo.QaByTopic[_qaTopic]);
             }
             return pool;
         }
