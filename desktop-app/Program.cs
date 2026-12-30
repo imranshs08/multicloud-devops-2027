@@ -919,15 +919,15 @@ namespace DevOps2027Tracker
             bool isSun = (dayIdx == 6);
             ex.LabSlot = isSat ? "20:00–22:30 (2.5h Sprint)" : (isSun ? "09:00–10:00 (Mock / Drill)" : "09:00–09:45 (45m Lab)");
             ex.RevSlot = isSun ? "08:00–09:00 (D+7 / D+30)" : (isSat ? "22:30–23:00 (Kill-Switch)" : "09:45–10:00 (15m D+1)");
-            ex.RevUrl = Catalog.WebBase + "recap-plan.html";
-            ex.RevQuizUrl = Catalog.WebBase + "detail.html?week=" + wk.Id + "#checks";
+            ex.RevUrl = "app:recap";
+            ex.RevQuizUrl = "app:qa";
 
             if (wk.Id == "W01")
             {
                 bool hwOk = IsTopicUnlocked("hardware");
                 bool netOk = IsTopicUnlocked("networking");
                 ex.LabUrl = "app:labs";
-                ex.RevQuizUrl = Catalog.WebBase + "detail.html?topic=" + ((dayIdx <= 1 || !netOk) ? "hardware" : "networking") + "#quiz";
+                ex.RevQuizUrl = "app:qa:" + ((dayIdx <= 1 || !netOk) ? "hardware" : "networking");
                 if (dayIdx == 0)
                 {
                     if (hwOk)
@@ -2295,7 +2295,7 @@ namespace DevOps2027Tracker
             Border labCard = BuildPillarCard(
                 "HANDS-ON LAB  ·  " + ex.LabSlot, ex.LabTitle, ex.LabTask, viewLog.LabDone, Theme.Sky,
                 delegate(bool v) { viewLog.LabDone = v; _eng.SaveState(); },
-                "Open Lab ↗", ex.LabUrl, null, null);
+                ex.LabUrl.StartsWith("app:") ? "Open Lab" : "Open Lab ↗", ex.LabUrl, null, null);
             labCard.Margin = new Thickness(0, 0, 6, 0);
             Grid.SetColumn(labCard, 0);
             pillars.Children.Add(labCard);
@@ -2304,7 +2304,7 @@ namespace DevOps2027Tracker
             Border revCard = BuildPillarCard(
                 "REVISION  ·  " + ex.RevSlot, ex.RevTitle, ex.RevTask, viewLog.RevDone, Theme.Indigo,
                 delegate(bool v) { viewLog.RevDone = v; _eng.SaveState(); },
-                "Q&A Bank ↗", ex.RevQuizUrl, "Recap Plan ↗", ex.RevUrl);
+                "Q&A Bank", ex.RevQuizUrl, "Recap Plan", ex.RevUrl);
             revCard.Margin = new Thickness(3, 0, 3, 0);
             Grid.SetColumn(revCard, 1);
             pillars.Children.Add(revCard);
@@ -2313,7 +2313,7 @@ namespace DevOps2027Tracker
             Border engCard = BuildPillarCard(
                 "ENGLISH & SPEAKING  ·  STREAK: " + engStreak + "D", "15m Duolingo + 5m Explain Aloud", ex.EngPrompt, viewLog.EnglishDone, Theme.Warn,
                 delegate(bool v) { viewLog.EnglishDone = v; _eng.SaveState(); },
-                "Duolingo ↗", "https://www.duolingo.com/", "Interview Hooks ↗", Catalog.WebBase + "viewer.html?file=01-Roadmap/interview-memory-short-notes.md");
+                "Duolingo ↗", "https://www.duolingo.com/", "Interview Hooks", "doc:01-Roadmap/interview-memory-short-notes.md");
             engCard.Margin = new Thickness(6, 0, 0, 0);
             Grid.SetColumn(engCard, 2);
             pillars.Children.Add(engCard);
@@ -2426,9 +2426,9 @@ namespace DevOps2027Tracker
             };
             nBar.Children.Add(saveNoteBtn);
             nBar.Children.Add(savedLbl);
-            Button openLab = Theme.ActionButton("Open Phase 1 Labs ↗", Theme.Card, Theme.Border, Theme.Sky, 12, 6, 11.5);
+            Button openLab = Theme.ActionButton("Open Phase 1 Labs", Theme.Card, Theme.Border, Theme.Sky, 12, 6, 11.5);
             openLab.Margin = new Thickness(8, 0, 0, 0);
-            openLab.Click += delegate { TrackerEngine.OpenUrl(Catalog.WebBase + "labs-phase1.html"); };
+            openLab.Click += delegate { HandleNavTarget("app:labs"); };
             nBar.Children.Add(openLab);
             ns.Children.Add(nBar);
             noteBox.Child = ns;
@@ -2473,22 +2473,13 @@ namespace DevOps2027Tracker
             WrapPanel btns = new WrapPanel();
             Button b1 = Theme.ActionButton(btn1Txt, done ? Theme.GreenBg : Theme.BlueBg, done ? Theme.GreenBorder : Theme.BlueBorder, done ? Theme.GreenText : Theme.BlueText, 9, 4, 10.5);
             b1.Margin = new Thickness(0, 0, 6, 4);
-            b1.Click += delegate
-            {
-                if (btn1Url != null && btn1Url.StartsWith("app:"))
-                {
-                    _activeTab = btn1Url.Substring(4);
-                    RenderTabs();
-                    RenderActiveTab(_eng.CurrentWeek());
-                }
-                else TrackerEngine.OpenUrl(btn1Url);
-            };
+            b1.Click += delegate { HandleNavTarget(btn1Url); };
             btns.Children.Add(b1);
             if (!string.IsNullOrEmpty(btn2Txt) && !string.IsNullOrEmpty(btn2Url))
             {
                 Button b2 = Theme.ActionButton(btn2Txt, Theme.Card, Theme.Border, Theme.Text, 9, 4, 10.5);
                 b2.Margin = new Thickness(0, 0, 0, 4);
-                b2.Click += delegate { TrackerEngine.OpenUrl(btn2Url); };
+                b2.Click += delegate { HandleNavTarget(btn2Url); };
                 btns.Children.Add(b2);
             }
             Grid.SetRow(btns, 2);
@@ -2548,11 +2539,11 @@ namespace DevOps2027Tracker
 
             WrapPanel quick = new WrapPanel();
             AddQuickBtn(quick, "Open " + wk.Id + " Web ↗", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, Catalog.WebBase + "detail.html?week=" + wk.Id);
-            AddQuickBtn(quick, "Phase 1 Local Labs ($0) ↗", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, Catalog.WebBase + "labs-phase1.html");
+            AddQuickBtn(quick, "Phase 1 Local Labs ($0)", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, "app:labs");
             AddQuickBtn(quick, "Install & Fixes ↗", Theme.Card, Theme.Danger, Theme.Danger, Catalog.WebBase + "troubleshooting-guide.html");
-            AddQuickBtn(quick, "Hours & Dates Audit ↗", Theme.Card, Theme.Warn, Theme.Warn, Catalog.WebBase + "hours-audit.html");
-            AddQuickBtn(quick, "Spaced Recap Plan ↗", Theme.Card, Theme.Indigo, Theme.Indigo, Catalog.WebBase + "recap-plan.html");
-            AddQuickBtn(quick, "Video Audit (127) ↗", Theme.Card, Theme.Border, Theme.Text, Catalog.WebBase + "viewer.html?file=01-Roadmap/video-duration-audit.md");
+            AddQuickBtn(quick, "Hours & Dates Audit", Theme.Card, Theme.Warn, Theme.Warn, "app:audit");
+            AddQuickBtn(quick, "Spaced Recap Plan", Theme.Card, Theme.Indigo, Theme.Indigo, "app:recap");
+            AddQuickBtn(quick, "Video Audit (127)", Theme.Card, Theme.Border, Theme.Text, "doc:01-Roadmap/video-duration-audit.md");
             Button openDir = Theme.ActionButton("Open Repo Folder", Theme.Card, Theme.Border, Theme.Text, 11, 6, 11.5);
             openDir.Click += delegate { TrackerEngine.OpenUrl(_eng.RepoRoot); };
             quick.Children.Add(openDir);
@@ -2600,11 +2591,38 @@ namespace DevOps2027Tracker
             return sp;
         }
 
+        private void HandleNavTarget(string target)
+        {
+            if (string.IsNullOrEmpty(target)) return;
+            if (target.StartsWith("app:qa:"))
+            {
+                _qaTopic = target.Substring(7);
+                _qaOrder = null;
+                _activeTab = "qa";
+                RenderTabs();
+                RenderActiveTab(_eng.CurrentWeek());
+                return;
+            }
+            if (target.StartsWith("app:"))
+            {
+                _activeTab = target.Substring(4);
+                RenderTabs();
+                RenderActiveTab(_eng.CurrentWeek());
+                return;
+            }
+            if (target.StartsWith("doc:"))
+            {
+                OpenDocInApp(target.Substring(4));
+                return;
+            }
+            TrackerEngine.OpenUrl(target);
+        }
+
         private void AddQuickBtn(WrapPanel host, string text, MediaBrush bg, MediaBrush bd, MediaBrush fg, string url)
         {
             Button b = Theme.ActionButton(text, bg, bd, fg, 11, 6, 11.5);
             b.Margin = new Thickness(0, 0, 7, 6);
-            b.Click += delegate { TrackerEngine.OpenUrl(url); };
+            b.Click += delegate { HandleNavTarget(url); };
             host.Children.Add(b);
         }
 
