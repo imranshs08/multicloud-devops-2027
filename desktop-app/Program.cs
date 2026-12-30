@@ -759,9 +759,179 @@ namespace DevOps2027Tracker
             }
         }
 
+        public string SyncMarkdownTrackersFromProgress()
+        {
+            int rowsUpdated = 0;
+            int filesUpdated = 0;
+            string today = DateTime.Now.ToString("yyyy-MM-dd");
+            string[] roots = new string[] {
+                "02-Foundations", "03-AWS", "04-Azure",
+                "05-DevOps-Tools", "06-GenAI-AIOps", "11-OpenShift"
+            };
+
+            // 1) Flip "⬜ Pending" -> "✅ Done" inside Markdown tracker tables for any watched YouTube URL
+            for (int r = 0; r < roots.Length; r++)
+            {
+                string dir = IOPath.Combine(RepoRoot, roots[r]);
+                if (!Directory.Exists(dir)) continue;
+                string[] mdFiles;
+                try { mdFiles = Directory.GetFiles(dir, "*.md", SearchOption.AllDirectories); }
+                catch { continue; }
+
+                for (int f = 0; f < mdFiles.Length; f++)
+                {
+                    string path = mdFiles[f];
+                    string orig;
+                    try { orig = File.ReadAllText(path, Encoding.UTF8); }
+                    catch { continue; }
+                    if (orig.IndexOf("youtube.com", StringComparison.OrdinalIgnoreCase) < 0) continue;
+
+                    string[] lines = orig.Replace("\r\n", "\n").Split('\n');
+                    int fileRows = 0;
+                    int doneRows = 0;
+                    int totalRows = 0;
+
+                    for (int i = 0; i < lines.Length; i++)
+                    {
+                        string ln = lines[i];
+                        if (!ln.TrimStart().StartsWith("|")) continue;
+                        Match mu = Regex.Match(ln, @"https://(?:www\.)?youtube\.com/(?:watch\?v=[A-Za-z0-9_-]+|playlist\?list=[A-Za-z0-9_-]+)");
+                        if (!mu.Success) continue;
+
+                        string url = mu.Value;
+                        bool isDoneRow = (ln.IndexOf("✅ Done", StringComparison.Ordinal) >= 0);
+                        bool isPendRow = (ln.IndexOf("⬜ Pending", StringComparison.Ordinal) >= 0);
+                        if (!isDoneRow && !isPendRow) continue;
+
+                        totalRows++;
+                        bool watched = false;
+                        if (State.WatchedVideos != null) State.WatchedVideos.TryGetValue(url, out watched);
+
+                        if (isPendRow && watched)
+                        {
+                            string updated = ln.Replace("⬜ Pending", "✅ Done");
+                            // Replace trailing date placeholder "— |" with today's date
+                            updated = Regex.Replace(updated, @"\|\s*—\s*\|\s*$", "| " + today + " |");
+                            lines[i] = updated;
+                            fileRows++;
+                            rowsUpdated++;
+                            doneRows++;
+                        }
+                        else if (isDoneRow)
+                        {
+                            doneRows++;
+                        }
+                    }
+
+                    if (fileRows > 0)
+                    {
+                        for (int i = 0; i < lines.Length; i++)
+                        {
+                            if (Regex.IsMatch(lines[i], @"Resource Tracker\s*\(\d+\s*/\s*\d+\s*Completed"))
+                            {
+                                string badge = (doneRows >= totalRows && totalRows > 0) ? " ✅" : "";
+                                lines[i] = Regex.Replace(lines[i], @"Resource Tracker\s*\(\d+\s*/\s*\d+\s*Completed[^)]*\)",
+                                    "Resource Tracker (" + doneRows + " / " + totalRows + " Completed" + badge + ")");
+                            }
+                        }
+                        string eol = orig.Contains("\r\n") ? "\r\n" : "\n";
+                        File.WriteAllText(path, string.Join(eol, lines), new UTF8Encoding(false));
+                        filesUpdated++;
+                    }
+                }
+            }
+
+            // 2) Sync window.TOPIC_STATUS in data/week-notes.js from WatchedVideos + explicit Topics
+            bool wnChanged = SyncWeekNotesTopicStatus();
+
+            if (rowsUpdated == 0 && !wnChanged)
+                return "Trackers already in sync with progress.json (0 changes).";
+            return "Auto-synced " + rowsUpdated + " video row(s) across " + filesUpdated + " Markdown file(s)" + (wnChanged ? " + data/week-notes.js." : ".");
+        }
+
+        private bool SyncWeekNotesTopicStatus()
+        {
+            string wnPath = IOPath.Combine(RepoRoot, @"data\week-notes.js");
+            if (!File.Exists(wnPath)) return false;
+            string orig = File.ReadAllText(wnPath, Encoding.UTF8);
+            Match mBlock = Regex.Match(orig, @"window\.TOPIC_STATUS\s*=\s*\{([\s\S]*?)\};");
+            if (!mBlock.Success) return false;
+
+            Dictionary<string, string[]> map = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
+            MatchCollection entries = Regex.Matches(mBlock.Groups[1].Value, "\"([^\"]+)\"\\s*:\\s*\\{\\s*status\\s*:\\s*\"([^\"]+)\"(?:\\s*,\\s*label\\s*:\\s*\"([^\"]+)\")?\\s*\\}");
+            foreach (Match e in entries)
+            {
+                map[e.Groups[1].Value] = new string[] { e.Groups[2].Value, e.Groups[3].Value };
+            }
+
+            bool dirty = false;
+            for (int i = 0; i < Catalog.Skills.Count; i++)
+            {
+                SkillDef sk = Catalog.Skills[i];
+                bool expDone = false;
+                bool hasExp = State.Topics != null && State.Topics.TryGetValue(sk.Slug, out expDone);
+
+                int total = 0, watched = 0;
+                if (Repo.VideosByTopic.ContainsKey(sk.Slug))
+                {
+                    List<VideoItem> vids = Repo.VideosByTopic[sk.Slug];
+                    total = vids.Count;
+                    for (int v = 0; v < vids.Count; v++)
+                    {
+                        if (IsVideoWatched(vids[v])) watched++;
+                    }
+                }
+
+                string newStatus = null;
+                string newLabel = "";
+                if (total > 0 && watched >= total) { newStatus = "done"; newLabel = watched + "/" + total; }
+                else if (hasExp && expDone) { newStatus = "done"; newLabel = total > 0 ? (watched + "/" + total) : "Done"; }
+                else if (watched > 0) { newStatus = "in-progress"; newLabel = watched + "/" + total; }
+
+                if (newStatus != null)
+                {
+                    string[] cur;
+                    if (!map.TryGetValue(sk.Slug, out cur) || cur[0] != newStatus || (cur[1] ?? "") != newLabel)
+                    {
+                        map[sk.Slug] = new string[] { newStatus, newLabel };
+                        dirty = true;
+                    }
+                }
+            }
+
+            if (!dirty) return false;
+            string eol = orig.Contains("\r\n") ? "\r\n" : "\n";
+            List<string> keys = map.Keys.OrderBy(k => k).ToList();
+            StringBuilder body = new StringBuilder();
+            body.Append("window.TOPIC_STATUS = {").Append(eol);
+            for (int i = 0; i < keys.Count; i++)
+            {
+                string k = keys[i];
+                string st = map[k][0];
+                string lbl = map[k][1];
+                string comma = (i < keys.Count - 1) ? "," : "";
+                if (!string.IsNullOrEmpty(lbl))
+                    body.Append("  \"").Append(k).Append("\": { status: \"").Append(st).Append("\", label: \"").Append(lbl).Append("\" }").Append(comma).Append(eol);
+                else
+                    body.Append("  \"").Append(k).Append("\": { status: \"").Append(st).Append("\" }").Append(comma).Append(eol);
+            }
+            body.Append("};");
+            string updated = orig.Substring(0, mBlock.Index) + body.ToString() + orig.Substring(mBlock.Index + mBlock.Length);
+            File.WriteAllText(wnPath, updated, new UTF8Encoding(false));
+            return true;
+        }
+
         public string SyncStudyNotesToGit()
         {
             StringBuilder sb = new StringBuilder();
+            try
+            {
+                sb.AppendLine(SyncMarkdownTrackersFromProgress());
+            }
+            catch (Exception ex)
+            {
+                sb.AppendLine("Tracker auto-sync skipped: " + ex.Message);
+            }
             string[] allow = new string[] {
                 "desktop-app/progress.json",
                 "data/week-notes.js",
@@ -3012,6 +3182,17 @@ namespace DevOps2027Tracker
                 });
             };
             bar.Children.Add(syncBtn);
+
+            Button syncMdBtn = Theme.ActionButton("Sync Trackers Now", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 12, 7, 12);
+            syncMdBtn.Margin = new Thickness(0, 0, 10, 6);
+            syncMdBtn.ToolTip = "Update Markdown video tables (Pending → Done) & data/week-notes.js from progress.json without pushing";
+            syncMdBtn.Click += delegate
+            {
+                string msg = _eng.SyncMarkdownTrackersFromProgress();
+                _eng.RefreshRepo(true);
+                syncOut.Text = msg;
+            };
+            bar.Children.Add(syncMdBtn);
 
             CheckBox autoCb = new CheckBox { Content = " Start Desktop Widget automatically when Windows boots", IsChecked = TrackerEngine.IsAutoStartEnabled(), Foreground = Theme.Text, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 6), Cursor = Cursors.Hand };
             autoCb.Click += delegate

@@ -4,7 +4,8 @@
     state: "multicloud_devops_2027_state_v1",
     qa: "multicloud_devops_2027_qa_v1",
     recap: "multicloud_devops_2027_recap_v1",
-    labs: "md2027_p1_labs_v1"
+    labs: "md2027_p1_labs_v1",
+    watched: "md2027_watched_videos_v1"
   };
 
   function readLS(k) {
@@ -63,6 +64,15 @@
     }
     if (lbChanged) { writeLS(KEYS.labs, lb); changed = true; }
 
+    let wvChanged = false;
+    const wv = readLS(KEYS.watched);
+    if (data.WatchedVideos && typeof data.WatchedVideos === "object") {
+      Object.entries(data.WatchedVideos).forEach(([k, v]) => {
+        if (v === true && wv[k] !== true) { wv[k] = true; wvChanged = true; }
+      });
+    }
+    if (wvChanged) { writeLS(KEYS.watched, wv); changed = true; }
+
     return changed;
   }
 
@@ -78,7 +88,7 @@
       Weeks,
       Topics,
       Projects,
-      WatchedVideos: {},
+      WatchedVideos: readLS(KEYS.watched),
       MasteredQAs: readLS(KEYS.qa),
       RecapDone: readLS(KEYS.recap),
       LabsDone: readLS(KEYS.labs),
