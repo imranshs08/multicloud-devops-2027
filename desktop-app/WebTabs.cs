@@ -485,24 +485,66 @@ namespace DevOps2027Tracker
             return sp;
         }
 
-        public static UIElement BuildPhase1Labs(TrackerEngine eng, string filter, Action<string> onFilter)
+        private static string[] LabStepTopics(string stepId)
+        {
+            if (stepId == "w1_1" || stepId == "w1_2" || stepId == "w1_3" || stepId == "w1_6") return new string[] { "hardware" };
+            if (stepId == "w1_4" || stepId == "w1_5") return new string[] { "networking" };
+            if (stepId.StartsWith("w2_") || stepId == "w3_1" || stepId == "w3_2" || stepId == "w3_3" || stepId == "w3_4" || stepId == "w3_5") return new string[] { "linux" };
+            if (stepId == "w3_6" || stepId == "w3_7") return new string[] { "bash" };
+            if (stepId == "w3_8") return new string[] { "git" };
+            if (stepId == "w3_9") return new string[] { "linux", "bash", "git" };
+            // d0_1..d0_6 (Day-0 WSL2 setup) and c_1 (full safety cleanup) are always unlocked
+            return new string[0];
+        }
+
+        private static bool IsLabStepUnlocked(TrackerEngine eng, LabStepItem st)
+        {
+            string[] topics = LabStepTopics(st.Id);
+            if (topics.Length == 0) return true;
+            for (int i = 0; i < topics.Length; i++)
+            {
+                if (eng.IsTopicUnlocked(topics[i])) return true;
+            }
+            return false;
+        }
+
+        public static UIElement BuildPhase1Labs(TrackerEngine eng, string filter, bool completedOnly, Action<string> onFilter, Action<bool> onToggleCompletedOnly)
         {
             StackPanel sp = new StackPanel();
-            List<LabStepItem> steps = WebDataParser.LoadPhase1Labs(eng.RepoRoot);
-            int doneCnt = steps.Count(s => { bool d; return eng.State.LabsDone != null && eng.State.LabsDone.TryGetValue(s.Id, out d) && d; });
+            List<LabStepItem> allSteps = WebDataParser.LoadPhase1Labs(eng.RepoRoot);
+            List<LabStepItem> visibleByTopic = completedOnly ? allSteps.Where(s => IsLabStepUnlocked(eng, s)).ToList() : allSteps;
+            int doneCnt = allSteps.Count(s => { bool d; return eng.State.LabsDone != null && eng.State.LabsDone.TryGetValue(s.Id, out d) && d; });
+            string[] p1Topics = new string[] { "hardware", "networking", "linux", "bash", "git" };
+            List<string> unlockedP1 = p1Topics.Where(t => eng.IsTopicUnlocked(t)).ToList();
+            int hiddenCnt = allSteps.Count - visibleByTopic.Count;
 
             Border top = new Border { Background = Theme.Panel, BorderBrush = Theme.GreenBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 12, 14, 12), Margin = new Thickness(0, 0, 0, 10) };
             StackPanel ts = new StackPanel();
-            ts.Children.Add(new TextBlock { Text = "PHASE 1 LOCAL LABS (WSL2 UBUNTU · $0 CLOUD COST)  ·  " + doneCnt + " / " + steps.Count + " STEPS DONE", FontSize = 12, FontWeight = FontWeights.Bold, Foreground = Theme.Green });
-            Border pb = Theme.ProgressBar(steps.Count > 0 ? (doneCnt * 100.0 / steps.Count) : 0, Theme.Green, 6);
+            string unlockedLbl = unlockedP1.Count > 0 ? string.Join(", ", unlockedP1.ToArray()).ToUpperInvariant() : "NONE YET";
+            ts.Children.Add(new TextBlock { Text = "PHASE 1 LOCAL LABS (WSL2 UBUNTU · $0 CLOUD COST)  ·  " + doneCnt + " / " + allSteps.Count + " STEPS DONE  ·  UNLOCKED: " + unlockedLbl, FontSize = 12, FontWeight = FontWeights.Bold, Foreground = Theme.Green, TextWrapping = TextWrapping.Wrap });
+            Border pb = Theme.ProgressBar(allSteps.Count > 0 ? (doneCnt * 100.0 / allSteps.Count) : 0, Theme.Green, 6);
             pb.Margin = new Thickness(0, 7, 0, 0);
             ts.Children.Add(pb);
             top.Child = ts;
             sp.Children.Add(top);
 
-            WrapPanel fb = new WrapPanel { Margin = new Thickness(0, 0, 0, 10) };
+            WrapPanel fb = new WrapPanel { Margin = new Thickness(0, 0, 0, 10), VerticalAlignment = VerticalAlignment.Center };
+            CheckBox onlyCb = new CheckBox
+            {
+                Content = " Completed / Started topics only (" + unlockedP1.Count + " of 5" + (hiddenCnt > 0 ? " · " + hiddenCnt + " hidden" : "") + ")",
+                IsChecked = completedOnly,
+                Foreground = Theme.GreenText,
+                FontSize = 11.5,
+                FontWeight = FontWeights.SemiBold,
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(0, 0, 12, 4),
+                Cursor = Cursors.Hand
+            };
+            onlyCb.Click += delegate { onToggleCompletedOnly(onlyCb.IsChecked == true); };
+            fb.Children.Add(onlyCb);
+
             string[][] opts = new string[][] {
-                new string[] { "all", "All Steps" },
+                new string[] { "all", "All Steps (" + visibleByTopic.Count + ")" },
                 new string[] { "setup", "Setup" },
                 new string[] { "lab", "Labs" },
                 new string[] { "verify", "Verify" },
@@ -517,12 +559,16 @@ namespace DevOps2027Tracker
                 b.Click += delegate { onFilter(fv); };
                 fb.Children.Add(b);
             }
+            Button webLabsBtn = Theme.ActionButton("Web ↗", Theme.Card, Theme.Border, Theme.Sky, 10, 5, 11);
+            webLabsBtn.Margin = new Thickness(4, 0, 0, 4);
+            webLabsBtn.Click += delegate { TrackerEngine.OpenUrl(Catalog.WebBase + "labs-phase1.html"); };
+            fb.Children.Add(webLabsBtn);
             sp.Children.Add(fb);
 
             string lastSec = "";
-            for (int i = 0; i < steps.Count; i++)
+            for (int i = 0; i < visibleByTopic.Count; i++)
             {
-                LabStepItem st = steps[i];
+                LabStepItem st = visibleByTopic[i];
                 if (filter != "all" && st.Kind != filter) continue;
                 if (st.SectionTitle != lastSec)
                 {

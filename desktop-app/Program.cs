@@ -924,62 +924,135 @@ namespace DevOps2027Tracker
 
             if (wk.Id == "W01")
             {
-                ex.LabUrl = Catalog.WebBase + "labs-phase1.html#w01";
-                ex.RevQuizUrl = Catalog.WebBase + "detail.html?topic=" + (dayIdx <= 1 ? "hardware" : "networking") + "#quiz";
+                bool hwOk = IsTopicUnlocked("hardware");
+                bool netOk = IsTopicUnlocked("networking");
+                ex.LabUrl = "app:labs";
+                ex.RevQuizUrl = Catalog.WebBase + "detail.html?topic=" + ((dayIdx <= 1 || !netOk) ? "hardware" : "networking") + "#quiz";
                 if (dayIdx == 0)
                 {
-                    ex.LabTitle = "W01 Lab 1.1 · Hardware Inspection";
-                    ex.LabTask = "Run lscpu, free -h, vmstat 1 5, lsblk & numactl inside WSL2 Ubuntu.";
+                    if (hwOk)
+                    {
+                        ex.LabTitle = "W01 Lab 1.1 · Hardware Inspection";
+                        ex.LabTask = "Run lscpu, free -h, vmstat 1 5, lsblk & numactl inside WSL2 Ubuntu.";
+                    }
+                    else
+                    {
+                        ex.LabTitle = "Locked · Hardware & RAID Lab";
+                        ex.LabTask = "Start or complete Hardware & RAID videos first to unlock Labs 1.1–1.3 & 1.6.";
+                    }
                     ex.RevTitle = "D+1 Recall · CPU & ECC";
                     ex.RevTask = "Answer aloud: vCPU vs physical core, Optimize CPUs & SECDED ECC RAM.";
                     ex.EngPrompt = "Explain in English (60s): 'Why does 1 vCPU on AWS x86 differ from Graviton ARM?'";
                 }
                 else if (dayIdx == 1)
                 {
-                    ex.LabTitle = "W01 Lab 1.2 · fio IOPS vs Throughput";
-                    ex.LabTask = "Run 4KB random read vs 1MB sequential read in /tmp/lab-w01 & compare latency.";
+                    if (hwOk)
+                    {
+                        ex.LabTitle = "W01 Lab 1.2 · fio IOPS vs Throughput";
+                        ex.LabTask = "Run 4KB random read vs 1MB sequential read in /tmp/lab-w01 & compare latency.";
+                    }
+                    else
+                    {
+                        ex.LabTitle = "Locked · Storage IOPS Lab";
+                        ex.LabTask = "Start or complete Hardware & RAID videos first to unlock Lab 1.2.";
+                    }
                     ex.RevTitle = "D+1 Recall · Swap, NUMA & GPT";
                     ex.RevTask = "Explain OOMKilled (exit 137), NUMA remote access & UEFI/GPT vs BIOS/MBR.";
                     ex.EngPrompt = "Explain in English (60s): 'How does Linux handle memory pressure before killing a process?'";
                 }
                 else if (dayIdx == 2)
                 {
-                    ex.LabTitle = "W01 Lab 1.3 & 1.5 · RAID + Net/TLS Trace";
-                    ex.LabTask = "Run safe loop-file RAID check (or read /proc/mdstat) + ip, ss -tulpn, dig, curl timings & TLS 1.3 check.";
-                    ex.RevTitle = "D+1 Recall · IOPS, RAID & OSI";
-                    ex.RevTask = "Explain IOPS vs MB/s, RAID 0/1/5/10 write penalty & OSI L2 vs L3 vs L4 vs L7 (3 Q&As cold!).";
+                    if (hwOk && netOk)
+                    {
+                        ex.LabTitle = "W01 Lab 1.3 & 1.5 · RAID + Net/TLS Trace";
+                        ex.LabTask = "Run safe loop-file RAID check (or read /proc/mdstat) + ip, ss -tulpn, dig, curl timings & TLS 1.3 check.";
+                    }
+                    else if (hwOk)
+                    {
+                        ex.LabTitle = "W01 Lab 1.3 · Safe Loop-File RAID 1 (mdadm)";
+                        ex.LabTask = "Hardware & RAID lab only (Networking Lab 1.5 unlocks once you start/complete Networking & CIDR).";
+                    }
+                    else if (netOk)
+                    {
+                        ex.LabTitle = "W01 Lab 1.5 · Net & TLS 1.3 Trace";
+                        ex.LabTask = "Networking lab only (Hardware RAID Lab 1.3 unlocks once you start/complete Hardware & RAID).";
+                    }
+                    else
+                    {
+                        ex.LabTitle = "Locked · Hardware / Networking Labs";
+                        ex.LabTask = "Start or complete Hardware & RAID or Networking & CIDR to unlock today's labs.";
+                    }
+                    ex.RevTitle = netOk ? "D+1 Recall · IOPS, RAID & OSI" : "D+1 Recall · IOPS & RAID";
+                    ex.RevTask = netOk ? "Explain IOPS vs MB/s, RAID 0/1/5/10 write penalty & OSI L2 vs L3 vs L4 vs L7 (3 Q&As cold!)." : "Explain IOPS vs MB/s & RAID 0/1/5/10 write penalty (3 Hardware Q&As cold!).";
                     ex.EngPrompt = "Explain in English (60s): 'Why can a DB choke on latency when disk MB/s throughput looks fine?'";
                 }
                 else if (dayIdx == 3)
                 {
-                    ex.LabTitle = "W01 Lab 1.4 · Python CIDR Verifier";
-                    ex.LabTask = "Run ipcalc + Python ipaddress script to split 10.10.0.0/16 w/ AWS/Azure -5 reserved IPs.";
+                    if (netOk)
+                    {
+                        ex.LabTitle = "W01 Lab 1.4 · Python CIDR Verifier";
+                        ex.LabTask = "Run ipcalc + Python ipaddress script to split 10.10.0.0/16 w/ AWS/Azure -5 reserved IPs.";
+                    }
+                    else
+                    {
+                        ex.LabTitle = "Locked · Networking & CIDR Lab 1.4";
+                        ex.LabTask = "Unlocks once you start/complete Networking & CIDR (meanwhile practice Hardware Labs 1.1–1.3).";
+                    }
                     ex.RevTitle = "D+1 Recall · Subnetting & TCP/UDP";
                     ex.RevTask = "Calculate usable IPs in /24, /26, /28 cold + explain TCP 3-way handshake vs UDP.";
                     ex.EngPrompt = "Explain in English (60s): 'Walk through what happens during curl https://api.example.com.'";
                 }
                 else if (dayIdx == 4)
                 {
-                    ex.LabTitle = "W01 Lab · DNS, DHCP & NAT Trace";
-                    ex.LabTask = "Run dig +trace, inspect default gateway/routes (ip route) & test HTTP status codes with curl -v.";
+                    if (netOk)
+                    {
+                        ex.LabTitle = "W01 Lab · DNS, DHCP & NAT Trace";
+                        ex.LabTask = "Run dig +trace, inspect default gateway/routes (ip route) & test HTTP status codes with curl -v.";
+                    }
+                    else
+                    {
+                        ex.LabTitle = "Locked · Networking Lab 1.5 (DNS/NAT)";
+                        ex.LabTask = "Unlocks once you start/complete Networking & CIDR (zero unfinished-topic labs shown).";
+                    }
                     ex.RevTitle = "D+1 Recall · NAT, VLAN, DNS & NTP";
                     ex.RevTask = "Explain SNAT/DNAT/PAT, DHCP DORA, A vs CNAME vs ALIAS records & DNS TTL traps.";
                     ex.EngPrompt = "Explain in English (60s): 'What is the difference between SNAT, DNAT, and PAT in cloud VPCs?'";
                 }
                 else if (dayIdx == 5)
                 {
-                    ex.LabTitle = "W01 Build Sprint & Lab 1.6 Cleanup";
-                    ex.LabTask = "Design 2-AZ VPC CIDR on paper (0 overlap), run openssl TLS 1.3 check, then run W01 cleanup!";
+                    if (netOk)
+                    {
+                        ex.LabTitle = "W01 Build Sprint & Lab 1.6 Cleanup";
+                        ex.LabTask = "Design 2-AZ VPC CIDR on paper (0 overlap), run openssl TLS 1.3 check, then run W01 cleanup!";
+                    }
+                    else if (hwOk)
+                    {
+                        ex.LabTitle = "W01 Lab 1.6 · Hardware & RAID Cleanup";
+                        ex.LabTask = "Clean up /tmp/lab-w01 fio & RAID loop files (Networking VPC CIDR sprint unlocks with Networking).";
+                    }
+                    else
+                    {
+                        ex.LabTitle = "Locked · W01 Build & Cleanup";
+                        ex.LabTask = "Start/complete Hardware & RAID or Networking & CIDR to unlock W01 labs.";
+                    }
                     ex.RevTitle = "Saturday Audit · 502/503/504 & mTLS";
                     ex.RevTask = "Confirm /tmp/lab-w01 is removed + answer HTTP 502 vs 503 vs 504 & mTLS aloud.";
                     ex.EngPrompt = "Explain in English (60s): 'How do you troubleshoot a sudden HTTP 504 Gateway Timeout?'";
                 }
                 else
                 {
-                    ex.LabTitle = "W01 Exit Drill · Paper CIDR Split Cold";
-                    ex.LabTask = "Zero AI: split 10.10.0.0/16 into 2 pub /24, 2 app /22, 2 DB /24 + verify usable counts.";
+                    if (netOk)
+                    {
+                        ex.LabTitle = "W01 Exit Drill · Paper CIDR Split Cold";
+                        ex.LabTask = "Zero AI: split 10.10.0.0/16 into 2 pub /24, 2 app /22, 2 DB /24 + verify usable counts.";
+                    }
+                    else
+                    {
+                        ex.LabTitle = "W01 Drill · Hardware & RAID Check Cold";
+                        ex.LabTask = "Zero AI: explain RAID 0/1/5/10, IOPS vs throughput & ECC/NUMA (CIDR drill unlocks w/ Networking).";
+                    }
                     ex.RevTitle = "Sunday D+7 Spiral + 22-Q&A Bank";
-                    ex.RevTask = "30m Technical Q&A (Hardware + Networking) + 30m cold trace + update W01 Scorecard!";
+                    ex.RevTask = "30m Technical Q&A (unlocked topics only) + 30m cold trace + update W01 Scorecard!";
                     ex.EngPrompt = "Give a 90s English weekly summary: what clicked in W01 & what feels weakest.";
                 }
                 return ex;
@@ -987,7 +1060,7 @@ namespace DevOps2027Tracker
 
             if (wk.Id == "W02" || wk.Id == "W03")
             {
-                ex.LabUrl = Catalog.WebBase + "labs-phase1.html#" + wk.Id.ToLowerInvariant();
+                ex.LabUrl = "app:labs";
             }
             else
             {
@@ -1158,6 +1231,28 @@ namespace DevOps2027Tracker
             SaveState();
         }
 
+        public bool IsTopicUnlocked(string slug)
+        {
+            for (int i = 0; i < Catalog.Skills.Count; i++)
+            {
+                SkillDef sk = Catalog.Skills[i];
+                if (!string.Equals(sk.Slug, slug, StringComparison.OrdinalIgnoreCase)) continue;
+                string lbl;
+                string st = GetSkillState(sk, out lbl);
+                if (st == "done" || st == "in-progress") return true;
+                if (Repo.VideosByTopic.ContainsKey(sk.Slug))
+                {
+                    List<VideoItem> vids = Repo.VideosByTopic[sk.Slug];
+                    for (int v = 0; v < vids.Count; v++)
+                    {
+                        if (IsVideoWatched(vids[v])) return true;
+                    }
+                }
+                return false;
+            }
+            return false;
+        }
+
         public List<string> GetUnlockedQaTopics()
         {
             List<string> unlocked = new List<string>();
@@ -1165,21 +1260,7 @@ namespace DevOps2027Tracker
             {
                 SkillDef sk = Catalog.Skills[i];
                 if (!Repo.QaByTopic.ContainsKey(sk.Slug)) continue;
-                string lbl;
-                string st = GetSkillState(sk, out lbl);
-                bool hasWatched = false;
-                if (Repo.VideosByTopic.ContainsKey(sk.Slug))
-                {
-                    List<VideoItem> vids = Repo.VideosByTopic[sk.Slug];
-                    for (int v = 0; v < vids.Count; v++)
-                    {
-                        if (IsVideoWatched(vids[v])) { hasWatched = true; break; }
-                    }
-                }
-                if (st == "done" || st == "in-progress" || hasWatched)
-                {
-                    unlocked.Add(sk.Slug);
-                }
+                if (IsTopicUnlocked(sk.Slug)) unlocked.Add(sk.Slug);
             }
             return unlocked;
         }
@@ -1636,6 +1717,7 @@ namespace DevOps2027Tracker
         private string _auditFilter = "all";
         private string _recapFilter = "all";
         private string _labsFilter = "all";
+        private bool _labsCompletedOnly = true;
         private string _docRel = "01-Roadmap/5-month-master-plan.md";
         private readonly List<string> _docHistory = new List<string> { "01-Roadmap/5-month-master-plan.md" };
         private int _docHistIdx = 0;
@@ -1995,7 +2077,9 @@ namespace DevOps2027Tracker
             else if (_activeTab == "qa") _content.Content = BuildQaBank();
             else if (_activeTab == "audit") _content.Content = WebTabsUI.BuildHoursAudit(_eng, _auditFilter, delegate(string f) { _auditFilter = f; RenderActiveTab(_eng.CurrentWeek()); });
             else if (_activeTab == "recap") _content.Content = WebTabsUI.BuildSpacedRecap(_eng, _recapFilter, delegate(string f) { _recapFilter = f; RenderActiveTab(_eng.CurrentWeek()); });
-            else if (_activeTab == "labs") _content.Content = WebTabsUI.BuildPhase1Labs(_eng, _labsFilter, delegate(string f) { _labsFilter = f; RenderActiveTab(_eng.CurrentWeek()); });
+            else if (_activeTab == "labs") _content.Content = WebTabsUI.BuildPhase1Labs(_eng, _labsFilter, _labsCompletedOnly,
+                delegate(string f) { _labsFilter = f; RenderActiveTab(_eng.CurrentWeek()); },
+                delegate(bool only) { _labsCompletedOnly = only; RenderActiveTab(_eng.CurrentWeek()); });
             else _content.Content = BuildNotesAndGit();
         }
 
@@ -2389,7 +2473,16 @@ namespace DevOps2027Tracker
             WrapPanel btns = new WrapPanel();
             Button b1 = Theme.ActionButton(btn1Txt, done ? Theme.GreenBg : Theme.BlueBg, done ? Theme.GreenBorder : Theme.BlueBorder, done ? Theme.GreenText : Theme.BlueText, 9, 4, 10.5);
             b1.Margin = new Thickness(0, 0, 6, 4);
-            b1.Click += delegate { TrackerEngine.OpenUrl(btn1Url); };
+            b1.Click += delegate
+            {
+                if (btn1Url != null && btn1Url.StartsWith("app:"))
+                {
+                    _activeTab = btn1Url.Substring(4);
+                    RenderTabs();
+                    RenderActiveTab(_eng.CurrentWeek());
+                }
+                else TrackerEngine.OpenUrl(btn1Url);
+            };
             btns.Children.Add(b1);
             if (!string.IsNullOrEmpty(btn2Txt) && !string.IsNullOrEmpty(btn2Url))
             {
