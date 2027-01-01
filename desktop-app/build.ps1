@@ -14,6 +14,7 @@ $src = @(
   (Join-Path $dir "PaceEngine.cs"),
   (Join-Path $dir "CareerTab.cs"),
   (Join-Path $dir "LabPlaygroundTab.cs"),
+  (Join-Path $dir "WslNativeTerminal.cs"),
   (Join-Path $dir "StudyAnalytics.cs"),
   (Join-Path $dir "SandboxCatalog35.cs"),
   (Join-Path $dir "SandboxLabTab.cs")

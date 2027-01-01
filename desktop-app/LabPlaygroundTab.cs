@@ -242,14 +242,8 @@ namespace DevOps2027Tracker
         private static Dictionary<string, List<bool>> _checkResults = new Dictionary<string, List<bool>>();
         private static Dictionary<string, string> _lastStatus = new Dictionary<string, string>();
 
-        // Direct-typing persistent live WSL2 terminal state
-        private static WslLiveShell _shell = null;
-        private static StringBuilder _termBuffer = new StringBuilder();
-        private static int _promptEnd = 0;
-        private static bool _suppressEdit = false;
-        private static List<string> _cmdHistory = new List<string>();
-        private static int _histIdx = -1;
-        private static TextBox _activeTermBox = null;
+        // Direct-typing persistent native WSL2 conhost.exe terminal state
+        private static WslConhostHost _activeHost = null;
         private static TextBlock _activeStatusTb = null;
         private static Dispatcher _uiDisp = null;
 
@@ -279,85 +273,40 @@ namespace DevOps2027Tracker
             _solOpen = false;
         }
 
-        private static string PromptText()
-        {
-            string cwd = (_shell != null && !string.IsNullOrEmpty(_shell.Cwd)) ? _shell.Cwd : "~";
-            return "imran_pc@Imran-PC:" + cwd + "$ ";
-        }
-
         private static void EnsureShell(Dispatcher disp)
         {
             _uiDisp = disp;
-            if (_shell != null) return;
-            _shell = new WslLiveShell();
-            _termBuffer.Clear();
-            _termBuffer.AppendLine("Live WSL2 Ubuntu-24.04 shell connected. Type commands directly below and press Enter!");
-            _termBuffer.AppendLine("Shortcuts: Enter = Run | Up/Down = History | Ctrl+C = Stop/Reset | Ctrl+L = Clear");
-            _termBuffer.AppendLine("(Full-screen TUIs like vim/htop/less need 'Open WSL2 Window'.)");
-            _termBuffer.AppendLine();
-            _termBuffer.Append(PromptText());
-            _promptEnd = _termBuffer.Length;
-
-            _shell.OnOutput += delegate(string chunk)
-            {
-                if (_uiDisp == null) return;
-                _uiDisp.BeginInvoke(new Action(delegate
-                {
-                    _termBuffer.Append(chunk);
-                    if (_termBuffer.Length > 60000)
-                        _termBuffer.Remove(0, _termBuffer.Length - 45000);
-                    SyncTermBox(false);
-                }));
-            };
-            _shell.OnPromptReady += delegate(int exitCode, string cwd)
-            {
-                if (_uiDisp == null) return;
-                _uiDisp.BeginInvoke(new Action(delegate
-                {
-                    if (exitCode != 0) _termBuffer.Append("[exit " + exitCode + "]\n");
-                    _termBuffer.Append(PromptText());
-                    _promptEnd = _termBuffer.Length;
-                    _lastStatus[_selectedId] = "EXIT " + exitCode + " · " + cwd;
-                    if (_activeStatusTb != null) _activeStatusTb.Text = "LIVE WSL2  ·  " + cwd + "  ·  EXIT " + exitCode;
-                    SyncTermBox(true);
-                }));
-            };
-            _shell.EnsureStarted();
-        }
-
-        private static void SyncTermBox(bool updatePromptEnd)
-        {
-            if (_activeTermBox == null) return;
-            _suppressEdit = true;
-            _activeTermBox.Text = _termBuffer.ToString();
-            if (updatePromptEnd) _promptEnd = _activeTermBox.Text.Length;
-            _activeTermBox.CaretIndex = _activeTermBox.Text.Length;
-            _activeTermBox.ScrollToEnd();
-            _suppressEdit = false;
         }
 
         private static void InjectAndRun(string cmd, bool echoLine)
         {
-            if (_shell == null || string.IsNullOrEmpty(cmd)) return;
-            if (echoLine)
+            if (string.IsNullOrEmpty(cmd)) return;
+            WslConhostSession.SendText(cmd, true);
+        }
+
+        private static void PasteClipboardToConhost()
+        {
+            try
             {
-                string currentTyped = "";
-                if (_activeTermBox != null && _activeTermBox.Text.Length >= _promptEnd)
+                if (Clipboard.ContainsText())
                 {
-                    currentTyped = _activeTermBox.Text.Substring(_promptEnd);
-                    if (currentTyped.Length > 0) _termBuffer.Append("\n");
+                    string raw = Clipboard.GetText() ?? "";
+                    string cleaned = raw.Replace("\r\n", "\n").Replace("\r", "\n").Trim('\n');
+                    if (cleaned.Contains("\n"))
+                    {
+                        string[] lines = cleaned.Split('\n');
+                        List<string> nonEmpty = new List<string>();
+                        for (int i = 0; i < lines.Length; i++)
+                        {
+                            string ln = lines[i].Trim();
+                            if (ln.Length > 0) nonEmpty.Add(ln);
+                        }
+                        cleaned = string.Join(" ; ", nonEmpty.ToArray());
+                    }
+                    if (cleaned.Length > 0) WslConhostSession.SendText(cleaned, false);
                 }
-                _termBuffer.Append(cmd.Replace("\r\n", "\n") + "\n");
-                SyncTermBox(false);
             }
-            if (_cmdHistory.Count == 0 || _cmdHistory[_cmdHistory.Count - 1] != cmd)
-            {
-                _cmdHistory.Add(cmd);
-                if (_cmdHistory.Count > 50) _cmdHistory.RemoveAt(0);
-            }
-            _histIdx = _cmdHistory.Count;
-            if (_activeStatusTb != null) _activeStatusTb.Text = "RUNNING IN WSL2...";
-            _shell.SendCommand(cmd);
+            catch { }
         }
 
         // Borderless, hover-free selectable text (drag-select, Ctrl+C, right-click Copy on dark cards!)
@@ -419,61 +368,6 @@ namespace DevOps2027Tracker
                 catch { }
             };
             return b;
-        }
-
-        private static void InsertTextIntoPrompt(TextBox termBox, string raw)
-        {
-            if (termBox == null || string.IsNullOrEmpty(raw)) return;
-            string cleaned = raw.Replace("\r\n", "\n").Replace("\r", "\n").Trim('\n');
-            if (cleaned.Contains("\n"))
-            {
-                string[] lines = cleaned.Split('\n');
-                List<string> nonEmpty = new List<string>();
-                for (int i = 0; i < lines.Length; i++)
-                {
-                    string ln = lines[i].Trim();
-                    if (ln.Length > 0) nonEmpty.Add(ln);
-                }
-                cleaned = string.Join(" ; ", nonEmpty.ToArray());
-            }
-            if (cleaned.Length == 0) return;
-            if (termBox.Text.Length < _promptEnd) SyncTermBox(true);
-            if (termBox.SelectionStart < _promptEnd || termBox.CaretIndex < _promptEnd)
-            {
-                termBox.SelectionLength = 0;
-                termBox.CaretIndex = termBox.Text.Length;
-            }
-            int pos = termBox.SelectionStart;
-            int len = termBox.SelectionLength;
-            if (pos < _promptEnd) { pos = termBox.Text.Length; len = 0; }
-            _suppressEdit = true;
-            string before = termBox.Text.Substring(0, pos);
-            string after = (pos + len <= termBox.Text.Length) ? termBox.Text.Substring(pos + len) : "";
-            termBox.Text = before + cleaned + after;
-            termBox.CaretIndex = pos + cleaned.Length;
-            termBox.ScrollToEnd();
-            _suppressEdit = false;
-        }
-
-        private static void PasteClipboardIntoTerminal(TextBox termBox)
-        {
-            try
-            {
-                if (Clipboard.ContainsText())
-                    InsertTextIntoPrompt(termBox, Clipboard.GetText());
-            }
-            catch { }
-        }
-
-        private static void ReplacePromptInput(string newInput)
-        {
-            if (_activeTermBox == null) return;
-            _suppressEdit = true;
-            string head = _activeTermBox.Text.Length >= _promptEnd ? _activeTermBox.Text.Substring(0, _promptEnd) : _termBuffer.ToString();
-            _activeTermBox.Text = head + (newInput ?? "");
-            _activeTermBox.CaretIndex = _activeTermBox.Text.Length;
-            _activeTermBox.ScrollToEnd();
-            _suppressEdit = false;
         }
 
         public class PhasePack
@@ -1062,10 +956,7 @@ namespace DevOps2027Tracker
                         disp.BeginInvoke(new Action(delegate
                         {
                             _checkResults[chCap.Id] = results;
-                            _termBuffer.Append(vlog.ToString());
-                            _termBuffer.Append(PromptText());
-                            _promptEnd = _termBuffer.Length;
-                            _lastStatus[chCap.Id] = "GRADED " + passed + "/" + chCap.Checks.Count;
+                            _lastStatus[chCap.Id] = "GRADED " + passed + "/" + chCap.Checks.Count + (passed == chCap.Checks.Count ? " · PASS" : "");
                             if (passed == chCap.Checks.Count && chCap.Checks.Count > 0)
                             {
                                 string rank = _solOpen ? "peeked" : (_hintLevel > 0 ? "hints" : "solo");
@@ -1177,7 +1068,8 @@ namespace DevOps2027Tracker
             Grid termHdr = new Grid { Margin = new Thickness(0, 0, 0, 6) };
             termHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             termHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            string statusLbl = "LIVE WSL2  ·  " + (_shell != null ? _shell.Cwd : "~") + "  ·  Direct Interactive Terminal";
+            string lastSt = _lastStatus.ContainsKey(cur.Id) ? ("  ·  " + _lastStatus[cur.Id]) : "";
+            string statusLbl = "NATIVE WSL2 PTY  ·  Ubuntu-24.04" + lastSt;
             TextBlock stTb = new TextBlock { Text = statusLbl, FontSize = 10.3, FontWeight = FontWeights.Bold, Foreground = Theme.Green, VerticalAlignment = VerticalAlignment.Center };
             _activeStatusTb = stTb;
             termHdr.Children.Add(stTb);
@@ -1185,35 +1077,46 @@ namespace DevOps2027Tracker
             WrapPanel tBtns = new WrapPanel();
             Button setupBtn = Theme.ActionButton("Setup", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 8, 3, 10.2);
             setupBtn.Margin = new Thickness(0, 0, 4, 0);
-            setupBtn.Click += delegate { InjectAndRun(cur.SetupCmd, true); if (_activeTermBox != null) _activeTermBox.Focus(); };
+            setupBtn.Click += delegate { WslConhostSession.SendText(cur.SetupCmd, true); };
             tBtns.Children.Add(setupBtn);
 
-            Button starterBtn = Theme.ActionButton("Paste Starter", Theme.Card, Theme.Border, Theme.Sky, 8, 3, 10.2);
+            Button starterBtn = Theme.ActionButton("Starter", Theme.Card, Theme.Border, Theme.Sky, 8, 3, 10.2);
             starterBtn.Margin = new Thickness(0, 0, 4, 0);
-            starterBtn.ToolTip = "Types starter command directly onto your prompt line (press Enter to run)";
-            starterBtn.Click += delegate { ReplacePromptInput(cur.StarterCmd.Replace("\n", " ; ")); if (_activeTermBox != null) _activeTermBox.Focus(); };
+            starterBtn.ToolTip = "Types starter command onto your real bash prompt (press Enter to run)";
+            starterBtn.Click += delegate { WslConhostSession.SendText((cur.StarterCmd ?? "").Replace("\n", " ; "), false); };
             tBtns.Children.Add(starterBtn);
+
+            Button pasteBtn = Theme.ActionButton("Paste", Theme.Card, Theme.Sky, Theme.Sky, 8, 3, 10.2);
+            pasteBtn.Margin = new Thickness(0, 0, 4, 0);
+            pasteBtn.ToolTip = "Paste clipboard text right into the live bash prompt (or Right-click / Shift+Insert)";
+            pasteBtn.Click += delegate { PasteClipboardToConhost(); };
+            tBtns.Children.Add(pasteBtn);
 
             Button resetBtn = Theme.ActionButton("Reset Lab", Theme.Card, Theme.Danger, Theme.Danger, 8, 3, 10.2);
             resetBtn.Margin = new Thickness(0, 0, 4, 0);
-            resetBtn.Click += delegate { InjectAndRun(cur.ResetCmd, true); if (_activeTermBox != null) _activeTermBox.Focus(); };
+            resetBtn.Click += delegate { WslConhostSession.SendText(cur.ResetCmd, true); };
             tBtns.Children.Add(resetBtn);
 
             Button clrBtn = Theme.ActionButton("Clear", Theme.Card, Theme.Border, Theme.Muted, 8, 3, 10.2);
             clrBtn.Margin = new Thickness(0, 0, 4, 0);
-            clrBtn.Click += delegate { _termBuffer.Clear(); _termBuffer.Append(PromptText()); _promptEnd = _termBuffer.Length; SyncTermBox(true); if (_activeTermBox != null) _activeTermBox.Focus(); };
+            clrBtn.ToolTip = "Send Ctrl+L (clears screen, keeps cwd/env alive)";
+            clrBtn.Click += delegate { WslConhostSession.SendCtrlL(); };
             tBtns.Children.Add(clrBtn);
 
-            Button rstShellBtn = Theme.ActionButton("Ctrl+C", Theme.Card, Theme.Warn, Theme.Warn, 8, 3, 10.2);
+            Button ctrlCBtn = Theme.ActionButton("Ctrl+C", Theme.Card, Theme.Warn, Theme.Warn, 8, 3, 10.2);
+            ctrlCBtn.Margin = new Thickness(0, 0, 4, 0);
+            ctrlCBtn.ToolTip = "Send real SIGINT (0x03) without killing bash";
+            ctrlCBtn.Click += delegate { WslConhostSession.SendCtrlC(); };
+            tBtns.Children.Add(ctrlCBtn);
+
+            Button rstShellBtn = Theme.ActionButton("Restart", Theme.Card, Theme.Border, Theme.Muted, 8, 3, 10.2);
             rstShellBtn.Margin = new Thickness(0, 0, 4, 0);
-            rstShellBtn.ToolTip = "Interrupt stuck command & restart persistent WSL2 shell";
+            rstShellBtn.ToolTip = "Restart fresh WSL2 bash PTY session";
             rstShellBtn.Click += delegate
             {
-                if (_shell != null) _shell.Restart();
-                _termBuffer.Append("^C\n[Shell restarted]\n" + PromptText());
-                _promptEnd = _termBuffer.Length;
-                SyncTermBox(true);
-                if (_activeTermBox != null) _activeTermBox.Focus();
+                int rw = _activeHost != null ? _activeHost.PixelWidth : 640;
+                int rh = _activeHost != null ? _activeHost.PixelHeight : 380;
+                WslConhostSession.Restart(rw, rh);
             };
             tBtns.Children.Add(rstShellBtn);
 
@@ -1223,153 +1126,12 @@ namespace DevOps2027Tracker
             Grid.SetColumn(tBtns, 1); termHdr.Children.Add(tBtns);
             tcs.Children.Add(termHdr);
 
-            // THE REAL DIRECT-TYPING INTERACTIVE TERMINAL!
-            double effTermH = _consoleFull ? Math.Max(_termOutHeight, 520) : (isMaximized ? Math.Max(_termOutHeight, 440) : _termOutHeight);
-            Border termBorder = new Border { Background = Theme.BrushHex("#04070F"), BorderBrush = Theme.GreenBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 8, 10, 8), Margin = new Thickness(0, 0, 0, 2) };
-            TextBox termBox = new TextBox
-            {
-                Text = _termBuffer.ToString(),
-                Background = Brushes.Transparent,
-                BorderThickness = new Thickness(0),
-                Foreground = Theme.BrushHex("#6EE7B7"),
-                CaretBrush = Theme.BrushHex("#38BDF8"),
-                SelectionBrush = Theme.BrushHex("#1D4ED8"),
-                FontFamily = new FontFamily("Consolas"),
-                FontSize = 11.8,
-                TextWrapping = TextWrapping.Wrap,
-                AcceptsReturn = false,
-                VerticalContentAlignment = VerticalAlignment.Top,
-                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-                Height = effTermH
-            };
-            _activeTermBox = termBox;
-            termBox.Loaded += delegate
-            {
-                _promptEnd = _termBuffer.Length;
-                termBox.CaretIndex = termBox.Text.Length;
-                termBox.ScrollToEnd();
-            };
-            DataObject.AddPastingHandler(termBox, delegate(object s, DataObjectPastingEventArgs e)
-            {
-                e.CancelCommand();
-                if (e.DataObject != null && e.DataObject.GetDataPresent(DataFormats.Text))
-                {
-                    string clip = Convert.ToString(e.DataObject.GetData(DataFormats.Text));
-                    InsertTextIntoPrompt(termBox, clip);
-                }
-            });
-            termBox.PreviewKeyDown += delegate(object s, KeyEventArgs e)
-            {
-                // Ctrl+V safely pastes at the live prompt (never corrupts scrollback!)
-                if (e.Key == Key.V && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
-                {
-                    e.Handled = true;
-                    PasteClipboardIntoTerminal(termBox);
-                    return;
-                }
-                // Ctrl+L clears screen (keeps shell cwd/vars alive!)
-                if (e.Key == Key.L && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
-                {
-                    e.Handled = true;
-                    _termBuffer.Clear();
-                    _termBuffer.Append(PromptText());
-                    _promptEnd = _termBuffer.Length;
-                    SyncTermBox(true);
-                    return;
-                }
-                // Ctrl+C interrupts if nothing selected (keeps Ctrl+C copy when text IS selected!)
-                if (e.Key == Key.C && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control && termBox.SelectionLength == 0)
-                {
-                    e.Handled = true;
-                    if (_shell != null && _shell.IsBusy) _shell.Restart();
-                    _termBuffer.Append("^C\n" + PromptText());
-                    _promptEnd = _termBuffer.Length;
-                    SyncTermBox(true);
-                    return;
-                }
-                // History Up / Down
-                if (e.Key == Key.Up)
-                {
-                    e.Handled = true;
-                    if (_cmdHistory.Count > 0)
-                    {
-                        if (_histIdx > 0) _histIdx--;
-                        ReplacePromptInput(_cmdHistory[_histIdx]);
-                    }
-                    return;
-                }
-                if (e.Key == Key.Down)
-                {
-                    e.Handled = true;
-                    if (_cmdHistory.Count > 0)
-                    {
-                        if (_histIdx < _cmdHistory.Count - 1) { _histIdx++; ReplacePromptInput(_cmdHistory[_histIdx]); }
-                        else { _histIdx = _cmdHistory.Count; ReplacePromptInput(""); }
-                    }
-                    return;
-                }
-                // Protect scrollback from Backspace / Left before prompt
-                if (e.Key == Key.Back && termBox.CaretIndex <= _promptEnd && termBox.SelectionLength == 0)
-                {
-                    e.Handled = true;
-                    return;
-                }
-                if (e.Key == Key.Home)
-                {
-                    e.Handled = true;
-                    termBox.CaretIndex = _promptEnd;
-                    return;
-                }
-                if (e.Key == Key.Left && termBox.CaretIndex <= _promptEnd)
-                {
-                    e.Handled = true;
-                    return;
-                }
-                // Execute directly on Enter!
-                if (e.Key == Key.Enter)
-                {
-                    e.Handled = true;
-                    string typed = termBox.Text.Length >= _promptEnd ? termBox.Text.Substring(_promptEnd) : "";
-                    _termBuffer.Append(typed + "\n");
-                    string trimmed = typed.Trim();
-                    if (trimmed.Length == 0)
-                    {
-                        _termBuffer.Append(PromptText());
-                        _promptEnd = _termBuffer.Length;
-                        SyncTermBox(true);
-                        return;
-                    }
-                    if (trimmed == "clear")
-                    {
-                        _termBuffer.Clear();
-                        _termBuffer.Append(PromptText());
-                        _promptEnd = _termBuffer.Length;
-                        SyncTermBox(true);
-                        return;
-                    }
-                    SyncTermBox(false);
-                    InjectAndRun(typed, false);
-                    return;
-                }
-                // Allow Ctrl+A / Ctrl+C / Ctrl+V; jump typing into prompt area if user clicked scrollback
-                bool isCtrl = (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control;
-                if (!isCtrl && termBox.CaretIndex < _promptEnd)
-                {
-                    termBox.CaretIndex = termBox.Text.Length;
-                }
-            };
-            termBox.TextChanged += delegate
-            {
-                if (_suppressEdit) return;
-                if (termBox.Text.Length < _promptEnd)
-                {
-                    _suppressEdit = true;
-                    termBox.Text = _termBuffer.ToString();
-                    termBox.CaretIndex = termBox.Text.Length;
-                    _suppressEdit = false;
-                }
-            };
-            termBorder.Child = termBox;
+            // 100% REAL EMBEDDED NATIVE WSL2 CONHOST.EXE TERMINAL (Tab, Ctrl+A/E/W/U/K/R/D/Z, SIGINT Ctrl+C, vim, htop, less, ANSI colors!)
+            double effTermH = _consoleFull ? Math.Max(_termOutHeight, 520) : (isMaximized ? Math.Max(_termOutHeight, 460) : _termOutHeight);
+            Border termBorder = new Border { Background = Theme.BrushHex("#04070F"), BorderBrush = Theme.GreenBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(2), Padding = new Thickness(2), Margin = new Thickness(0, 0, 0, 2) };
+            WslConhostHost termHost = new WslConhostHost { Height = effTermH, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch };
+            _activeHost = termHost;
+            termBorder.Child = termHost;
             tcs.Children.Add(termBorder);
 
             Thumb hGrip = new Thumb
@@ -1382,17 +1144,17 @@ namespace DevOps2027Tracker
             };
             hGrip.DragDelta += delegate(object s, DragDeltaEventArgs e)
             {
-                double nextH = termBox.Height + e.VerticalChange;
-                if (nextH < 180) nextH = 180;
-                if (nextH > 760) nextH = 760;
-                termBox.Height = nextH;
+                double nextH = termHost.Height + e.VerticalChange;
+                if (nextH < 200) nextH = 200;
+                if (nextH > 780) nextH = 780;
+                termHost.Height = nextH;
                 _termOutHeight = nextH;
             };
             tcs.Children.Add(hGrip);
 
             tcs.Children.Add(new TextBlock
             {
-                Text = "Type directly at the prompt above & press Enter  ·  Select & Ctrl+C from Ticket/Mission, Ctrl+V to paste  ·  Up/Down = history  ·  Ctrl+L = clear  ·  Ctrl+C = interrupt",
+                Text = "Real WSL2 bash PTY · Tab completion, Ctrl+A/E/W/U/K/R/D/Z, Ctrl+C (SIGINT), Ctrl+L, vim, nano, htop, less, sudo & colors work natively! · Drag to select, Right-click or Paste btn to paste.",
                 FontSize = 10,
                 Foreground = Theme.Muted,
                 TextWrapping = TextWrapping.Wrap
