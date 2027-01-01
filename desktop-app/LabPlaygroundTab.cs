@@ -947,8 +947,14 @@ namespace DevOps2027Tracker
                 scHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 scHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 scHdr.Children.Add(new TextBlock { Text = "INCIDENT TICKET", FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = Theme.Sky, VerticalAlignment = VerticalAlignment.Center });
+                WrapPanel scBtns = new WrapPanel();
+                string aiIncPrompt = "Act as a 5-YOE Senior DevOps/SRE mentor. Help me reason through this incident (NO direct copy-paste spoil — guide with architecture, exact Linux/cloud diagnostic flags, root-cause checklist & prevention): " + cur.Code + " - " + cur.Title + ". Scenario: " + cur.Scenario;
+                Button scAi = MakeCopyButton(aiIncPrompt, "AI Prompt");
+                scAi.Margin = new Thickness(0, 0, 4, 0);
+                scBtns.Children.Add(scAi);
                 Button scCopy = MakeCopyButton(cur.Scenario, "Copy");
-                Grid.SetColumn(scCopy, 1); scHdr.Children.Add(scCopy);
+                scBtns.Children.Add(scCopy);
+                Grid.SetColumn(scBtns, 1); scHdr.Children.Add(scBtns);
                 scs.Children.Add(scHdr);
                 scs.Children.Add(MakeSelectableText(cur.Scenario, Theme.Text, 11.4, "Segoe UI", false));
                 scBox.Child = scs;

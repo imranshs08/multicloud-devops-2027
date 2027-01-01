@@ -54,6 +54,7 @@ Thumbs.db
 # Compiled desktop app binary & rolling local backups (source & progress.json are tracked)
 desktop-app/*.exe
 desktop-app/backups/
+desktop-app/logs/
 
 # Android build outputs
 android-app/**/.gradle/

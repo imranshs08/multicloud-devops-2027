@@ -1,7 +1,12 @@
 using System;
 using System.Diagnostics;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Threading;
+using IOPath = System.IO.Path;
 
 namespace DevOps2027Tracker
 {
@@ -48,6 +53,98 @@ namespace DevOps2027Tracker
 
         public const int MaxConcurrentWslJobs = 3;
         public const int MaxSubprocessOutputBytes = 256 * 1024; // 256 KB cap per stdout/stderr stream
+
+        private static readonly object _logLock = new object();
+        private static bool _crashHooked = false;
+        private static string _logDir = "";
+        public static string LogDir { get { return _logDir; } }
+
+        public static void InstallCrashLogger(Application app, string appDir)
+        {
+            if (_crashHooked) return;
+            _crashHooked = true;
+            _logDir = IOPath.Combine(appDir, "logs");
+            try
+            {
+                if (!Directory.Exists(_logDir)) Directory.CreateDirectory(_logDir);
+                PruneOldLogs();
+            }
+            catch { }
+
+            AppDomain.CurrentDomain.UnhandledException += delegate(object s, UnhandledExceptionEventArgs e)
+            {
+                LogError("AppDomain", e.ExceptionObject as Exception, Convert.ToString(e.ExceptionObject));
+            };
+            TaskScheduler.UnobservedTaskException += delegate(object s, UnobservedTaskExceptionEventArgs e)
+            {
+                LogError("UnobservedTask", e.Exception, e.Exception != null ? e.Exception.Message : "");
+                e.SetObserved();
+            };
+            if (app != null)
+            {
+                app.DispatcherUnhandledException += delegate(object s, DispatcherUnhandledExceptionEventArgs e)
+                {
+                    LogError("Dispatcher", e.Exception, e.Exception != null ? e.Exception.Message : "");
+                    e.Handled = true;
+                };
+            }
+        }
+
+        public static void LogError(string source, Exception ex, string fallbackMsg)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(_logDir)) return;
+                lock (_logLock)
+                {
+                    if (!Directory.Exists(_logDir)) Directory.CreateDirectory(_logDir);
+                    string path = IOPath.Combine(_logDir, "app-" + DateTime.Today.ToString("yyyy-MM-dd") + ".log");
+                    string entry = "[" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") + "] [" + source + "] "
+                        + (ex != null ? ex.ToString() : (fallbackMsg ?? "unknown")) + Environment.NewLine
+                        + "------------------------------------------------------------" + Environment.NewLine;
+                    File.AppendAllText(path, entry);
+                }
+            }
+            catch { }
+        }
+
+        private static void PruneOldLogs()
+        {
+            try
+            {
+                DateTime cutoff = DateTime.Today.AddDays(-14);
+                string[] files = Directory.GetFiles(_logDir, "app-*.log");
+                for (int i = 0; i < files.Length; i++)
+                {
+                    string name = IOPath.GetFileNameWithoutExtension(files[i]);
+                    if (name.Length == 14 && name.StartsWith("app-"))
+                    {
+                        DateTime dt;
+                        if (DateTime.TryParseExact(name.Substring(4), "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out dt))
+                        {
+                            if (dt < cutoff) { try { File.Delete(files[i]); } catch { } }
+                        }
+                    }
+                }
+            }
+            catch { }
+        }
+
+        public static int LogFileCount()
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(_logDir) || !Directory.Exists(_logDir)) return 0;
+                return Directory.GetFiles(_logDir, "app-*.log").Length;
+            }
+            catch { return 0; }
+        }
+
+        public static bool HasActiveAlert()
+        {
+            lock (_lock) { if (_ptyCircuitOpen) return true; }
+            return Interlocked.Read(ref _wslTimeouts) > 0 || Interlocked.Read(ref _gitTimeouts) > 0 || Interlocked.CompareExchange(ref _ptyHung, 0, 0) > 0;
+        }
 
         [DllImport("psapi.dll")]
         private static extern bool EmptyWorkingSet(IntPtr hProcess);

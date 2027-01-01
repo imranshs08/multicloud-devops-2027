@@ -1002,6 +1002,49 @@ namespace DevOps2027Tracker
             catch { return 0; }
         }
 
+        public List<string> ListBackupsNewestFirst()
+        {
+            List<string> res = new List<string>();
+            try
+            {
+                if (!Directory.Exists(BackupDir)) return res;
+                string[] files = Directory.GetFiles(BackupDir, "progress-*.json");
+                Array.Sort(files, StringComparer.OrdinalIgnoreCase);
+                Array.Reverse(files);
+                for (int i = 0; i < files.Length; i++) res.Add(IOPath.GetFileName(files[i]));
+            }
+            catch { }
+            return res;
+        }
+
+        public string RestoreBackup(string fileName)
+        {
+            if (string.IsNullOrEmpty(fileName)) return "No snapshot selected.";
+            string src = IOPath.Combine(BackupDir, fileName);
+            if (!File.Exists(src)) return "Snapshot not found: " + fileName;
+            try
+            {
+                lock (_saveLock)
+                {
+                    if (!Directory.Exists(BackupDir)) Directory.CreateDirectory(BackupDir);
+                    string preBak = IOPath.Combine(BackupDir, "pre-restore-" + DateTime.Now.ToString("yyyy-MM-dd-HHmmss") + ".json");
+                    if (File.Exists(StatePath)) File.Copy(StatePath, preBak, true);
+                    string json = File.ReadAllText(src, Encoding.UTF8);
+                    JavaScriptSerializer ser = new JavaScriptSerializer { MaxJsonLength = 8 * 1024 * 1024 };
+                    ProgressState parsed = ser.Deserialize<ProgressState>(json);
+                    if (parsed == null) return "Selected snapshot is empty or corrupt JSON.";
+                    string tmp = StatePath + ".restore.tmp";
+                    File.WriteAllText(tmp, json, new UTF8Encoding(false));
+                    if (File.Exists(StatePath)) File.Replace(tmp, StatePath, null);
+                    else File.Move(tmp, StatePath);
+                    State = parsed;
+                }
+                if (Changed != null) Changed();
+                return "Restored " + fileName + " (previous state saved to pre-restore-*.json).";
+            }
+            catch (Exception ex) { return "Restore failed: " + ex.Message; }
+        }
+
         public void SaveStateQuiet()
         {
             try
@@ -2767,6 +2810,8 @@ namespace DevOps2027Tracker
                 {
                     e.Cancel = true;
                     Hide();
+                    // Gentle async RAM trim when minimized to tray (~114 MB -> ~15 MB WorkingSet!)
+                    System.Threading.Tasks.Task.Run(delegate { ResourceGuard.TrimIdleMemory(); });
                 }
             };
 
@@ -3235,7 +3280,8 @@ namespace DevOps2027Tracker
 
             AddNavSection("LIBRARY");
             AddNavItem("docs", "▤", "Docs & PDFs", "35", Theme.Sky, "Ctrl+8");
-            AddNavItem("notes", "⇅", "Notes & Git", null, Theme.Muted, "Ctrl+9");
+            bool hasHealthAlert = ResourceGuard.HasActiveAlert();
+            AddNavItem("notes", "⇅", "Notes & Git", hasHealthAlert ? "!" : null, hasHealthAlert ? Theme.Danger : Theme.Muted, "Ctrl+9");
         }
 
         private void NavigateDoc(string relPath)
@@ -4420,6 +4466,24 @@ namespace DevOps2027Tracker
             ansBox.Child = LabPlaygroundUI.MakeSelectableText(q.Answer, Theme.Text, 12, "Segoe UI", false);
 
             StackPanel btnRow = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(8, 0, 0, 0) };
+            Button aiBtn = Theme.ActionButton("AI Prompt", Theme.Card, Theme.Indigo, Theme.Indigo, 8, 4, 10.2);
+            aiBtn.Margin = new Thickness(0, 0, 5, 0);
+            aiBtn.ToolTip = "Copy a ready-made Senior 5-YOE SRE prompt for Gemini/ChatGPT/Google";
+            aiBtn.Click += delegate
+            {
+                try
+                {
+                    string prompt = "Explain this like a 5-YOE Senior DevOps/SRE with: (1) plain-English definition, (2) real-world analogy, (3) exact commands/flags/numbers, (4) 1 real production incident & fix, and (5) AWS/Azure/K8s trade-offs: " + (capQ.Question ?? "");
+                    Clipboard.SetText(prompt);
+                    aiBtn.Content = "Copied!";
+                    DispatcherTimer resetT = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1400) };
+                    resetT.Tick += delegate { resetT.Stop(); aiBtn.Content = "AI Prompt"; };
+                    resetT.Start();
+                }
+                catch { }
+            };
+            btnRow.Children.Add(aiBtn);
+
             Button cpBtn = Theme.ActionButton("Copy", Theme.Card, Theme.Border, Theme.Muted, 9, 4, 10.5);
             cpBtn.Margin = new Thickness(0, 0, 5, 0);
             cpBtn.ToolTip = "Copy question to clipboard (paste into Gemini or Google)";
@@ -4652,8 +4716,9 @@ namespace DevOps2027Tracker
             remCb.Click += delegate { _eng.State.SlotReminders = (remCb.IsChecked == true); _eng.SaveState(); syncOut.Text = "Reminders " + (_eng.State.SlotReminders ? "enabled." : "muted."); };
             ps.Children.Add(remCb);
 
-            Button bakBtn = Theme.ActionButton("Open 30-Day Backups (" + _eng.BackupCount() + ")", Theme.Card, Theme.BorderStrong, Theme.Sky, 12, 6, 11.5);
-            bakBtn.HorizontalAlignment = HorizontalAlignment.Left;
+            WrapPanel bakRow = new WrapPanel();
+            Button bakBtn = Theme.ActionButton("Open Backups (" + _eng.BackupCount() + ")", Theme.Card, Theme.BorderStrong, Theme.Sky, 11, 6, 11.2);
+            bakBtn.Margin = new Thickness(0, 0, 6, 6);
             bakBtn.Click += delegate
             {
                 try
@@ -4663,7 +4728,46 @@ namespace DevOps2027Tracker
                 }
                 catch { }
             };
-            ps.Children.Add(bakBtn);
+            bakRow.Children.Add(bakBtn);
+
+            Button logBtn = Theme.ActionButton("Open Crash Logs (" + ResourceGuard.LogFileCount() + ")", Theme.Card, Theme.Border, Theme.Muted, 11, 6, 11.2);
+            logBtn.Margin = new Thickness(0, 0, 0, 6);
+            logBtn.ToolTip = "14-day rolling unhandled exception & crash logs (gitignored)";
+            logBtn.Click += delegate
+            {
+                try
+                {
+                    if (!string.IsNullOrEmpty(ResourceGuard.LogDir))
+                    {
+                        if (!Directory.Exists(ResourceGuard.LogDir)) Directory.CreateDirectory(ResourceGuard.LogDir);
+                        TrackerEngine.OpenUrl(ResourceGuard.LogDir);
+                    }
+                }
+                catch { }
+            };
+            bakRow.Children.Add(logBtn);
+            ps.Children.Add(bakRow);
+
+            List<string> snaps = _eng.ListBackupsNewestFirst();
+            if (snaps.Count > 0)
+            {
+                WrapPanel restRow = new WrapPanel { Margin = new Thickness(0, 2, 0, 0) };
+                ComboBox snapBox = new ComboBox { Width = 215, Height = 29, FontSize = 11, Margin = new Thickness(0, 0, 6, 0) };
+                for (int si = 0; si < snaps.Count; si++) snapBox.Items.Add(snaps[si]);
+                snapBox.SelectedIndex = 0;
+                restRow.Children.Add(snapBox);
+                Button restBtn = Theme.ActionButton("Restore Snapshot", Theme.Card, Theme.Warn, Theme.Warn, 10, 5, 10.8);
+                restBtn.Click += delegate
+                {
+                    string pick = snapBox.SelectedItem as string;
+                    if (string.IsNullOrEmpty(pick)) return;
+                    if (!Theme.ConfirmToggle("Restore progress.json from '" + pick + "' (current state auto-saved first)", true)) return;
+                    syncOut.Text = _eng.RestoreBackup(pick);
+                    RefreshAll();
+                };
+                restRow.Children.Add(restBtn);
+                ps.Children.Add(restRow);
+            }
             pc.Child = ps;
             Grid.SetColumn(pc, 2);
             deck.Children.Add(pc);
@@ -4923,6 +5027,7 @@ namespace DevOps2027Tracker
             base.OnStartup(e);
             Theme.InstallGlobalStyles(this);
             _eng = new TrackerEngine();
+            ResourceGuard.InstallCrashLogger(this, IOPath.Combine(_eng.RepoRoot, "desktop-app"));
             RestoreTimerFromDisk();
             _widget = new WidgetWindow(_eng, this);
             _dash = new DashboardWindow(_eng, this);

@@ -113,6 +113,55 @@ namespace DevOps2027Tracker
         private static string _catFilter = "All";
         private static string _searchText = "";
         private static string _hostSummary = "Click 'Refresh Status' to probe Docker, CLIs & all 39 playgrounds.";
+        private static int _availRamMb = -1;
+
+        private static string InjectResourceLimits(string yaml, string ramEst)
+        {
+            if (string.IsNullOrEmpty(yaml) || yaml.Contains("mem_limit:")) return yaml;
+            string low = (ramEst ?? "").ToLowerInvariant();
+            string memLim = "512m";
+            string pidsLim = "256";
+            if (low.Contains("2.5") || low.Contains("1.8") || low.Contains("3.2") || low.Contains("3.5")) { memLim = "2048m"; pidsLim = "512"; }
+            else if (low.Contains("1.4") || low.Contains("900") || low.Contains("700") || low.Contains("550")) { memLim = "1024m"; pidsLim = "512"; }
+            else if (low.Contains("60 mb") || low.Contains("50 mb") || low.Contains("45 mb") || low.Contains("25 mb") || low.Contains("80 mb")) { memLim = "256m"; pidsLim = "256"; }
+
+            string[] lines = yaml.Replace("\r\n", "\n").Split('\n');
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < lines.Length; i++)
+            {
+                sb.AppendLine(lines[i]);
+                if (lines[i].TrimStart().StartsWith("container_name:"))
+                {
+                    string indent = lines[i].Substring(0, lines[i].Length - lines[i].TrimStart().Length);
+                    sb.AppendLine(indent + "mem_limit: " + memLim);
+                    sb.AppendLine(indent + "pids_limit: " + pidsLim);
+                }
+            }
+            return sb.ToString();
+        }
+
+        private static string WriteRecommendedWslConfig()
+        {
+            try
+            {
+                string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+                string path = System.IO.Path.Combine(home, ".wslconfig");
+                if (System.IO.File.Exists(path))
+                    System.IO.File.Copy(path, path + ".bak", true);
+                string content =
+                    "[wsl2]\r\n" +
+                    "memory=8GB\r\n" +
+                    "processors=6\r\n" +
+                    "swap=2GB\r\n" +
+                    "localhostForwarding=true\r\n" +
+                    "\r\n[experimental]\r\n" +
+                    "autoMemoryReclaim=gradual\r\n" +
+                    "sparseVhd=true\r\n";
+                System.IO.File.WriteAllText(path, content, new UTF8Encoding(false));
+                return "Wrote " + path + " (8GB RAM, 6 vCPU, gradual reclaim). Run 'wsl --shutdown' in PowerShell when ready to apply!";
+            }
+            catch (Exception ex) { return "Failed to write .wslconfig: " + ex.Message; }
+        }
 
         private static string ContainerForCard(SandboxCardSpec c)
         {
@@ -189,7 +238,8 @@ namespace DevOps2027Tracker
         private static void WriteCompose(SandboxCardSpec c)
         {
             if (string.IsNullOrEmpty(c.ComposeYaml)) return;
-            string b64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(c.ComposeYaml.Replace("\r\n", "\n")));
+            string hardened = InjectResourceLimits(c.ComposeYaml, c.RamEst);
+            string b64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(hardened.Replace("\r\n", "\n")));
             string cmd = "mkdir -p ~/devops-sandboxes/" + c.Id + " && printf '%s' '" + b64 + "' | base64 -d > ~/devops-sandboxes/" + c.Id + "/compose.yaml";
             LabPlaygroundUI.RunWslCommand(cmd, 15000);
         }
@@ -201,7 +251,7 @@ namespace DevOps2027Tracker
             refreshUi();
             Task.Run(delegate
             {
-                WslExecResult mem = LabPlaygroundUI.RunWslCommand("free -h | awk 'NR==2{print \"RAM \" $3 \"/\" $2 \" (avail \" $7 \")\"}'; df -h / | awk 'NR==2{print \"Disk \" $4 \" free\"}'", 10000);
+                WslExecResult mem = LabPlaygroundUI.RunWslCommand("free -h | awk 'NR==2{print \"RAM \" $3 \"/\" $2 \" (avail \" $7 \")\"}'; free -m | awk 'NR==2{print \"AVAIL_MB=\" $7}'; df -h / | awk 'NR==2{print \"Disk \" $4 \" free\"}'", 10000);
                 // Probe running containers & CLIs cleanly in ONE fast WSL2 call!
                 StringBuilder probe = new StringBuilder();
                 for (int i = 0; i < prereqs.Count; i++)
@@ -250,7 +300,16 @@ namespace DevOps2027Tracker
                 {
                     _status.Clear();
                     foreach (KeyValuePair<string, string> kv in next) _status[kv.Key] = kv.Value;
-                    _hostSummary = (mem.Stdout ?? "").Replace("\r\n", "  ·  ").Replace("\n", "  ·  ").Trim();
+                    List<string> sumParts = new List<string>();
+                    _availRamMb = -1;
+                    string[] mLines = (mem.Stdout ?? "").Replace("\r\n", "\n").Split('\n');
+                    for (int mi = 0; mi < mLines.Length; mi++)
+                    {
+                        string ml = mLines[mi].Trim();
+                        if (ml.StartsWith("AVAIL_MB=")) { int amb; if (int.TryParse(ml.Substring(9), out amb)) _availRamMb = amb; }
+                        else if (ml.Length > 0) sumParts.Add(ml);
+                    }
+                    _hostSummary = string.Join("  ·  ", sumParts.ToArray());
                     _busy = false;
                     refreshUi();
                 }));
@@ -330,6 +389,18 @@ namespace DevOps2027Tracker
             };
             br.Children.Add(instAll);
 
+            Button wslCfgBtn = Theme.ActionButton("Cap WSL2 RAM", Theme.Card, Theme.BorderStrong, Theme.Sky, 10, 5, 10.8);
+            wslCfgBtn.Margin = new Thickness(0, 0, 5, 0);
+            wslCfgBtn.ToolTip = "Write recommended %USERPROFILE%\\.wslconfig (8GB RAM, 6 vCPU, gradual reclaim, sparseVhd) — backs up existing file first";
+            wslCfgBtn.Click += delegate
+            {
+                if (!Theme.ConfirmToggle("Write recommended .wslconfig (8GB RAM · 6 vCPU · autoMemoryReclaim=gradual · sparseVhd=true)", true)) return;
+                string msg = WriteRecommendedWslConfig();
+                AppendOut(".WSLCONFIG GUARDRAIL", new WslExecResult { Stdout = msg, Stderr = "", ExitCode = msg.StartsWith("Wrote") ? 0 : 1, ElapsedMs = 1 });
+                refreshUi();
+            };
+            br.Children.Add(wslCfgBtn);
+
             Button killAll = Theme.ActionButton("Destroy All", Theme.Card, Theme.Danger, Theme.Danger, 10, 5, 10.8);
             killAll.IsEnabled = !_busy;
             killAll.Click += delegate
@@ -346,6 +417,13 @@ namespace DevOps2027Tracker
             Grid.SetColumn(br, 1); bg.Children.Add(br);
             banner.Child = bg;
             root.Children.Add(banner);
+
+            if (_availRamMb > 0 && _availRamMb < 2048)
+            {
+                Border warnRam = new Border { Background = Theme.BrushArgb(255, 50, 32, 10), BorderBrush = Theme.Warn, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(9), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 0, 0, 9) };
+                warnRam.Child = new TextBlock { Text = "LOW WSL2 RAM WARNING: Only " + _availRamMb + " MB free (< 2 GB). Stop or Destroy idle containers before spinning up heavy stacks (Jenkins/SonarQube/k3d). All compose containers auto-enforce mem_limit & pids_limit.", FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Theme.Warn, TextWrapping = TextWrapping.Wrap };
+                root.Children.Add(warnRam);
+            }
 
             // Collapsible Prerequisites Strip (5 1-Click Installers)
             Expander preExp = new Expander
