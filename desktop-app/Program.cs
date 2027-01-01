@@ -5012,6 +5012,20 @@ namespace DevOps2027Tracker
             }
         }
 
+        public void BringDashboardToFront()
+        {
+            Dispatcher.BeginInvoke(new Action(delegate
+            {
+                if (_dash == null) return;
+                if (!_dash.IsVisible) _dash.Show();
+                if (_dash.WindowState == WindowState.Minimized) _dash.WindowState = WindowState.Normal;
+                _dash.Activate();
+                _dash.Topmost = true;
+                _dash.Topmost = false;
+                _dash.Focus();
+            }));
+        }
+
         private void ExitApp()
         {
             IsExiting = true;
@@ -5026,6 +5040,8 @@ namespace DevOps2027Tracker
 
     public static class Program
     {
+        private const string ActivateEventName = "DevOps2027Tracker_Activate";
+
         [STAThread]
         public static void Main(string[] args)
         {
@@ -5034,7 +5050,15 @@ namespace DevOps2027Tracker
             {
                 if (!createdNew)
                 {
-                    MessageBox.Show("DevOps 2027 Tracker is already running — check your System Tray (near the clock) or Desktop Widget!", "Already Running", MessageBoxButton.OK, MessageBoxImage.Information);
+                    // Silently wake & bring the existing window straight to the front (zero popup!)
+                    try
+                    {
+                        using (EventWaitHandle ev = EventWaitHandle.OpenExisting(ActivateEventName))
+                        {
+                            ev.Set();
+                        }
+                    }
+                    catch { }
                     return;
                 }
                 bool widgetOnly = false;
@@ -5043,7 +5067,19 @@ namespace DevOps2027Tracker
                     if (string.Equals(args[i], "--widget", StringComparison.OrdinalIgnoreCase)) widgetOnly = true;
                 }
                 AppHost app = new AppHost(widgetOnly);
+                EventWaitHandle activateEv = new EventWaitHandle(false, EventResetMode.AutoReset, ActivateEventName);
+                Thread waiter = new Thread(delegate()
+                {
+                    while (!app.IsExiting)
+                    {
+                        if (activateEv.WaitOne(500) && !app.IsExiting)
+                            app.BringDashboardToFront();
+                    }
+                });
+                waiter.IsBackground = true;
+                waiter.Start();
                 app.Run();
+                try { activateEv.Dispose(); } catch { }
             }
         }
     }
