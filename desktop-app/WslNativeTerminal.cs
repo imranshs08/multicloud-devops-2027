@@ -79,6 +79,7 @@ namespace DevOps2027Tracker
         [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hWnd);
         [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
         [DllImport("user32.dll", CharSet = CharSet.Auto)] private static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);
+        [DllImport("user32.dll", CharSet = CharSet.Auto)] private static extern int GetWindowText(IntPtr hWnd, StringBuilder lpString, int nMaxCount);
         [DllImport("user32.dll")] private static extern IntPtr SetParent(IntPtr hWndChild, IntPtr hWndNewParent);
         [DllImport("user32.dll")] private static extern int GetWindowLong(IntPtr hWnd, int nIndex);
         [DllImport("user32.dll")] private static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
@@ -204,7 +205,8 @@ namespace DevOps2027Tracker
             try
             {
                 string conhost = @"C:\Windows\System32\conhost.exe";
-                ProcessStartInfo psi = new ProcessStartInfo(conhost, "wsl.exe -d Ubuntu-24.04 --cd ~")
+                string wslExe = @"C:\Windows\System32\wsl.exe";
+                ProcessStartInfo psi = new ProcessStartInfo(conhost, "\"" + wslExe + "\" -d Ubuntu-24.04 --cd ~")
                 {
                     UseShellExecute = false,
                     WorkingDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)
@@ -220,23 +222,26 @@ namespace DevOps2027Tracker
 
                 IntPtr found = IntPtr.Zero;
                 uint foundPid = 0;
-                for (int i = 0; i < 120 && found == IntPtr.Zero; i++)
+                for (int i = 0; i < 240 && found == IntPtr.Zero; i++)
                 {
                     Thread.Sleep(65);
+                    if (_disposing) break;
                     EnumWindows(delegate(IntPtr h, IntPtr lp)
                     {
                         if (before.Contains(h)) return true;
                         StringBuilder sb = new StringBuilder(128);
                         GetClassName(h, sb, 128);
-                        if (sb.ToString() == "ConsoleWindowClass" && IsWindowVisible(h))
-                        {
-                            uint wp;
-                            GetWindowThreadProcessId(h, out wp);
-                            found = h;
-                            foundPid = wp;
-                            return false;
-                        }
-                        return true;
+                        if (sb.ToString() != "ConsoleWindowClass") return true;
+                        StringBuilder tb = new StringBuilder(256);
+                        GetWindowText(h, tb, 256);
+                        string title = tb.ToString() ?? "";
+                        if (title.IndexOf("wslhost", StringComparison.OrdinalIgnoreCase) >= 0) return true;
+                        if (!IsWindowVisible(h) && i < 15) return true; // prefer visible first
+                        uint wp;
+                        GetWindowThreadProcessId(h, out wp);
+                        found = h;
+                        foundPid = wp;
+                        return false;
                     }, IntPtr.Zero);
                 }
 
@@ -380,11 +385,6 @@ namespace DevOps2027Tracker
         private static bool IsDeadLocked()
         {
             if (_consoleHwnd == IntPtr.Zero || !IsWindow(_consoleHwnd)) return true;
-            if (_launcherPid > 0)
-            {
-                try { if (Process.GetProcessById(_launcherPid).HasExited) return true; }
-                catch { return true; }
-            }
             if (_ownerPid > 0)
             {
                 try { if (Process.GetProcessById(_ownerPid).HasExited) return true; }
