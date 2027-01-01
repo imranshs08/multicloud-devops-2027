@@ -13,7 +13,8 @@ $src = @(
   (Join-Path $dir "WebTabs.cs"),
   (Join-Path $dir "PaceEngine.cs"),
   (Join-Path $dir "CareerTab.cs"),
-  (Join-Path $dir "LabPlaygroundTab.cs")
+  (Join-Path $dir "LabPlaygroundTab.cs"),
+  (Join-Path $dir "StudyAnalytics.cs")
 )
 $out = Join-Path $dir "DevOps2027Tracker.exe"
 $ico = Join-Path $dir "app.ico"

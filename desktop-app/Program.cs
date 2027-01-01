@@ -74,6 +74,8 @@ namespace DevOps2027Tracker
         public Dictionary<string, bool> RecapDone { get; set; }
         public Dictionary<string, bool> LabsDone { get; set; }
         public Dictionary<string, string> LabsMastery { get; set; }
+        public List<StudySession> StudySessions { get; set; }
+        public FocusTimerState ActiveTimer { get; set; }
         public Dictionary<string, DailyLog> DailyLogs { get; set; }
         public double WidgetLeft { get; set; }
         public double WidgetTop { get; set; }
@@ -95,6 +97,8 @@ namespace DevOps2027Tracker
             RecapDone = new Dictionary<string, bool>();
             LabsDone = new Dictionary<string, bool>();
             LabsMastery = new Dictionary<string, string>();
+            StudySessions = new List<StudySession>();
+            ActiveTimer = new FocusTimerState();
             DailyLogs = new Dictionary<string, DailyLog>();
             WidgetLeft = -1;
             WidgetTop = -1;
@@ -896,6 +900,8 @@ namespace DevOps2027Tracker
                 if (st.RecapDone == null) st.RecapDone = new Dictionary<string, bool>();
                 if (st.LabsDone == null) st.LabsDone = new Dictionary<string, bool>();
                 if (st.LabsMastery == null) st.LabsMastery = new Dictionary<string, string>();
+                if (st.StudySessions == null) st.StudySessions = new List<StudySession>();
+                if (st.ActiveTimer == null) st.ActiveTimer = new FocusTimerState();
                 if (st.DailyLogs == null) st.DailyLogs = new Dictionary<string, DailyLog>();
                 return st;
             }
@@ -3172,6 +3178,7 @@ namespace DevOps2027Tracker
             PaceReport prNav = _eng.CurrentPace();
             AddNavSection("DAILY");
             AddNavItem("today", "◉", "Today's Work", td + "/" + tt, td == tt && tt > 0 ? Theme.GreenText : Theme.Warn, "Ctrl+1");
+            AddNavItem("analytics", "◴", "Time & Analytics", StudyAnalyticsEngine.FmtCompact(StudyAnalyticsEngine.ComputeSummary(_eng).TodaySec), Theme.GreenText, "");
             AddNavItem("pace", "△", "Pace & Alerts", prNav.DelayedCount > 0 ? (prNav.DelayedCount + "!") : "OK", PaceEngine.LevelFg(prNav.Overall), "");
             AddNavItem("overview", "◈", "Overview", null, Theme.Muted, "Ctrl+2");
 
@@ -3187,7 +3194,7 @@ namespace DevOps2027Tracker
             AddNavItem("qa", "?", "Q&A Bank", mq + "/" + tq, Theme.Indigo, "Ctrl+6");
             AddNavItem("career", "◎", "Job & Career", jobPct + "%", jobPct >= 75 ? Theme.GreenText : Theme.Indigo, "");
             AddNavItem("recap", "↻", "Spaced Recap", null, Theme.Muted, "");
-            AddNavItem("labs", "⌘", "Phase 1 Labs", "$0", Theme.GreenText, "Ctrl+7");
+            AddNavItem("labs", "⌘", "Labs Playground", "106", Theme.GreenText, "Ctrl+7");
 
             AddNavSection("LIBRARY");
             AddNavItem("docs", "▤", "Docs & PDFs", "35", Theme.Sky, "Ctrl+8");
@@ -3245,6 +3252,16 @@ namespace DevOps2027Tracker
             _bodyScroll.Padding = new Thickness(18, 14, 16, 14);
 
             if (_activeTab == "today") _content.Content = BuildTodayWork(curWk);
+            else if (_activeTab == "analytics") _content.Content = StudyAnalyticsUI.BuildAnalyticsTab(
+                _eng,
+                delegate { RenderTabs(); RenderActiveTab(_eng.CurrentWeek()); },
+                delegate(string topicId)
+                {
+                    string np;
+                    if (_eng.Repo != null && _eng.Repo.NotePathByTopic != null && _eng.Repo.NotePathByTopic.TryGetValue(topicId, out np) && !string.IsNullOrEmpty(np))
+                        OpenDocInApp(np);
+                    else { _qaTopic = topicId; _qaOrder = null; _activeTab = "qa"; RenderTabs(); RenderActiveTab(_eng.CurrentWeek()); }
+                });
             else if (_activeTab == "pace") _content.Content = PaceEngine.BuildPaceTab(
                 _eng, _eng.CurrentPace(), _showPaceTests,
                 delegate(string tgt) { HandleNavTarget(tgt); },
@@ -3372,53 +3389,14 @@ namespace DevOps2027Tracker
             twoCol.Children.Add(leftCol);
             twoCol.Children.Add(rightCol);
 
-            // Dedicated Focus Timer Card (Right Column Top!)
-            Border timerCard = Theme.SectionCard(new Thickness(16, 14, 16, 14), new Thickness(0, 0, 0, 12), _host.TimerRunning ? Theme.Warn : Theme.BorderStrong);
-            StackPanel ts = new StackPanel();
-            Grid th = new Grid();
-            th.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            th.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            th.Children.Add(new TextBlock { Text = "FOCUS TIMER  ·  " + _host.TimerLabel.ToUpperInvariant(), FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, VerticalAlignment = VerticalAlignment.Center });
-            Border tState = Theme.Pill(_host.TimerRunning ? "RUNNING" : "READY", _host.TimerRunning ? Theme.WarnBg : Theme.Card, _host.TimerRunning ? Theme.Warn : Theme.Border, _host.TimerRunning ? Theme.Warn : Theme.Muted, 9);
-            Grid.SetColumn(tState, 1); th.Children.Add(tState);
-            ts.Children.Add(th);
-
-            TextBlock tRead = new TextBlock
-            {
-                Text = _host.TimerText,
-                FontFamily = new MediaFontFamily("Consolas"),
-                FontSize = 36,
-                FontWeight = FontWeights.Bold,
-                Foreground = _host.TimerRunning ? Theme.Warn : Theme.BlueText,
-                Margin = new Thickness(0, 6, 0, 8)
-            };
-            _timerReadout = tRead;
-            ts.Children.Add(tRead);
-
-            UniformGrid tPresets = new UniformGrid { Columns = 4, Margin = new Thickness(0, 0, 0, 8) };
-            Button t60 = Theme.ActionButton("60m", Theme.Card, Theme.Border, Theme.BlueText, 4, 4, 10.5); t60.Margin = new Thickness(0, 0, 4, 0);
-            t60.Click += delegate { _host.SetTimer(60, "Video Block"); RenderActiveTab(_eng.CurrentWeek()); };
-            Button t45 = Theme.ActionButton("45m", Theme.Card, Theme.Border, Theme.GreenText, 4, 4, 10.5); t45.Margin = new Thickness(0, 0, 4, 0);
-            t45.Click += delegate { _host.SetTimer(45, "Hands-On Lab"); RenderActiveTab(_eng.CurrentWeek()); };
-            Button t15 = Theme.ActionButton("15m", Theme.Card, Theme.Border, Theme.Warn, 4, 4, 10.5); t15.Margin = new Thickness(0, 0, 4, 0);
-            t15.Click += delegate { _host.SetTimer(15, "D+1 Recall"); RenderActiveTab(_eng.CurrentWeek()); };
-            Button t25 = Theme.ActionButton("25m", Theme.Card, Theme.Border, Theme.Indigo, 4, 4, 10.5);
-            t25.Click += delegate { _host.SetTimer(25, "Pomodoro"); RenderActiveTab(_eng.CurrentWeek()); };
-            tPresets.Children.Add(t60); tPresets.Children.Add(t45); tPresets.Children.Add(t15); tPresets.Children.Add(t25);
-            ts.Children.Add(tPresets);
-
-            Grid tCtrls = new Grid();
-            tCtrls.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.6, GridUnitType.Star) });
-            tCtrls.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(6) });
-            tCtrls.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            Button tGo = Theme.ActionButton(_host.TimerRunning ? "⏸ Pause" : "▶ Start Focus Block", _host.TimerRunning ? Theme.WarnBg : Theme.GreenBg, _host.TimerRunning ? Theme.Warn : Theme.GreenBorder, _host.TimerRunning ? Theme.Warn : Theme.GreenText, 10, 6, 11.5);
-            tGo.Click += delegate { _host.ToggleTimer(); RenderActiveTab(_eng.CurrentWeek()); };
-            Button tRst = Theme.ActionButton("Reset", Theme.Card, Theme.Border, Theme.Muted, 8, 6, 11);
-            tRst.Click += delegate { _host.ResetTimer(); RenderActiveTab(_eng.CurrentWeek()); };
-            Grid.SetColumn(tGo, 0); Grid.SetColumn(tRst, 2);
-            tCtrls.Children.Add(tGo); tCtrls.Children.Add(tRst);
-            ts.Children.Add(tCtrls);
-            timerCard.Child = ts;
+            // Enterprise Crash-Safe Focus Timer Card (Right Column Top!)
+            TextBlock tReadRef;
+            UIElement timerCard = StudyAnalyticsUI.BuildFocusTimerCard(
+                _eng, _host,
+                delegate { RenderTabs(); RenderActiveTab(_eng.CurrentWeek()); },
+                delegate { _activeTab = "analytics"; RenderTabs(); RenderActiveTab(_eng.CurrentWeek()); },
+                out tReadRef);
+            _timerReadout = tReadRef;
             rightCol.Children.Add(timerCard);
 
             // Day-Wise Videos & Direct Watch Queue Card
@@ -4653,6 +4631,7 @@ namespace DevOps2027Tracker
         public string TimerLabel { get; private set; }
         private int _timerSeconds = 60 * 60;
         private int _timerPresetMins = 60;
+        private int _ticksSinceSave = 0;
         private string _lastNotifiedSlot = "";
         public string TimerText
         {
@@ -4679,12 +4658,107 @@ namespace DevOps2027Tracker
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
         }
 
+        private void PersistTimerSnapshot(bool isRunning)
+        {
+            if (_eng == null || _eng.State == null) return;
+            StudyAnalyticsEngine.EnsureStateLists(_eng.State);
+            FocusTimerState ft = _eng.State.ActiveTimer;
+            ft.Label = TimerLabel;
+            ft.PresetMins = _timerPresetMins;
+            ft.RemainingSec = _timerSeconds;
+            ft.WasRunning = isRunning;
+            ft.LastSavedUtcIso = DateTime.UtcNow.ToString("o");
+            _eng.SaveStateQuiet();
+            _ticksSinceSave = 0;
+        }
+
+        private void RestoreTimerFromDisk()
+        {
+            if (_eng == null || _eng.State == null) return;
+            StudyAnalyticsEngine.EnsureStateLists(_eng.State);
+            FocusTimerState ft = _eng.State.ActiveTimer;
+            if (ft.PresetMins < 1) ft.PresetMins = 45;
+            if (ft.RemainingSec < 0 || ft.RemainingSec > 180 * 60) ft.RemainingSec = ft.PresetMins * 60;
+            if (string.IsNullOrEmpty(ft.Category)) ft.Category = "Lab";
+            if (string.IsNullOrEmpty(ft.Label)) ft.Label = StudyAnalyticsEngine.FindPreset(ft.Category).Label;
+            if (string.IsNullOrEmpty(ft.Topic)) ft.Topic = "networking";
+            _timerPresetMins = ft.PresetMins;
+            _timerSeconds = ft.RemainingSec > 0 ? ft.RemainingSec : ft.PresetMins * 60;
+            TimerLabel = ft.Label;
+            TimerRunning = false;
+            if (ft.WasRunning && ft.RemainingSec > 0 && ft.RemainingSec < ft.PresetMins * 60)
+            {
+                string stamp = "";
+                DateTime parsed;
+                if (DateTime.TryParse(ft.LastSavedUtcIso, out parsed)) stamp = " from " + parsed.ToLocalTime().ToString("HH:mm");
+                ft.RecoveredNotice = "Restored paused session" + stamp + " (" + TimerText + " left · " + ft.Category + " · " + ft.Topic + "). Click Resume!";
+                ft.WasRunning = false;
+                _eng.SaveStateQuiet();
+            }
+        }
+
         public void SetTimer(int mins, string label)
         {
+            string cat = label.IndexOf("Lab", StringComparison.OrdinalIgnoreCase) >= 0 ? "Lab"
+                : label.IndexOf("Recall", StringComparison.OrdinalIgnoreCase) >= 0 ? "Recall"
+                : label.IndexOf("English", StringComparison.OrdinalIgnoreCase) >= 0 ? "English"
+                : label.IndexOf("Mock", StringComparison.OrdinalIgnoreCase) >= 0 ? "Mock"
+                : "Video";
+            SetTimerCategory(cat, mins, label, (_eng != null && _eng.State.ActiveTimer != null) ? _eng.State.ActiveTimer.Topic : "networking");
+        }
+
+        public void SetTimerCategory(string category, int mins, string label, string topic)
+        {
+            TimerRunning = false;
+            if (_focusTick != null) _focusTick.Stop();
             _timerPresetMins = mins;
             _timerSeconds = mins * 60;
             TimerLabel = label;
+            if (_eng != null && _eng.State != null)
+            {
+                StudyAnalyticsEngine.EnsureStateLists(_eng.State);
+                FocusTimerState ft = _eng.State.ActiveTimer;
+                ft.Category = category;
+                ft.Topic = string.IsNullOrEmpty(topic) ? ft.Topic : topic;
+                ft.Label = label;
+                ft.PresetMins = mins;
+                ft.RemainingSec = _timerSeconds;
+                ft.ActiveSessionId = "";
+                ft.RecoveredNotice = "";
+                PersistTimerSnapshot(false);
+            }
+            if (_widget != null) _widget.Render();
+        }
+
+        public void SetTimerTopic(string topic)
+        {
+            if (_eng == null || _eng.State == null) return;
+            StudyAnalyticsEngine.EnsureStateLists(_eng.State);
+            _eng.State.ActiveTimer.Topic = topic;
+            _eng.State.ActiveTimer.ActiveSessionId = "";
+            PersistTimerSnapshot(TimerRunning);
+        }
+
+        public void ExtendTimer(int extraMins)
+        {
+            _timerSeconds += extraMins * 60;
+            _timerPresetMins += extraMins;
+            PersistTimerSnapshot(TimerRunning);
+            if (_widget != null) _widget.UpdateTimerText();
+        }
+
+        public void FinishCurrentBlock()
+        {
             TimerRunning = false;
+            if (_focusTick != null) _focusTick.Stop();
+            if (_eng != null && _eng.State != null)
+            {
+                StudyAnalyticsEngine.EnsureStateLists(_eng.State);
+                _eng.State.ActiveTimer.ActiveSessionId = "";
+                _eng.State.ActiveTimer.RecoveredNotice = "";
+            }
+            _timerSeconds = _timerPresetMins * 60;
+            PersistTimerSnapshot(false);
             if (_widget != null) _widget.Render();
         }
 
@@ -4692,7 +4766,14 @@ namespace DevOps2027Tracker
         {
             if (_timerSeconds <= 0) _timerSeconds = _timerPresetMins * 60;
             TimerRunning = !TimerRunning;
+            if (_eng != null && _eng.State != null)
+            {
+                StudyAnalyticsEngine.EnsureStateLists(_eng.State);
+                _eng.State.ActiveTimer.RecoveredNotice = "";
+                if (TimerRunning) StudyAnalyticsEngine.EnsureActiveSession(_eng, _eng.State.ActiveTimer);
+            }
             if (_focusTick != null) { if (TimerRunning) _focusTick.Start(); else _focusTick.Stop(); }
+            PersistTimerSnapshot(TimerRunning);
             if (_widget != null) _widget.Render();
         }
 
@@ -4701,6 +4782,13 @@ namespace DevOps2027Tracker
             TimerRunning = false;
             if (_focusTick != null) _focusTick.Stop();
             _timerSeconds = _timerPresetMins * 60;
+            if (_eng != null && _eng.State != null)
+            {
+                StudyAnalyticsEngine.EnsureStateLists(_eng.State);
+                _eng.State.ActiveTimer.ActiveSessionId = "";
+                _eng.State.ActiveTimer.RecoveredNotice = "";
+            }
+            PersistTimerSnapshot(false);
             if (_widget != null) _widget.Render();
         }
 
@@ -4723,6 +4811,7 @@ namespace DevOps2027Tracker
             base.OnStartup(e);
             Theme.InstallGlobalStyles(this);
             _eng = new TrackerEngine();
+            RestoreTimerFromDisk();
             _widget = new WidgetWindow(_eng, this);
             _dash = new DashboardWindow(_eng, this);
 
@@ -4743,12 +4832,25 @@ namespace DevOps2027Tracker
             {
                 if (!TimerRunning) return;
                 _timerSeconds--;
+                StudySession sess = StudyAnalyticsEngine.EnsureActiveSession(_eng, _eng.State.ActiveTimer);
+                sess.Seconds += 1;
+                sess.EndedUtcIso = DateTime.UtcNow.ToString("o");
+                _ticksSinceSave++;
+
                 if (_timerSeconds <= 0)
                 {
                     _timerSeconds = 0;
                     TimerRunning = false;
                     _focusTick.Stop();
-                    NotifyBalloon("DevOps 2027 Timer Done!", TimerLabel + " complete — switch to your next block!");
+                    _eng.State.ActiveTimer.ActiveSessionId = "";
+                    PersistTimerSnapshot(false);
+                    try { System.Media.SystemSounds.Asterisk.Play(); } catch { }
+                    NotifyBalloon("DevOps 2027 Timer Done!", TimerLabel + " complete & logged! (" + sess.Category + " · " + sess.Topic + ")");
+                    if (_dash != null && _dash.IsVisible) _dash.RefreshAll();
+                }
+                else if (_ticksSinceSave >= 5)
+                {
+                    PersistTimerSnapshot(true);
                 }
                 if (_widget != null && _widget.IsVisible) _widget.UpdateTimerText();
                 if (_dash != null && _dash.IsVisible) _dash.RefreshTimerOnly();
@@ -4908,6 +5010,7 @@ namespace DevOps2027Tracker
         private void ExitApp()
         {
             IsExiting = true;
+            try { PersistTimerSnapshot(TimerRunning); } catch { }
             if (_focusTick != null) _focusTick.Stop();
             if (_clock != null) _clock.Stop();
             if (_watcher != null) _watcher.Dispose();
