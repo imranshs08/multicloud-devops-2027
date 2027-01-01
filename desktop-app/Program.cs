@@ -2675,6 +2675,7 @@ namespace DevOps2027Tracker
         private string _labsFilter = "all";
         private bool _labsCompletedOnly = true;
         private bool _labsPlaygroundMode = true;
+        private bool _labMaximized = false;
         private string _docRel = "01-Roadmap/5-month-master-plan.md";
         private readonly List<string> _docHistory = new List<string> { "01-Roadmap/5-month-master-plan.md" };
         private int _docHistIdx = 0;
@@ -2931,6 +2932,13 @@ namespace DevOps2027Tracker
                 if (ke.Key == Key.Escape && _activeTab == "docs" && _docMaximized)
                 {
                     _docMaximized = false;
+                    RenderActiveTab(_eng.CurrentWeek());
+                    ke.Handled = true;
+                    return;
+                }
+                if (ke.Key == Key.Escape && _activeTab == "labs" && _labMaximized)
+                {
+                    _labMaximized = false;
                     RenderActiveTab(_eng.CurrentWeek());
                     ke.Handled = true;
                     return;
@@ -3206,10 +3214,12 @@ namespace DevOps2027Tracker
         {
             UpdateTopBar();
             bool maxDoc = (_activeTab == "docs" && _docMaximized);
-            if (_sidebarBox != null) _sidebarBox.Visibility = maxDoc ? Visibility.Collapsed : Visibility.Visible;
-            if (_topBarBox != null) _topBarBox.Visibility = maxDoc ? Visibility.Collapsed : Visibility.Visible;
+            bool maxLab = (_activeTab == "labs" && _labMaximized && _labsPlaygroundMode);
+            bool hideChrome = maxDoc || maxLab;
+            if (_sidebarBox != null) _sidebarBox.Visibility = hideChrome ? Visibility.Collapsed : Visibility.Visible;
+            if (_topBarBox != null) _topBarBox.Visibility = hideChrome ? Visibility.Collapsed : Visibility.Visible;
             if (_rootGrid != null && _rootGrid.ColumnDefinitions.Count >= 1)
-                _rootGrid.ColumnDefinitions[0].Width = maxDoc ? new GridLength(0) : new GridLength(224);
+                _rootGrid.ColumnDefinitions[0].Width = hideChrome ? new GridLength(0) : new GridLength(224);
 
             if (_activeTab == "docs")
             {
@@ -3252,20 +3262,27 @@ namespace DevOps2027Tracker
             else if (_activeTab == "recap") _content.Content = WebTabsUI.BuildSpacedRecap(_eng, _recapFilter, delegate(string f) { _recapFilter = f; RenderActiveTab(_eng.CurrentWeek()); });
             else if (_activeTab == "labs")
             {
+                if (_labMaximized && _labsPlaygroundMode) _bodyScroll.Padding = new Thickness(10, 8, 10, 8);
                 StackPanel labsHost = new StackPanel();
-                WrapPanel modeBar = new WrapPanel { Margin = new Thickness(0, 0, 0, 10) };
-                Button pgBtn = Theme.ActionButton("W01 Live WSL2 Playground (6)", _labsPlaygroundMode ? Theme.BlueBg : Theme.Card, _labsPlaygroundMode ? Theme.Sky : Theme.Border, _labsPlaygroundMode ? Theme.Sky : Theme.Muted, 12, 6, 11.5);
-                pgBtn.Margin = new Thickness(0, 0, 7, 4);
-                pgBtn.Click += delegate { _labsPlaygroundMode = true; RenderActiveTab(_eng.CurrentWeek()); };
-                modeBar.Children.Add(pgBtn);
-                Button clsBtn = Theme.ActionButton("All 28 Lab Steps (Classic)", !_labsPlaygroundMode ? Theme.BlueBg : Theme.Card, !_labsPlaygroundMode ? Theme.Sky : Theme.Border, !_labsPlaygroundMode ? Theme.Sky : Theme.Muted, 12, 6, 11.5);
-                clsBtn.Margin = new Thickness(0, 0, 7, 4);
-                clsBtn.Click += delegate { _labsPlaygroundMode = false; RenderActiveTab(_eng.CurrentWeek()); };
-                modeBar.Children.Add(clsBtn);
-                labsHost.Children.Add(modeBar);
+                if (!(_labMaximized && _labsPlaygroundMode))
+                {
+                    WrapPanel modeBar = new WrapPanel { Margin = new Thickness(0, 0, 0, 10) };
+                    Button pgBtn = Theme.ActionButton("W01 Live WSL2 Playground (6)", _labsPlaygroundMode ? Theme.BlueBg : Theme.Card, _labsPlaygroundMode ? Theme.Sky : Theme.Border, _labsPlaygroundMode ? Theme.Sky : Theme.Muted, 12, 6, 11.5);
+                    pgBtn.Margin = new Thickness(0, 0, 7, 4);
+                    pgBtn.Click += delegate { _labsPlaygroundMode = true; RenderActiveTab(_eng.CurrentWeek()); };
+                    modeBar.Children.Add(pgBtn);
+                    Button clsBtn = Theme.ActionButton("All 28 Lab Steps (Classic)", !_labsPlaygroundMode ? Theme.BlueBg : Theme.Card, !_labsPlaygroundMode ? Theme.Sky : Theme.Border, !_labsPlaygroundMode ? Theme.Sky : Theme.Muted, 12, 6, 11.5);
+                    clsBtn.Margin = new Thickness(0, 0, 7, 4);
+                    clsBtn.Click += delegate { _labsPlaygroundMode = false; _labMaximized = false; RenderActiveTab(_eng.CurrentWeek()); };
+                    modeBar.Children.Add(clsBtn);
+                    labsHost.Children.Add(modeBar);
+                }
 
                 if (_labsPlaygroundMode)
-                    labsHost.Children.Add(LabPlaygroundUI.BuildPlayground(_eng, Dispatcher, delegate { RenderActiveTab(_eng.CurrentWeek()); }));
+                    labsHost.Children.Add(LabPlaygroundUI.BuildPlayground(_eng, Dispatcher,
+                        delegate { RenderActiveTab(_eng.CurrentWeek()); },
+                        _labMaximized,
+                        delegate { _labMaximized = !_labMaximized; RenderActiveTab(_eng.CurrentWeek()); }));
                 else
                     labsHost.Children.Add(WebTabsUI.BuildPhase1Labs(_eng, _labsFilter, _labsCompletedOnly,
                         delegate(string f) { _labsFilter = f; RenderActiveTab(_eng.CurrentWeek()); },

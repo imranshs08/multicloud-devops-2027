@@ -86,6 +86,10 @@ namespace DevOps2027Tracker
         // Session UI state (kept alive across tab re-renders)
         private static string _selectedId = "w1_1";
         private static bool _blindMode = false;
+        private static bool _consoleFull = false;
+        private static double _leftSplitStar = 1.02;
+        private static double _rightSplitStar = 1.08;
+        private static double _termOutHeight = 260;
         private static int _hintLevel = 0;
         private static bool _solOpen = false;
         private static string _conceptTab = "architecture";
@@ -320,7 +324,7 @@ namespace DevOps2027Tracker
             _lastStatus[id] = "EXIT " + res.ExitCode + " · " + res.ElapsedMs + " ms";
         }
 
-        public static UIElement BuildPlayground(TrackerEngine eng, Dispatcher disp, Action refreshUi)
+        public static UIElement BuildPlayground(TrackerEngine eng, Dispatcher disp, Action refreshUi, bool isMaximized, Action onToggleMaximize)
         {
             StackPanel sp = new StackPanel();
             List<PgChallenge> all = LoadChallenges(eng.RepoRoot);
@@ -371,6 +375,11 @@ namespace DevOps2027Tracker
                 refreshUi();
             };
             bRight.Children.Add(blindBtn);
+            Button maxBtn = Theme.ActionButton(isMaximized ? "Restore Layout (Esc)" : "Maximize", isMaximized ? Theme.GreenBg : Theme.BlueBg, isMaximized ? Theme.GreenBorder : Theme.BlueBorder, isMaximized ? Theme.GreenText : Theme.BlueText, 11, 5, 11);
+            maxBtn.Margin = new Thickness(0, 0, 6, 0);
+            maxBtn.ToolTip = isMaximized ? "Return sidebar & top bar (or press Esc)" : "Hide sidebar & top bar to focus full-window on the Playground";
+            maxBtn.Click += delegate { if (onToggleMaximize != null) onToggleMaximize(); };
+            bRight.Children.Add(maxBtn);
             Button openWin = Theme.ActionButton("Open WSL2 Window", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 10, 5, 11);
             openWin.Click += delegate
             {
@@ -425,11 +434,38 @@ namespace DevOps2027Tracker
             }
             sp.Children.Add(picker);
 
-            // Split 2-Column Playground Workspace
+            // Split 2-Column Playground Workspace with draggable GridSplitter
             Grid split = new Grid();
-            split.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.02, GridUnitType.Star) });
-            split.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(10) });
-            split.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.08, GridUnitType.Star) });
+            ColumnDefinition cLeft = new ColumnDefinition { Width = _consoleFull ? new GridLength(0) : new GridLength(_leftSplitStar, GridUnitType.Star), MinWidth = _consoleFull ? 0 : 280 };
+            ColumnDefinition cMid = new ColumnDefinition { Width = _consoleFull ? new GridLength(0) : new GridLength(10) };
+            ColumnDefinition cRight = new ColumnDefinition { Width = new GridLength(_consoleFull ? 1.0 : _rightSplitStar, GridUnitType.Star), MinWidth = 340 };
+            split.ColumnDefinitions.Add(cLeft);
+            split.ColumnDefinitions.Add(cMid);
+            split.ColumnDefinitions.Add(cRight);
+
+            if (!_consoleFull)
+            {
+                GridSplitter vSplit = new GridSplitter
+                {
+                    Width = 6,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Stretch,
+                    Background = Theme.BrushHex("#1E293B"),
+                    Cursor = Cursors.SizeWE,
+                    ShowsPreview = false,
+                    ToolTip = "Drag left/right to resize panes"
+                };
+                vSplit.DragCompleted += delegate
+                {
+                    if (cLeft.ActualWidth > 100 && cRight.ActualWidth > 100)
+                    {
+                        _leftSplitStar = cLeft.ActualWidth;
+                        _rightSplitStar = cRight.ActualWidth;
+                    }
+                };
+                Grid.SetColumn(vSplit, 1);
+                split.Children.Add(vSplit);
+            }
 
             // LEFT COLUMN: Ticket, Mission, Auto-Grader, Hints, Solution
             StackPanel left = new StackPanel();
@@ -608,9 +644,12 @@ namespace DevOps2027Tracker
             }
 
             ticketCard.Child = tc;
-            left.Children.Add(ticketCard);
-            Grid.SetColumn(left, 0);
-            split.Children.Add(left);
+            if (!_consoleFull)
+            {
+                left.Children.Add(ticketCard);
+                Grid.SetColumn(left, 0);
+                split.Children.Add(left);
+            }
 
             // RIGHT COLUMN: Live WSL2 Terminal Console + Enterprise Concept Brief
             StackPanel right = new StackPanel();
@@ -655,13 +694,20 @@ namespace DevOps2027Tracker
             tBtns.Children.Add(resetBtn);
 
             Button clrBtn = Theme.ActionButton("Clear", Theme.Card, Theme.Border, Theme.Muted, 9, 3, 10.5);
+            clrBtn.Margin = new Thickness(0, 0, 5, 0);
             clrBtn.Click += delegate { _logs.Remove(cur.Id); _lastStatus[cur.Id] = "CLEARED"; refreshUi(); };
             tBtns.Children.Add(clrBtn);
+
+            Button fullConBtn = Theme.ActionButton(_consoleFull ? "Split View" : "Full Console", _consoleFull ? Theme.BlueBg : Theme.Card, _consoleFull ? Theme.Sky : Theme.Border, _consoleFull ? Theme.Sky : Theme.Text, 9, 3, 10.5);
+            fullConBtn.ToolTip = _consoleFull ? "Show ticket & console side-by-side" : "Expand live WSL2 console across the entire Playground width";
+            fullConBtn.Click += delegate { _consoleFull = !_consoleFull; refreshUi(); };
+            tBtns.Children.Add(fullConBtn);
             Grid.SetColumn(tBtns, 1); termHdr.Children.Add(tBtns);
             tcs.Children.Add(termHdr);
 
-            // Terminal Output Scrollback
-            Border outBorder = new Border { Background = Theme.BrushHex("#04070F"), BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 8, 10, 8), Margin = new Thickness(0, 0, 0, 8) };
+            // Terminal Output Scrollback (resizable via height handle below!)
+            double effTermH = _consoleFull ? Math.Max(_termOutHeight, 440) : (isMaximized ? Math.Max(_termOutHeight, 360) : _termOutHeight);
+            Border outBorder = new Border { Background = Theme.BrushHex("#04070F"), BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 8, 10, 8), Margin = new Thickness(0, 0, 0, 2) };
             TextBox outBox = new TextBox
             {
                 Text = GetLog(cur.Id).ToString(),
@@ -673,11 +719,30 @@ namespace DevOps2027Tracker
                 FontSize = 11.2,
                 TextWrapping = TextWrapping.Wrap,
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-                Height = 250
+                Height = effTermH
             };
             outBox.Loaded += delegate { outBox.ScrollToEnd(); };
             outBorder.Child = outBox;
             tcs.Children.Add(outBorder);
+
+            // Draggable horizontal resize bar for console output height
+            Thumb hGrip = new Thumb
+            {
+                Height = 6,
+                Cursor = Cursors.SizeNS,
+                Background = Theme.BrushHex("#1E293B"),
+                Margin = new Thickness(6, 0, 6, 7),
+                ToolTip = "Drag up/down to resize console output height"
+            };
+            hGrip.DragDelta += delegate(object s, DragDeltaEventArgs e)
+            {
+                double nextH = outBox.Height + e.VerticalChange;
+                if (nextH < 140) nextH = 140;
+                if (nextH > 720) nextH = 720;
+                outBox.Height = nextH;
+                _termOutHeight = nextH;
+            };
+            tcs.Children.Add(hGrip);
 
             // Multi-line Command Input
             string draft = "";
