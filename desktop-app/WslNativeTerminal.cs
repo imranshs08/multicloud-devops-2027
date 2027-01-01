@@ -59,6 +59,9 @@ namespace DevOps2027Tracker
         private static bool _spawning = false;
         private static bool _quickEdit = false; // OFF by default so clicking NEVER freezes WSL2!
         private static bool _exitHooked = false;
+        private static volatile bool _disposing = false;
+        private static bool _watchdogStarted = false;
+        private static Dispatcher _lastDisp = null;
         private static string _lastError = "";
         private static string _stateText = "Idle";
 
@@ -374,15 +377,129 @@ namespace DevOps2027Tracker
             SetState(enabled ? "Select Mode ON (drag to copy)" : "Connected");
         }
 
+        private static bool IsDeadLocked()
+        {
+            if (_consoleHwnd == IntPtr.Zero || !IsWindow(_consoleHwnd)) return true;
+            if (_launcherPid > 0)
+            {
+                try { if (Process.GetProcessById(_launcherPid).HasExited) return true; }
+                catch { return true; }
+            }
+            if (_ownerPid > 0)
+            {
+                try { if (Process.GetProcessById(_ownerPid).HasExited) return true; }
+                catch { return true; }
+            }
+            return false;
+        }
+
+        private static void EnsureWatchdogStarted()
+        {
+            lock (_lock)
+            {
+                if (_watchdogStarted) return;
+                _watchdogStarted = true;
+            }
+            Task.Run(delegate
+            {
+                List<DateTime> recent = new List<DateTime>();
+                while (!_disposing)
+                {
+                    Thread.Sleep(600);
+                    if (_disposing) break;
+
+                    IntPtr target = IntPtr.Zero;
+                    int w = 640, h = 380;
+                    Dispatcher d = null;
+                    bool needRestart = false;
+                    lock (_lock)
+                    {
+                        if (_attachedParent != IntPtr.Zero && !_spawning && IsDeadLocked())
+                        {
+                            target = _attachedParent;
+                            w = _lastW;
+                            h = _lastH;
+                            d = _lastDisp;
+                            _spawning = true;
+                            needRestart = true;
+                        }
+                    }
+                    if (!needRestart) continue;
+
+                    // Rate-limit crash loops (>3 restarts in 10s -> cool down 2s)
+                    DateTime now = DateTime.UtcNow;
+                    recent.RemoveAll(dt => (now - dt).TotalSeconds > 10.0);
+                    if (recent.Count >= 3) Thread.Sleep(2000);
+                    else Thread.Sleep(250);
+                    recent.Add(DateTime.UtcNow);
+
+                    if (_disposing)
+                    {
+                        lock (_lock) { _spawning = false; }
+                        break;
+                    }
+
+                    SetState("WSL2 exited — auto-restarting...");
+                    try
+                    {
+                        bool spawnedAlive = false;
+                        lock (_lock)
+                        {
+                            if (!_disposing && _attachedParent != IntPtr.Zero)
+                            {
+                                target = _attachedParent;
+                                w = _lastW;
+                                h = _lastH;
+                                SpawnLocked();
+                                spawnedAlive = IsAlive;
+                                if (spawnedAlive && target != IntPtr.Zero)
+                                {
+                                    if (d != null)
+                                    {
+                                        d.BeginInvoke(new Action(delegate
+                                        {
+                                            lock (_lock)
+                                            {
+                                                if (!_disposing && _attachedParent != IntPtr.Zero)
+                                                {
+                                                    EmbedIntoParentLocked(_attachedParent, _lastW, _lastH, true);
+                                                    SetFocus(_consoleHwnd);
+                                                }
+                                            }
+                                        }));
+                                    }
+                                    else
+                                    {
+                                        EmbedIntoParentLocked(target, w, h, true);
+                                    }
+                                }
+                            }
+                        }
+                        if (spawnedAlive && !_disposing)
+                        {
+                            Thread.Sleep(220);
+                            SendCtrlL(d);
+                        }
+                    }
+                    finally
+                    {
+                        lock (_lock) { _spawning = false; }
+                    }
+                }
+            });
+        }
+
         public static void AttachTo(IntPtr parentHwnd, int width, int height, Dispatcher disp)
         {
+            EnsureWatchdogStarted();
             lock (_lock)
             {
                 _lastW = Math.Max(40, width);
                 _lastH = Math.Max(40, height);
                 _attachedParent = parentHwnd;
+                if (disp != null) _lastDisp = disp;
 
-                if (IsAlive)
+                if (!IsDeadLocked())
                 {
                     EmbedIntoParentLocked(parentHwnd, _lastW, _lastH, false);
                     SetState("Connected");
@@ -575,32 +692,48 @@ namespace DevOps2027Tracker
             {
                 lock (_lock)
                 {
-                    _lastW = Math.Max(40, width);
-                    _lastH = Math.Max(40, height);
-                    IntPtr prevParent = _attachedParent;
-                    KillLocked();
-                    _attachedParent = prevParent;
-                    SpawnLocked();
-                    if (IsAlive && prevParent != IntPtr.Zero)
+                    if (_spawning) return;
+                    _spawning = true;
+                }
+                try
+                {
+                    bool spawnedAlive = false;
+                    lock (_lock)
                     {
-                        int w = _lastW;
-                        int h = _lastH;
-                        if (disp != null)
+                        _lastW = Math.Max(40, width);
+                        _lastH = Math.Max(40, height);
+                        if (disp != null) _lastDisp = disp;
+                        IntPtr prevParent = _attachedParent;
+                        KillLocked();
+                        _attachedParent = prevParent;
+                        SpawnLocked();
+                        spawnedAlive = IsAlive;
+                        if (spawnedAlive && prevParent != IntPtr.Zero)
                         {
-                            disp.BeginInvoke(new Action(delegate
+                            int w = _lastW;
+                            int h = _lastH;
+                            if (disp != null)
                             {
-                                lock (_lock)
+                                disp.BeginInvoke(new Action(delegate
                                 {
-                                    EmbedIntoParentLocked(prevParent, w, h, true);
-                                    SetFocus(_consoleHwnd);
-                                }
-                            }));
-                        }
-                        else
-                        {
-                            EmbedIntoParentLocked(prevParent, w, h, true);
+                                    lock (_lock)
+                                    {
+                                        EmbedIntoParentLocked(prevParent, w, h, true);
+                                        SetFocus(_consoleHwnd);
+                                    }
+                                }));
+                            }
+                            else
+                            {
+                                EmbedIntoParentLocked(prevParent, w, h, true);
+                            }
                         }
                     }
+                    if (spawnedAlive) { Thread.Sleep(220); SendCtrlL(disp); }
+                }
+                finally
+                {
+                    lock (_lock) { _spawning = false; }
                 }
             });
         }
@@ -627,6 +760,7 @@ namespace DevOps2027Tracker
 
         public static void Dispose()
         {
+            _disposing = true;
             lock (_lock)
             {
                 _attachedParent = IntPtr.Zero;
