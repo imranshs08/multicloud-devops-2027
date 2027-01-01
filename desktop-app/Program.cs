@@ -3820,7 +3820,9 @@ namespace DevOps2027Tracker
                 titleTb.MouseLeftButtonUp += delegate { HandleNavTarget(btn1Url); };
             }
             mid.Children.Add(titleTb);
-            mid.Children.Add(new TextBlock { Text = desc, FontSize = 11.5, Foreground = Theme.Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 0) });
+            TextBox descTb = LabPlaygroundUI.MakeSelectableText(desc, Theme.Muted, 11.5, "Segoe UI", false);
+            descTb.Margin = new Thickness(0, 3, 0, 0);
+            mid.Children.Add(descTb);
             Grid.SetRow(mid, 1);
             g.Children.Add(mid);
 
@@ -3832,9 +3834,29 @@ namespace DevOps2027Tracker
             if (!string.IsNullOrEmpty(btn2Txt) && !string.IsNullOrEmpty(btn2Url))
             {
                 Button b2 = Theme.ActionButton(btn2Txt, Theme.Card, Theme.Border, Theme.Text, 9, 4, 10.5);
-                b2.Margin = new Thickness(0, 0, 0, 4);
+                b2.Margin = new Thickness(0, 0, 6, 4);
                 b2.Click += delegate { HandleNavTarget(btn2Url); };
                 btns.Children.Add(b2);
+            }
+            if (!string.IsNullOrEmpty(desc))
+            {
+                Button cpBtn = Theme.ActionButton("Copy", Theme.Card, Theme.Border, Theme.Muted, 9, 4, 10.5);
+                cpBtn.Margin = new Thickness(0, 0, 0, 4);
+                cpBtn.ToolTip = "Copy task/prompt to clipboard (or highlight & press Ctrl+C)";
+                string capDesc = desc;
+                cpBtn.Click += delegate
+                {
+                    try
+                    {
+                        Clipboard.SetText(capDesc);
+                        cpBtn.Content = "Copied!";
+                        DispatcherTimer resetT = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1400) };
+                        resetT.Tick += delegate { resetT.Stop(); cpBtn.Content = "Copy"; };
+                        resetT.Start();
+                    }
+                    catch { }
+                };
+                btns.Children.Add(cpBtn);
             }
             Grid.SetRow(btns, 2);
             g.Children.Add(btns);
