@@ -4,14 +4,16 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Threading;
 
 namespace DevOps2027Tracker
 {
     // Real embedded WSL2 bash PTY via Windows conhost.exe (zero external deps, strict C# 5).
-    // Supports EVERYTHING native WSL2 CLI supports: Tab completion, Ctrl+A/E/W/U/K/R/D/Z,
-    // real SIGINT Ctrl+C, Ctrl+L, ANSI 256/truecolor, vim, nano, htop, less, sudo, ssh & history!
+    // Hardened against QuickEdit click-freezes, white static-host flashes, UI-thread blocking,
+    // and improper SetParent/SetWindowLong ordering.
     public static class WslConhostSession
     {
         private const int GWL_STYLE = -16;
@@ -24,8 +26,16 @@ namespace DevOps2027Tracker
         private const int WS_MAXIMIZEBOX = 0x00010000;
         private const int WS_SYSMENU = 0x00080000;
         private const int WS_POPUP = unchecked((int)0x80000000);
+
         private const int SW_HIDE = 0;
         private const int SW_SHOW = 5;
+        private const uint SWP_NOZORDER = 0x0004;
+        private const uint SWP_NOACTIVATE = 0x0010;
+        private const uint SWP_FRAMECHANGED = 0x0020;
+        private const uint SWP_SHOWWINDOW = 0x0040;
+        private const uint RDW_INVALIDATE = 0x0001;
+        private const uint RDW_ALLCHILDREN = 0x0080;
+        private const uint RDW_UPDATENOW = 0x0100;
 
         private const uint GENERIC_READ = 0x80000000;
         private const uint GENERIC_WRITE = 0x40000000;
@@ -42,13 +52,22 @@ namespace DevOps2027Tracker
 
         private static IntPtr _consoleHwnd = IntPtr.Zero;
         private static IntPtr _attachedParent = IntPtr.Zero;
+        private static int _lastW = 640;
+        private static int _lastH = 380;
         private static int _launcherPid = 0;
         private static int _ownerPid = 0;
+        private static bool _spawning = false;
+        private static bool _quickEdit = false; // OFF by default so clicking NEVER freezes WSL2!
         private static bool _exitHooked = false;
         private static string _lastError = "";
+        private static string _stateText = "Idle";
 
         public static string LastError { get { return _lastError; } }
+        public static string StateText { get { return _stateText; } }
+        public static bool QuickEditEnabled { get { return _quickEdit; } }
         public static bool IsAlive { get { return _consoleHwnd != IntPtr.Zero && IsWindow(_consoleHwnd); } }
+
+        public static event Action<string> OnStateChanged;
 
         private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
 
@@ -60,7 +79,9 @@ namespace DevOps2027Tracker
         [DllImport("user32.dll")] private static extern IntPtr SetParent(IntPtr hWndChild, IntPtr hWndNewParent);
         [DllImport("user32.dll")] private static extern int GetWindowLong(IntPtr hWnd, int nIndex);
         [DllImport("user32.dll")] private static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
+        [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
         [DllImport("user32.dll")] private static extern bool MoveWindow(IntPtr hWnd, int X, int Y, int nWidth, int nHeight, bool bRepaint);
+        [DllImport("user32.dll")] private static extern bool RedrawWindow(IntPtr hWnd, IntPtr lprcUpdate, IntPtr hrgnUpdate, uint flags);
         [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
         [DllImport("user32.dll")] private static extern IntPtr SetFocus(IntPtr hWnd);
 
@@ -126,6 +147,13 @@ namespace DevOps2027Tracker
             return (uint)(r | (g << 8) | (b << 16));
         }
 
+        private static void SetState(string txt)
+        {
+            _stateText = txt;
+            Action<string> cb = OnStateChanged;
+            if (cb != null) cb(txt);
+        }
+
         private static void HookExitOnce()
         {
             if (_exitHooked) return;
@@ -136,6 +164,24 @@ namespace DevOps2027Tracker
                     Application.Current.Exit += delegate { Dispose(); };
             }
             catch { }
+        }
+
+        private static void EmbedIntoParentLocked(IntPtr parentHwnd, int width, int height)
+        {
+            if (!IsAlive || parentHwnd == IntPtr.Zero) return;
+            int w = Math.Max(40, width);
+            int h = Math.Max(40, height);
+            _lastW = w;
+            _lastH = h;
+            _attachedParent = parentHwnd;
+
+            // Strict Win32 reparent order: SetParent FIRST, then style, then SetWindowPos(FRAMECHANGED), then RedrawWindow!
+            SetParent(_consoleHwnd, parentHwnd);
+            int style = GetWindowLong(_consoleHwnd, GWL_STYLE);
+            style = (style & ~(WS_CAPTION | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_SYSMENU | WS_POPUP)) | WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS;
+            SetWindowLong(_consoleHwnd, GWL_STYLE, style);
+            SetWindowPos(_consoleHwnd, IntPtr.Zero, 0, 0, w, h, SWP_FRAMECHANGED | SWP_SHOWWINDOW | SWP_NOZORDER | SWP_NOACTIVATE);
+            RedrawWindow(_consoleHwnd, IntPtr.Zero, IntPtr.Zero, RDW_INVALIDATE | RDW_UPDATENOW | RDW_ALLCHILDREN);
         }
 
         private static void SpawnLocked()
@@ -157,14 +203,19 @@ namespace DevOps2027Tracker
                     WorkingDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)
                 };
                 Process p = Process.Start(psi);
-                if (p == null) { _lastError = "Failed to start conhost.exe"; return; }
+                if (p == null)
+                {
+                    _lastError = "Failed to start conhost.exe";
+                    SetState("ERROR: " + _lastError);
+                    return;
+                }
                 _launcherPid = p.Id;
 
                 IntPtr found = IntPtr.Zero;
                 uint foundPid = 0;
-                for (int i = 0; i < 60 && found == IntPtr.Zero; i++)
+                for (int i = 0; i < 120 && found == IntPtr.Zero; i++)
                 {
-                    Thread.Sleep(60);
+                    Thread.Sleep(65);
                     EnumWindows(delegate(IntPtr h, IntPtr lp)
                     {
                         if (before.Contains(h)) return true;
@@ -184,7 +235,8 @@ namespace DevOps2027Tracker
 
                 if (found == IntPtr.Zero)
                 {
-                    _lastError = "Timed out waiting for WSL2 ConsoleWindowClass.";
+                    _lastError = "Timed out waiting for WSL2 console window.";
+                    SetState("ERROR: " + _lastError);
                     KillLocked();
                     return;
                 }
@@ -192,21 +244,18 @@ namespace DevOps2027Tracker
                 _consoleHwnd = found;
                 _ownerPid = (int)foundPid;
 
-                // Strip caption/border/popup flags so it embeds seamlessly like a native panel
-                int style = GetWindowLong(_consoleHwnd, GWL_STYLE);
-                style = (style & ~(WS_CAPTION | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_SYSMENU | WS_POPUP)) | WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS;
-                SetWindowLong(_consoleHwnd, GWL_STYLE, style);
-
-                ApplyDarkThemeLocked();
+                ApplyDarkThemeAndInputModeLocked();
+                SetState("Connected");
             }
             catch (Exception ex)
             {
                 _lastError = ex.Message;
+                SetState("ERROR: " + _lastError);
                 KillLocked();
             }
         }
 
-        private static void ApplyDarkThemeLocked()
+        private static void ApplyDarkThemeAndInputModeLocked()
         {
             if (_ownerPid <= 0) return;
             try
@@ -222,7 +271,7 @@ namespace DevOps2027Tracker
                             CONSOLE_FONT_INFOEX fi = new CONSOLE_FONT_INFOEX();
                             fi.cbSize = (uint)Marshal.SizeOf(typeof(CONSOLE_FONT_INFOEX));
                             fi.dwFontSize = new COORD { X = 0, Y = 15 };
-                            fi.FontFamily = 54; // FF_MODERN | FIXED_PITCH
+                            fi.FontFamily = 54;
                             fi.FontWeight = 400;
                             fi.FaceName = "Consolas";
                             SetCurrentConsoleFontEx(hOut, false, ref fi);
@@ -231,68 +280,135 @@ namespace DevOps2027Tracker
                             csbi.cbSize = (uint)Marshal.SizeOf(typeof(CONSOLE_SCREEN_BUFFER_INFOEX));
                             if (GetConsoleScreenBufferInfoEx(hOut, ref csbi) && csbi.ColorTable != null && csbi.ColorTable.Length == 16)
                             {
-                                // Match app's dark navy terminal theme + crisp One Dark ANSI palette
-                                csbi.ColorTable[0] = Rgb(0x04, 0x07, 0x0F);  // Black / bg (#04070F)
-                                csbi.ColorTable[1] = Rgb(0x1D, 0x4E, 0xD8);  // DarkBlue
-                                csbi.ColorTable[2] = Rgb(0x10, 0xB9, 0x81);  // DarkGreen
-                                csbi.ColorTable[3] = Rgb(0x0E, 0xA5, 0xE9);  // DarkCyan
-                                csbi.ColorTable[4] = Rgb(0xEF, 0x44, 0x44);  // DarkRed
-                                csbi.ColorTable[5] = Rgb(0x8B, 0x5C, 0xF6);  // DarkMagenta
-                                csbi.ColorTable[6] = Rgb(0xF5, 0x9E, 0x0B);  // DarkYellow
-                                csbi.ColorTable[7] = Rgb(0xCB, 0xD5, 0xE1);  // Gray / default fg
-                                csbi.ColorTable[8] = Rgb(0x47, 0x55, 0x69);  // DarkGray
-                                csbi.ColorTable[9] = Rgb(0x60, 0xA5, 0xFA);  // Blue
-                                csbi.ColorTable[10] = Rgb(0x6E, 0xE7, 0xB7); // Green (#6EE7B7)
-                                csbi.ColorTable[11] = Rgb(0x38, 0xBD, 0xF8); // Cyan (#38BDF8)
-                                csbi.ColorTable[12] = Rgb(0xF8, 0x71, 0x71); // Red
-                                csbi.ColorTable[13] = Rgb(0xA7, 0x8B, 0xFA); // Magenta
-                                csbi.ColorTable[14] = Rgb(0xFB, 0xBF, 0x24); // Yellow
-                                csbi.ColorTable[15] = Rgb(0xF8, 0xFA, 0xFC); // White
-                                csbi.wAttributes = 0x000A; // fg=10 (#6EE7B7), bg=0 (#04070F)
-                                csbi.srWindow.Right = (short)(csbi.srWindow.Right + 1);
-                                csbi.srWindow.Bottom = (short)(csbi.srWindow.Bottom + 1);
+                                csbi.ColorTable[0] = Rgb(0x04, 0x07, 0x0F);  // #04070F bg
+                                csbi.ColorTable[1] = Rgb(0x1D, 0x4E, 0xD8);
+                                csbi.ColorTable[2] = Rgb(0x10, 0xB9, 0x81);
+                                csbi.ColorTable[3] = Rgb(0x0E, 0xA5, 0xE9);
+                                csbi.ColorTable[4] = Rgb(0xEF, 0x44, 0x44);
+                                csbi.ColorTable[5] = Rgb(0x8B, 0x5C, 0xF6);
+                                csbi.ColorTable[6] = Rgb(0xF5, 0x9E, 0x0B);
+                                csbi.ColorTable[7] = Rgb(0xCB, 0xD5, 0xE1);
+                                csbi.ColorTable[8] = Rgb(0x47, 0x55, 0x69);
+                                csbi.ColorTable[9] = Rgb(0x60, 0xA5, 0xFA);
+                                csbi.ColorTable[10] = Rgb(0x6E, 0xE7, 0xB7); // #6EE7B7 green
+                                csbi.ColorTable[11] = Rgb(0x38, 0xBD, 0xF8); // #38BDF8 sky
+                                csbi.ColorTable[12] = Rgb(0xF8, 0x71, 0x71);
+                                csbi.ColorTable[13] = Rgb(0xA7, 0x8B, 0xFA);
+                                csbi.ColorTable[14] = Rgb(0xFB, 0xBF, 0x24);
+                                csbi.ColorTable[15] = Rgb(0xF8, 0xFA, 0xFC);
+                                csbi.wAttributes = 0x000A;
+                                short maxR = csbi.dwSize.X > 0 ? csbi.dwSize.X : (short)120;
+                                short maxB = csbi.dwSize.Y > 0 ? csbi.dwSize.Y : (short)300;
+                                if (csbi.srWindow.Right + 1 <= maxR) csbi.srWindow.Right = (short)(csbi.srWindow.Right + 1);
+                                if (csbi.srWindow.Bottom + 1 <= maxB) csbi.srWindow.Bottom = (short)(csbi.srWindow.Bottom + 1);
                                 SetConsoleScreenBufferInfoEx(hOut, ref csbi);
                             }
                         }
                         finally { CloseHandle(hOut); }
                     }
 
-                    IntPtr hIn = CreateFileW("CONIN$", GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, IntPtr.Zero, OPEN_EXISTING, 0, IntPtr.Zero);
-                    if (hIn != INVALID_HANDLE && hIn != IntPtr.Zero)
-                    {
-                        try
-                        {
-                            uint mode;
-                            if (GetConsoleMode(hIn, out mode))
-                                SetConsoleMode(hIn, mode | ENABLE_QUICK_EDIT_MODE | ENABLE_EXTENDED_FLAGS);
-                        }
-                        finally { CloseHandle(hIn); }
-                    }
+                    ApplyQuickEditModeWhileAttachedLocked();
                 }
                 finally { FreeConsole(); }
             }
             catch { }
         }
 
-        public static void AttachTo(IntPtr parentHwnd, int width, int height)
+        private static void ApplyQuickEditModeWhileAttachedLocked()
+        {
+            IntPtr hIn = CreateFileW("CONIN$", GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, IntPtr.Zero, OPEN_EXISTING, 0, IntPtr.Zero);
+            if (hIn == INVALID_HANDLE || hIn == IntPtr.Zero) return;
+            try
+            {
+                uint mode;
+                if (GetConsoleMode(hIn, out mode))
+                {
+                    mode |= ENABLE_EXTENDED_FLAGS;
+                    if (_quickEdit) mode |= ENABLE_QUICK_EDIT_MODE;
+                    else mode &= ~ENABLE_QUICK_EDIT_MODE; // Prevents click-freeze in classic conhost!
+                    SetConsoleMode(hIn, mode);
+                }
+            }
+            finally { CloseHandle(hIn); }
+        }
+
+        public static void SetQuickEdit(bool enabled)
         {
             lock (_lock)
             {
-                if (!IsAlive) SpawnLocked();
-                if (!IsAlive || parentHwnd == IntPtr.Zero) return;
-                _attachedParent = parentHwnd;
-                SetParent(_consoleHwnd, parentHwnd);
-                ShowWindow(_consoleHwnd, SW_SHOW);
-                MoveWindow(_consoleHwnd, 0, 0, Math.Max(40, width), Math.Max(40, height), true);
+                _quickEdit = enabled;
+                if (!IsAlive || _ownerPid <= 0) return;
+                try
+                {
+                    if (!AttachConsole((uint)_ownerPid)) return;
+                    try { ApplyQuickEditModeWhileAttachedLocked(); }
+                    finally { FreeConsole(); }
+                }
+                catch { }
             }
+            SetState(enabled ? "Select Mode ON (drag to copy)" : "Connected");
+        }
+
+        public static void AttachTo(IntPtr parentHwnd, int width, int height, Dispatcher disp)
+        {
+            lock (_lock)
+            {
+                _lastW = Math.Max(40, width);
+                _lastH = Math.Max(40, height);
+                _attachedParent = parentHwnd;
+
+                if (IsAlive)
+                {
+                    EmbedIntoParentLocked(parentHwnd, _lastW, _lastH);
+                    SetState("Connected");
+                    return;
+                }
+                if (_spawning) return;
+                _spawning = true;
+            }
+
+            SetState("Starting WSL2...");
+            Task.Run(delegate
+            {
+                try
+                {
+                    lock (_lock)
+                    {
+                        SpawnLocked();
+                        if (IsAlive && _attachedParent != IntPtr.Zero)
+                        {
+                            IntPtr target = _attachedParent;
+                            int w = _lastW;
+                            int h = _lastH;
+                            if (disp != null)
+                            {
+                                disp.BeginInvoke(new Action(delegate
+                                {
+                                    lock (_lock) { EmbedIntoParentLocked(target, w, h); }
+                                }));
+                            }
+                            else
+                            {
+                                EmbedIntoParentLocked(target, w, h);
+                            }
+                        }
+                    }
+                }
+                finally
+                {
+                    lock (_lock) { _spawning = false; }
+                }
+            });
         }
 
         public static void Resize(int width, int height)
         {
             lock (_lock)
             {
+                _lastW = Math.Max(40, width);
+                _lastH = Math.Max(40, height);
                 if (!IsAlive || _attachedParent == IntPtr.Zero) return;
-                MoveWindow(_consoleHwnd, 0, 0, Math.Max(40, width), Math.Max(40, height), true);
+                MoveWindow(_consoleHwnd, 0, 0, _lastW, _lastH, true);
             }
         }
 
@@ -331,83 +447,146 @@ namespace DevOps2027Tracker
             return r;
         }
 
-        public static void SendText(string text, bool pressEnter)
+        // Non-blocking background send with auto-respawn if the console had exited!
+        public static void SendTextAsync(string text, bool pressEnter, Dispatcher disp)
         {
             if (text == null) text = "";
             string normalized = text.Replace("\r\n", "\r").Replace("\n", "\r");
             if (pressEnter) normalized += "\r";
             if (normalized.Length == 0) return;
 
-            lock (_lock)
+            Task.Run(delegate
             {
-                if (!IsAlive || _ownerPid <= 0) return;
-                try
+                lock (_lock)
                 {
-                    if (!AttachConsole((uint)_ownerPid)) return;
+                    if (!IsAlive)
+                    {
+                        SetState("Restarting WSL2...");
+                        SpawnLocked();
+                        if (IsAlive && _attachedParent != IntPtr.Zero)
+                        {
+                            IntPtr target = _attachedParent;
+                            int w = _lastW;
+                            int h = _lastH;
+                            if (disp != null)
+                            {
+                                disp.BeginInvoke(new Action(delegate { lock (_lock) { EmbedIntoParentLocked(target, w, h); } }));
+                            }
+                            else
+                            {
+                                EmbedIntoParentLocked(target, w, h);
+                            }
+                        }
+                        Thread.Sleep(500); // give bash prompt a moment on cold respawn
+                    }
+                    if (!IsAlive || _ownerPid <= 0) return;
+
+                    // Temporarily turn off QuickEdit before sending so console isn't paused in Select Mode!
+                    bool restoreQe = _quickEdit;
                     try
                     {
-                        IntPtr hIn = CreateFileW("CONIN$", GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, IntPtr.Zero, OPEN_EXISTING, 0, IntPtr.Zero);
-                        if (hIn == INVALID_HANDLE || hIn == IntPtr.Zero) return;
+                        if (!AttachConsole((uint)_ownerPid)) return;
                         try
                         {
-                            List<INPUT_RECORD> batch = new List<INPUT_RECORD>(128);
-                            for (int i = 0; i < normalized.Length; i++)
+                            if (restoreQe)
                             {
-                                char ch = normalized[i];
-                                ushort vk = 0;
-                                uint ctrl = 0;
-                                if (ch == '\r') vk = 0x0D;
-                                else if (ch == '\x03') { vk = 0x43; ctrl = LEFT_CTRL_PRESSED; }
-                                else if (ch == '\x0C') { vk = 0x4C; ctrl = LEFT_CTRL_PRESSED; }
-                                batch.Add(MakeKey(ch, vk, ctrl, true));
-                                batch.Add(MakeKey(ch, vk, ctrl, false));
-                                if (batch.Count >= 64)
+                                _quickEdit = false;
+                                ApplyQuickEditModeWhileAttachedLocked();
+                            }
+                            IntPtr hIn = CreateFileW("CONIN$", GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, IntPtr.Zero, OPEN_EXISTING, 0, IntPtr.Zero);
+                            if (hIn == INVALID_HANDLE || hIn == IntPtr.Zero) return;
+                            try
+                            {
+                                List<INPUT_RECORD> batch = new List<INPUT_RECORD>(40);
+                                for (int i = 0; i < normalized.Length; i++)
+                                {
+                                    char ch = normalized[i];
+                                    ushort vk = 0;
+                                    uint ctrl = 0;
+                                    if (ch == '\r') vk = 0x0D;
+                                    else if (ch == '\x03') { vk = 0x43; ctrl = LEFT_CTRL_PRESSED; }
+                                    else if (ch == '\x0C') { vk = 0x4C; ctrl = LEFT_CTRL_PRESSED; }
+                                    batch.Add(MakeKey(ch, vk, ctrl, true));
+                                    batch.Add(MakeKey(ch, vk, ctrl, false));
+                                    if (batch.Count >= 32)
+                                    {
+                                        uint written;
+                                        WriteConsoleInputW(hIn, batch.ToArray(), (uint)batch.Count, out written);
+                                        batch.Clear();
+                                        Thread.Sleep(4);
+                                    }
+                                }
+                                if (batch.Count > 0)
                                 {
                                     uint written;
                                     WriteConsoleInputW(hIn, batch.ToArray(), (uint)batch.Count, out written);
-                                    batch.Clear();
                                 }
                             }
-                            if (batch.Count > 0)
-                            {
-                                uint written;
-                                WriteConsoleInputW(hIn, batch.ToArray(), (uint)batch.Count, out written);
-                            }
+                            finally { CloseHandle(hIn); }
                         }
-                        finally { CloseHandle(hIn); }
+                        finally { FreeConsole(); }
                     }
-                    finally { FreeConsole(); }
+                    catch (Exception ex)
+                    {
+                        _lastError = ex.Message;
+                        SetState("ERROR: " + _lastError);
+                    }
                 }
-                catch { }
-                SetFocus(_consoleHwnd);
-            }
+                if (disp != null)
+                {
+                    disp.BeginInvoke(new Action(delegate { Focus(); }));
+                }
+            });
         }
 
-        public static void SendCtrlC() { SendText("\x03", false); }
-        public static void SendCtrlL() { SendText("\x0C", false); }
+        public static void SendCtrlC(Dispatcher disp) { SendTextAsync("\x03", false, disp); }
+        public static void SendCtrlL(Dispatcher disp) { SendTextAsync("\x0C", false, disp); }
 
-        public static void Restart(int width, int height)
+        public static void RestartAsync(int width, int height, Dispatcher disp)
         {
-            lock (_lock)
+            SetState("Restarting WSL2...");
+            Task.Run(delegate
             {
-                IntPtr prevParent = _attachedParent;
-                KillLocked();
-                SpawnLocked();
-                if (IsAlive && prevParent != IntPtr.Zero)
+                lock (_lock)
                 {
+                    _lastW = Math.Max(40, width);
+                    _lastH = Math.Max(40, height);
+                    IntPtr prevParent = _attachedParent;
+                    KillLocked();
                     _attachedParent = prevParent;
-                    SetParent(_consoleHwnd, prevParent);
-                    ShowWindow(_consoleHwnd, SW_SHOW);
-                    MoveWindow(_consoleHwnd, 0, 0, Math.Max(40, width), Math.Max(40, height), true);
-                    SetFocus(_consoleHwnd);
+                    SpawnLocked();
+                    if (IsAlive && prevParent != IntPtr.Zero)
+                    {
+                        int w = _lastW;
+                        int h = _lastH;
+                        if (disp != null)
+                        {
+                            disp.BeginInvoke(new Action(delegate
+                            {
+                                lock (_lock)
+                                {
+                                    EmbedIntoParentLocked(prevParent, w, h);
+                                    SetFocus(_consoleHwnd);
+                                }
+                            }));
+                        }
+                        else
+                        {
+                            EmbedIntoParentLocked(prevParent, w, h);
+                        }
+                    }
                 }
-            }
+            });
         }
 
         private static void KillLocked()
         {
-            _attachedParent = IntPtr.Zero;
+            IntPtr oldHwnd = _consoleHwnd;
             _consoleHwnd = IntPtr.Zero;
+            if (oldHwnd != IntPtr.Zero && IsWindow(oldHwnd))
+            {
+                try { ShowWindow(oldHwnd, SW_HIDE); SetParent(oldHwnd, IntPtr.Zero); } catch { }
+            }
             if (_ownerPid > 0)
             {
                 try { Process.GetProcessById(_ownerPid).Kill(); } catch { }
@@ -422,32 +601,88 @@ namespace DevOps2027Tracker
 
         public static void Dispose()
         {
-            lock (_lock) { KillLocked(); }
+            lock (_lock)
+            {
+                _attachedParent = IntPtr.Zero;
+                KillLocked();
+            }
         }
     }
 
-    // Pure WPF HwndHost wrapping the persistent native WSL2 conhost.exe terminal.
+    // Pure WPF HwndHost using a custom dark-navy Win32 class (#04070F) — NEVER flashes white!
     public class WslConhostHost : HwndHost
     {
         private const int WS_CHILD = 0x40000000;
         private const int WS_VISIBLE = 0x10000000;
         private const int WS_CLIPCHILDREN = 0x02000000;
+        private const string HOST_CLASS = "MD27DarkTermHost";
+
+        private static bool _classRegistered = false;
+        private static WndProcDelegate _wndProcKeepAlive = null;
+        private static IntPtr _darkBrush = IntPtr.Zero;
 
         private IntPtr _containerHwnd = IntPtr.Zero;
         private int _lastW = 640;
         private int _lastH = 380;
+        private Dispatcher _disp;
 
+        private delegate IntPtr WndProcDelegate(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        private struct WNDCLASSEXW
+        {
+            public uint cbSize;
+            public uint style;
+            public WndProcDelegate lpfnWndProc;
+            public int cbClsExtra;
+            public int cbWndExtra;
+            public IntPtr hInstance;
+            public IntPtr hIcon;
+            public IntPtr hCursor;
+            public IntPtr hbrBackground;
+            public string lpszMenuName;
+            public string lpszClassName;
+            public IntPtr hIconSm;
+        }
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)] private static extern ushort RegisterClassExW(ref WNDCLASSEXW lpwcx);
+        [DllImport("user32.dll")] private static extern IntPtr DefWindowProcW(IntPtr hWnd, uint uMsg, IntPtr wParam, IntPtr lParam);
         [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         private static extern IntPtr CreateWindowExW(int dwExStyle, string lpClassName, string lpWindowName, int dwStyle, int x, int y, int nWidth, int nHeight, IntPtr hWndParent, IntPtr hMenu, IntPtr hInstance, IntPtr lpParam);
         [DllImport("user32.dll")] private static extern bool DestroyWindow(IntPtr hWnd);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr GetModuleHandleW(string lpModuleName);
+        [DllImport("gdi32.dll")] private static extern IntPtr CreateSolidBrush(uint crColor);
 
         public int PixelWidth { get { return _lastW; } }
         public int PixelHeight { get { return _lastH; } }
 
+        public WslConhostHost(Dispatcher disp)
+        {
+            _disp = disp;
+        }
+
+        private static void EnsureHostClass()
+        {
+            if (_classRegistered) return;
+            _darkBrush = CreateSolidBrush(0x000F0704); // #04070F in COLORREF (0x00BBGGRR)
+            _wndProcKeepAlive = new WndProcDelegate(DefWindowProcW);
+            WNDCLASSEXW wc = new WNDCLASSEXW
+            {
+                cbSize = (uint)Marshal.SizeOf(typeof(WNDCLASSEXW)),
+                lpfnWndProc = _wndProcKeepAlive,
+                hInstance = GetModuleHandleW(null),
+                hbrBackground = _darkBrush,
+                lpszClassName = HOST_CLASS
+            };
+            RegisterClassExW(ref wc);
+            _classRegistered = true;
+        }
+
         protected override HandleRef BuildWindowCore(HandleRef hwndParent)
         {
-            _containerHwnd = CreateWindowExW(0, "static", "", WS_CHILD | WS_VISIBLE | WS_CLIPCHILDREN, 0, 0, _lastW, _lastH, hwndParent.Handle, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
-            WslConhostSession.AttachTo(_containerHwnd, _lastW, _lastH);
+            EnsureHostClass();
+            _containerHwnd = CreateWindowExW(0, HOST_CLASS, "", WS_CHILD | WS_VISIBLE | WS_CLIPCHILDREN, 0, 0, _lastW, _lastH, hwndParent.Handle, IntPtr.Zero, GetModuleHandleW(null), IntPtr.Zero);
+            WslConhostSession.AttachTo(_containerHwnd, _lastW, _lastH, _disp);
             return new HandleRef(this, _containerHwnd);
         }
 
@@ -463,7 +698,6 @@ namespace DevOps2027Tracker
 
         protected override void DestroyWindowCore(HandleRef hwnd)
         {
-            // Detach & hide (DO NOT kill WSL2!) so switching tabs/labs preserves live shell state!
             WslConhostSession.DetachFrom(hwnd.Handle);
             if (hwnd.Handle != IntPtr.Zero) DestroyWindow(hwnd.Handle);
             _containerHwnd = IntPtr.Zero;

@@ -273,15 +273,29 @@ namespace DevOps2027Tracker
             _solOpen = false;
         }
 
+        private static bool _stateHooked = false;
         private static void EnsureShell(Dispatcher disp)
         {
             _uiDisp = disp;
+            if (!_stateHooked)
+            {
+                _stateHooked = true;
+                WslConhostSession.OnStateChanged += delegate(string st)
+                {
+                    if (_uiDisp == null) return;
+                    _uiDisp.BeginInvoke(new Action(delegate
+                    {
+                        if (_activeStatusTb != null)
+                            _activeStatusTb.Text = "NATIVE WSL2 PTY  ·  " + st;
+                    }));
+                };
+            }
         }
 
         private static void InjectAndRun(string cmd, bool echoLine)
         {
             if (string.IsNullOrEmpty(cmd)) return;
-            WslConhostSession.SendText(cmd, true);
+            WslConhostSession.SendTextAsync(cmd, true, _uiDisp);
         }
 
         private static void PasteClipboardToConhost()
@@ -303,7 +317,7 @@ namespace DevOps2027Tracker
                         }
                         cleaned = string.Join(" ; ", nonEmpty.ToArray());
                     }
-                    if (cleaned.Length > 0) WslConhostSession.SendText(cleaned, false);
+                    if (cleaned.Length > 0) WslConhostSession.SendTextAsync(cleaned, false, _uiDisp);
                 }
             }
             catch { }
@@ -1077,13 +1091,13 @@ namespace DevOps2027Tracker
             WrapPanel tBtns = new WrapPanel();
             Button setupBtn = Theme.ActionButton("Setup", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 8, 3, 10.2);
             setupBtn.Margin = new Thickness(0, 0, 4, 0);
-            setupBtn.Click += delegate { WslConhostSession.SendText(cur.SetupCmd, true); };
+            setupBtn.Click += delegate { WslConhostSession.SendTextAsync(cur.SetupCmd, true, disp); };
             tBtns.Children.Add(setupBtn);
 
             Button starterBtn = Theme.ActionButton("Starter", Theme.Card, Theme.Border, Theme.Sky, 8, 3, 10.2);
             starterBtn.Margin = new Thickness(0, 0, 4, 0);
             starterBtn.ToolTip = "Types starter command onto your real bash prompt (press Enter to run)";
-            starterBtn.Click += delegate { WslConhostSession.SendText((cur.StarterCmd ?? "").Replace("\n", " ; "), false); };
+            starterBtn.Click += delegate { WslConhostSession.SendTextAsync((cur.StarterCmd ?? "").Replace("\n", " ; "), false, disp); };
             tBtns.Children.Add(starterBtn);
 
             Button pasteBtn = Theme.ActionButton("Paste", Theme.Card, Theme.Sky, Theme.Sky, 8, 3, 10.2);
@@ -1092,21 +1106,28 @@ namespace DevOps2027Tracker
             pasteBtn.Click += delegate { PasteClipboardToConhost(); };
             tBtns.Children.Add(pasteBtn);
 
+            bool qeOn = WslConhostSession.QuickEditEnabled;
+            Button selBtn = Theme.ActionButton(qeOn ? "Select: ON" : "Select", qeOn ? Theme.BrushArgb(255, 45, 36, 15) : Theme.Card, qeOn ? Theme.Warn : Theme.Border, qeOn ? Theme.Warn : Theme.Muted, 8, 3, 10.2);
+            selBtn.Margin = new Thickness(0, 0, 4, 0);
+            selBtn.ToolTip = "OFF by default so clicking NEVER freezes WSL2 output! Toggle ON only when dragging mouse to copy output.";
+            selBtn.Click += delegate { WslConhostSession.SetQuickEdit(!WslConhostSession.QuickEditEnabled); refreshUi(); };
+            tBtns.Children.Add(selBtn);
+
             Button resetBtn = Theme.ActionButton("Reset Lab", Theme.Card, Theme.Danger, Theme.Danger, 8, 3, 10.2);
             resetBtn.Margin = new Thickness(0, 0, 4, 0);
-            resetBtn.Click += delegate { WslConhostSession.SendText(cur.ResetCmd, true); };
+            resetBtn.Click += delegate { WslConhostSession.SendTextAsync(cur.ResetCmd, true, disp); };
             tBtns.Children.Add(resetBtn);
 
             Button clrBtn = Theme.ActionButton("Clear", Theme.Card, Theme.Border, Theme.Muted, 8, 3, 10.2);
             clrBtn.Margin = new Thickness(0, 0, 4, 0);
             clrBtn.ToolTip = "Send Ctrl+L (clears screen, keeps cwd/env alive)";
-            clrBtn.Click += delegate { WslConhostSession.SendCtrlL(); };
+            clrBtn.Click += delegate { WslConhostSession.SendCtrlL(disp); };
             tBtns.Children.Add(clrBtn);
 
             Button ctrlCBtn = Theme.ActionButton("Ctrl+C", Theme.Card, Theme.Warn, Theme.Warn, 8, 3, 10.2);
             ctrlCBtn.Margin = new Thickness(0, 0, 4, 0);
             ctrlCBtn.ToolTip = "Send real SIGINT (0x03) without killing bash";
-            ctrlCBtn.Click += delegate { WslConhostSession.SendCtrlC(); };
+            ctrlCBtn.Click += delegate { WslConhostSession.SendCtrlC(disp); };
             tBtns.Children.Add(ctrlCBtn);
 
             Button rstShellBtn = Theme.ActionButton("Restart", Theme.Card, Theme.Border, Theme.Muted, 8, 3, 10.2);
@@ -1116,7 +1137,7 @@ namespace DevOps2027Tracker
             {
                 int rw = _activeHost != null ? _activeHost.PixelWidth : 640;
                 int rh = _activeHost != null ? _activeHost.PixelHeight : 380;
-                WslConhostSession.Restart(rw, rh);
+                WslConhostSession.RestartAsync(rw, rh, disp);
             };
             tBtns.Children.Add(rstShellBtn);
 
@@ -1129,7 +1150,7 @@ namespace DevOps2027Tracker
             // 100% REAL EMBEDDED NATIVE WSL2 CONHOST.EXE TERMINAL (Tab, Ctrl+A/E/W/U/K/R/D/Z, SIGINT Ctrl+C, vim, htop, less, ANSI colors!)
             double effTermH = _consoleFull ? Math.Max(_termOutHeight, 520) : (isMaximized ? Math.Max(_termOutHeight, 460) : _termOutHeight);
             Border termBorder = new Border { Background = Theme.BrushHex("#04070F"), BorderBrush = Theme.GreenBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(2), Padding = new Thickness(2), Margin = new Thickness(0, 0, 0, 2) };
-            WslConhostHost termHost = new WslConhostHost { Height = effTermH, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch };
+            WslConhostHost termHost = new WslConhostHost(disp) { Height = effTermH, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch };
             _activeHost = termHost;
             termBorder.Child = termHost;
             tcs.Children.Add(termBorder);
@@ -1154,7 +1175,7 @@ namespace DevOps2027Tracker
 
             tcs.Children.Add(new TextBlock
             {
-                Text = "Real WSL2 bash PTY · Tab completion, Ctrl+A/E/W/U/K/R/D/Z, Ctrl+C (SIGINT), Ctrl+L, vim, nano, htop, less, sudo & colors work natively! · Drag to select, Right-click or Paste btn to paste.",
+                Text = "Real WSL2 bash PTY · Tab, Ctrl+A/E/W/U/K/R/D/Z, Ctrl+C (SIGINT), Ctrl+L, vim/htop/less/sudo & colors work natively! · Click 'Select' only when drag-copying (prevents conhost click-freeze); use 'Paste' or Shift+Insert.",
                 FontSize = 10,
                 Foreground = Theme.Muted,
                 TextWrapping = TextWrapping.Wrap
