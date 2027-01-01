@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>DevOps 2027 · Mobile Tracker</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <style>
+    :root {
+      --bg: #070b14; --side: #060a13; --card: #101726; --soft: #0c1220;
+      --bd: #1e293b; --bd2: #334155; --txt: #f1f5f9; --mut: #94a3b8;
+      --sky: #38bdf8; --ind: #818cf8; --grn: #10b981; --grn-bg: #0b2e26;
+      --grn-t: #6ee7b7; --blu-bg: #0c2a44; --blu-t: #bae6fd;
+      --wrn: #fbbf24; --wrn-bg: #2a200d; --err: #f87171; --err-bg: #2f161b;
+    }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--txt); line-height: 1.45;
+      padding: calc(env(safe-area-inset-top, 0px) + 60px) 12px calc(env(safe-area-inset-bottom, 0px) + 78px);
+      overflow-x: hidden;
+    }
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 10px;
+      background: rgba(6, 10, 19, 0.94); border-bottom: 1px solid var(--bd);
+      backdrop-filter: blur(12px);
+    }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .logo {
+      width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+      background: linear-gradient(135deg, #38bdf8, #818cf8 55%, #34d399);
+      color: #060a13; font-weight: 900; font-size: 12px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .bt { font-weight: 800; font-size: 15px; white-space: nowrap; }
+    .bs { font-size: 10.5px; color: var(--mut); white-space: nowrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      border: 1px solid var(--bd2); background: var(--card); color: var(--blu-t);
+      white-space: nowrap; cursor: pointer;
+    }
+    .pill.ok { background: var(--grn-bg); border-color: var(--grn); color: var(--grn-t); }
+    .pill.warn { background: var(--wrn-bg); border-color: var(--wrn); color: var(--wrn); }
+    .pill.err { background: var(--err-bg); border-color: var(--err); color: var(--err); }
+    .card {
+      background: var(--card); border: 1px solid var(--bd); border-radius: 14px;
+      padding: 14px; margin-bottom: 12px;
+    }
+    .card.ok { background: var(--grn-bg); border-color: var(--grn); }
+    .card.warn { background: var(--wrn-bg); border-color: var(--wrn); }
+    .card.err { background: var(--err-bg); border-color: var(--err); }
+    .card.hero { background: #0e1a30; border-color: var(--sky); }
+    .eyebrow { font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sky); }
+    h2 { margin: 4px 0 2px; font-size: 18px; line-height: 1.25; }
+    .mut { color: var(--mut); font-size: 12px; }
+    .bar { height: 7px; background: rgba(148,163,184,0.18); border-radius: 999px; overflow: hidden; margin-top: 10px; }
+    .bar > i { display: block; height: 100%; background: linear-gradient(90deg, #38bdf8, #818cf8, #34d399); border-radius: 999px; transition: width 0.25s; }
+    .row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 11px 10px; border-radius: 11px; border: 1px solid var(--bd);
+      background: var(--soft); margin-bottom: 8px;
+    }
+    .row.done { background: var(--grn-bg); border-color: var(--grn); }
+    .chk {
+      width: 24px; height: 24px; flex-shrink: 0; border-radius: 7px;
+      border: 2px solid var(--bd2); background: var(--bg); color: #052e1e;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 14px; cursor: pointer;
+    }
+    .row.done .chk, .chk.on { background: var(--grn); border-color: #34d399; }
+    .rt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .rt-t { font-size: 12.5px; font-weight: 600; color: var(--txt); word-break: break-word; }
+    .row.done .rt-t { color: var(--grn-t); text-decoration: line-through; }
+    .rt-m { font-size: 10px; color: var(--mut); word-break: break-word; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      border: 1px solid var(--bd2); background: #151f33; color: var(--txt);
+      border-radius: 9px; padding: 8px 11px; font-size: 12px; font-weight: 700;
+      text-decoration: none; cursor: pointer; min-height: 36px; flex-shrink: 0;
+    }
+    .btn.pri { background: var(--blu-bg); border-color: var(--sky); color: var(--blu-t); }
+    .btn.ok { background: var(--grn-bg); border-color: var(--grn); color: var(--grn-t); }
+    .btn.wrn { background: var(--wrn-bg); border-color: var(--wrn); color: var(--wrn); }
+    .btn.sm { padding: 6px 10px; font-size: 11px; min-height: 32px; }
+    .btn.full { width: 100%; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .kpi {
+      background: var(--soft); border: 1px solid var(--bd); border-radius: 11px;
+      padding: 10px; text-align: center;
+    }
+    .kpi-v { font-size: 19px; font-weight: 800; color: var(--sky); }
+    .kpi-l { font-size: 10px; color: var(--mut); font-weight: 700; text-transform: uppercase; }
+    .timer-num {
+      font-family: ui-monospace, Consolas, monospace; font-size: 38px; font-weight: 800;
+      color: var(--blu-t); letter-spacing: 0.03em; margin: 4px 0 8px;
+    }
+    input[type="text"], input[type="password"], select, textarea {
+      width: 100%; background: var(--soft); color: var(--txt);
+      border: 1px solid var(--bd2); border-radius: 9px; padding: 10px 11px;
+      font-size: 13.5px; outline: none; font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--sky); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .ans {
+      margin-top: 8px; padding: 10px; border-radius: 9px; font-size: 12.5px;
+      background: var(--bg); border: 1px solid var(--bd); color: var(--blu-t);
+    }
+    .bnav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      background: rgba(6, 10, 19, 0.96); border-top: 1px solid var(--bd);
+      padding: 6px 4px calc(env(safe-area-inset-bottom, 0px) + 6px);
+      backdrop-filter: blur(12px);
+    }
+    .ntab {
+      background: transparent; border: 0; color: var(--mut); font-size: 10px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 5px 2px; border-radius: 10px; cursor: pointer;
+    }
+    .ntab .ic { font-size: 17px; line-height: 1; }
+    .ntab.act { color: var(--sky); background: rgba(56,189,248,0.12); }
+    .status-toast {
+      position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
+      z-index: 60; padding: 10px 12px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      background: var(--grn-bg); border: 1px solid var(--grn); color: var(--grn-t);
+      display: none; text-align: center;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">27</div>
+      <div>
+        <div class="bt">DevOps 2027</div>
+        <div class="bs" id="hdrSub">Loading repo…</div>
+      </div>
+    </div>
+    <button class="pill" id="topPace" onclick="goTab('pace')">● Syncing</button>
+  </header>
+
+  <main id="app"></main>
+  <div class="status-toast" id="toast"></div>
+
+  <nav class="bnav">
+    <button class="ntab act" data-tab="today" onclick="goTab('today')"><span class="ic">◉</span>Today</button>
+    <button class="ntab" data-tab="pace" onclick="goTab('pace')"><span class="ic">△</span>Pace</button>
+    <button class="ntab" data-tab="notes" onclick="goTab('notes')"><span class="ic">▤</span>Notes</button>
+    <button class="ntab" data-tab="qa" onclick="goTab('qa')"><span class="ic">?</span>Q&amp;A</button>
+    <button class="ntab" data-tab="sync" onclick="goTab('sync')"><span class="ic">⇅</span>Sync</button>
+  </nav>
+
+  <script src="data/week-notes.js"></script>
+  <script src="data/yt-resources.js"></script>
+  <script src="data/q-cloud-foundations.js"></script>
+  <script src="data/q-cicd-iac.js"></script>
+  <script src="data/q-containers-sec.js"></script>
+  <script src="data/q-obs-ai.js"></script>
+  <script>
+    const REPO_OWNER = "imranshs08";
+    const REPO_NAME = "multicloud-devops-2027";
+    const PROGRESS_PATH = "desktop-app/progress.json";
+    const LS_PROGRESS = "md2027_mobile_progress_v1";
+    const LS_TOKEN = "md2027_gh_token";
+    const LS_SYNCED = "md2027_last_sync";
+    const LS_DIRTY = "md2027_local_dirty";
+
+    const WEEKS = [
+      ["W01","P1","2026-12-28","Hardware & Deep Networking / CIDR Mastery",["hardware","networking"]],
+      ["W02","P1","2027-01-04","Linux Core, systemd & LVM",["linux"]],
+      ["W03","P1","2027-01-11","Linux Debug, Bash & Git/GitHub",["linux","bash","git","github"]],
+      ["W04","P2","2027-01-18","Azure Core: Entra ID, RBAC & VNets",["azure"]],
+      ["W05","P2","2027-01-25","Azure Compute, VMSS & Load Balancing",["azure"]],
+      ["W06","P2","2027-02-01","Azure Storage, Key Vault & Monitor",["azure"]],
+      ["W07","P2","2027-02-08","AKS & AZ-104 Mock Exam Drills",["azure"]],
+      ["W08","P2","2027-02-15","AZ-104 Final Sprint & Exam",["azure"]],
+      ["W09","P3","2027-02-22","Docker Multi-Stage & Distroless",["docker"]],
+      ["W10","P3","2027-03-01","Kubernetes Core Workloads & Services",["kubernetes"]],
+      ["W11","P3","2027-03-08","K8s RBAC, Ingress & Storage",["kubernetes"]],
+      ["W12","P4","2027-03-15","CKA Sprint 1: Control Plane & etcd",["kubernetes"]],
+      ["W13","P4","2027-03-22","CKA Sprint 2: Networking & NetPol",["kubernetes"]],
+      ["W14","P4","2027-03-29","CKA Sprint 3: Troubleshooting",["kubernetes"]],
+      ["W15","P4","2027-04-05","CKA Final Mocks & Exam (< June!)",["kubernetes"]],
+      ["W16","P5","2027-04-12","AWS IAM, VPC & Networking",["aws"]],
+      ["W17","P5","2027-04-19","AWS EC2, ALB, ASG & S3",["aws"]],
+      ["W18","P5","2027-04-26","AWS RDS, Lambda, SQS & SNS",["aws"]],
+      ["W19","P5","2027-05-03","AWS EKS & Security",["aws"]],
+      ["W20","P5","2027-05-10","DB Ops for SREs + AWS Review",["aws","db-ops"]],
+      ["W21","P5","2027-05-17","AWS SAA-C03 Final & Exam",["aws"]],
+      ["W22","P6","2027-05-24","Pre-June Cert Buffer & Lock-In",["aws","azure","kubernetes"]],
+      ["W23","P7","2027-05-31","Nginx Reverse Proxy & TLS",["nginx"]],
+      ["W24","P7","2027-06-07","GitLab CI/CD & Maven",["gitlab","maven"]],
+      ["W25","P8","2027-06-21","Terraform Core, State & Modules",["terraform"]],
+      ["W26","P8","2027-06-28","Terraform Workspaces, Drift & CI",["terraform"]],
+      ["W27","P8","2027-07-05","Jenkins & Trivy/SBOM",["jenkins","trivy"]],
+      ["W28","P8","2027-07-12","GitHub Actions OIDC & Cosign",["github-actions","trivy"]],
+      ["W29","P8","2027-07-19","Ansible & LinkedIn Overhaul",["ansible"]],
+      ["W30","P9","2027-08-02","SonarQube & HashiCorp Vault",["sonarqube","vault"]],
+      ["W31","P9","2027-08-09","Vault Dynamic Secrets & ESO",["vault"]],
+      ["W32","P9","2027-08-16","Helm 3 & Kustomize Overlays",["helm"]],
+      ["W33","P9","2027-08-23","Argo CD GitOps & Rollouts",["argocd"]],
+      ["W34","P10","2027-08-30","Python & Boto3 Automation",["python"]],
+      ["W35","P10","2027-09-06","Python APIs & Flask",["python","flask"]],
+      ["W36","P10","2027-09-13","Prometheus, PromQL & Alertmanager",["prometheus"]],
+      ["W37","P10","2027-09-20","Grafana & Loki LogQL",["grafana"]],
+      ["W38","P10","2027-09-27","OpenTelemetry & Jaeger Tracing",["opentelemetry","jaeger"]],
+      ["W39","P11","2027-10-11","GenAI AIOps: RAG, MCP & HuggingFace",["rag","huggingface"]],
+      ["W40","P11","2027-10-18","Claude, Gemini & Streamlit + Resume",["claude","gemini","streamlit"]],
+      ["W41","P11","2027-10-25","Recorded Tech Mocks & STAR Lock",[]],
+      ["W42","P11","2027-11-01","System Design Whiteboards",[]],
+      ["W43","P11","2027-11-08","Blank-File Drills & Applications",[]],
+      ["W44","P12","2027-11-22","OpenShift 4 Architecture & oc CLI",["openshift"]],
+      ["W45","P12","2027-11-29","OpenShift Projects, Routes & SCCs",["openshift"]],
+      ["W46","P12","2027-12-06","OpenShift Operators, OLM & Storage",["openshift"]],
+      ["W47","P12","2027-12-13","OpenShift GitOps & Troubleshooting",["openshift"]],
+      ["W48","P12","2027-12-20","EX280 Mocks & Graduation",["openshift"]]
+    ];
+
+    const FIELD_MANUALS = [
+      ["hardware","Hardware & RAID","02-Foundations/01-Hardware-and-Networking/hardware-notes.md"],
+      ["networking","Networking & CIDR","02-Foundations/02-Networking-and-CIDR/networking-notes.md"],
+      ["linux","Linux (70+ Cmds)","02-Foundations/03-Linux/linux-notes.md"],
+      ["bash","Bash Scripting","02-Foundations/04-Bash-Scripting/bash-notes.md"],
+      ["git","Git","02-Foundations/05-Git/git-notes.md"],
+      ["github","GitHub","02-Foundations/06-GitHub/github-notes.md"],
+      ["nginx","Nginx Reverse Proxy","02-Foundations/07-Nginx/nginx-notes.md"],
+      ["db-ops","DB Ops for SREs","02-Foundations/08-DB-Ops/db-ops-notes.md"],
+      ["gitlab","GitLab CI/CD","02-Foundations/09-GitLab-CI/gitlab-notes.md"],
+      ["maven","Apache Maven","02-Foundations/10-Maven/maven-notes.md"],
+      ["aws","AWS Core","03-AWS/01-AWS-Core/aws-notes.md"],
+      ["azure","Microsoft Azure","04-Azure/01-Azure-AZ104/azure-notes.md"],
+      ["docker","Docker","05-DevOps-Tools/01-Docker/docker-notes.md"],
+      ["kubernetes","Kubernetes (CKA)","05-DevOps-Tools/02-Kubernetes/kubernetes-notes.md"],
+      ["terraform","Terraform (IaC)","05-DevOps-Tools/03-Terraform/terraform-notes.md"],
+      ["jenkins","Jenkins CI/CD","05-DevOps-Tools/04-Jenkins/jenkins-notes.md"],
+      ["trivy","Trivy & SBOM","05-DevOps-Tools/05-Trivy-SBOM/trivy-notes.md"],
+      ["github-actions","GitHub Actions","05-DevOps-Tools/06-GitHub-Actions/github-actions-notes.md"],
+      ["ansible","Ansible","05-DevOps-Tools/07-Ansible/ansible-notes.md"],
+      ["sonarqube","SonarQube","05-DevOps-Tools/08-SonarQube/sonarqube-notes.md"],
+      ["vault","Vault & ESO","05-DevOps-Tools/09-Vault-ESO/vault-notes.md"],
+      ["helm","Helm 3 & Kustomize","05-DevOps-Tools/10-Helm-Kustomize/helm-notes.md"],
+      ["argocd","Argo CD (GitOps)","05-DevOps-Tools/11-ArgoCD-GitOps/argocd-notes.md"],
+      ["python","Python & Boto3","05-DevOps-Tools/12-Python-Boto3/python-notes.md"],
+      ["flask","Flask APIs","05-DevOps-Tools/13-Flask-APIs/flask-notes.md"],
+      ["prometheus","Prometheus","05-DevOps-Tools/14-Prometheus/prometheus-notes.md"],
+      ["grafana","Grafana & Loki","05-DevOps-Tools/15-Grafana-Loki/grafana-notes.md"],
+      ["opentelemetry","OpenTelemetry","05-DevOps-Tools/16-OpenTelemetry/opentelemetry-notes.md"],
+      ["jaeger","Jaeger Tracing","05-DevOps-Tools/17-Jaeger-Tracing/jaeger-notes.md"],
+      ["rag","RAG & MCP","06-GenAI-AIOps/01-RAG-MCP/rag-notes.md"],
+      ["huggingface","Hugging Face","06-GenAI-AIOps/02-HuggingFace/huggingface-notes.md"],
+      ["claude","Claude AI / Bedrock","06-GenAI-AIOps/03-Claude-AI/claude-notes.md"],
+      ["gemini","Google Gemini API","06-GenAI-AIOps/04-Gemini-AI/gemini-notes.md"],
+      ["streamlit","Streamlit","06-GenAI-AIOps/05-Streamlit/streamlit-notes.md"],
+      ["openshift","OpenShift 4 (EX280)","11-OpenShift/01-OpenShift-EX280/openshift-notes.md"]
+    ];
+    const NOTE_MAP = Object.fromEntries(FIELD_MANUALS.map(([s,,p]) => [s, p]));
+
+    let state = loadLocal();
+    let curTab = location.hash.replace("#", "") || "today";
+    let viewDayIdx = null;
+    let qaFilter = "all", qaQuery = "", qaOnlyUnlocked = true, qaExpanded = {};
+    let noteQuery = "";
+    let timerSecs = 3600, timerLabel = "Video Block", timerHandle = null;
+    let installPromptEvent = null;
+
+    function emptyState() {
+      return { Weeks:{}, Topics:{}, Projects:{}, WatchedVideos:{}, MasteredQAs:{}, RecapDone:{}, LabsDone:{}, DailyLogs:{} };
+    }
+    function loadLocal() {
+      try {
+        const s = JSON.parse(localStorage.getItem(LS_PROGRESS) || "null");
+        return s ? Object.assign(emptyState(), s) : emptyState();
+      } catch { return emptyState(); }
+    }
+    function saveLocal(markDirty = true) {
+      localStorage.setItem(LS_PROGRESS, JSON.stringify(state));
+      if (markDirty) localStorage.setItem(LS_DIRTY, "1");
+    }
+    function toast(msg, warn = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.background = warn ? "var(--wrn-bg)" : "var(--grn-bg)";
+      el.style.borderColor = warn ? "var(--wrn)" : "var(--grn)";
+      el.style.color = warn ? "var(--wrn)" : "var(--grn-t)";
+      el.style.display = "block";
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.style.display = "none", 3200);
+    }
+
+    function isoToday(d = new Date()) {
+      return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+    }
+    function parseIso(s) { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); }
+    function addDays(dt, n) { const x = new Date(dt.getTime()); x.setDate(x.getDate() + n); return x; }
+    function daysUntil(iso) {
+      const now = new Date(); const t = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      return Math.round((parseIso(iso) - t) / 86400000);
+    }
+    function currentWeek() {
+      const today = new Date(); today.setHours(0,0,0,0);
+      for (const w of WEEKS) {
+        const s = parseIso(w[2]), e = addDays(s, 6);
+        if (today >= s && today <= e) return w;
+      }
+      return today < parseIso(WEEKS[0][2]) ? WEEKS[0] : WEEKS[WEEKS.length - 1];
+    }
+    function todayDayIdx(wk) {
+      const t = new Date(); t.setHours(0,0,0,0);
+      const diff = Math.round((t - parseIso(wk[2])) / 86400000);
+      return Math.max(0, Math.min(6, diff));
+    }
+    function getVideosForDay(wk, dayIdx) {
+      const picks = window.YT_PICKS || {};
+      const mapList = (slug, from, to) => (picks[slug] || []).slice(from-1, to).map((r,i) => ({ topic: slug, label: r[0], title: r[1], url: r[2] }));
+      if (wk[0] === "W01") {
+        if (dayIdx === 0) return mapList("hardware", 1, 5);
+        if (dayIdx === 1) return mapList("hardware", 6, 9);
+        if (dayIdx === 2) return [...mapList("hardware", 10, 11), ...mapList("networking", 3, 5)];
+        if (dayIdx === 3) return mapList("networking", 6, 7);
+        if (dayIdx === 4) return mapList("networking", 8, 13);
+        if (dayIdx === 5) return mapList("networking", 14, 18);
+        return mapList("networking", 1, 2);
+      }
+      let pool = [];
+      for (const slug of wk[4]) {
+        (picks[slug] || []).forEach(r => pool.push({ topic: slug, label: r[0], title: r[1], url: r[2] }));
+      }
+      return pool.filter((_, idx) => idx % 7 === dayIdx);
+    }
+    function isTopicUnlocked(slug) {
+      if (state.Topics && state.Topics[slug] === true) return true;
+      const picks = (window.YT_PICKS || {})[slug] || [];
+      return picks.some(r => state.WatchedVideos && state.WatchedVideos[r[2]] === true);
+    }
+    function unlockedTopics() { return FIELD_MANUALS.map(m => m[0]).filter(isTopicUnlocked); }
+    function ensureDayLog(iso) {
+      if (!state.DailyLogs) state.DailyLogs = {};
+      if (!state.DailyLogs[iso]) state.DailyLogs[iso] = { Tasks:[], Note:"", LabDone:false, RevDone:false, EnglishDone:false };
+      return state.DailyLogs[iso];
+    }
+    function isSlotPassed(now = new Date()) {
+      const wknd = now.getDay() === 0 || now.getDay() === 6;
+      return wknd ? (now.getHours() > 23 || (now.getHours() === 23 && now.getMinutes() >= 5))
+                  : (now.getHours() > 10 || (now.getHours() === 10 && now.getMinutes() >= 5));
+    }
+    function computePace() {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const slotPassed = isSlotPassed(now);
+      let overdueVids = [], todayDue = [], seen = new Set();
+      for (const w of WEEKS) {
+        const ws = parseIso(w[2]);
+        if (ws > today) break;
+        for (let d = 0; d < 7; d++) {
+          const dt = addDays(ws, d);
+          if (dt > today) break;
+          for (const v of getVideosForDay(w, d)) {
+            if (seen.has(v.url)) continue; seen.add(v.url);
+            if (state.WatchedVideos && state.WatchedVideos[v.url]) continue;
+            if (dt < today) overdueVids.push({ ...v, dt, d });
+            else todayDue.push({ ...v, dt, d });
+          }
+        }
+      }
+      let overdueWks = 0;
+      for (const w of WEEKS) {
+        if (addDays(parseIso(w[2]), 6) < today && !state.Weeks[w[0]]) overdueWks++;
+      }
+      let missedPillars = 0;
+      const start = parseIso("2026-12-28");
+      for (let d = new Date(start); d < today; d = addDays(d, 1)) {
+        const log = (state.DailyLogs || {})[isoToday(d)];
+        if (!log) continue;
+        if (!log.LabDone) missedPillars++;
+        if (!log.RevDone) missedPillars++;
+        if (!log.EnglishDone) missedPillars++;
+      }
+      const un = unlockedTopics();
+      let qaTot = 0, qaDone = 0, qaPastDue = false;
+      const bank = window.INTERVIEW_BANK || {};
+      for (const s of un) {
+        const arr = bank[s] || [];
+        qaTot += arr.length;
+        arr.forEach((_, i) => { if (state.MasteredQAs[s + "_" + i]) qaDone++; });
+        const lastEnd = WEEKS.filter(w => w[4].includes(s)).reduce((mx, w) => {
+          const e = addDays(parseIso(w[2]), 6); return e > mx ? e : mx;
+        }, new Date(0));
+        if (lastEnd > new Date(0) && lastEnd < today) qaPastDue = true;
+      }
+      const dirty = localStorage.getItem(LS_DIRTY) === "1";
+      const vidGap = overdueVids.length + (slotPassed ? todayDue.length : 0);
+      let delayed = 0, critical = 0;
+      if (overdueWks > 0) { delayed++; if (overdueWks >= 2) critical++; }
+      if (vidGap > 0) { delayed++; if (overdueVids.length >= 4 || vidGap >= 5) critical++; }
+      if (missedPillars > 0) { delayed++; if (missedPillars >= 3) critical++; }
+      if (qaPastDue && qaTot > 0 && qaDone / qaTot < 0.4) delayed++;
+      if (dirty) delayed++;
+      const overall = critical > 0 ? "err" : (delayed > 0 ? "warn" : "ok");
+      const label = critical > 0 ? `${delayed} BEHIND` : (delayed > 0 ? `${delayed} DELAYED` : "ON TRACK");
+      return { overall, label, delayed, critical, overdueVids, todayDue, slotPassed, overdueWks, missedPillars, qaTot, qaDone, qaPastDue, dirty };
+    }
+
+    function updateHeader() {
+      const wk = currentWeek();
+      const pace = computePace();
+      document.getElementById("hdrSub").textContent = `${wk[0]} (${wk[1]}) · AZ-104 ${daysUntil("2027-02-21")}d · CKA ${daysUntil("2027-04-11")}d`;
+      const tp = document.getElementById("topPace");
+      tp.className = "pill " + pace.overall;
+      tp.textContent = (pace.overall === "ok" ? "● " : "▲ ") + pace.label;
+    }
+
+    function goTab(t) {
+      curTab = t;
+      location.hash = t;
+      document.querySelectorAll(".ntab").forEach(b => b.classList.toggle("act", b.dataset.tab === t));
+      render();
+      window.scrollTo(0, 0);
+    }
+
+    function toggleVideo(url, title) {
+      const next = !(state.WatchedVideos && state.WatchedVideos[url]);
+      if (!confirm(`${next ? "Mark COMPLETED" : "REMOVE completion"}:\n\n${title}?`)) return;
+      state.WatchedVideos[url] = next;
+      saveLocal(true); render();
+    }
+    function togglePillar(iso, key, label) {
+      const log = ensureDayLog(iso);
+      const next = !log[key];
+      if (!confirm(`${next ? "Mark COMPLETED" : "REMOVE completion"}:\n\n${label}?`)) return;
+      log[key] = next;
+      saveLocal(true); render();
+    }
+    function toggleQa(key, qText) {
+      const next = !(state.MasteredQAs && state.MasteredQAs[key]);
+      if (!confirm(`${next ? "Mark MASTERED" : "UNCHECK mastered"}:\n\n${qText}?`)) return;
+      state.MasteredQAs[key] = next;
+      saveLocal(true); render();
+    }
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+    function formatTimer(s) { return String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0"); }
+    function setTimer(mins, lbl) {
+      clearInterval(timerHandle); timerHandle = null;
+      timerSecs = mins * 60; timerLabel = lbl; render();
+    }
+    function toggleTimer() {
+      if (timerHandle) { clearInterval(timerHandle); timerHandle = null; render(); return; }
+      timerHandle = setInterval(() => {
+        timerSecs--;
+        if (timerSecs <= 0) { timerSecs = 0; clearInterval(timerHandle); timerHandle = null; toast(timerLabel + " finished!"); }
+        const el = document.getElementById("tmNum"); if (el) el.textContent = formatTimer(timerSecs);
+      }, 1000);
+      render();
+    }
+
+    function renderToday() {
+      const wk = currentWeek();
+      const tIdx = todayDayIdx(wk);
+      if (viewDayIdx === null) viewDayIdx = tIdx;
+      const dt = addDays(parseIso(wk[2]), viewDayIdx);
+      const iso = isoToday(dt);
+      const log = ensureDayLog(iso);
+      const vids = getVideosForDay(wk, viewDayIdx);
+      const wDone = vids.filter(v => state.WatchedVideos && state.WatchedVideos[v.url]).length;
+      const tot = vids.length + 3;
+      const done = wDone + (log.LabDone ? 1 : 0) + (log.RevDone ? 1 : 0) + (log.EnglishDone ? 1 : 0);
+      const pct = tot ? Math.round(done * 100 / tot) : 0;
+
+      const noteChips = wk[4].filter(s => NOTE_MAP[s]).map(s =>
+        `<a class="btn pri sm" href="viewer.html?file=${encodeURIComponent(NOTE_MAP[s])}">📘 ${esc(s)} Notes</a>`
+      ).join("");
+
+      return `
+        <div class="card hero">
+          <div class="eyebrow">${esc(dt.toDateString())} · ${wk[0]} (${wk[1]})</div>
+          <h2>${esc(wk[3])}</h2>
+          <div class="mut">${done} / ${tot} completed (${pct}%)</div>
+          <div class="bar"><i style="width:${pct}%"></i></div>
+          <div class="chips" style="margin-top:10px;margin-bottom:0">${noteChips}
+            <a class="btn ok sm" href="labs-phase1.html">🛠 Labs ($0)</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+            <div>
+              <div class="eyebrow">YOUTUBE QUEUE · ${wDone}/${vids.length}</div>
+            </div>
+            <div style="display:flex;gap:5px">
+              <button class="btn sm" ${viewDayIdx<=0?"disabled":""} onclick="viewDayIdx=Math.max(0,viewDayIdx-1);render()">←</button>
+              <button class="btn sm pri" onclick="viewDayIdx=${tIdx};render()">Today</button>
+              <button class="btn sm" ${viewDayIdx>=6?"disabled":""} onclick="viewDayIdx=Math.min(6,viewDayIdx+1);render()">→</button>
+            </div>
+          </div>
+          ${vids.length ? vids.map(v => {
+            const on = !!(state.WatchedVideos && state.WatchedVideos[v.url]);
+            const np = NOTE_MAP[v.topic];
+            return `<div class="row ${on?"done":""}">
+              <div class="chk" onclick="toggleVideo('${esc(v.url)}','${esc(v.title).replace(/'/g,"\\'")}')">${on?"✓":""}</div>
+              <div class="rt" onclick="window.open('${esc(v.url)}','_blank')">
+                <div class="rt-m">${esc(v.topic.toUpperCase())} · ${esc(v.label)}</div>
+                <div class="rt-t">${esc(v.title)}</div>
+              </div>
+              ${np ? `<a class="btn sm" href="viewer.html?file=${encodeURIComponent(np)}">Notes</a>` : ""}
+            </div>`;
+          }).join("") : `<div class="mut">No videos scheduled — focus on labs &amp; Q&amp;A recall!</div>`}
+        </div>
+
+        <div class="card">
+          <div class="eyebrow" style="margin-bottom:8px">DAILY PILLARS (${esc(iso)})</div>
+          ${[
+            ["LabDone","Hands-On Lab (45m)","Run commands & verify $0 cleanup"],
+            ["RevDone","Active Recall / Revision (15m)","Answer 3 Q&As aloud with notes closed"],
+            ["EnglishDone","English & Speaking (20m)","15m Duolingo + 5m explain a concept"]
+          ].map(([k,t,m]) => `<div class="row ${log[k]?"done":""}" onclick="togglePillar('${iso}','${k}','${t}')">
+            <div class="chk">${log[k]?"✓":""}</div>
+            <div class="rt"><div class="rt-t">${t}</div><div class="rt-m">${m}</div></div>
+          </div>`).join("")}
+        </div>
+
+        <div class="card">
+          <div class="eyebrow">FOCUS TIMER · ${esc(timerLabel)}</div>
+          <div class="timer-num" id="tmNum">${formatTimer(timerSecs)}</div>
+          <div class="grid4" style="margin-bottom:8px">
+            <button class="btn sm" onclick="setTimer(60,'Video')">60m</button>
+            <button class="btn sm" onclick="setTimer(45,'Lab')">45m</button>
+            <button class="btn sm" onclick="setTimer(15,'Recall')">15m</button>
+            <button class="btn sm" onclick="setTimer(25,'Pomo')">25m</button>
+          </div>
+          <button class="btn ${timerHandle?"wrn":"ok"} full" onclick="toggleTimer()">${timerHandle?"⏸ Pause Timer":"▶ Start Focus Block"}</button>
+        </div>
+      `;
+    }
+
+    function renderPace() {
+      const p = computePace();
+      const sDone = Object.values(state.Topics||{}).filter(Boolean).length;
+      const wDone = Object.values(state.Weeks||{}).filter(Boolean).length;
+      const pDone = Object.values(state.Projects||{}).filter(Boolean).length;
+      const catchRows = [
+        ...p.overdueVids.slice(0, 8).map(v => `<div class="row" style="border-color:var(--err)"><div class="rt"><div class="rt-m" style="color:var(--err)">OVERDUE · ${v.dt.toDateString().slice(0,10)}</div><div class="rt-t">${esc(v.title)}</div></div><button class="btn sm wrn" onclick="viewDayIdx=${v.d};goTab('today')">Open</button></div>`),
+        ...(p.slotPassed ? p.todayDue.slice(0, 8).map(v => `<div class="row" style="border-color:var(--wrn)"><div class="rt"><div class="rt-m" style="color:var(--wrn)">TODAY · SLOT PASSED</div><div class="rt-t">${esc(v.title)}</div></div><button class="btn sm pri" onclick="viewDayIdx=${v.d};goTab('today')">Watch</button></div>`) : []),
+        ...(p.dirty ? [`<div class="row" style="border-color:var(--wrn)"><div class="rt"><div class="rt-m" style="color:var(--wrn)">GIT SYNC</div><div class="rt-t">Local phone changes not pushed to GitHub</div></div><button class="btn sm wrn" onclick="goTab('sync')">Push</button></div>`] : [])
+      ].join("");
+
+      return `
+        <div class="card ${p.overall}">
+          <div class="eyebrow" style="color:${p.overall==="ok"?"var(--grn-t)":p.overall==="warn"?"var(--wrn)":"var(--err)"}">PACE &amp; DRIFT · ${p.label}</div>
+          <h2>${p.overall==="ok"?"You're On Track!":(p.critical>0?"Behind Schedule":"Getting Delayed")}</h2>
+          <div class="mut">${p.overdueVids.length} past video(s) · ${p.todayDue.length} due today · ${p.missedPillars} missed pillar(s) · ${p.overdueWks} overdue week(s)</div>
+        </div>
+        <div class="grid3" style="margin-bottom:12px">
+          <div class="kpi"><div class="kpi-v">${sDone}/35</div><div class="kpi-l">Skills</div></div>
+          <div class="kpi"><div class="kpi-v">${wDone}/48</div><div class="kpi-l">Weeks</div></div>
+          <div class="kpi"><div class="kpi-v">${pDone}/18</div><div class="kpi-l">Projects</div></div>
+        </div>
+        <div class="grid3" style="margin-bottom:12px">
+          <div class="kpi"><div class="kpi-v" style="color:var(--sky)">${daysUntil("2027-02-21")}d</div><div class="kpi-l">AZ-104</div></div>
+          <div class="kpi"><div class="kpi-v" style="color:var(--grn-t)">${daysUntil("2027-04-11")}d</div><div class="kpi-l">CKA</div></div>
+          <div class="kpi"><div class="kpi-v" style="color:var(--wrn)">${daysUntil("2027-05-23")}d</div><div class="kpi-l">AWS SAA</div></div>
+        </div>
+        <div class="card">
+          <div class="eyebrow" style="margin-bottom:8px">CATCH-UP QUEUE</div>
+          ${catchRows || `<div class="mut" style="color:var(--grn-t)">🎉 Zero overdue items — keep the streak rolling!</div>`}
+        </div>
+        <div class="card">
+          <div class="eyebrow">Q&amp;A MASTERY (WEEK-AWARE)</div>
+          <div class="mut" style="margin-top:4px">${p.qaDone} / ${p.qaTot} mastered across started/done topics${p.qaPastDue ? " (week ended — drill now!)" : " (active week still open — zero false alarm!)."}</div>
+        </div>
+      `;
+    }
+
+    function renderNotes() {
+      const q = noteQuery.trim().toLowerCase();
+      const list = FIELD_MANUALS.filter(([s,t,p]) => !q || (s+" "+t+" "+p).toLowerCase().includes(q));
+      return `
+        <div class="card">
+          <div class="eyebrow" style="margin-bottom:8px">CORE GUIDES</div>
+          <div class="grid2">
+            <a class="btn sm pri" href="viewer.html?file=01-Roadmap/5-month-master-plan.md">48-Wk Plan</a>
+            <a class="btn sm ok" href="labs-phase1.html">Phase 1 Labs</a>
+            <a class="btn sm" href="hours-audit.html">Hours &amp; Dates</a>
+            <a class="btn sm" href="troubleshooting-guide.html">Install &amp; Fixes</a>
+          </div>
+        </div>
+        <div class="card">
+          <div class="eyebrow" style="margin-bottom:8px">35 VISUAL FIELD MANUALS (OFFLINE-READY)</div>
+          <input type="text" placeholder="Search topic (e.g. helm, vault, networking)…" value="${esc(noteQuery)}" oninput="noteQuery=this.value;renderNotesList()" style="margin-bottom:10px" />
+          <div id="notesList">${list.map(([s,t,p]) => `<a class="row" style="text-decoration:none" href="viewer.html?file=${encodeURIComponent(p)}"><div class="rt"><div class="rt-t">📘 ${esc(t)}</div><div class="rt-m">${esc(s)} · 10/10 gates + diagrams</div></div><span class="mut">›</span></a>`).join("")}</div>
+        </div>
+      `;
+    }
+    function renderNotesList() {
+      const q = noteQuery.trim().toLowerCase();
+      const el = document.getElementById("notesList"); if (!el) return;
+      el.innerHTML = FIELD_MANUALS.filter(([s,t,p]) => !q || (s+" "+t+" "+p).toLowerCase().includes(q))
+        .map(([s,t,p]) => `<a class="row" style="text-decoration:none" href="viewer.html?file=${encodeURIComponent(p)}"><div class="rt"><div class="rt-t">📘 ${esc(t)}</div><div class="rt-m">${esc(s)} · 10/10 gates + diagrams</div></div><span class="mut">›</span></a>`).join("");
+    }
+
+    function getQaPool() {
+      const bank = window.INTERVIEW_BANK || {};
+      const un = unlockedTopics();
+      const keys = qaOnlyUnlocked ? un : Object.keys(bank).sort();
+      let out = [];
+      for (const k of keys) {
+        if (qaFilter !== "all" && k !== qaFilter) continue;
+        (bank[k] || []).forEach(([q,a], i) => out.push({ key: k + "_" + i, topic: k, q, a }));
+      }
+      const qr = qaQuery.trim().toLowerCase();
+      if (qr) out = out.filter(x => (x.q + " " + x.a + " " + x.topic).toLowerCase().includes(qr));
+      return out;
+    }
+    function renderQa() {
+      const bank = window.INTERVIEW_BANK || {};
+      const un = unlockedTopics();
+      const keys = (qaOnlyUnlocked ? un : Object.keys(bank).sort());
+      const items = getQaPool();
+      const cap = items.slice(0, 50);
+      return `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <div class="eyebrow">Q&amp;A BANK (${Object.values(state.MasteredQAs||{}).filter(Boolean).length}/770)</div>
+            <label style="font-size:11.5px;color:var(--grn-t);display:flex;align-items:center;gap:5px">
+              <input type="checkbox" ${qaOnlyUnlocked?"checked":""} onchange="qaOnlyUnlocked=this.checked;qaFilter='all';render()" /> Started only
+            </label>
+          </div>
+          <div class="grid2" style="margin-bottom:8px">
+            <select onchange="qaFilter=this.value;render()">
+              <option value="all">All (${keys.length} topics)</option>
+              ${keys.map(k => `<option value="${k}" ${qaFilter===k?"selected":""}>${k}</option>`).join("")}
+            </select>
+            <input type="text" placeholder="Search Q&A…" value="${esc(qaQuery)}" oninput="qaQuery=this.value;renderQaList()" />
+          </div>
+        </div>
+        <div id="qaList">${qaCardsHtml(cap)}</div>
+      `;
+    }
+    function qaCardsHtml(list) {
+      if (!list.length) return `<div class="card mut">No questions match. Watch a video or uncheck "Started only".</div>`;
+      return list.map(x => {
+        const m = !!(state.MasteredQAs && state.MasteredQAs[x.key]);
+        const open = !!qaExpanded[x.key];
+        return `<div class="card ${m?"ok":""}" style="padding:12px">
+          <div style="display:flex;gap:9px;align-items:flex-start">
+            <div class="chk ${m?"on":""}" onclick="toggleQa('${x.key}','${esc(x.q).replace(/'/g,"\\'")}')">${m?"✓":""}</div>
+            <div class="rt" onclick="qaExpanded['${x.key}']=!qaExpanded['${x.key}'];renderQaList()">
+              <div class="rt-m">${x.topic.toUpperCase()} · ${m?"MASTERED":"TAP TO REVEAL"}</div>
+              <div class="rt-t">${esc(x.q)}</div>
+            </div>
+          </div>
+          ${open ? `<div class="ans">${esc(x.a)}</div>` : ""}
+        </div>`;
+      }).join("");
+    }
+    function renderQaList() {
+      const el = document.getElementById("qaList"); if (!el) return;
+      el.innerHTML = qaCardsHtml(getQaPool().slice(0, 50));
+    }
+
+    function renderSync() {
+      const tok = localStorage.getItem(LS_TOKEN) || "";
+      const last = localStorage.getItem(LS_SYNCED) || "Never yet";
+      const dirty = localStorage.getItem(LS_DIRTY) === "1";
+      return `
+        <div class="card ${dirty?"warn":"ok"}">
+          <div class="eyebrow">GITHUB REPO SYNC · ${dirty?"UNPUSHED PHONE CHANGES":"IN SYNC"}</div>
+          <h2>${esc(REPO_OWNER + "/" + REPO_NAME)}</h2>
+          <div class="mut">Last pulled/pushed: ${esc(last)}</div>
+          <div class="grid2" style="margin-top:12px">
+            <button class="btn pri" onclick="pullFromGitHub(true)">↓ Pull Latest</button>
+            <button class="btn ok" onclick="pushToGitHub()">↑ Push to GitHub</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="eyebrow" style="margin-bottom:6px">2-WAY SYNC TOKEN (LOCAL PHONE ONLY)</div>
+          <div class="mut" style="margin-bottom:8px">Paste a GitHub <b>fine-grained PAT</b> with <b>Contents: Read &amp; Write</b> scoped strictly to <code>${REPO_NAME}</code>. Stored <b>only</b> in this phone's browser storage — never committed to Git.</div>
+          <input type="password" id="patBox" value="${esc(tok)}" placeholder="github_pat_..." style="margin-bottom:8px" />
+          <div class="grid2">
+            <button class="btn pri" onclick="localStorage.setItem(LS_TOKEN,document.getElementById('patBox').value.trim());toast('Token saved locally on this device!')">Save Token</button>
+            <button class="btn" onclick="localStorage.removeItem(LS_TOKEN);document.getElementById('patBox').value='';toast('Token cleared',true)">Clear Token</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="eyebrow" style="margin-bottom:8px">INSTALL ON ANDROID HOME SCREEN</div>
+          ${installPromptEvent ? `<button class="btn ok full" style="margin-bottom:8px" onclick="installPromptEvent.prompt();installPromptEvent=null;render()">📲 Install DevOps 2027 App</button>` : ""}
+          <div class="mut">1. Open this page in <b>Chrome on Android</b><br>2. Tap <b>⋮ Menu → Add to Home screen / Install app</b><br>3. Launches full-screen like a native app &amp; works <b>offline</b>!</div>
+        </div>
+
+        <div class="card">
+          <div class="eyebrow" style="margin-bottom:8px">MANUAL BACKUP / FULL WEB SITE</div>
+          <div class="grid2">
+            <button class="btn sm" onclick="exportJson()">Export progress.json</button>
+            <label class="btn sm" style="margin:0">Import JSON<input type="file" accept=".json" class="hidden" onchange="importJson(event)" /></label>
+            <a class="btn sm" href="index.html">Full Web Dashboard</a>
+            <a class="btn sm" href="recap-plan.html">Spaced Recap</a>
+          </div>
+        </div>
+      `;
+    }
+
+    function mergeProgress(base, inc) {
+      const out = Object.assign(emptyState(), JSON.parse(JSON.stringify(base || {})));
+      ["Weeks","Topics","Projects","WatchedVideos","MasteredQAs","RecapDone","LabsDone"].forEach(k => {
+        out[k] = Object.assign({}, out[k] || {});
+        if (inc && inc[k]) Object.entries(inc[k]).forEach(([id, v]) => { if (v === true) out[k][id] = true; });
+      });
+      out.DailyLogs = Object.assign({}, out.DailyLogs || {});
+      if (inc && inc.DailyLogs) {
+        Object.entries(inc.DailyLogs).forEach(([dt, lg]) => {
+          const b = out.DailyLogs[dt] || { Tasks:[], Note:"", LabDone:false, RevDone:false, EnglishDone:false };
+          out.DailyLogs[dt] = {
+            Tasks: (b.Tasks && b.Tasks.length) ? b.Tasks : (lg.Tasks || []),
+            Note: lg.Note || b.Note || "",
+            LabDone: !!(b.LabDone || lg.LabDone),
+            RevDone: !!(b.RevDone || lg.RevDone),
+            EnglishDone: !!(b.EnglishDone || lg.EnglishDone)
+          };
+        });
+      }
+      return out;
+    }
+
+    async function pullFromGitHub(notify = false) {
+      try {
+        const tok = localStorage.getItem(LS_TOKEN) || "";
+        let data = null;
+        if (tok) {
+          const r = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${PROGRESS_PATH}?t=${Date.now()}`, {
+            headers: { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json" }
+          });
+          if (r.ok) {
+            const j = await r.json();
+            const txt = decodeURIComponent(escape(atob(j.content.replace(/\n/g, ""))));
+            data = JSON.parse(txt);
+          }
+        }
+        if (!data) {
+          const r = await fetch(`./${PROGRESS_PATH}?t=${Date.now()}`, { cache: "no-store" });
+          if (r.ok) data = await r.json();
+        }
+        if (data) {
+          const dirty = localStorage.getItem(LS_DIRTY) === "1";
+          state = dirty ? mergeProgress(data, state) : data;
+          saveLocal(dirty);
+          localStorage.setItem(LS_SYNCED, new Date().toLocaleString());
+          if (notify) toast("Pulled latest progress.json from GitHub!");
+          render();
+        } else if (notify) {
+          toast("Offline — using cached progress.", true);
+        }
+      } catch (e) {
+        if (notify) toast("Offline or pull failed — using cached copy.", true);
+      }
+    }
+
+    async function pushToGitHub() {
+      const tok = (localStorage.getItem(LS_TOKEN) || "").trim();
+      if (!tok) { toast("Add your GitHub fine-grained PAT first!", true); return; }
+      try {
+        const url = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${PROGRESS_PATH}`;
+        const getR = await fetch(url + "?t=" + Date.now(), {
+          headers: { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json" }
+        });
+        if (!getR.ok) throw new Error("GET failed (" + getR.status + ") — check token permissions.");
+        const meta = await getR.json();
+        const remote = JSON.parse(decodeURIComponent(escape(atob(meta.content.replace(/\n/g, "")))));
+        // Safely merge remote (preserves PC Career, DailyLogs, UiScale, WidgetTop, etc.)
+        const merged = mergeProgress(remote, state);
+        const contentB64 = btoa(unescape(encodeURIComponent(JSON.stringify(merged))));
+        const putR = await fetch(url, {
+          method: "PUT",
+          headers: { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json", "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: `docs(mobile-sync): update progress.json (${isoToday()})`,
+            content: contentB64,
+            sha: meta.sha
+          })
+        });
+        if (!putR.ok) throw new Error("PUT failed (" + putR.status + ")");
+        state = merged;
+        saveLocal(false);
+        localStorage.removeItem(LS_DIRTY);
+        localStorage.setItem(LS_SYNCED, new Date().toLocaleString());
+        toast("Pushed & synced to GitHub!");
+        render();
+      } catch (e) {
+        toast("Push error: " + e.message, true);
+      }
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "progress.json"; a.click();
+    }
+    function importJson(ev) {
+      const f = ev.target.files[0]; if (!f) return;
+      const fr = new FileReader();
+      fr.onload = () => {
+        try { state = mergeProgress(state, JSON.parse(fr.result)); saveLocal(true); toast("Imported progress.json!"); render(); }
+        catch { toast("Invalid JSON file", true); }
+      };
+      fr.readAsText(f);
+    }
+
+    function render() {
+      updateHeader();
+      const app = document.getElementById("app");
+      if (curTab === "pace") app.innerHTML = renderPace();
+      else if (curTab === "notes") app.innerHTML = renderNotes();
+      else if (curTab === "qa") app.innerHTML = renderQa();
+      else if (curTab === "sync") app.innerHTML = renderSync();
+      else app.innerHTML = renderToday();
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault(); installPromptEvent = e;
+      if (curTab === "sync") render();
+    });
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
+    render();
+    pullFromGitHub(false);
+  </script>
+</body>
+</html>
