@@ -555,17 +555,26 @@ namespace DevOps2027Tracker
             PgChallenge cur = visible.FirstOrDefault(c => c.Id == _selectedId) ?? all.FirstOrDefault(c => c.Id == _selectedId) ?? visible[0];
             _selectedId = cur.Id;
 
+            if (eng.State.LabsDone == null) eng.State.LabsDone = new Dictionary<string, bool>();
             if (eng.State.LabsMastery == null) eng.State.LabsMastery = new Dictionary<string, string>();
+            Func<string, bool> isLabDone = delegate(string lid)
+            {
+                bool d = false;
+                if (eng.State.LabsDone.TryGetValue(lid, out d) && d) return true;
+                string mv = "";
+                return eng.State.LabsMastery.TryGetValue(lid, out mv) && !string.IsNullOrEmpty(mv);
+            };
+            int doneCnt = all.Count(c => isLabDone(c.Id));
             int masteredCnt = all.Count(c => eng.State.LabsMastery.ContainsKey(c.Id) && !string.IsNullOrEmpty(eng.State.LabsMastery[c.Id]));
 
             // Top Banner
-            Border banner = new Border { Background = Theme.Panel, BorderBrush = Theme.BlueBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 0, 0, 8) };
+            Border banner = new Border { Background = Theme.Panel, BorderBrush = doneCnt == all.Count ? Theme.GreenBorder : Theme.BlueBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 0, 0, 8) };
             Grid bg = new Grid();
             bg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             bg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             StackPanel bLeft = new StackPanel();
-            bLeft.Children.Add(new TextBlock { Text = "PHASE 1 LIVE WSL2 ENTERPRISE PLAYGROUND (ALL 28 LABS)  ·  " + masteredCnt + " / " + all.Count + " MASTERED  ·  $0 CLOUD COST", FontSize = 11.8, FontWeight = FontWeights.Bold, Foreground = Theme.Sky, TextWrapping = TextWrapping.Wrap });
-            Border pb = Theme.ProgressBar(all.Count > 0 ? (masteredCnt * 100.0 / all.Count) : 0, Theme.Green, 5);
+            bLeft.Children.Add(new TextBlock { Text = "PHASE 1 LIVE WSL2 PLAYGROUND  ·  " + doneCnt + " / " + all.Count + " DONE  ·  " + masteredCnt + " AUTO-GRADED  ·  $0 CLOUD COST", FontSize = 11.8, FontWeight = FontWeights.Bold, Foreground = Theme.Sky, TextWrapping = TextWrapping.Wrap });
+            Border pb = Theme.ProgressBar(all.Count > 0 ? (doneCnt * 100.0 / all.Count) : 0, Theme.Green, 5);
             pb.Margin = new Thickness(0, 6, 14, 0);
             bLeft.Children.Add(pb);
             bg.Children.Add(bLeft);
@@ -607,19 +616,24 @@ namespace DevOps2027Tracker
             // Section Filter Pills
             WrapPanel secBar = new WrapPanel { Margin = new Thickness(0, 0, 0, 7) };
             string[][] secDefs = new string[][] {
-                new string[] { "day0", "Day-0 (6)" },
-                new string[] { "w01", "W01 Net & HW (6)" },
-                new string[] { "w02", "W02 Linux & LVM (6)" },
-                new string[] { "w03", "W03 Debug/Bash/Git (9)" },
-                new string[] { "cleanup", "Cleanup (1)" },
-                new string[] { "all", "All (" + all.Count + ")" }
+                new string[] { "day0", "Day-0" },
+                new string[] { "w01", "W01 Net & HW" },
+                new string[] { "w02", "W02 Linux & LVM" },
+                new string[] { "w03", "W03 Debug/Bash/Git" },
+                new string[] { "cleanup", "Cleanup" },
+                new string[] { "all", "All" }
             };
             for (int si = 0; si < secDefs.Length; si++)
             {
                 string sk = secDefs[si][0];
                 bool sAct = (_selectedSec == sk);
-                int sDone = all.Count(c => (sk == "all" || c.Section == sk) && eng.State.LabsMastery.ContainsKey(c.Id) && !string.IsNullOrEmpty(eng.State.LabsMastery[c.Id]));
-                Button sbBtn = Theme.ActionButton(secDefs[si][1] + (sDone > 0 ? " · " + sDone : ""), sAct ? Theme.BlueBg : Theme.Card, sAct ? Theme.Sky : Theme.Border, sAct ? Theme.Sky : Theme.Muted, 10, 4, 10.8);
+                int sTotal = all.Count(c => sk == "all" || c.Section == sk);
+                int sDone = all.Count(c => (sk == "all" || c.Section == sk) && isLabDone(c.Id));
+                bool sFull = (sTotal > 0 && sDone == sTotal);
+                MediaBrush sBg = sAct ? Theme.BlueBg : (sFull ? Theme.GreenBg : Theme.Card);
+                MediaBrush sBd = sAct ? Theme.Sky : (sFull ? Theme.GreenBorder : Theme.Border);
+                MediaBrush sFg = sAct ? Theme.Sky : (sFull ? Theme.GreenText : (sDone > 0 ? Theme.Green : Theme.Muted));
+                Button sbBtn = Theme.ActionButton(secDefs[si][1] + " (" + sDone + "/" + sTotal + ")", sBg, sBd, sFg, 10, 4, 10.8);
                 sbBtn.Margin = new Thickness(0, 0, 6, 4);
                 sbBtn.Click += delegate
                 {
@@ -633,18 +647,21 @@ namespace DevOps2027Tracker
             }
             sp.Children.Add(secBar);
 
-            // Challenge Picker Tiles (compact horizontal wrap so all sections stay super readable)
+            // Challenge Picker Tiles (synced with BOTH LabsDone & LabsMastery!)
             WrapPanel picker = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
             for (int i = 0; i < visible.Count; i++)
             {
                 PgChallenge c = visible[i];
                 bool act = (c.Id == cur.Id);
+                bool cDone = isLabDone(c.Id);
                 string mv = "";
                 eng.State.LabsMastery.TryGetValue(c.Id, out mv);
+                MediaBrush tileBg = act ? (cDone ? Theme.BrushHex("#0F2A22") : Theme.BrushHex("#10203A")) : (cDone ? Theme.GreenBg : Theme.Panel);
+                MediaBrush tileBd = act ? (cDone ? Theme.Green : Theme.Sky) : (cDone ? Theme.GreenBorder : Theme.Border);
                 Border tile = new Border
                 {
-                    Background = act ? Theme.BrushHex("#10203A") : Theme.Panel,
-                    BorderBrush = act ? Theme.Sky : (mv == "solo" ? Theme.GreenBorder : Theme.Border),
+                    Background = tileBg,
+                    BorderBrush = tileBd,
                     BorderThickness = new Thickness(act ? 2 : 1),
                     CornerRadius = new CornerRadius(8),
                     Padding = new Thickness(10, 6, 10, 6),
@@ -656,13 +673,15 @@ namespace DevOps2027Tracker
                 Grid tr = new Grid();
                 tr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 tr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-                tr.Children.Add(new TextBlock { Text = c.Code, FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = Theme.Sky });
-                TextBlock mt = new TextBlock { Text = mv == "solo" ? "SOLO" : (mv == "hints" ? "HINTS" : (mv == "peeked" ? "PEEK" : c.EstMinutes + "m")), FontSize = 9, FontWeight = FontWeights.Bold, Foreground = mv == "solo" ? Theme.Green : (mv == "hints" ? Theme.Warn : (mv == "peeked" ? Theme.Indigo : Theme.Muted)) };
+                tr.Children.Add(new TextBlock { Text = (cDone ? "✓ " : "") + c.Code, FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = cDone ? Theme.GreenText : Theme.Sky });
+                string badgeLbl = mv == "solo" ? "SOLO" : (mv == "hints" ? "HINTS" : (mv == "peeked" ? "PEEK" : (cDone ? "DONE" : c.EstMinutes + "m")));
+                MediaBrush badgeFg = (mv == "solo" || (cDone && string.IsNullOrEmpty(mv))) ? Theme.GreenText : (mv == "hints" ? Theme.Warn : (mv == "peeked" ? Theme.Indigo : Theme.Muted));
+                TextBlock mt = new TextBlock { Text = badgeLbl, FontSize = 9, FontWeight = FontWeights.Bold, Foreground = badgeFg };
                 Grid.SetColumn(mt, 1); tr.Children.Add(mt);
                 ts.Children.Add(tr);
                 string stTitle = c.Title.Split('!')[0].Split('?')[0];
                 if (stTitle.Length > 26) stTitle = stTitle.Substring(0, 26) + "...";
-                ts.Children.Add(new TextBlock { Text = stTitle, FontSize = 10.6, FontWeight = FontWeights.SemiBold, Foreground = Theme.Text, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 2, 0, 0) });
+                ts.Children.Add(new TextBlock { Text = stTitle, FontSize = 10.6, FontWeight = FontWeights.SemiBold, Foreground = cDone ? Theme.GreenText : Theme.Text, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 2, 0, 0) });
                 tile.Child = ts;
                 string pickId = c.Id;
                 tile.MouseLeftButtonUp += delegate
@@ -712,16 +731,60 @@ namespace DevOps2027Tracker
             // LEFT COLUMN: Ticket, Mission, Auto-Grader, Hints, Solution
             if (!_consoleFull)
             {
-                Border ticketCard = new Border { Background = Theme.Panel, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(13, 11, 13, 11) };
+                bool curDone = isLabDone(cur.Id);
+                string curMv = "";
+                eng.State.LabsMastery.TryGetValue(cur.Id, out curMv);
+                Border ticketCard = new Border { Background = curDone ? Theme.BrushHex("#0C1C18") : Theme.Panel, BorderBrush = curDone ? Theme.GreenBorder : Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(13, 11, 13, 11) };
                 StackPanel tc = new StackPanel();
-                WrapPanel metaRow = new WrapPanel { Margin = new Thickness(0, 0, 0, 5) };
+                Grid hdrRow = new Grid { Margin = new Thickness(0, 0, 0, 5) };
+                hdrRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                hdrRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                WrapPanel metaRow = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
                 MediaBrush sevFg = cur.TicketSeverity.Contains("OPS") ? Theme.Green : (cur.TicketSeverity.Contains("FINOPS") || cur.TicketSeverity.Contains("SETUP") ? Theme.Sky : Theme.Danger);
                 Border sevB = new Border { Background = Theme.PanelSoft, BorderBrush = sevFg, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5), Padding = new Thickness(7, 2, 7, 2), Margin = new Thickness(0, 0, 7, 2) };
                 sevB.Child = new TextBlock { Text = cur.TicketSeverity, FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = sevFg };
                 metaRow.Children.Add(sevB);
                 metaRow.Children.Add(new TextBlock { Text = cur.Code + "  ·  " + cur.Difficulty + "  ·  " + cur.EstMinutes + " min", FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = Theme.Sky, VerticalAlignment = VerticalAlignment.Center });
-                tc.Children.Add(metaRow);
-                tc.Children.Add(new TextBlock { Text = cur.Title, FontSize = 14.5, FontWeight = FontWeights.Bold, Foreground = Theme.Text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 7) });
+                if (curDone)
+                {
+                    Border donePill = new Border { Background = Theme.GreenBg, BorderBrush = Theme.GreenBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(999), Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(7, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+                    string dTxt = !string.IsNullOrEmpty(curMv) ? ("COMPLETED · " + curMv.ToUpperInvariant()) : "COMPLETED";
+                    donePill.Child = new TextBlock { Text = "✓ " + dTxt, FontSize = 9.2, FontWeight = FontWeights.Bold, Foreground = Theme.GreenText };
+                    metaRow.Children.Add(donePill);
+                }
+                hdrRow.Children.Add(metaRow);
+
+                // Manual Mark Done / Undo Checkbox (synced with Classic LabsDone + Pace!)
+                CheckBox doneCb = new CheckBox
+                {
+                    Content = curDone ? " Completed" : " Mark Done",
+                    IsChecked = curDone,
+                    Foreground = curDone ? Theme.GreenText : Theme.Muted,
+                    FontSize = 11,
+                    FontWeight = FontWeights.SemiBold,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Cursor = Cursors.Hand,
+                    ToolTip = "Toggle completion manually (synced with Classic checklist & Pace monitor)"
+                };
+                PgChallenge curCap = cur;
+                doneCb.Click += delegate
+                {
+                    bool target = (doneCb.IsChecked == true);
+                    if (!Theme.ConfirmToggle(curCap.Code + " · " + curCap.Title, target))
+                    {
+                        doneCb.IsChecked = !target;
+                        return;
+                    }
+                    eng.State.LabsDone[curCap.Id] = target;
+                    if (!target && eng.State.LabsMastery.ContainsKey(curCap.Id))
+                        eng.State.LabsMastery.Remove(curCap.Id);
+                    eng.SaveState();
+                    refreshUi();
+                };
+                Grid.SetColumn(doneCb, 1);
+                hdrRow.Children.Add(doneCb);
+                tc.Children.Add(hdrRow);
+                tc.Children.Add(new TextBlock { Text = cur.Title, FontSize = 14.5, FontWeight = FontWeights.Bold, Foreground = curDone ? Theme.GreenText : Theme.Text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 7) });
 
                 Border scBox = new Border { Background = Theme.BrushHex("#060A13"), BorderBrush = Theme.Sky, BorderThickness = new Thickness(3, 1, 1, 1), CornerRadius = new CornerRadius(7), Padding = new Thickness(10, 7, 10, 7), Margin = new Thickness(0, 0, 0, 7) };
                 StackPanel scs = new StackPanel();
@@ -945,6 +1008,7 @@ namespace DevOps2027Tracker
                 FontSize = 11.8,
                 TextWrapping = TextWrapping.Wrap,
                 AcceptsReturn = false,
+                VerticalContentAlignment = VerticalAlignment.Top,
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
                 Height = effTermH
             };

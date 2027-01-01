@@ -1376,20 +1376,22 @@
       }
 
       function renderPg() {
+        const isDone = (id) => !!st[id] || !!mastery[id];
         const visList = curSec === "all" ? PG.challenges : PG.challenges.filter(c => c.section === curSec);
         if (!visList.some(c => c.id === curId) && visList.length) curId = visList[0].id;
         const ch = getCur();
+        const curDone = isDone(ch.id);
         const logs = simLog[ch.id] || [];
         const checks = checkState[ch.id] || ch.checks.map(() => null);
-        const mCnt = PG.challenges.filter(c => mastery[c.id]).length;
+        const mCnt = PG.challenges.filter(c => isDone(c.id)).length;
         const sevCls = ch.ticketSeverity.includes("OPS") ? "ops" : (ch.ticketSeverity.includes("FINOPS") ? "fin" : "");
         const secMeta = [
-          ["all", `All (${PG.challenges.length})`],
-          ["day0", "Day-0 (6)"],
-          ["w01", "W01 (6)"],
-          ["w02", "W02 (6)"],
-          ["w03", "W03 (9)"],
-          ["cleanup", "Cleanup (1)"]
+          ["all", `All (${PG.challenges.filter(c => isDone(c.id)).length}/${PG.challenges.length})`],
+          ["day0", `Day-0 (${PG.challenges.filter(c => c.section === "day0" && isDone(c.id)).length}/6)`],
+          ["w01", `W01 (${PG.challenges.filter(c => c.section === "w01" && isDone(c.id)).length}/6)`],
+          ["w02", `W02 (${PG.challenges.filter(c => c.section === "w02" && isDone(c.id)).length}/6)`],
+          ["w03", `W03 (${PG.challenges.filter(c => c.section === "w03" && isDone(c.id)).length}/9)`],
+          ["cleanup", `Cleanup (${PG.challenges.filter(c => c.section === "cleanup" && isDone(c.id)).length}/1)`]
         ];
         const cChips = ch.section === "day0" ? ["uname -a", "cat /etc/wsl.conf", "ps -p 1 -o comm=", "command -v shellcheck", "df -h /"]
           : ch.id === "w1_1" ? ["lscpu", "free -h", "vmstat 1 3", "lsblk"]
@@ -1411,12 +1413,14 @@
 
         const tiles = visList.map(c => {
           const mv = mastery[c.id];
+          const done = isDone(c.id);
           const mb = mv === "solo" ? `<span class="m-badge m-solo">SOLO 🏆</span>`
             : mv === "hints" ? `<span class="m-badge m-hints">HINTS 💡</span>`
             : mv === "peeked" ? `<span class="m-badge m-peeked">PEEKED</span>`
+            : done ? `<span class="m-badge m-solo">✓ DONE</span>`
             : `<span style="color:#64748b;font-size:0.64rem">${c.difficulty}</span>`;
-          return `<button type="button" class="pg-tile${c.id === ch.id ? " active" : ""}" data-pick="${c.id}">
-            <div class="pg-tile-top"><span>${esc(c.code)}</span><span>${c.estMinutes}m</span></div>
+          return `<button type="button" class="pg-tile${c.id === ch.id ? " active" : ""}" style="${done ? "background:rgba(16,44,36,0.9);border-color:rgba(52,211,153,0.48);" : ""}" data-pick="${c.id}">
+            <div class="pg-tile-top"><span style="${done ? "color:#6ee7b7" : ""}">${done ? "✓ " : ""}${esc(c.code)}</span><span>${c.estMinutes}m</span></div>
             <div class="pg-tile-title">${esc(c.title.split("!")[0].split("?")[0].slice(0, 38))}</div>
             <div class="pg-tile-meta"><span>${c.topic.toUpperCase()}</span>${mb}</div>
           </button>`;
@@ -1472,11 +1476,18 @@
           </div>
           <div class="pg-picker">${tiles}</div>
           <div class="pg-grid">
-            <div class="pg-card">
-              <div class="pg-hdr">
-                <span class="sev-pill ${sevCls}">${esc(ch.ticketSeverity)}</span>
-                <span style="font-size:0.78rem;font-weight:800;color:#7dd3fc">${esc(ch.code)}</span>
-                <span class="badge" style="margin:0">${esc(ch.difficulty)} · ${ch.estMinutes}m</span>
+            <div class="pg-card" style="${curDone ? "border-color:rgba(52,211,153,0.48);" : ""}">
+              <div class="pg-hdr" style="justify-content:space-between;">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:7px;">
+                  <span class="sev-pill ${sevCls}">${esc(ch.ticketSeverity)}</span>
+                  <span style="font-size:0.78rem;font-weight:800;color:#7dd3fc">${esc(ch.code)}</span>
+                  <span class="badge" style="margin:0">${esc(ch.difficulty)} · ${ch.estMinutes}m</span>
+                  ${curDone ? `<span class="m-badge m-solo">✓ ${mastery[ch.id] ? mastery[ch.id].toUpperCase() : "COMPLETED"}</span>` : ""}
+                </div>
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.76rem;font-weight:700;cursor:pointer;color:${curDone ? "#6ee7b7" : "#94a3b8"};">
+                  <input type="checkbox" id="pgDoneCk" ${curDone ? "checked" : ""} style="width:15px;height:15px;accent-color:#34d399;cursor:pointer;" />
+                  ${curDone ? "Completed" : "Mark Done"}
+                </label>
               </div>
               <h2 style="margin:0;font-size:1.15rem;color:#f8fafc;">${esc(ch.title)}</h2>
               <div class="pg-box"><div class="pg-lbl">Incident Ticket</div>${esc(ch.scenario)}</div>
@@ -1549,6 +1560,18 @@
           if (blindMode) startTimer(getCur().estMinutes);
           renderPg();
         }));
+        const pgDoneCk = document.getElementById("pgDoneCk");
+        if (pgDoneCk) pgDoneCk.addEventListener("change", (e) => {
+          const target = e.target.checked;
+          if (!confirm((target ? "Mark completed: " : "Mark incomplete: ") + ch.code + " — " + ch.title + "?")) {
+            e.target.checked = !target;
+            return;
+          }
+          st[ch.id] = target; save();
+          if (!target && mastery[ch.id]) { delete mastery[ch.id]; saveM(); }
+          updateProg();
+          renderPg();
+        });
         document.getElementById("pgBlindBtn").addEventListener("click", () => {
           blindMode = !blindMode;
           if (blindMode) { hintLevel = 0; solOpen = false; startTimer(ch.estMinutes); } else stopTimer();
