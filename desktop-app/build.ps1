@@ -15,6 +15,7 @@ $src = @(
   (Join-Path $dir "CareerTab.cs"),
   (Join-Path $dir "LabPlaygroundTab.cs"),
   (Join-Path $dir "StudyAnalytics.cs"),
+  (Join-Path $dir "SandboxCatalog35.cs"),
   (Join-Path $dir "SandboxLabTab.cs")
 )
 $out = Join-Path $dir "DevOps2027Tracker.exe"

@@ -3198,7 +3198,7 @@ namespace DevOps2027Tracker
             AddNavItem("recap", "↻", "Spaced Recap", null, Theme.Muted, "");
             AddNavItem("labs", "⌘", "Labs Playground", "106", Theme.GreenText, "Ctrl+7");
             int sbUp = SandboxLabUI.RunningCount();
-            AddNavItem("sandbox", "▣", "Sandbox Lab", sbUp > 0 ? (sbUp + " UP") : "1-Click", sbUp > 0 ? Theme.GreenText : Theme.Warn, "");
+            AddNavItem("sandbox", "▣", "Sandbox Lab", sbUp > 0 ? (sbUp + " UP") : "39", sbUp > 0 ? Theme.GreenText : Theme.Warn, "");
 
             AddNavSection("LIBRARY");
             AddNavItem("docs", "▤", "Docs & PDFs", "35", Theme.Sky, "Ctrl+8");
