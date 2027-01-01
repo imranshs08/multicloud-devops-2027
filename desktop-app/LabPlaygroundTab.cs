@@ -360,6 +360,111 @@ namespace DevOps2027Tracker
             _shell.SendCommand(cmd);
         }
 
+        // Borderless, hover-free selectable text (drag-select, Ctrl+C, right-click Copy on dark cards!)
+        private static ControlTemplate _selectableTpl = null;
+        private static ControlTemplate SelectableTemplate()
+        {
+            if (_selectableTpl != null) return _selectableTpl;
+            FrameworkElementFactory sv = new FrameworkElementFactory(typeof(ScrollViewer));
+            sv.Name = "PART_ContentHost";
+            sv.SetValue(Control.PaddingProperty, new Thickness(0));
+            sv.SetValue(FrameworkElement.MarginProperty, new Thickness(0));
+            ControlTemplate tpl = new ControlTemplate(typeof(TextBox));
+            tpl.VisualTree = sv;
+            _selectableTpl = tpl;
+            return tpl;
+        }
+
+        private static TextBox MakeSelectableText(string text, MediaBrush fg, double fontSize, string fontFamilyName, bool bold)
+        {
+            return new TextBox
+            {
+                Text = text ?? "",
+                IsReadOnly = true,
+                IsReadOnlyCaretVisible = false,
+                Template = SelectableTemplate(),
+                Background = Brushes.Transparent,
+                BorderThickness = new Thickness(0),
+                Padding = new Thickness(0),
+                Margin = new Thickness(0),
+                Foreground = fg,
+                SelectionBrush = Theme.BrushHex("#1D4ED8"),
+                SelectionOpacity = 0.65,
+                FontSize = fontSize,
+                FontFamily = new FontFamily(string.IsNullOrEmpty(fontFamilyName) ? "Segoe UI" : fontFamilyName),
+                FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal,
+                TextWrapping = TextWrapping.Wrap,
+                AcceptsReturn = true,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Hidden,
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                Cursor = Cursors.IBeam,
+                FocusVisualStyle = null
+            };
+        }
+
+        private static Button MakeCopyButton(string textToCopy, string label)
+        {
+            Button b = Theme.ActionButton(label, Theme.PanelSoft, Theme.Border, Theme.Muted, 7, 1, 9.2);
+            b.ToolTip = "Copy text to clipboard (or highlight & press Ctrl+C)";
+            b.Click += delegate
+            {
+                try
+                {
+                    Clipboard.SetText(textToCopy ?? "");
+                    b.Content = "Copied!";
+                    DispatcherTimer resetT = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1400) };
+                    resetT.Tick += delegate { resetT.Stop(); b.Content = label; };
+                    resetT.Start();
+                }
+                catch { }
+            };
+            return b;
+        }
+
+        private static void InsertTextIntoPrompt(TextBox termBox, string raw)
+        {
+            if (termBox == null || string.IsNullOrEmpty(raw)) return;
+            string cleaned = raw.Replace("\r\n", "\n").Replace("\r", "\n").Trim('\n');
+            if (cleaned.Contains("\n"))
+            {
+                string[] lines = cleaned.Split('\n');
+                List<string> nonEmpty = new List<string>();
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    string ln = lines[i].Trim();
+                    if (ln.Length > 0) nonEmpty.Add(ln);
+                }
+                cleaned = string.Join(" ; ", nonEmpty.ToArray());
+            }
+            if (cleaned.Length == 0) return;
+            if (termBox.Text.Length < _promptEnd) SyncTermBox(true);
+            if (termBox.SelectionStart < _promptEnd || termBox.CaretIndex < _promptEnd)
+            {
+                termBox.SelectionLength = 0;
+                termBox.CaretIndex = termBox.Text.Length;
+            }
+            int pos = termBox.SelectionStart;
+            int len = termBox.SelectionLength;
+            if (pos < _promptEnd) { pos = termBox.Text.Length; len = 0; }
+            _suppressEdit = true;
+            string before = termBox.Text.Substring(0, pos);
+            string after = (pos + len <= termBox.Text.Length) ? termBox.Text.Substring(pos + len) : "";
+            termBox.Text = before + cleaned + after;
+            termBox.CaretIndex = pos + cleaned.Length;
+            termBox.ScrollToEnd();
+            _suppressEdit = false;
+        }
+
+        private static void PasteClipboardIntoTerminal(TextBox termBox)
+        {
+            try
+            {
+                if (Clipboard.ContainsText())
+                    InsertTextIntoPrompt(termBox, Clipboard.GetText());
+            }
+            catch { }
+        }
+
         private static void ReplacePromptInput(string newInput)
         {
             if (_activeTermBox == null) return;
@@ -895,16 +1000,33 @@ namespace DevOps2027Tracker
 
                 Border scBox = new Border { Background = Theme.BrushHex("#060A13"), BorderBrush = Theme.Sky, BorderThickness = new Thickness(3, 1, 1, 1), CornerRadius = new CornerRadius(7), Padding = new Thickness(10, 7, 10, 7), Margin = new Thickness(0, 0, 0, 7) };
                 StackPanel scs = new StackPanel();
-                scs.Children.Add(new TextBlock { Text = "INCIDENT TICKET", FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = Theme.Sky, Margin = new Thickness(0, 0, 0, 2) });
-                scs.Children.Add(new TextBlock { Text = cur.Scenario, FontSize = 11.4, Foreground = Theme.Text, TextWrapping = TextWrapping.Wrap, LineHeight = 16.8 });
+                Grid scHdr = new Grid { Margin = new Thickness(0, 0, 0, 3) };
+                scHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                scHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                scHdr.Children.Add(new TextBlock { Text = "INCIDENT TICKET", FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = Theme.Sky, VerticalAlignment = VerticalAlignment.Center });
+                Button scCopy = MakeCopyButton(cur.Scenario, "Copy");
+                Grid.SetColumn(scCopy, 1); scHdr.Children.Add(scCopy);
+                scs.Children.Add(scHdr);
+                scs.Children.Add(MakeSelectableText(cur.Scenario, Theme.Text, 11.4, "Segoe UI", false));
                 scBox.Child = scs;
                 tc.Children.Add(scBox);
 
                 Border msBox = new Border { Background = Theme.BrushHex("#060A13"), BorderBrush = Theme.Indigo, BorderThickness = new Thickness(3, 1, 1, 1), CornerRadius = new CornerRadius(7), Padding = new Thickness(10, 7, 10, 7), Margin = new Thickness(0, 0, 0, 7) };
                 StackPanel mss = new StackPanel();
-                mss.Children.Add(new TextBlock { Text = "YOUR MISSION", FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = Theme.Indigo, Margin = new Thickness(0, 0, 0, 2) });
+                StringBuilder missionText = new StringBuilder();
                 for (int mi = 0; mi < cur.Mission.Count; mi++)
-                    mss.Children.Add(new TextBlock { Text = "• " + cur.Mission[mi], FontSize = 11.1, Foreground = Theme.Text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 1, 0, 2) });
+                {
+                    if (mi > 0) missionText.Append("\n");
+                    missionText.Append("• " + cur.Mission[mi]);
+                }
+                Grid msHdr = new Grid { Margin = new Thickness(0, 0, 0, 3) };
+                msHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                msHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                msHdr.Children.Add(new TextBlock { Text = "YOUR MISSION", FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = Theme.Indigo, VerticalAlignment = VerticalAlignment.Center });
+                Button msCopy = MakeCopyButton(string.Join("\n", cur.Mission.ToArray()), "Copy");
+                Grid.SetColumn(msCopy, 1); msHdr.Children.Add(msCopy);
+                mss.Children.Add(msHdr);
+                mss.Children.Add(MakeSelectableText(missionText.ToString(), Theme.Text, 11.1, "Segoe UI", false));
                 msBox.Child = mss;
                 tc.Children.Add(msBox);
 
@@ -974,7 +1096,7 @@ namespace DevOps2027Tracker
                         BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5),
                         Padding = new Thickness(7, 4, 7, 4), Margin = new Thickness(0, 0, 0, 3)
                     };
-                    crow.Child = new TextBlock { Text = (hasR ? (ok ? "PASS  " : "FAIL  ") : "WAIT  ") + cur.Checks[ci].Label, FontSize = 10.8, FontWeight = FontWeights.SemiBold, Foreground = hasR ? (ok ? Theme.GreenText : Theme.Danger) : Theme.Text, TextWrapping = TextWrapping.Wrap };
+                    crow.Child = MakeSelectableText((hasR ? (ok ? "PASS  " : "FAIL  ") : "WAIT  ") + cur.Checks[ci].Label, hasR ? (ok ? Theme.GreenText : Theme.Danger) : Theme.Text, 10.8, "Segoe UI", true);
                     cksPanel.Children.Add(crow);
                 }
                 ckBox.Child = cksPanel;
@@ -1000,7 +1122,7 @@ namespace DevOps2027Tracker
                     for (int hi = 0; hi < _hintLevel && hi < cur.Hints.Count; hi++)
                     {
                         Border hb = new Border { Background = Theme.BrushArgb(255, 38, 30, 12), BorderBrush = Theme.Warn, BorderThickness = new Thickness(3, 1, 1, 1), CornerRadius = new CornerRadius(5), Padding = new Thickness(8, 5, 8, 5), Margin = new Thickness(0, 0, 0, 4) };
-                        hb.Child = new TextBlock { Text = "Hint " + (hi + 1) + "/3: " + cur.Hints[hi], FontSize = 10.8, Foreground = Theme.Warn, TextWrapping = TextWrapping.Wrap };
+                        hb.Child = MakeSelectableText("Hint " + (hi + 1) + "/3: " + cur.Hints[hi], Theme.Warn, 10.8, "Segoe UI", false);
                         tc.Children.Add(hb);
                     }
                     if (_solOpen)
@@ -1029,8 +1151,9 @@ namespace DevOps2027Tracker
                             Grid fg = new Grid();
                             fg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(160) });
                             fg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                            TextBlock ftok = new TextBlock { Text = cur.FlagBreakdown[fi].Token, FontFamily = new FontFamily("Consolas"), FontSize = 10, Foreground = Theme.Sky, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 6, 0) };
-                            TextBlock fdsc = new TextBlock { Text = cur.FlagBreakdown[fi].Desc, FontSize = 10.4, Foreground = Theme.Text, TextWrapping = TextWrapping.Wrap };
+                            TextBox ftok = MakeSelectableText(cur.FlagBreakdown[fi].Token, Theme.Sky, 10, "Consolas", false);
+                            ftok.Margin = new Thickness(0, 0, 6, 0);
+                            TextBox fdsc = MakeSelectableText(cur.FlagBreakdown[fi].Desc, Theme.Text, 10.4, "Segoe UI", false);
                             Grid.SetColumn(ftok, 0); Grid.SetColumn(fdsc, 1);
                             fg.Children.Add(ftok); fg.Children.Add(fdsc);
                             fr.Child = fg;
@@ -1126,8 +1249,24 @@ namespace DevOps2027Tracker
                 termBox.CaretIndex = termBox.Text.Length;
                 termBox.ScrollToEnd();
             };
+            DataObject.AddPastingHandler(termBox, delegate(object s, DataObjectPastingEventArgs e)
+            {
+                e.CancelCommand();
+                if (e.DataObject != null && e.DataObject.GetDataPresent(DataFormats.Text))
+                {
+                    string clip = Convert.ToString(e.DataObject.GetData(DataFormats.Text));
+                    InsertTextIntoPrompt(termBox, clip);
+                }
+            });
             termBox.PreviewKeyDown += delegate(object s, KeyEventArgs e)
             {
+                // Ctrl+V safely pastes at the live prompt (never corrupts scrollback!)
+                if (e.Key == Key.V && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
+                {
+                    e.Handled = true;
+                    PasteClipboardIntoTerminal(termBox);
+                    return;
+                }
                 // Ctrl+L clears screen (keeps shell cwd/vars alive!)
                 if (e.Key == Key.L && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
                 {
@@ -1253,7 +1392,7 @@ namespace DevOps2027Tracker
 
             tcs.Children.Add(new TextBlock
             {
-                Text = "Type directly at the prompt above & press Enter  ·  Up/Down = history  ·  Ctrl+L = clear  ·  Ctrl+C = interrupt  ·  cd & vars persist!",
+                Text = "Type directly at the prompt above & press Enter  ·  Select & Ctrl+C from Ticket/Mission, Ctrl+V to paste  ·  Up/Down = history  ·  Ctrl+L = clear  ·  Ctrl+C = interrupt",
                 FontSize = 10,
                 Foreground = Theme.Muted,
                 TextWrapping = TextWrapping.Wrap
@@ -1294,15 +1433,7 @@ namespace DevOps2027Tracker
                 else if (_conceptTab == "interviewPitch") body = cur.Concept.InterviewPitch;
 
                 Border cbBorder = new Border { Background = Theme.BrushHex("#060A13"), BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(7), Padding = new Thickness(9, 7, 9, 7) };
-                cbBorder.Child = new TextBlock
-                {
-                    Text = body,
-                    FontFamily = _conceptTab == "architecture" ? new FontFamily("Consolas") : new FontFamily("Segoe UI"),
-                    FontSize = _conceptTab == "architecture" ? 10.8 : 11.4,
-                    Foreground = _conceptTab == "architecture" ? Theme.Sky : Theme.Text,
-                    TextWrapping = TextWrapping.Wrap,
-                    LineHeight = 16.8
-                };
+                cbBorder.Child = MakeSelectableText(body, _conceptTab == "architecture" ? Theme.Sky : Theme.Text, _conceptTab == "architecture" ? 10.8 : 11.4, _conceptTab == "architecture" ? "Consolas" : "Segoe UI", false);
                 cs.Children.Add(cbBorder);
                 cCard.Child = cs;
                 right.Children.Add(cCard);
