@@ -224,6 +224,7 @@ namespace DevOps2027Tracker
         private static readonly JavaScriptSerializer Json = new JavaScriptSerializer { MaxJsonLength = 8 * 1024 * 1024 };
 
         // Session UI state (persisted across tab refreshes)
+        private static string _selectedPhase = "P1";
         private static string _selectedSec = "w01";
         private static string _selectedId = "w1_1";
         private static bool _blindMode = false;
@@ -256,11 +257,24 @@ namespace DevOps2027Tracker
         {
             if (string.IsNullOrEmpty(id)) return;
             _selectedId = id;
+            if (id.StartsWith("p2_")) { _selectedPhase = "P2"; }
+            else if (id.StartsWith("p3_")) { _selectedPhase = "P3"; }
+            else if (id.StartsWith("p4_")) { _selectedPhase = "P4"; }
+            else if (id.StartsWith("p5_")) { _selectedPhase = "P5"; }
+            else if (id.StartsWith("p6_")) { _selectedPhase = "P6"; }
+            else if (id.StartsWith("p7_")) { _selectedPhase = "P7"; }
+            else if (id.StartsWith("p8_")) { _selectedPhase = "P8"; }
+            else if (id.StartsWith("p9_")) { _selectedPhase = "P9"; }
+            else if (id.StartsWith("p10_")) { _selectedPhase = "P10"; }
+            else if (id.StartsWith("p11_")) { _selectedPhase = "P11"; }
+            else if (id.StartsWith("p12_")) { _selectedPhase = "P12"; }
+            else { _selectedPhase = "P1"; }
             if (id.StartsWith("d0_")) _selectedSec = "day0";
             else if (id.StartsWith("w1_")) _selectedSec = "w01";
             else if (id.StartsWith("w2_")) _selectedSec = "w02";
             else if (id.StartsWith("w3_")) _selectedSec = "w03";
             else if (id == "c_1") _selectedSec = "cleanup";
+            else _selectedSec = "all";
             _hintLevel = 0;
             _solOpen = false;
         }
@@ -357,88 +371,156 @@ namespace DevOps2027Tracker
             _suppressEdit = false;
         }
 
-        public static List<PgChallenge> LoadChallenges(string repoRoot)
+        public class PhasePack
         {
-            List<PgChallenge> list = new List<PgChallenge>();
-            try
+            public string Phase { get; set; }
+            public string ShortLabel { get; set; }
+            public string Title { get; set; }
+            public List<string[]> Sections { get; set; }
+            public List<PgChallenge> Challenges { get; set; }
+            public PhasePack() { Sections = new List<string[]>(); Challenges = new List<PgChallenge>(); }
+        }
+
+        private static readonly string[][] PhaseCatalog = new string[][] {
+            new string[] { "P1", "P1 · Foundations", "labs-phase1-playground.js" },
+            new string[] { "P2", "P2 · Azure AZ-104", "labs-phase2-playground.js" },
+            new string[] { "P3", "P3 · Docker & K8s", "labs-phase3-playground.js" },
+            new string[] { "P4", "P4 · CKA Sprint", "labs-phase4-playground.js" },
+            new string[] { "P5", "P5 · AWS & DB Ops", "labs-phase5-playground.js" },
+            new string[] { "P6", "P6 · Cert Buffer", "labs-phase6-playground.js" },
+            new string[] { "P7", "P7 · Nginx/GitLab", "labs-phase7-playground.js" },
+            new string[] { "P8", "P8 · TF/CI/Ansible", "labs-phase8-playground.js" },
+            new string[] { "P9", "P9 · Vault/GitOps", "labs-phase9-playground.js" },
+            new string[] { "P10", "P10 · Python/Obs", "labs-phase10-playground.js" },
+            new string[] { "P11", "P11 · GenAI/Mocks", "labs-phase11-playground.js" },
+            new string[] { "P12", "P12 · OpenShift 4", "labs-phase12-playground.js" }
+        };
+
+        public static List<PhasePack> LoadAllPhases(string repoRoot)
+        {
+            List<PhasePack> packs = new List<PhasePack>();
+            for (int pi = 0; pi < PhaseCatalog.Length; pi++)
             {
-                string path = IOPath.Combine(repoRoot, "data", "labs-phase1-playground.js");
-                if (!File.Exists(path)) return list;
-                string raw = File.ReadAllText(path, Encoding.UTF8);
-                int eq = raw.IndexOf('=');
-                if (eq < 0) return list;
-                string json = raw.Substring(eq + 1).Trim();
-                if (json.EndsWith(";")) json = json.Substring(0, json.Length - 1).Trim();
-
-                Dictionary<string, object> root = Json.Deserialize<Dictionary<string, object>>(json);
-                if (root == null || !root.ContainsKey("challenges")) return list;
-                ArrayList arr = root["challenges"] as ArrayList;
-                if (arr == null) return list;
-
-                for (int i = 0; i < arr.Count; i++)
+                string code = PhaseCatalog[pi][0];
+                string lbl = PhaseCatalog[pi][1];
+                string file = PhaseCatalog[pi][2];
+                string path = IOPath.Combine(repoRoot, "data", file);
+                if (!File.Exists(path)) continue;
+                try
                 {
-                    Dictionary<string, object> d = arr[i] as Dictionary<string, object>;
-                    if (d == null) continue;
-                    PgChallenge ch = new PgChallenge
-                    {
-                        Id = GetStr(d, "id"),
-                        Section = GetStr(d, "section"),
-                        Code = GetStr(d, "code"),
-                        Difficulty = GetStr(d, "difficulty"),
-                        EstMinutes = GetInt(d, "estMinutes", 10),
-                        Topic = GetStr(d, "topic"),
-                        Title = GetStr(d, "title"),
-                        TicketSeverity = GetStr(d, "ticketSeverity"),
-                        Scenario = GetStr(d, "scenario"),
-                        SetupCmd = GetStr(d, "setupCmd"),
-                        ResetCmd = GetStr(d, "resetCmd"),
-                        StarterCmd = GetStr(d, "starterCmd"),
-                        SolutionCmd = GetStr(d, "solutionCmd")
-                    };
-                    ArrayList ms = d.ContainsKey("mission") ? d["mission"] as ArrayList : null;
-                    if (ms != null) foreach (object o in ms) ch.Mission.Add(Convert.ToString(o));
+                    string raw = File.ReadAllText(path, Encoding.UTF8);
+                    int eq = raw.IndexOf('=');
+                    if (eq < 0) continue;
+                    string json = raw.Substring(eq + 1).Trim();
+                    if (json.EndsWith(";")) json = json.Substring(0, json.Length - 1).Trim();
+                    Dictionary<string, object> root = Json.Deserialize<Dictionary<string, object>>(json);
+                    if (root == null || !root.ContainsKey("challenges")) continue;
 
-                    ArrayList hs = d.ContainsKey("hints") ? d["hints"] as ArrayList : null;
-                    if (hs != null) foreach (object o in hs) ch.Hints.Add(Convert.ToString(o));
-
-                    ArrayList fb = d.ContainsKey("flagBreakdown") ? d["flagBreakdown"] as ArrayList : null;
-                    if (fb != null)
+                    PhasePack pk = new PhasePack { Phase = code, ShortLabel = lbl, Title = GetStr(root, "title") };
+                    ArrayList sArr = root.ContainsKey("sections") ? root["sections"] as ArrayList : null;
+                    if (sArr != null)
                     {
-                        foreach (object o in fb)
+                        foreach (object so in sArr)
                         {
-                            ArrayList pair = o as ArrayList;
+                            ArrayList pair = so as ArrayList;
                             if (pair != null && pair.Count >= 2)
-                                ch.FlagBreakdown.Add(new PgFlagItem { Token = Convert.ToString(pair[0]), Desc = Convert.ToString(pair[1]) });
+                                pk.Sections.Add(new string[] { Convert.ToString(pair[0]), Convert.ToString(pair[1]) });
                         }
                     }
-
-                    ArrayList cks = d.ContainsKey("checks") ? d["checks"] as ArrayList : null;
-                    if (cks != null)
+                    else if (code == "P1")
                     {
-                        foreach (object o in cks)
+                        pk.Sections.Add(new string[] { "day0", "Day-0" });
+                        pk.Sections.Add(new string[] { "w01", "W01 Net & HW" });
+                        pk.Sections.Add(new string[] { "w02", "W02 Linux & LVM" });
+                        pk.Sections.Add(new string[] { "w03", "W03 Debug/Bash/Git" });
+                        pk.Sections.Add(new string[] { "cleanup", "Cleanup" });
+                    }
+                    ArrayList arr = root["challenges"] as ArrayList;
+                    if (arr != null)
+                    {
+                        for (int i = 0; i < arr.Count; i++)
                         {
-                            Dictionary<string, object> cd = o as Dictionary<string, object>;
-                            if (cd != null) ch.Checks.Add(new PgCheckItem { Label = GetStr(cd, "label"), Cmd = GetStr(cd, "cmd") });
+                            Dictionary<string, object> d = arr[i] as Dictionary<string, object>;
+                            if (d == null) continue;
+                            pk.Challenges.Add(ParseChallenge(d));
                         }
                     }
+                    if (pk.Challenges.Count > 0) packs.Add(pk);
+                }
+                catch { }
+            }
+            return packs;
+        }
 
-                    Dictionary<string, object> co = d.ContainsKey("concept") ? d["concept"] as Dictionary<string, object> : null;
-                    if (co != null)
-                    {
-                        ch.Concept = new PgConcept
-                        {
-                            Architecture = GetStr(co, "architecture"),
-                            UnderTheHood = GetStr(co, "underTheHood"),
-                            MultiCloud = GetStr(co, "multiCloud"),
-                            SecCostTraps = GetStr(co, "secCostTraps"),
-                            InterviewPitch = GetStr(co, "interviewPitch")
-                        };
-                    }
-                    list.Add(ch);
+        private static PgChallenge ParseChallenge(Dictionary<string, object> d)
+        {
+            PgChallenge ch = new PgChallenge
+            {
+                Id = GetStr(d, "id"),
+                Section = GetStr(d, "section"),
+                Code = GetStr(d, "code"),
+                Difficulty = GetStr(d, "difficulty"),
+                EstMinutes = GetInt(d, "estMinutes", 10),
+                Topic = GetStr(d, "topic"),
+                Title = GetStr(d, "title"),
+                TicketSeverity = GetStr(d, "ticketSeverity"),
+                Scenario = GetStr(d, "scenario"),
+                SetupCmd = GetStr(d, "setupCmd"),
+                ResetCmd = GetStr(d, "resetCmd"),
+                StarterCmd = GetStr(d, "starterCmd"),
+                SolutionCmd = GetStr(d, "solutionCmd")
+            };
+            ArrayList ms = d.ContainsKey("mission") ? d["mission"] as ArrayList : null;
+            if (ms != null) foreach (object o in ms) ch.Mission.Add(Convert.ToString(o));
+            ArrayList hs = d.ContainsKey("hints") ? d["hints"] as ArrayList : null;
+            if (hs != null) foreach (object o in hs) ch.Hints.Add(Convert.ToString(o));
+            ArrayList fb = d.ContainsKey("flagBreakdown") ? d["flagBreakdown"] as ArrayList : null;
+            if (fb != null)
+            {
+                foreach (object o in fb)
+                {
+                    ArrayList pair = o as ArrayList;
+                    if (pair != null && pair.Count >= 2)
+                        ch.FlagBreakdown.Add(new PgFlagItem { Token = Convert.ToString(pair[0]), Desc = Convert.ToString(pair[1]) });
                 }
             }
-            catch { }
-            return list;
+            ArrayList cks = d.ContainsKey("checks") ? d["checks"] as ArrayList : null;
+            if (cks != null)
+            {
+                foreach (object o in cks)
+                {
+                    Dictionary<string, object> cd = o as Dictionary<string, object>;
+                    if (cd != null) ch.Checks.Add(new PgCheckItem { Label = GetStr(cd, "label"), Cmd = GetStr(cd, "cmd") });
+                }
+            }
+            Dictionary<string, object> co = d.ContainsKey("concept") ? d["concept"] as Dictionary<string, object> : null;
+            if (co != null)
+            {
+                ch.Concept = new PgConcept
+                {
+                    Architecture = GetStr(co, "architecture"),
+                    UnderTheHood = GetStr(co, "underTheHood"),
+                    MultiCloud = GetStr(co, "multiCloud"),
+                    SecCostTraps = GetStr(co, "secCostTraps"),
+                    InterviewPitch = GetStr(co, "interviewPitch")
+                };
+            }
+            return ch;
+        }
+
+        public static List<PgChallenge> LoadChallenges(string repoRoot)
+        {
+            List<PgChallenge> all = new List<PgChallenge>();
+            List<PhasePack> packs = LoadAllPhases(repoRoot);
+            for (int i = 0; i < packs.Count; i++) all.AddRange(packs[i].Challenges);
+            return all;
+        }
+
+        private static string RegexStripCount(string raw)
+        {
+            if (string.IsNullOrEmpty(raw)) return "";
+            int p = raw.IndexOf(" (");
+            return p > 0 ? raw.Substring(0, p).Trim() : raw.Trim();
         }
 
         private static string GetStr(Dictionary<string, object> d, string k)
@@ -543,15 +625,20 @@ namespace DevOps2027Tracker
         {
             EnsureShell(disp);
             StackPanel sp = new StackPanel();
-            List<PgChallenge> all = LoadChallenges(eng.RepoRoot);
-            if (all.Count == 0)
+            List<PhasePack> packs = LoadAllPhases(eng.RepoRoot);
+            if (packs.Count == 0)
             {
-                sp.Children.Add(new TextBlock { Text = "Could not load data/labs-phase1-playground.js", Foreground = Theme.Danger, FontSize = 13, Margin = new Thickness(4) });
+                sp.Children.Add(new TextBlock { Text = "Could not load any data/labs-phase*-playground.js files.", Foreground = Theme.Danger, FontSize = 13, Margin = new Thickness(4) });
                 return sp;
             }
+            PhasePack curPack = packs.FirstOrDefault(p => p.Phase == _selectedPhase) ?? packs[0];
+            _selectedPhase = curPack.Phase;
+            List<PgChallenge> all = curPack.Challenges;
+            List<PgChallenge> grandAll = new List<PgChallenge>();
+            for (int pi = 0; pi < packs.Count; pi++) grandAll.AddRange(packs[pi].Challenges);
 
             List<PgChallenge> visible = _selectedSec == "all" ? all : all.Where(c => c.Section == _selectedSec).ToList();
-            if (visible.Count == 0) visible = all;
+            if (visible.Count == 0) { _selectedSec = "all"; visible = all; }
             PgChallenge cur = visible.FirstOrDefault(c => c.Id == _selectedId) ?? all.FirstOrDefault(c => c.Id == _selectedId) ?? visible[0];
             _selectedId = cur.Id;
 
@@ -566,6 +653,31 @@ namespace DevOps2027Tracker
             };
             int doneCnt = all.Count(c => isLabDone(c.Id));
             int masteredCnt = all.Count(c => eng.State.LabsMastery.ContainsKey(c.Id) && !string.IsNullOrEmpty(eng.State.LabsMastery[c.Id]));
+            int grandDone = grandAll.Count(c => isLabDone(c.Id));
+
+            // Multi-Phase Selector Bar (auto-discovers P1..P12!)
+            WrapPanel phaseBar = new WrapPanel { Margin = new Thickness(0, 0, 0, 7) };
+            for (int pi = 0; pi < packs.Count; pi++)
+            {
+                PhasePack pk = packs[pi];
+                bool pAct = (pk.Phase == curPack.Phase);
+                int pDone = pk.Challenges.Count(c => isLabDone(c.Id));
+                bool pFull = (pk.Challenges.Count > 0 && pDone == pk.Challenges.Count);
+                Button pBtn = Theme.ActionButton(pk.ShortLabel + " (" + pDone + "/" + pk.Challenges.Count + ")", pAct ? Theme.BlueBg : (pFull ? Theme.GreenBg : Theme.Card), pAct ? Theme.Sky : (pFull ? Theme.GreenBorder : Theme.Border), pAct ? Theme.Sky : (pFull ? Theme.GreenText : Theme.Muted), 10, 5, 10.8);
+                pBtn.Margin = new Thickness(0, 0, 6, 4);
+                string pkCode = pk.Phase;
+                string pkFirstId = pk.Challenges[0].Id;
+                pBtn.Click += delegate
+                {
+                    _selectedPhase = pkCode;
+                    _selectedSec = "all";
+                    _selectedId = pkFirstId;
+                    _hintLevel = 0; _solOpen = false;
+                    refreshUi();
+                };
+                phaseBar.Children.Add(pBtn);
+            }
+            sp.Children.Add(phaseBar);
 
             // Top Banner
             Border banner = new Border { Background = Theme.Panel, BorderBrush = doneCnt == all.Count ? Theme.GreenBorder : Theme.BlueBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 0, 0, 8) };
@@ -573,7 +685,7 @@ namespace DevOps2027Tracker
             bg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             bg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             StackPanel bLeft = new StackPanel();
-            bLeft.Children.Add(new TextBlock { Text = "PHASE 1 LIVE WSL2 PLAYGROUND  ·  " + doneCnt + " / " + all.Count + " DONE  ·  " + masteredCnt + " AUTO-GRADED  ·  $0 CLOUD COST", FontSize = 11.8, FontWeight = FontWeights.Bold, Foreground = Theme.Sky, TextWrapping = TextWrapping.Wrap });
+            bLeft.Children.Add(new TextBlock { Text = curPack.ShortLabel.ToUpperInvariant() + " PLAYGROUND  ·  " + doneCnt + " / " + all.Count + " DONE (" + grandDone + "/" + grandAll.Count + " TOTAL)  ·  " + masteredCnt + " AUTO-GRADED", FontSize = 11.6, FontWeight = FontWeights.Bold, Foreground = Theme.Sky, TextWrapping = TextWrapping.Wrap });
             Border pb = Theme.ProgressBar(all.Count > 0 ? (doneCnt * 100.0 / all.Count) : 0, Theme.Green, 5);
             pb.Margin = new Thickness(0, 6, 14, 0);
             bLeft.Children.Add(pb);
@@ -613,17 +725,11 @@ namespace DevOps2027Tracker
             banner.Child = bg;
             sp.Children.Add(banner);
 
-            // Section Filter Pills
+            // Dynamic Section Filter Pills for Active Phase
             WrapPanel secBar = new WrapPanel { Margin = new Thickness(0, 0, 0, 7) };
-            string[][] secDefs = new string[][] {
-                new string[] { "day0", "Day-0" },
-                new string[] { "w01", "W01 Net & HW" },
-                new string[] { "w02", "W02 Linux & LVM" },
-                new string[] { "w03", "W03 Debug/Bash/Git" },
-                new string[] { "cleanup", "Cleanup" },
-                new string[] { "all", "All" }
-            };
-            for (int si = 0; si < secDefs.Length; si++)
+            List<string[]> secDefs = new List<string[]>(curPack.Sections);
+            secDefs.Add(new string[] { "all", "All" });
+            for (int si = 0; si < secDefs.Count; si++)
             {
                 string sk = secDefs[si][0];
                 bool sAct = (_selectedSec == sk);
@@ -633,7 +739,8 @@ namespace DevOps2027Tracker
                 MediaBrush sBg = sAct ? Theme.BlueBg : (sFull ? Theme.GreenBg : Theme.Card);
                 MediaBrush sBd = sAct ? Theme.Sky : (sFull ? Theme.GreenBorder : Theme.Border);
                 MediaBrush sFg = sAct ? Theme.Sky : (sFull ? Theme.GreenText : (sDone > 0 ? Theme.Green : Theme.Muted));
-                Button sbBtn = Theme.ActionButton(secDefs[si][1] + " (" + sDone + "/" + sTotal + ")", sBg, sBd, sFg, 10, 4, 10.8);
+                string cleanLbl = RegexStripCount(secDefs[si][1]);
+                Button sbBtn = Theme.ActionButton(cleanLbl + " (" + sDone + "/" + sTotal + ")", sBg, sBd, sFg, 10, 4, 10.8);
                 sbBtn.Margin = new Thickness(0, 0, 6, 4);
                 sbBtn.Click += delegate
                 {

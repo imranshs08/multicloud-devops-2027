@@ -476,6 +476,7 @@
   </div>
 
   <script src="data/labs-phase1-playground.js"></script>
+  <script src="data/labs-phase2-playground.js"></script>
   <script>
     const SECTIONS = [
       {
@@ -977,11 +978,26 @@
     render();
 
     // =========================================================
-    // PHASE 1 ENTERPRISE INTERACTIVE PLAYGROUND (All 28 Labs)
+    // MULTI-PHASE ENTERPRISE INTERACTIVE PLAYGROUND (P1–P12!)
     // =========================================================
     (function initPlayground() {
-      const PG = window.PHASE1_PLAYGROUND;
-      if (!PG || !PG.challenges || !PG.challenges.length) return;
+      const PHASE_PACKS = [
+        window.PHASE1_PLAYGROUND && { code: "P1", label: "P1 · Foundations", data: window.PHASE1_PLAYGROUND },
+        window.PHASE2_PLAYGROUND && { code: "P2", label: "P2 · Azure AZ-104", data: window.PHASE2_PLAYGROUND },
+        window.PHASE3_PLAYGROUND && { code: "P3", label: "P3 · Docker & K8s", data: window.PHASE3_PLAYGROUND },
+        window.PHASE4_PLAYGROUND && { code: "P4", label: "P4 · CKA Sprint", data: window.PHASE4_PLAYGROUND },
+        window.PHASE5_PLAYGROUND && { code: "P5", label: "P5 · AWS & DB Ops", data: window.PHASE5_PLAYGROUND },
+        window.PHASE6_PLAYGROUND && { code: "P6", label: "P6 · Cert Buffer", data: window.PHASE6_PLAYGROUND },
+        window.PHASE7_PLAYGROUND && { code: "P7", label: "P7 · Nginx/GitLab", data: window.PHASE7_PLAYGROUND },
+        window.PHASE8_PLAYGROUND && { code: "P8", label: "P8 · TF/CI/Ansible", data: window.PHASE8_PLAYGROUND },
+        window.PHASE9_PLAYGROUND && { code: "P9", label: "P9 · Vault/GitOps", data: window.PHASE9_PLAYGROUND },
+        window.PHASE10_PLAYGROUND && { code: "P10", label: "P10 · Python/Obs", data: window.PHASE10_PLAYGROUND },
+        window.PHASE11_PLAYGROUND && { code: "P11", label: "P11 · GenAI/Mocks", data: window.PHASE11_PLAYGROUND },
+        window.PHASE12_PLAYGROUND && { code: "P12", label: "P12 · OpenShift 4", data: window.PHASE12_PLAYGROUND }
+      ].filter(Boolean);
+      if (!PHASE_PACKS.length) return;
+      let curPhase = "P1";
+      let PG = PHASE_PACKS[0].data;
       const MKEY = "md2027_p1_mastery_v2";
       const mastery = JSON.parse(localStorage.getItem(MKEY) || "{}");
       const saveM = () => localStorage.setItem(MKEY, JSON.stringify(mastery));
@@ -990,8 +1006,10 @@
       let curSec = "w01";
       const qpLab = new URLSearchParams(window.location.search).get("lab");
       if (qpLab) {
-        const hit = PG.challenges.find(c => c.id === qpLab);
-        if (hit) { curId = hit.id; curSec = hit.section; }
+        for (const pk of PHASE_PACKS) {
+          const hit = pk.data.challenges.find(c => c.id === qpLab);
+          if (hit) { curPhase = pk.code; PG = pk.data; curId = hit.id; curSec = hit.section; break; }
+        }
       }
       let mode = "pg"; // "pg" | "classic"
       let blindMode = false;
@@ -1377,6 +1395,8 @@
 
       function renderPg() {
         const isDone = (id) => !!st[id] || !!mastery[id];
+        const pkObj = PHASE_PACKS.find(p => p.code === curPhase) || PHASE_PACKS[0];
+        PG = pkObj.data;
         const visList = curSec === "all" ? PG.challenges : PG.challenges.filter(c => c.section === curSec);
         if (!visList.some(c => c.id === curId) && visList.length) curId = visList[0].id;
         const ch = getCur();
@@ -1384,15 +1404,18 @@
         const logs = simLog[ch.id] || [];
         const checks = checkState[ch.id] || ch.checks.map(() => null);
         const mCnt = PG.challenges.filter(c => isDone(c.id)).length;
+        const grandAll = PHASE_PACKS.flatMap(p => p.data.challenges);
+        const grandDone = grandAll.filter(c => isDone(c.id)).length;
         const sevCls = ch.ticketSeverity.includes("OPS") ? "ops" : (ch.ticketSeverity.includes("FINOPS") ? "fin" : "");
+        const baseSecs = PG.sections || [["day0","Day-0"],["w01","W01"],["w02","W02"],["w03","W03"],["cleanup","Cleanup"]];
         const secMeta = [
-          ["all", `All (${PG.challenges.filter(c => isDone(c.id)).length}/${PG.challenges.length})`],
-          ["day0", `Day-0 (${PG.challenges.filter(c => c.section === "day0" && isDone(c.id)).length}/6)`],
-          ["w01", `W01 (${PG.challenges.filter(c => c.section === "w01" && isDone(c.id)).length}/6)`],
-          ["w02", `W02 (${PG.challenges.filter(c => c.section === "w02" && isDone(c.id)).length}/6)`],
-          ["w03", `W03 (${PG.challenges.filter(c => c.section === "w03" && isDone(c.id)).length}/9)`],
-          ["cleanup", `Cleanup (${PG.challenges.filter(c => c.section === "cleanup" && isDone(c.id)).length}/1)`]
-        ];
+          ["all", `All (${PG.challenges.filter(c => isDone(c.id)).length}/${PG.challenges.length})`]
+        ].concat(baseSecs.map(s => {
+          const clean = s[1].replace(/\s*\([^)]*\)\s*$/, "");
+          const tot = PG.challenges.filter(c => c.section === s[0]).length;
+          const dn = PG.challenges.filter(c => c.section === s[0] && isDone(c.id)).length;
+          return [s[0], `${clean} (${dn}/${tot})`];
+        }));
         const cChips = ch.section === "day0" ? ["uname -a", "cat /etc/wsl.conf", "ps -p 1 -o comm=", "command -v shellcheck", "df -h /"]
           : ch.id === "w1_1" ? ["lscpu", "free -h", "vmstat 1 3", "lsblk"]
           : ch.id === "w1_2" ? ["fio rand4k", "fio seq1m"]
@@ -1465,11 +1488,14 @@
 
         root.innerHTML = `<div class="pg-shell">
           <div class="info-box" style="margin:0;border-left-color:#38bdf8;display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;">
-            <div style="flex:1;min-width:260px;"><strong>🎮 Phase 1 Enterprise Playground</strong> — <b>${mCnt} / ${PG.challenges.length}</b> mastered · Real direct-typing WSL2 shell in <code>DevOps2027Tracker.exe</code> · Web/Android uses instant JS simulator.</div>
+            <div style="flex:1;min-width:260px;"><strong>🎮 ${esc(pkObj.label)} Playground</strong> — <b>${mCnt}/${PG.challenges.length}</b> done (<b>${grandDone}/${grandAll.length}</b> total across ${PHASE_PACKS.length} phases)</div>
             <div style="display:flex;gap:7px;align-items:center;flex-shrink:0;">
               ${blindMode ? `<span class="badge warn" id="pgTimerTxt">⏱ ${fmtTime(timerLeft)}</span>` : ""}
               <button type="button" class="pg-btn ${blindMode ? "warn" : ""}" id="pgBlindBtn">${blindMode ? "Exit Blind Mode" : "🎯 Exam / Blind Mode"}</button>
             </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            ${PHASE_PACKS.map(pk => `<button type="button" class="pg-btn${curPhase === pk.code ? " ok" : ""}" data-phase="${pk.code}">${esc(pk.label)} (${pk.data.challenges.filter(c => isDone(c.id)).length}/${pk.data.challenges.length})</button>`).join("")}
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;">
             ${secMeta.map(sm => `<button type="button" class="pg-btn${curSec === sm[0] ? " primary" : ""}" data-sec="${sm[0]}">${sm[1]}</button>`).join("")}
@@ -1547,6 +1573,13 @@
           </div>
         </div>`;
 
+        root.querySelectorAll("[data-phase]").forEach(b => b.addEventListener("click", () => {
+          curPhase = b.dataset.phase;
+          const pk = PHASE_PACKS.find(p => p.code === curPhase);
+          if (pk) { PG = pk.data; curSec = "all"; curId = PG.challenges[0].id; }
+          hintLevel = 0; solOpen = false;
+          renderPg();
+        }));
         root.querySelectorAll("[data-sec]").forEach(b => b.addEventListener("click", () => {
           curSec = b.dataset.sec;
           const first = curSec === "all" ? PG.challenges[0] : PG.challenges.find(c => c.section === curSec);
