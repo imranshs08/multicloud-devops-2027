@@ -94,7 +94,10 @@ namespace DevOps2027Tracker
         [DllImport("kernel32.dll", SetLastError = true)] private static extern bool SetConsoleMode(IntPtr hConsoleHandle, uint dwMode);
         [DllImport("kernel32.dll", SetLastError = true)] private static extern bool GetConsoleScreenBufferInfoEx(IntPtr hConsoleOutput, ref CONSOLE_SCREEN_BUFFER_INFOEX lpConsoleScreenBufferInfoEx);
         [DllImport("kernel32.dll", SetLastError = true)] private static extern bool SetConsoleScreenBufferInfoEx(IntPtr hConsoleOutput, ref CONSOLE_SCREEN_BUFFER_INFOEX lpConsoleScreenBufferInfoEx);
+        [DllImport("kernel32.dll", SetLastError = true)] private static extern bool SetConsoleTextAttribute(IntPtr hConsoleOutput, ushort wAttributes);
+        [DllImport("kernel32.dll", SetLastError = true)] private static extern bool FillConsoleOutputAttribute(IntPtr hConsoleOutput, ushort wAttribute, uint nLength, COORD dwWriteCoord, out uint lpNumberOfAttrsWritten);
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] private static extern bool SetCurrentConsoleFontEx(IntPtr hConsoleOutput, bool bMaximumWindow, ref CONSOLE_FONT_INFOEX lpConsoleCurrentFontEx);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] private static extern bool GetCurrentConsoleFontEx(IntPtr hConsoleOutput, bool bMaximumWindow, ref CONSOLE_FONT_INFOEX lpConsoleCurrentFontEx);
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] private static extern bool WriteConsoleInputW(IntPtr hConsoleInput, INPUT_RECORD[] lpBuffer, uint nLength, out uint lpNumberOfEventsWritten);
 
         [StructLayout(LayoutKind.Sequential)]
@@ -166,7 +169,7 @@ namespace DevOps2027Tracker
             catch { }
         }
 
-        private static void EmbedIntoParentLocked(IntPtr parentHwnd, int width, int height)
+        private static void EmbedIntoParentLocked(IntPtr parentHwnd, int width, int height, bool isInitialSpawn)
         {
             if (!IsAlive || parentHwnd == IntPtr.Zero) return;
             int w = Math.Max(40, width);
@@ -175,12 +178,13 @@ namespace DevOps2027Tracker
             _lastH = h;
             _attachedParent = parentHwnd;
 
-            // Strict Win32 reparent order: SetParent FIRST, then style, then SetWindowPos(FRAMECHANGED), then RedrawWindow!
+            // Strict Win32 reparent order: SetParent FIRST, then style (no H-scroll), then SetWindowPos(FRAMECHANGED), then RedrawWindow!
             SetParent(_consoleHwnd, parentHwnd);
             int style = GetWindowLong(_consoleHwnd, GWL_STYLE);
-            style = (style & ~(WS_CAPTION | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_SYSMENU | WS_POPUP)) | WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS;
+            style = (style & ~(WS_CAPTION | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_SYSMENU | WS_POPUP | 0x00100000)) | WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS;
             SetWindowLong(_consoleHwnd, GWL_STYLE, style);
             SetWindowPos(_consoleHwnd, IntPtr.Zero, 0, 0, w, h, SWP_FRAMECHANGED | SWP_SHOWWINDOW | SWP_NOZORDER | SWP_NOACTIVATE);
+            ApplyDarkThemeAndInputModeLocked(isInitialSpawn);
             RedrawWindow(_consoleHwnd, IntPtr.Zero, IntPtr.Zero, RDW_INVALIDATE | RDW_UPDATENOW | RDW_ALLCHILDREN);
         }
 
@@ -244,7 +248,7 @@ namespace DevOps2027Tracker
                 _consoleHwnd = found;
                 _ownerPid = (int)foundPid;
 
-                ApplyDarkThemeAndInputModeLocked();
+                ApplyDarkThemeAndInputModeLocked(true);
                 SetState("Connected");
             }
             catch (Exception ex)
@@ -255,7 +259,7 @@ namespace DevOps2027Tracker
             }
         }
 
-        private static void ApplyDarkThemeAndInputModeLocked()
+        private static void ApplyDarkThemeAndInputModeLocked(bool fillBg)
         {
             if (_ownerPid <= 0) return;
             try
@@ -297,11 +301,32 @@ namespace DevOps2027Tracker
                                 csbi.ColorTable[14] = Rgb(0xFB, 0xBF, 0x24);
                                 csbi.ColorTable[15] = Rgb(0xF8, 0xFA, 0xFC);
                                 csbi.wAttributes = 0x000A;
-                                short maxR = csbi.dwSize.X > 0 ? csbi.dwSize.X : (short)120;
-                                short maxB = csbi.dwSize.Y > 0 ? csbi.dwSize.Y : (short)300;
-                                if (csbi.srWindow.Right + 1 <= maxR) csbi.srWindow.Right = (short)(csbi.srWindow.Right + 1);
-                                if (csbi.srWindow.Bottom + 1 <= maxB) csbi.srWindow.Bottom = (short)(csbi.srWindow.Bottom + 1);
+
+                                // Match buffer width & viewport rows cleanly to actual embedded pixel size (eliminates smaller inner box!)
+                                CONSOLE_FONT_INFOEX curF = new CONSOLE_FONT_INFOEX();
+                                curF.cbSize = (uint)Marshal.SizeOf(typeof(CONSOLE_FONT_INFOEX));
+                                short fw = 8, fh = 15;
+                                if (GetCurrentConsoleFontEx(hOut, false, ref curF) && curF.dwFontSize.X > 0 && curF.dwFontSize.Y > 0)
+                                {
+                                    fw = curF.dwFontSize.X;
+                                    fh = curF.dwFontSize.Y;
+                                }
+                                short fitCols = (short)Math.Max(40, Math.Min(300, (_lastW - 20) / fw));
+                                short fitRows = (short)Math.Max(10, Math.Min(120, (_lastH - 4) / fh));
+                                csbi.dwSize.X = fitCols;
+                                if (csbi.dwSize.Y < fitRows) csbi.dwSize.Y = fitRows;
+                                csbi.srWindow.Left = 0;
+                                csbi.srWindow.Top = 0;
+                                csbi.srWindow.Right = fitCols;
+                                csbi.srWindow.Bottom = fitRows;
                                 SetConsoleScreenBufferInfoEx(hOut, ref csbi);
+                                if (fillBg)
+                                {
+                                    SetConsoleTextAttribute(hOut, 0x000A);
+                                    uint filled;
+                                    uint totalCells = (uint)(fitCols * Math.Min((int)csbi.dwSize.Y, fitRows + 5));
+                                    FillConsoleOutputAttribute(hOut, 0x000A, totalCells, new COORD { X = 0, Y = 0 }, out filled);
+                                }
                             }
                         }
                         finally { CloseHandle(hOut); }
@@ -359,7 +384,7 @@ namespace DevOps2027Tracker
 
                 if (IsAlive)
                 {
-                    EmbedIntoParentLocked(parentHwnd, _lastW, _lastH);
+                    EmbedIntoParentLocked(parentHwnd, _lastW, _lastH, false);
                     SetState("Connected");
                     return;
                 }
@@ -384,15 +409,16 @@ namespace DevOps2027Tracker
                             {
                                 disp.BeginInvoke(new Action(delegate
                                 {
-                                    lock (_lock) { EmbedIntoParentLocked(target, w, h); }
+                                    lock (_lock) { EmbedIntoParentLocked(target, w, h, true); }
                                 }));
                             }
                             else
                             {
-                                EmbedIntoParentLocked(target, w, h);
+                                EmbedIntoParentLocked(target, w, h, true);
                             }
                         }
                     }
+                    if (IsAlive) { Thread.Sleep(180); SendCtrlL(disp); }
                 }
                 finally
                 {
@@ -470,11 +496,11 @@ namespace DevOps2027Tracker
                             int h = _lastH;
                             if (disp != null)
                             {
-                                disp.BeginInvoke(new Action(delegate { lock (_lock) { EmbedIntoParentLocked(target, w, h); } }));
+                                disp.BeginInvoke(new Action(delegate { lock (_lock) { EmbedIntoParentLocked(target, w, h, true); } }));
                             }
                             else
                             {
-                                EmbedIntoParentLocked(target, w, h);
+                                EmbedIntoParentLocked(target, w, h, true);
                             }
                         }
                         Thread.Sleep(500); // give bash prompt a moment on cold respawn
@@ -565,14 +591,14 @@ namespace DevOps2027Tracker
                             {
                                 lock (_lock)
                                 {
-                                    EmbedIntoParentLocked(prevParent, w, h);
+                                    EmbedIntoParentLocked(prevParent, w, h, true);
                                     SetFocus(_consoleHwnd);
                                 }
                             }));
                         }
                         else
                         {
-                            EmbedIntoParentLocked(prevParent, w, h);
+                            EmbedIntoParentLocked(prevParent, w, h, true);
                         }
                     }
                 }
