@@ -1624,6 +1624,8 @@ namespace DevOps2027Tracker
                         if (IsQaMastered(qlist[j])) qaMastered++;
                 }
             }
+            int labsTotal, labsDone;
+            List<LabStepItem> pendingLabs = WebTabsUI.GetUnlockedPendingLabs(this, out labsTotal, out labsDone);
             return PaceEngine.Evaluate(
                 DateTime.Now,
                 State,
@@ -1632,7 +1634,10 @@ namespace DevOps2027Tracker
                 delegate(string url) { bool w = false; if (State.WatchedVideos != null) State.WatchedVideos.TryGetValue(url, out w); return w; },
                 unlocked,
                 qaMastered,
-                qaUnlocked);
+                qaUnlocked,
+                pendingLabs,
+                labsTotal,
+                labsDone);
         }
 
         public int DoneSkills()
@@ -2968,7 +2973,7 @@ namespace DevOps2027Tracker
             string title = "Today's Work";
             string sub = DateTime.Today.ToString("ddd, MMM dd, yyyy") + "  ·  " + curWk.Id + " (" + curWk.Phase + ")";
             if (_activeTab == "overview") { title = "Command Overview"; sub = "Cert targets, active week & live repo scorecard"; }
-            else if (_activeTab == "pace") { title = "Pace & Drift Monitor"; sub = "Repo-wide schedule health, catch-up queue & 14 edge-case tests"; }
+            else if (_activeTab == "pace") { title = "Pace & Drift Monitor"; sub = "11-pillar repo health, all pending catch-ups & 16 edge-case tests"; }
             else if (_activeTab == "skills") { title = "35 Core Skills"; sub = "Click any skill to toggle Done (Green)"; }
             else if (_activeTab == "weeks") { title = "48-Week Roadmap"; sub = "Dec 28, 2026 – Dec 26, 2027  ·  960 core hours"; }
             else if (_activeTab == "projects") { title = "18 Portfolio Projects"; sub = "8 AWS · 8 Azure · Capstone · OpenShift"; }
@@ -3922,6 +3927,17 @@ namespace DevOps2027Tracker
         private void HandleNavTarget(string target)
         {
             if (string.IsNullOrEmpty(target)) return;
+            if (target.StartsWith("app:day:"))
+            {
+                int dayNum;
+                if (int.TryParse(target.Substring(8), out dayNum) && dayNum >= 0 && dayNum <= 6)
+                    _viewDayIdx = dayNum;
+                _activeTab = "today";
+                RenderTabs();
+                RenderActiveTab(_eng.CurrentWeek());
+                if (_bodyScroll != null) _bodyScroll.ScrollToTop();
+                return;
+            }
             if (target.StartsWith("app:qa:"))
             {
                 _qaTopic = target.Substring(7);

@@ -502,7 +502,7 @@ namespace DevOps2027Tracker
             return new string[0];
         }
 
-        private static bool IsLabStepUnlocked(TrackerEngine eng, LabStepItem st)
+        public static bool IsLabStepUnlocked(TrackerEngine eng, LabStepItem st)
         {
             string[] topics = LabStepTopics(st.Id);
             if (topics.Length == 0) return true;
@@ -511,6 +511,29 @@ namespace DevOps2027Tracker
                 if (eng.IsTopicUnlocked(topics[i])) return true;
             }
             return false;
+        }
+
+        public static List<LabStepItem> GetUnlockedPendingLabs(TrackerEngine eng, out int totalUnlocked, out int doneUnlocked)
+        {
+            List<LabStepItem> pending = new List<LabStepItem>();
+            totalUnlocked = 0;
+            doneUnlocked = 0;
+            try
+            {
+                List<LabStepItem> all = WebDataParser.LoadPhase1Labs(eng.RepoRoot);
+                for (int i = 0; i < all.Count; i++)
+                {
+                    LabStepItem st = all[i];
+                    if (!IsLabStepUnlocked(eng, st)) continue;
+                    totalUnlocked++;
+                    bool done = false;
+                    if (eng.State.LabsDone != null) eng.State.LabsDone.TryGetValue(st.Id, out done);
+                    if (done) doneUnlocked++;
+                    else pending.Add(st);
+                }
+            }
+            catch { }
+            return pending;
         }
 
         public static UIElement BuildPhase1Labs(TrackerEngine eng, string filter, bool completedOnly, Action<string> onFilter, Action<bool> onToggleCompletedOnly)

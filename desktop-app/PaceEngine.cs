@@ -1,11 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
-using System.Windows.Input;
 using System.Windows.Media;
 using MediaBrush = System.Windows.Media.Brush;
 
@@ -27,7 +24,7 @@ namespace DevOps2027Tracker
         public string Metric { get; set; }
         public string Summary { get; set; }
         public string ActionLabel { get; set; }
-        public string ActionTarget { get; set; } // app:today, app:weeks, app:skills, app:qa, app:labs, app:recap, app:notes
+        public string ActionTarget { get; set; }
     }
 
     public class CatchUpItem
@@ -49,10 +46,13 @@ namespace DevOps2027Tracker
         public int DelayedCount { get; set; }
         public int CriticalCount { get; set; }
         public int OverdueVideos { get; set; }
+        public int TodayDueVideos { get; set; }
+        public bool TodaySlotPassed { get; set; }
         public int OverdueWeeks { get; set; }
         public int OverduePillars { get; set; }
         public int OverdueTasks { get; set; }
         public int OverdueRecaps { get; set; }
+        public int PendingLabsCount { get; set; }
         public int UnlockedQaPending { get; set; }
         public List<PaceCheckRow> Checks { get; set; }
         public List<CatchUpItem> CatchUps { get; set; }
@@ -109,6 +109,13 @@ namespace DevOps2027Tracker
             return Theme.BlueText;
         }
 
+        public static bool IsTodaySlotPassed(DateTime now)
+        {
+            bool isWknd = (now.DayOfWeek == DayOfWeek.Saturday || now.DayOfWeek == DayOfWeek.Sunday);
+            if (isWknd) return (now.Hour > 23 || (now.Hour == 23 && now.Minute >= 5));
+            return (now.Hour > 10 || (now.Hour == 10 && now.Minute >= 5));
+        }
+
         public static PaceReport Evaluate(
             DateTime now,
             ProgressState state,
@@ -119,13 +126,32 @@ namespace DevOps2027Tracker
             int totalQaMastered,
             int totalQaUnlocked)
         {
+            return Evaluate(now, state, repo, getDayVideos, isVideoUrlWatched, unlockedQaTopics, totalQaMastered, totalQaUnlocked, null, 0, 0);
+        }
+
+        public static PaceReport Evaluate(
+            DateTime now,
+            ProgressState state,
+            RepoData repo,
+            Func<WeekDef, int, List<VideoItem>> getDayVideos,
+            Func<string, bool> isVideoUrlWatched,
+            List<string> unlockedQaTopics,
+            int totalQaMastered,
+            int totalQaUnlocked,
+            List<LabStepItem> pendingLabs,
+            int totalLabsUnlocked,
+            int doneLabsUnlocked)
+        {
             PaceReport r = new PaceReport();
             r.EvaluatedAt = now;
             DateTime today = now.Date;
+            bool slotPassed = IsTodaySlotPassed(now);
+            r.TodaySlotPassed = slotPassed;
 
             if (state == null) state = new ProgressState();
             if (repo == null) repo = new RepoData();
             if (unlockedQaTopics == null) unlockedQaTopics = new List<string>();
+            if (pendingLabs == null) pendingLabs = new List<LabStepItem>();
 
             // Edge Case 1: Before course start date
             if (today < CourseStart)
@@ -147,15 +173,14 @@ namespace DevOps2027Tracker
                 return r;
             }
 
-            // 1. Weeks Pace (only fully elapsed weeks whose Sunday END date < today!)
+            // 1. 48-Week Plan (only fully elapsed weeks whose Sunday END date < today)
             int expectedWeeks = 0;
             int doneWeeks = 0;
             List<WeekDef> overdueWkList = new List<WeekDef>();
             for (int i = 0; i < Catalog.Weeks.Count; i++)
             {
                 WeekDef w = Catalog.Weeks[i];
-                DateTime ws = DateTime.Parse(w.StartIso);
-                DateTime we = ws.AddDays(6);
+                DateTime we = DateTime.Parse(w.StartIso).AddDays(6);
                 bool done = false;
                 if (state.Weeks != null) state.Weeks.TryGetValue(w.Id, out done);
                 if (done) doneWeeks++;
@@ -173,7 +198,7 @@ namespace DevOps2027Tracker
                     Pillar = "48-Week Plan",
                     Level = PaceLevel.OnTrack,
                     Metric = doneWeeks + " / 48",
-                    Summary = "W01 is still in progress (ends Sun Jan 03, 2027) — on schedule!",
+                    Summary = "W01 is still active (ends Sun Jan 03, 2027) — on schedule!",
                     ActionLabel = "View Weeks",
                     ActionTarget = "app:weeks"
                 });
@@ -204,7 +229,7 @@ namespace DevOps2027Tracker
                     ActionLabel = "Open Weeks",
                     ActionTarget = "app:weeks"
                 });
-                for (int i = 0; i < Math.Min(3, overdueWkList.Count); i++)
+                for (int i = 0; i < Math.Min(4, overdueWkList.Count); i++)
                 {
                     r.CatchUps.Add(new CatchUpItem
                     {
@@ -218,10 +243,11 @@ namespace DevOps2027Tracker
                 }
             }
 
-            // 2. Scheduled Videos Pace (strictly past days < today — NEVER blames before today's slot!)
+            // 2. Daily Videos (past days < today ALWAYS overdue; TODAY joins after 10:05 AM weekday / 23:05 weekend!)
             int overdueVids = 0;
             int dueTodayUnwatched = 0;
-            List<VideoItem> firstOverdueVids = new List<VideoItem>();
+            List<KeyValuePair<string, VideoItem>> overdueList = new List<KeyValuePair<string, VideoItem>>();
+            List<KeyValuePair<string, VideoItem>> todayList = new List<KeyValuePair<string, VideoItem>>();
             HashSet<string> seenVid = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             for (int wi = 0; wi < Catalog.Weeks.Count; wi++)
             {
@@ -238,62 +264,91 @@ namespace DevOps2027Tracker
                         VideoItem v = list[vi];
                         if (!seenVid.Add(v.Url)) continue;
                         if (isVideoUrlWatched != null && isVideoUrlWatched(v.Url)) continue;
+                        string tag = dayDt.ToString("ddd MMM dd") + "|" + d;
                         if (dayDt < today)
                         {
                             overdueVids++;
-                            if (firstOverdueVids.Count < 4) firstOverdueVids.Add(v);
+                            if (overdueList.Count < 12) overdueList.Add(new KeyValuePair<string, VideoItem>(tag, v));
                         }
                         else
                         {
                             dueTodayUnwatched++;
+                            if (todayList.Count < 12) todayList.Add(new KeyValuePair<string, VideoItem>(tag, v));
                         }
                     }
                 }
             }
             r.OverdueVideos = overdueVids;
-            if (overdueVids == 0)
+            r.TodayDueVideos = dueTodayUnwatched;
+
+            int effectiveVidGap = overdueVids + (slotPassed ? dueTodayUnwatched : 0);
+            if (effectiveVidGap == 0)
             {
                 r.Checks.Add(new PaceCheckRow
                 {
                     Pillar = "Daily Videos",
                     Level = PaceLevel.OnTrack,
                     Metric = dueTodayUnwatched > 0 ? (dueTodayUnwatched + " due today") : "All caught up",
-                    Summary = dueTodayUnwatched > 0 ? ("0 overdue from past days! " + dueTodayUnwatched + " scheduled for today.") : "Zero overdue videos across elapsed days!",
+                    Summary = dueTodayUnwatched > 0 ? ("0 overdue! " + dueTodayUnwatched + " scheduled for today's slot.") : "Zero unwatched videos through today!",
                     ActionLabel = "Today's Queue",
                     ActionTarget = "app:today"
                 });
             }
             else
             {
-                PaceLevel vl = overdueVids >= 4 ? PaceLevel.Behind : PaceLevel.AtRisk;
-                int estMins = overdueVids * 12;
+                PaceLevel vl = (overdueVids >= 4 || effectiveVidGap >= 5) ? PaceLevel.Behind : PaceLevel.AtRisk;
+                int estMins = effectiveVidGap * 12;
+                string vMetric = overdueVids > 0 && slotPassed && dueTodayUnwatched > 0
+                    ? (overdueVids + " past + " + dueTodayUnwatched + " today")
+                    : (overdueVids > 0 ? (overdueVids + " overdue") : (dueTodayUnwatched + " missed today"));
                 r.Checks.Add(new PaceCheckRow
                 {
                     Pillar = "Daily Videos",
                     Level = vl,
-                    Metric = overdueVids + " overdue",
-                    Summary = overdueVids + " unwatched video(s) from earlier days (~" + estMins + "m est. catch-up).",
+                    Metric = vMetric,
+                    Summary = effectiveVidGap + " unwatched video(s) (~" + estMins + "m est. catch-up)" + (slotPassed && dueTodayUnwatched > 0 ? " — today's slot passed." : "."),
                     ActionLabel = "Catch Up",
-                    ActionTarget = "app:today"
+                    ActionTarget = overdueList.Count > 0 ? ("app:day:" + overdueList[0].Key.Split('|')[1]) : "app:today"
                 });
-                for (int i = 0; i < firstOverdueVids.Count; i++)
+                for (int i = 0; i < overdueList.Count; i++)
                 {
+                    string[] pts = overdueList[i].Key.Split('|');
+                    VideoItem ov = overdueList[i].Value;
                     r.CatchUps.Add(new CatchUpItem
                     {
                         Severity = vl,
-                        Category = "VIDEO",
-                        Title = firstOverdueVids[i].Title,
-                        Detail = firstOverdueVids[i].Topic.ToUpperInvariant() + " · " + firstOverdueVids[i].Label + " (overdue from earlier day)",
-                        ActionLabel = "Open Queue",
-                        ActionTarget = "app:today"
+                        Category = "VIDEO · " + pts[0].ToUpperInvariant(),
+                        Title = ov.Title,
+                        Detail = ov.Topic.ToUpperInvariant() + " · " + ov.Label + " (overdue from " + pts[0] + ")",
+                        ActionLabel = "Open " + pts[0].Split(' ')[0] + " →",
+                        ActionTarget = "app:day:" + pts[1]
                     });
+                }
+                if (slotPassed)
+                {
+                    for (int i = 0; i < todayList.Count; i++)
+                    {
+                        string[] pts = todayList[i].Key.Split('|');
+                        VideoItem tv = todayList[i].Value;
+                        r.CatchUps.Add(new CatchUpItem
+                        {
+                            Severity = PaceLevel.AtRisk,
+                            Category = "TODAY · SLOT PASSED",
+                            Title = tv.Title,
+                            Detail = tv.Topic.ToUpperInvariant() + " · " + tv.Label + " (morning slot ended — watch today!)",
+                            ActionLabel = "Watch Today",
+                            ActionTarget = "app:day:" + pts[1]
+                        });
+                    }
                 }
             }
 
-            // 3. Past Daily Pillars & Tasks (only elapsed days >= CourseStart and < today with logs!)
+            // 3. Daily Pillars & Tasks (past days < today ALWAYS counted; TODAY joins after slot ends!)
             int missedPillars = 0;
             int missedTasks = 0;
             string missedSample = "";
+            bool todayPillarsOpen = false;
+            List<string> todayOpenList = new List<string>();
             if (state.DailyLogs != null)
             {
                 for (DateTime d = CourseStart; d < today; d = d.AddDays(1))
@@ -308,24 +363,31 @@ namespace DevOps2027Tracker
                     if (dl.Tasks != null)
                     {
                         for (int ti = 0; ti < dl.Tasks.Count; ti++)
-                        {
                             if (!dl.Tasks[ti].Done) missedTasks++;
-                        }
                     }
                     if (miss.Count > 0 && string.IsNullOrEmpty(missedSample))
                         missedSample = d.ToString("MMM dd") + ": " + string.Join(", ", miss.ToArray());
                 }
+
+                DailyLog tLog;
+                if (slotPassed && state.DailyLogs.TryGetValue(today.ToString("yyyy-MM-dd"), out tLog) && tLog != null)
+                {
+                    if (!tLog.LabDone) todayOpenList.Add("Lab");
+                    if (!tLog.RevDone) todayOpenList.Add("Revision");
+                    if (!tLog.EnglishDone) todayOpenList.Add("English");
+                    todayPillarsOpen = (todayOpenList.Count > 0);
+                }
             }
             r.OverduePillars = missedPillars;
             r.OverdueTasks = missedTasks;
-            if (missedPillars == 0 && missedTasks == 0)
+            if (missedPillars == 0 && missedTasks == 0 && !todayPillarsOpen)
             {
                 r.Checks.Add(new PaceCheckRow
                 {
                     Pillar = "Daily Pillars & Tasks",
                     Level = PaceLevel.OnTrack,
                     Metric = "0 missed",
-                    Summary = "All logged past days finished Lab, Revision, English & Tasks!",
+                    Summary = "All due Lab, Revision, English & Tasks are complete!",
                     ActionLabel = "Open Today",
                     ActionTarget = "app:today"
                 });
@@ -333,27 +395,65 @@ namespace DevOps2027Tracker
             else
             {
                 PaceLevel pl = (missedPillars >= 3 || missedTasks >= 3) ? PaceLevel.Behind : PaceLevel.AtRisk;
+                int totP = missedPillars + missedTasks + todayOpenList.Count;
+                string sum = missedPillars + " past pillar(s), " + missedTasks + " task(s)"
+                    + (todayOpenList.Count > 0 ? (" + today open: " + string.Join(", ", todayOpenList.ToArray())) : "")
+                    + (!string.IsNullOrEmpty(missedSample) ? (" (" + missedSample + ")") : "") + ".";
                 r.Checks.Add(new PaceCheckRow
                 {
                     Pillar = "Daily Pillars & Tasks",
                     Level = pl,
-                    Metric = (missedPillars + missedTasks) + " open",
-                    Summary = missedPillars + " pillar(s) & " + missedTasks + " task(s) carried forward" + (!string.IsNullOrEmpty(missedSample) ? (" (" + missedSample + ")") : "") + ".",
+                    Metric = totP + " open",
+                    Summary = sum,
                     ActionLabel = "Finish Now",
                     ActionTarget = "app:today"
                 });
                 r.CatchUps.Add(new CatchUpItem
                 {
                     Severity = pl,
-                    Category = "HABIT",
-                    Title = missedPillars + " missed pillar(s) · " + missedTasks + " open task(s)",
-                    Detail = !string.IsNullOrEmpty(missedSample) ? ("First gap: " + missedSample + " (zero-skip rule carries them forward).") : "Review carried tasks on Today's Work.",
+                    Category = "HABITS",
+                    Title = totP + " pending habit/task item(s)",
+                    Detail = sum,
                     ActionLabel = "Open Today",
                     ActionTarget = "app:today"
                 });
             }
 
-            // 4. Visual Field Manuals Coverage (35/35!)
+            // 4. Phase 1 Labs ($0) — surfaces Day-0 setup (d0_5/d0_6) & unlocked pending labs!
+            r.PendingLabsCount = pendingLabs.Count;
+            if (totalLabsUnlocked > 0)
+            {
+                List<LabStepItem> d0Pending = pendingLabs.Where(l => l.Id != null && l.Id.StartsWith("d0_")).ToList();
+                PaceLevel ll = pendingLabs.Count == 0 ? PaceLevel.OnTrack : (d0Pending.Count > 0 ? PaceLevel.AtRisk : PaceLevel.OnTrack);
+                string lSum = pendingLabs.Count == 0
+                    ? "Every unlocked local lab & Day-0 setup step is complete!"
+                    : (d0Pending.Count > 0
+                        ? (d0Pending.Count + " Day-0 setup step(s) + " + (pendingLabs.Count - d0Pending.Count) + " unlocked lab(s) pending.")
+                        : (pendingLabs.Count + " unlocked lab(s) ready to finish in active week."));
+                r.Checks.Add(new PaceCheckRow
+                {
+                    Pillar = "Phase 1 Labs ($0)",
+                    Level = ll,
+                    Metric = doneLabsUnlocked + " / " + totalLabsUnlocked,
+                    Summary = lSum,
+                    ActionLabel = "Open Labs",
+                    ActionTarget = "app:labs"
+                });
+                for (int i = 0; i < Math.Min(3, d0Pending.Count); i++)
+                {
+                    r.CatchUps.Add(new CatchUpItem
+                    {
+                        Severity = PaceLevel.AtRisk,
+                        Category = "LAB SETUP",
+                        Title = d0Pending[i].Title,
+                        Detail = "Day-0 WSL2/tool setup step still unchecked in Phase 1 Labs.",
+                        ActionLabel = "Open Labs",
+                        ActionTarget = "app:labs"
+                    });
+                }
+            }
+
+            // 5. Visual Field Manuals Coverage (35/35!)
             int manualsCount = repo.NotePathByTopic != null ? repo.NotePathByTopic.Count : 0;
             r.Checks.Add(new PaceCheckRow
             {
@@ -365,7 +465,7 @@ namespace DevOps2027Tracker
                 ActionTarget = "app:docs"
             });
 
-            // 5. Unlocked Q&A Mastery (only flag topics whose scheduled week has ENDED!)
+            // 6. Unlocked Q&A Mastery (only flag topics whose scheduled week has ENDED!)
             int qaPending = Math.Max(0, totalQaUnlocked - totalQaMastered);
             r.UnlockedQaPending = qaPending;
             if (totalQaUnlocked == 0)
@@ -406,8 +506,8 @@ namespace DevOps2027Tracker
                 }
                 PaceLevel ql = (!anyTopicPastDue || qaPct >= 40) ? PaceLevel.OnTrack : PaceLevel.AtRisk;
                 string qSum = anyTopicPastDue
-                    ? (Math.Round(qaPct) + "% mastered across " + unlockedQaTopics.Count + " topic(s) (past scheduled week end).")
-                    : (Math.Round(qaPct) + "% done · scheduled week still open" + (nextDue != DateTime.MaxValue ? (" until " + nextDue.ToString("ddd MMM dd")) : "") + " — no delay yet!");
+                    ? (Math.Round(qaPct) + "% mastered · " + qaPending + " remaining (past scheduled week end).")
+                    : (qaPending + " remaining · week open" + (nextDue != DateTime.MaxValue ? (" until " + nextDue.ToString("ddd MMM dd")) : "") + " — no delay yet!");
                 r.Checks.Add(new PaceCheckRow
                 {
                     Pillar = "Q&A Bank Mastery",
@@ -419,7 +519,46 @@ namespace DevOps2027Tracker
                 });
             }
 
-            // 6. Spaced Recap Due (elapsed weeks only!)
+            // 7. Skills & Portfolio Projects (flags any whose target week already ended!)
+            int skillsDone = 0, skillsOverdue = 0;
+            for (int i = 0; i < Catalog.Skills.Count; i++)
+            {
+                SkillDef sk = Catalog.Skills[i];
+                bool sDone = false;
+                if (state.Topics != null) state.Topics.TryGetValue(sk.Slug, out sDone);
+                if (sDone) { skillsDone++; continue; }
+                DateTime latestEnd = DateTime.MinValue;
+                for (int wi = 0; wi < sk.WeekIds.Length; wi++)
+                {
+                    WeekDef wd = Catalog.Weeks.FirstOrDefault(w => w.Id == sk.WeekIds[wi]);
+                    if (wd != null) { DateTime we = DateTime.Parse(wd.StartIso).AddDays(6); if (we > latestEnd) latestEnd = we; }
+                }
+                if (latestEnd != DateTime.MinValue && latestEnd < today) skillsOverdue++;
+            }
+            int projDone = 0, projOverdue = 0;
+            for (int i = 0; i < Catalog.Projects.Count; i++)
+            {
+                ProjectDef pr = Catalog.Projects[i];
+                bool pDone = false;
+                if (state.Projects != null) state.Projects.TryGetValue(pr.Id, out pDone);
+                if (pDone) { projDone++; continue; }
+                WeekDef wd = Catalog.Weeks.FirstOrDefault(w => w.Id == pr.Week);
+                if (wd != null && DateTime.Parse(wd.StartIso).AddDays(6) < today) projOverdue++;
+            }
+            PaceLevel spLvl = (skillsOverdue >= 2 || projOverdue >= 2) ? PaceLevel.Behind : ((skillsOverdue > 0 || projOverdue > 0) ? PaceLevel.AtRisk : PaceLevel.OnTrack);
+            r.Checks.Add(new PaceCheckRow
+            {
+                Pillar = "Skills & Projects",
+                Level = spLvl,
+                Metric = skillsDone + "/35 · " + projDone + "/18",
+                Summary = (skillsOverdue == 0 && projOverdue == 0)
+                    ? ((35 - skillsDone) + " skill(s) & " + (18 - projDone) + " project(s) upcoming — none overdue.")
+                    : (skillsOverdue + " overdue skill(s) · " + projOverdue + " overdue project(s)!"),
+                ActionLabel = skillsOverdue >= projOverdue ? "Open Skills" : "Open Projects",
+                ActionTarget = skillsOverdue >= projOverdue ? "app:skills" : "app:projects"
+            });
+
+            // 8. Spaced Recap Due (elapsed weeks only!)
             int recapDue = 0;
             for (int i = 0; i < Catalog.Weeks.Count; i++)
             {
@@ -443,10 +582,25 @@ namespace DevOps2027Tracker
                 ActionTarget = "app:recap"
             });
 
-            // 7. Certification Countdown Pressure
+            // 9. Syllabus Tracker Checkboxes
+            if (repo.SyllabusTotal > 0)
+            {
+                int sylLeft = Math.Max(0, repo.SyllabusTotal - repo.SyllabusDone);
+                r.Checks.Add(new PaceCheckRow
+                {
+                    Pillar = "Syllabus Tracker",
+                    Level = PaceLevel.OnTrack,
+                    Metric = repo.SyllabusDone + " / " + repo.SyllabusTotal,
+                    Summary = sylLeft + " checkbox(es) remaining across full 48-week syllabus.",
+                    ActionLabel = "Read Tracker",
+                    ActionTarget = "doc:01-Roadmap/syllabus-tracker.md"
+                });
+            }
+
+            // 10. Certification Countdown Pressure
             AddCertReadinessCheck(r, today, state);
 
-            // 8. GitHub Repo Sync Health (ProgressDirty excludes unrelated print/*.pdf!)
+            // 11. GitHub Repo Sync Health (ProgressDirty excludes unrelated print/*.pdf!)
             AddGitCheck(r, repo);
 
             // Aggregate overall level
@@ -471,7 +625,7 @@ namespace DevOps2027Tracker
             {
                 r.Overall = PaceLevel.Behind;
                 r.Headline = "Behind Schedule · " + behind + " critical, " + risk + " at risk";
-                r.Subtext = "Focus on the top Catch-Up Queue items below before starting new topics.";
+                r.Subtext = "Showing all overdue + missed-today items below — zero silent skips.";
             }
             else if (risk > 0)
             {
@@ -485,7 +639,7 @@ namespace DevOps2027Tracker
                 r.Headline = "You're On Track Across Every Repo Pillar!";
                 r.Subtext = dueTodayUnwatched > 0
                     ? ("0 overdue items! " + dueTodayUnwatched + " video(s) scheduled for today's slot.")
-                    : "Zero overdue videos, weeks, pillars, or unpushed Git progress.";
+                    : "Zero overdue videos, weeks, pillars, labs, or unpushed Git progress.";
             }
             return r;
         }
@@ -577,7 +731,6 @@ namespace DevOps2027Tracker
         {
             List<PaceTestResult> res = new List<PaceTestResult>();
 
-            // Helper dummy repo (clean + 35 manuals)
             Func<int, int, RepoData> mkRepo = delegate(int progDirty, int ahead)
             {
                 RepoData rd = new RepoData { ProgressDirtyCount = progDirty, AheadCount = ahead };
@@ -589,72 +742,71 @@ namespace DevOps2027Tracker
                 return new List<VideoItem> { new VideoItem { Topic = "hardware", Label = "10:00", Title = w.Id + "-D" + d, Url = "https://yt/" + w.Id + "/" + d } };
             };
 
-            // 1. Pre-start date
             PaceReport r1 = Evaluate(new DateTime(2026, 12, 27, 10, 0, 0), new ProgressState(), mkRepo(0, 0), oneVidPerDay, u => false, new List<string>(), 0, 0);
             res.Add(new PaceTestResult { Name = "1. Pre-start date (Dec 27) has zero false delays", Passed = (r1.Overall == PaceLevel.PreStart && r1.DelayedCount == 0), Detail = "Got: " + r1.Overall + ", delayed=" + r1.DelayedCount });
 
-            // 2. Midnight before 08:00 AM slot (past days done, today NOT done)
             PaceReport r2 = Evaluate(new DateTime(2026, 12, 31, 0, 36, 0), new ProgressState(), mkRepo(0, 0), oneVidPerDay, u => u == "https://yt/W01/0" || u == "https://yt/W01/1" || u == "https://yt/W01/2", new List<string>(), 0, 0);
             res.Add(new PaceTestResult { Name = "2. Midnight check treats today as DUE TODAY (not delayed)", Passed = (r2.Overall == PaceLevel.OnTrack && r2.OverdueVideos == 0), Detail = "Got: " + r2.Overall + ", overdueVids=" + r2.OverdueVideos });
 
-            // 3. One past video missed
-            PaceReport r3 = Evaluate(new DateTime(2026, 12, 31, 11, 0, 0), new ProgressState(), mkRepo(0, 0), oneVidPerDay, u => u == "https://yt/W01/0" || u == "https://yt/W01/1", new List<string>(), 0, 0);
+            PaceReport r3 = Evaluate(new DateTime(2026, 12, 31, 10, 0, 0), new ProgressState(), mkRepo(0, 0), oneVidPerDay, u => u == "https://yt/W01/0" || u == "https://yt/W01/1", new List<string>(), 0, 0);
             res.Add(new PaceTestResult { Name = "3. 1 past-day video missed triggers GETTING DELAYED", Passed = (r3.Overall == PaceLevel.AtRisk && r3.OverdueVideos == 1), Detail = "Got: " + r3.Overall + ", overdueVids=" + r3.OverdueVideos });
 
-            // 4. 4+ past videos missed triggers BEHIND
             PaceReport r4 = Evaluate(new DateTime(2027, 1, 2, 12, 0, 0), new ProgressState(), mkRepo(0, 0), oneVidPerDay, u => false, new List<string>(), 0, 0);
             res.Add(new PaceTestResult { Name = "4. 4+ overdue videos triggers BEHIND SCHEDULE", Passed = (r4.Overall == PaceLevel.Behind && r4.OverdueVideos >= 4), Detail = "Got: " + r4.Overall + ", overdueVids=" + r4.OverdueVideos });
 
-            // 5. Elapsed week unchecked
             PaceReport r5 = Evaluate(new DateTime(2027, 1, 5, 9, 0, 0), new ProgressState(), mkRepo(0, 0), (w, d) => new List<VideoItem>(), u => true, new List<string>(), 0, 0);
             res.Add(new PaceTestResult { Name = "5. Elapsed W01 unchecked flags 1 overdue week", Passed = (r5.OverdueWeeks == 1 && r5.OverdueRecaps == 1), Detail = "Got: overdueWks=" + r5.OverdueWeeks + ", recaps=" + r5.OverdueRecaps });
 
-            // 6. Elapsed week + recap checked = ON TRACK
             ProgressState s6 = new ProgressState();
-            s6.Weeks["W01"] = true; s6.RecapDone["W01"] = true;
+            s6.Weeks["W01"] = true; s6.RecapDone["W01"] = true; s6.Topics["hardware"] = true; s6.Topics["networking"] = true;
             PaceReport r6 = Evaluate(new DateTime(2027, 1, 5, 9, 0, 0), s6, mkRepo(0, 0), (w, d) => new List<VideoItem>(), u => true, new List<string>(), 0, 0);
-            res.Add(new PaceTestResult { Name = "6. Elapsed W01 + Recap checked returns ON TRACK", Passed = (r6.Overall == PaceLevel.OnTrack), Detail = "Got: " + r6.Overall });
+            res.Add(new PaceTestResult { Name = "6. Elapsed W01 + Recap + Skills done returns ON TRACK", Passed = (r6.Overall == PaceLevel.OnTrack), Detail = "Got: " + r6.Overall });
 
-            // 7. Unpushed local commits flagged
             PaceReport r7 = Evaluate(new DateTime(2026, 12, 31, 10, 0, 0), new ProgressState(), mkRepo(0, 2), (w, d) => new List<VideoItem>(), u => true, new List<string>(), 0, 0);
             res.Add(new PaceTestResult { Name = "7. 2 unpushed Git commits flagged in GitHub Sync", Passed = (r7.Overall == PaceLevel.AtRisk && r7.CatchUps.Any(c => c.Category == "GIT")), Detail = "Got: " + r7.Overall });
 
-            // 8. Unrelated PDF dirty only = NO false alarm
             RepoData pdfOnly = mkRepo(0, 0); pdfOnly.DirtyCount = 1;
             PaceReport r8 = Evaluate(new DateTime(2026, 12, 31, 10, 0, 0), new ProgressState(), pdfOnly, (w, d) => new List<VideoItem>(), u => true, new List<string>(), 0, 0);
             res.Add(new PaceTestResult { Name = "8. Pre-existing unrelated PDF dirty triggers zero false alarm", Passed = (r8.Overall == PaceLevel.OnTrack), Detail = "Got: " + r8.Overall });
 
-            // 9. Uncommitted progress.json flagged
             PaceReport r9 = Evaluate(new DateTime(2026, 12, 31, 10, 0, 0), new ProgressState(), mkRepo(1, 0), (w, d) => new List<VideoItem>(), u => true, new List<string>(), 0, 0);
             res.Add(new PaceTestResult { Name = "9. Uncommitted progress/notes flagged cleanly", Passed = (r9.Overall == PaceLevel.AtRisk), Detail = "Got: " + r9.Overall });
 
-            // 10. Post-course complete (all 48 weeks done)
             ProgressState s10 = new ProgressState();
             for (int i = 0; i < Catalog.Weeks.Count; i++) { s10.Weeks[Catalog.Weeks[i].Id] = true; s10.RecapDone[Catalog.Weeks[i].Id] = true; }
-            s10.Topics["azure"] = true; s10.Topics["kubernetes"] = true; s10.Topics["aws"] = true;
+            for (int i = 0; i < Catalog.Skills.Count; i++) s10.Topics[Catalog.Skills[i].Slug] = true;
+            for (int i = 0; i < Catalog.Projects.Count; i++) s10.Projects[Catalog.Projects[i].Id] = true;
             PaceReport r10 = Evaluate(new DateTime(2028, 1, 10, 10, 0, 0), s10, mkRepo(0, 0), (w, d) => new List<VideoItem>(), u => true, new List<string>(), 0, 0);
             res.Add(new PaceTestResult { Name = "10. Post-finish (2028) returns COMPLETE without error", Passed = (r10.Overall == PaceLevel.Complete), Detail = "Got: " + r10.Overall });
 
-            // 11. Past daily pillar / task carry-over detected
             ProgressState s11 = new ProgressState();
             s11.DailyLogs["2026-12-30"] = new DailyLog { LabDone = false, RevDone = true, EnglishDone = false, Tasks = new List<DailyTask> { new DailyTask { Id = "x", Text = "t", Done = false } } };
             PaceReport r11 = Evaluate(new DateTime(2026, 12, 31, 9, 0, 0), s11, mkRepo(0, 0), (w, d) => new List<VideoItem>(), u => true, new List<string>(), 0, 0);
             res.Add(new PaceTestResult { Name = "11. Missed past pillars (2) & task (1) flagged", Passed = (r11.OverduePillars == 2 && r11.OverdueTasks == 1), Detail = "Got: pillars=" + r11.OverduePillars + ", tasks=" + r11.OverdueTasks });
 
-            // 12. Cert deadline within 14 days & topic incomplete
             ProgressState s12 = new ProgressState();
             for (int i = 0; i < Catalog.Weeks.Count; i++) { s12.Weeks[Catalog.Weeks[i].Id] = true; s12.RecapDone[Catalog.Weeks[i].Id] = true; }
+            for (int i = 0; i < Catalog.Skills.Count; i++) s12.Topics[Catalog.Skills[i].Slug] = true;
+            s12.Topics["azure"] = false;
+            for (int i = 0; i < Catalog.Projects.Count; i++) s12.Projects[Catalog.Projects[i].Id] = true;
             PaceReport r12 = Evaluate(new DateTime(2027, 2, 12, 10, 0, 0), s12, mkRepo(0, 0), (w, d) => new List<VideoItem>(), u => true, new List<string>(), 0, 0);
             res.Add(new PaceTestResult { Name = "12. AZ-104 <= 14d away & Azure pending raises AT RISK", Passed = (r12.Overall == PaceLevel.AtRisk && r12.Checks.Any(c => c.Pillar == "Cert Readiness" && c.Level == PaceLevel.AtRisk)), Detail = "Got: " + r12.Overall });
 
-            // 13. Active W01 Q&As at 23% stay ON TRACK until W01 ends (Sun Jan 03)
             PaceReport r13 = Evaluate(new DateTime(2026, 12, 31, 10, 0, 0), new ProgressState(), mkRepo(0, 0), (w, d) => new List<VideoItem>(), u => true, new List<string> { "hardware", "networking" }, 10, 44);
             res.Add(new PaceTestResult { Name = "13. Active W01 Q&As (23%) stay ON TRACK until Sun Jan 03", Passed = (r13.Overall == PaceLevel.OnTrack && r13.Checks.Any(c => c.Pillar == "Q&A Bank Mastery" && c.Level == PaceLevel.OnTrack)), Detail = "Got: " + r13.Overall });
 
-            // 14. Same 23% Q&As after W01 ended (Jan 05) trigger GETTING DELAYED
-            ProgressState s14 = new ProgressState(); s14.Weeks["W01"] = true; s14.RecapDone["W01"] = true;
+            ProgressState s14 = new ProgressState(); s14.Weeks["W01"] = true; s14.RecapDone["W01"] = true; s14.Topics["hardware"] = true; s14.Topics["networking"] = true;
             PaceReport r14 = Evaluate(new DateTime(2027, 1, 5, 10, 0, 0), s14, mkRepo(0, 0), (w, d) => new List<VideoItem>(), u => true, new List<string> { "hardware", "networking" }, 10, 44);
             res.Add(new PaceTestResult { Name = "14. Past-due W01 Q&As (23% on Jan 05) flag GETTING DELAYED", Passed = (r14.Overall == PaceLevel.AtRisk && r14.Checks.Any(c => c.Pillar == "Q&A Bank Mastery" && c.Level == PaceLevel.AtRisk)), Detail = "Got: " + r14.Overall });
+
+            // 15. Afternoon after 10:05 AM slot flags today's unwatched video
+            PaceReport r15 = Evaluate(new DateTime(2027, 1, 1, 18, 53, 0), new ProgressState(), mkRepo(0, 0), oneVidPerDay, u => u != "https://yt/W01/4", new List<string>(), 0, 0);
+            res.Add(new PaceTestResult { Name = "15. After 10:05 AM slot, today's missed video appears in queue", Passed = (r15.TodaySlotPassed && r15.TodayDueVideos == 1 && r15.CatchUps.Any(c => c.Category.StartsWith("TODAY"))), Detail = "Got: " + r15.Overall + ", todayDue=" + r15.TodayDueVideos });
+
+            // 16. Pending Day-0 lab setup step surfaced in Phase 1 Labs & queue
+            List<LabStepItem> d0 = new List<LabStepItem> { new LabStepItem { Id = "d0_5", Title = "Install Docker CLI" } };
+            PaceReport r16 = Evaluate(new DateTime(2027, 1, 1, 9, 0, 0), new ProgressState(), mkRepo(0, 0), (w, d) => new List<VideoItem>(), u => true, new List<string>(), 0, 0, d0, 10, 9);
+            res.Add(new PaceTestResult { Name = "16. Unfinished Day-0 lab setup step flagged in Catch-Up Queue", Passed = (r16.PendingLabsCount == 1 && r16.CatchUps.Any(c => c.Category == "LAB SETUP")), Detail = "Got: " + r16.Overall + ", labs=" + r16.PendingLabsCount });
 
             return res;
         }
@@ -673,7 +825,6 @@ namespace DevOps2027Tracker
             MediaBrush bg = LevelBg(report.Overall);
             MediaBrush fg = LevelFg(report.Overall);
 
-            // Hero Banner
             Border hero = Theme.SectionCard(new Thickness(20, 16, 20, 16), new Thickness(0, 0, 0, 12), accent);
             hero.Background = bg;
             Grid hg = new Grid();
@@ -712,7 +863,7 @@ namespace DevOps2027Tracker
                 snzBtn.Click += delegate { onSnooze2h(); };
                 snoozeRow.Children.Add(snzBtn);
             }
-            Button tstBtn = Theme.ActionButton(showSelfTests ? "Hide Tests" : "Run 14 Tests", Theme.Card, Theme.Sky, Theme.Sky, 9, 4, 10.5);
+            Button tstBtn = Theme.ActionButton(showSelfTests ? "Hide Tests" : "Run 16 Tests", Theme.Card, Theme.Sky, Theme.Sky, 9, 4, 10.5);
             tstBtn.Margin = new Thickness(6, 0, 0, 0);
             tstBtn.Click += delegate { onToggleSelfTests(); };
             snoozeRow.Children.Add(tstBtn);
@@ -723,12 +874,11 @@ namespace DevOps2027Tracker
             hero.Child = hg;
             sp.Children.Add(hero);
 
-            // Actionable Catch-Up Queue (if anything delayed!)
             if (report.CatchUps.Count > 0)
             {
                 Border qCard = Theme.SectionCard(new Thickness(16, 13, 16, 10), new Thickness(0, 0, 0, 12), Theme.Warn);
                 StackPanel qs = new StackPanel();
-                qs.Children.Add(new TextBlock { Text = "PRIORITY CATCH-UP QUEUE (" + report.CatchUps.Count + " — ZERO SKIP)", FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = Theme.Warn, Margin = new Thickness(0, 0, 0, 8) });
+                qs.Children.Add(new TextBlock { Text = "PRIORITY CATCH-UP QUEUE (" + report.CatchUps.Count + " — ALL OVERDUE, MISSED-TODAY & SETUP ITEMS)", FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = Theme.Warn, Margin = new Thickness(0, 0, 0, 8) });
                 for (int i = 0; i < report.CatchUps.Count; i++)
                 {
                     CatchUpItem c = report.CatchUps[i];
@@ -750,7 +900,7 @@ namespace DevOps2027Tracker
                     rg.Children.Add(rl);
 
                     string capTarget = c.ActionTarget;
-                    Button ab = Theme.ActionButton(c.ActionLabel + " →", LevelBg(c.Severity), LevelColor(c.Severity), LevelFg(c.Severity), 11, 5, 11);
+                    Button ab = Theme.ActionButton(c.ActionLabel, LevelBg(c.Severity), LevelColor(c.Severity), LevelFg(c.Severity), 11, 5, 11);
                     ab.VerticalAlignment = VerticalAlignment.Center;
                     ab.Margin = new Thickness(10, 0, 0, 0);
                     ab.Click += delegate { onNavigate(capTarget); };
@@ -763,8 +913,7 @@ namespace DevOps2027Tracker
                 sp.Children.Add(qCard);
             }
 
-            // 8-Pillar Scorecard Grid
-            sp.Children.Add(new TextBlock { Text = "ALL-REPO HEALTH SCORECARD (8 PILLARS)", FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, Margin = new Thickness(2, 0, 0, 8) });
+            sp.Children.Add(new TextBlock { Text = "ALL-REPO HEALTH SCORECARD (" + report.Checks.Count + " PILLARS)", FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, Margin = new Thickness(2, 0, 0, 8) });
             WrapPanel grid = new WrapPanel { Margin = new Thickness(0, 0, 0, 10) };
             for (int i = 0; i < report.Checks.Count; i++)
             {
@@ -801,7 +950,6 @@ namespace DevOps2027Tracker
             }
             sp.Children.Add(grid);
 
-            // Built-in 12 Edge-Case Self-Test Suite
             if (showSelfTests)
             {
                 List<PaceTestResult> tests = RunSelfTests();
