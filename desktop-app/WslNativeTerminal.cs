@@ -61,6 +61,8 @@ namespace DevOps2027Tracker
         private static bool _exitHooked = false;
         private static volatile bool _disposing = false;
         private static bool _watchdogStarted = false;
+        private static ManualResetEventSlim _wakeWatchdog = new ManualResetEventSlim(false);
+        private static bool _circuitOpen = false;
         private static Dispatcher _lastDisp = null;
         private static string _lastError = "";
         private static string _stateText = "Idle";
@@ -76,6 +78,8 @@ namespace DevOps2027Tracker
 
         [DllImport("user32.dll")] private static extern bool EnumWindows(EnumWindowsProc lpEnumFunc, IntPtr lParam);
         [DllImport("user32.dll")] private static extern bool IsWindow(IntPtr hWnd);
+        [DllImport("user32.dll")] private static extern bool IsHungAppWindow(IntPtr hWnd);
+        [DllImport("user32.dll", SetLastError = true)] private static extern IntPtr SendMessageTimeout(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam, uint fuFlags, uint uTimeout, out IntPtr lpdwResult);
         [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hWnd);
         [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
         [DllImport("user32.dll", CharSet = CharSet.Auto)] private static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);
@@ -387,10 +391,23 @@ namespace DevOps2027Tracker
             if (_consoleHwnd == IntPtr.Zero || !IsWindow(_consoleHwnd)) return true;
             if (_ownerPid > 0)
             {
-                try { if (Process.GetProcessById(_ownerPid).HasExited) return true; }
+                try { using (Process op = Process.GetProcessById(_ownerPid)) { if (op.HasExited) return true; } }
                 catch { return true; }
             }
             return false;
+        }
+
+        private static bool IsHungConsole(IntPtr hwnd)
+        {
+            if (hwnd == IntPtr.Zero || !IsWindow(hwnd)) return false;
+            try
+            {
+                if (IsHungAppWindow(hwnd)) return true;
+                IntPtr res;
+                IntPtr ok = SendMessageTimeout(hwnd, 0x0000 /* WM_NULL */, IntPtr.Zero, IntPtr.Zero, 0x0002 /* SMTO_ABORTIFHUNG */, 1500, out res);
+                return ok == IntPtr.Zero;
+            }
+            catch { return false; }
         }
 
         private static void EnsureWatchdogStarted()
@@ -403,35 +420,68 @@ namespace DevOps2027Tracker
             Task.Run(delegate
             {
                 List<DateTime> recent = new List<DateTime>();
+                int hungStrikes = 0;
                 while (!_disposing)
                 {
-                    Thread.Sleep(600);
+                    bool attached;
+                    lock (_lock) { attached = (_attachedParent != IntPtr.Zero); }
+                    // Adaptive sleep: 1500ms while Playground is mounted, 5000ms idle (0.00% CPU!)
+                    _wakeWatchdog.Wait(attached ? 1500 : 5000);
+                    _wakeWatchdog.Reset();
                     if (_disposing) break;
 
                     IntPtr target = IntPtr.Zero;
+                    IntPtr curHwnd = IntPtr.Zero;
                     int w = 640, h = 380;
                     Dispatcher d = null;
                     bool needRestart = false;
+                    bool deadNow = false;
                     lock (_lock)
                     {
-                        if (_attachedParent != IntPtr.Zero && !_spawning && IsDeadLocked())
+                        if (_circuitOpen || _attachedParent == IntPtr.Zero || _spawning) continue;
+                        deadNow = IsDeadLocked();
+                        curHwnd = _consoleHwnd;
+                        target = _attachedParent;
+                        w = _lastW;
+                        h = _lastH;
+                        d = _lastDisp;
+                    }
+
+                    bool isHung = false;
+                    if (!deadNow)
+                    {
+                        if (IsHungConsole(curHwnd))
                         {
-                            target = _attachedParent;
-                            w = _lastW;
-                            h = _lastH;
-                            d = _lastDisp;
-                            _spawning = true;
-                            needRestart = true;
+                            hungStrikes++;
+                            if (hungStrikes >= 3) { isHung = true; hungStrikes = 0; ResourceGuard.RecordPtyHung(); }
                         }
+                        else hungStrikes = 0;
+                    }
+                    else hungStrikes = 0;
+
+                    if (!deadNow && !isHung) continue;
+
+                    lock (_lock)
+                    {
+                        if (_circuitOpen || _spawning || _attachedParent == IntPtr.Zero) continue;
+                        _spawning = true;
+                        needRestart = true;
                     }
                     if (!needRestart) continue;
 
-                    // Rate-limit crash loops (>3 restarts in 10s -> cool down 2s)
+                    // Circuit breaker & exponential backoff (5 restarts in 30s -> pause auto-restart cleanly!)
                     DateTime now = DateTime.UtcNow;
-                    recent.RemoveAll(dt => (now - dt).TotalSeconds > 10.0);
-                    if (recent.Count >= 3) Thread.Sleep(2000);
-                    else Thread.Sleep(250);
-                    recent.Add(DateTime.UtcNow);
+                    recent.RemoveAll(dt => (now - dt).TotalSeconds > 30.0);
+                    if (recent.Count >= 5)
+                    {
+                        lock (_lock) { _circuitOpen = true; _spawning = false; }
+                        ResourceGuard.SetPtyCircuitOpen(true);
+                        SetState("CIRCUIT OPEN: WSL2 failed 5x — click Restart");
+                        continue;
+                    }
+                    int backoffMs = recent.Count == 0 ? 250 : (recent.Count == 1 ? 1000 : (recent.Count == 2 ? 3000 : 6000));
+                    recent.Add(now);
+                    Thread.Sleep(backoffMs);
 
                     if (_disposing)
                     {
@@ -439,7 +489,8 @@ namespace DevOps2027Tracker
                         break;
                     }
 
-                    SetState("WSL2 exited — auto-restarting...");
+                    ResourceGuard.RecordPtyRestart();
+                    SetState(isHung ? "WSL2 hung — auto-restarting..." : "WSL2 exited — auto-restarting...");
                     try
                     {
                         bool spawnedAlive = false;
@@ -492,6 +543,7 @@ namespace DevOps2027Tracker
         public static void AttachTo(IntPtr parentHwnd, int width, int height, Dispatcher disp)
         {
             EnsureWatchdogStarted();
+            _wakeWatchdog.Set();
             lock (_lock)
             {
                 _lastW = Math.Max(40, width);
@@ -700,6 +752,9 @@ namespace DevOps2027Tracker
                     bool spawnedAlive = false;
                     lock (_lock)
                     {
+                        _circuitOpen = false;
+                        ResourceGuard.SetPtyCircuitOpen(false);
+                        ResourceGuard.RecordPtyRestart();
                         _lastW = Math.Max(40, width);
                         _lastH = Math.Max(40, height);
                         if (disp != null) _lastDisp = disp;
@@ -748,12 +803,12 @@ namespace DevOps2027Tracker
             }
             if (_ownerPid > 0)
             {
-                try { Process.GetProcessById(_ownerPid).Kill(); } catch { }
+                try { using (Process op = Process.GetProcessById(_ownerPid)) { op.Kill(); } } catch { }
                 _ownerPid = 0;
             }
             if (_launcherPid > 0)
             {
-                try { Process.GetProcessById(_launcherPid).Kill(); } catch { }
+                try { using (Process lp = Process.GetProcessById(_launcherPid)) { lp.Kill(); } } catch { }
                 _launcherPid = 0;
             }
         }
@@ -761,6 +816,7 @@ namespace DevOps2027Tracker
         public static void Dispose()
         {
             _disposing = true;
+            _wakeWatchdog.Set();
             lock (_lock)
             {
                 _attachedParent = IntPtr.Zero;

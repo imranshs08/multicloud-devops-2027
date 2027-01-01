@@ -553,15 +553,32 @@ namespace DevOps2027Tracker
             return fallback;
         }
 
-        // Separate read-only execution for Auto-Grader checks (never disturbs live shell state!)
+        // Concurrency limiter (max 3 simultaneous background WSL2 jobs -> zero thundering herd / CPU spike!)
+        private static readonly SemaphoreSlim _wslGate = new SemaphoreSlim(ResourceGuard.MaxConcurrentWslJobs, ResourceGuard.MaxConcurrentWslJobs);
+
+        // Separate read-only execution for Auto-Grader & Sandbox checks (capped concurrency, Linux timeout -k, 256KB buffer cap, BelowNormal priority!)
         public static WslExecResult RunWslCommand(string bashScript, int timeoutMs)
         {
             WslExecResult res = new WslExecResult { ExitCode = -1, Stdout = "", Stderr = "" };
             Stopwatch sw = Stopwatch.StartNew();
+            bool acquired = false;
+            int waitMs = Math.Min(Math.Max(timeoutMs, 10000), 60000);
+            int secTimeout = Math.Max(3, (timeoutMs + 999) / 1000);
             try
             {
+                acquired = _wslGate.Wait(waitMs);
+                if (!acquired)
+                {
+                    res.TimedOut = true;
+                    res.ExitCode = 124;
+                    res.Stderr = "WSL2 job queue busy (> " + ResourceGuard.MaxConcurrentWslJobs + " concurrent jobs). Retry shortly.";
+                    return res;
+                }
+                ResourceGuard.WslJobEnter();
                 string lf = (bashScript ?? "").Replace("\r\n", "\n").Replace("\r", "\n");
-                ProcessStartInfo psi = new ProcessStartInfo("wsl.exe", "-d Ubuntu-24.04 -- bash -s")
+                // Wrap with Linux `timeout -k 3 <sec>` so runaway child processes inside WSL2 are cleanly SIGKILL'd!
+                string args = "-d Ubuntu-24.04 -- timeout -k 3 " + secTimeout + " bash -s";
+                ProcessStartInfo psi = new ProcessStartInfo(@"C:\Windows\System32\wsl.exe", args)
                 {
                     UseShellExecute = false,
                     RedirectStandardInput = true,
@@ -571,41 +588,59 @@ namespace DevOps2027Tracker
                     StandardErrorEncoding = Encoding.UTF8,
                     CreateNoWindow = true
                 };
-                Process p = new Process { StartInfo = psi };
-                StringBuilder so = new StringBuilder();
-                StringBuilder se = new StringBuilder();
-                p.OutputDataReceived += delegate(object s, DataReceivedEventArgs e) { if (e.Data != null) so.AppendLine(e.Data); };
-                p.ErrorDataReceived += delegate(object s, DataReceivedEventArgs e) { if (e.Data != null) se.AppendLine(e.Data); };
-                p.Start();
-                p.BeginOutputReadLine();
-                p.BeginErrorReadLine();
-
-                byte[] bytes = Encoding.UTF8.GetBytes(lf + "\n");
-                p.StandardInput.BaseStream.Write(bytes, 0, bytes.Length);
-                p.StandardInput.BaseStream.Flush();
-                p.StandardInput.Close();
-
-                bool done = p.WaitForExit(timeoutMs);
-                if (!done)
+                using (Process p = new Process { StartInfo = psi })
                 {
-                    try { p.Kill(); } catch { }
-                    res.TimedOut = true;
-                    res.ExitCode = 124;
+                    StringBuilder so = new StringBuilder();
+                    StringBuilder se = new StringBuilder();
+                    p.OutputDataReceived += delegate(object s, DataReceivedEventArgs e)
+                    {
+                        if (e.Data != null && so.Length < ResourceGuard.MaxSubprocessOutputBytes) so.AppendLine(e.Data);
+                    };
+                    p.ErrorDataReceived += delegate(object s, DataReceivedEventArgs e)
+                    {
+                        if (e.Data != null && se.Length < ResourceGuard.MaxSubprocessOutputBytes) se.AppendLine(e.Data);
+                    };
+                    p.Start();
+                    try { p.PriorityClass = ProcessPriorityClass.BelowNormal; } catch { }
+                    p.BeginOutputReadLine();
+                    p.BeginErrorReadLine();
+
+                    byte[] bytes = Encoding.UTF8.GetBytes(lf + "\n");
+                    p.StandardInput.BaseStream.Write(bytes, 0, bytes.Length);
+                    p.StandardInput.BaseStream.Flush();
+                    p.StandardInput.Close();
+
+                    bool done = p.WaitForExit(timeoutMs + 4000);
+                    if (!done)
+                    {
+                        try { p.Kill(); } catch { }
+                        res.TimedOut = true;
+                        res.ExitCode = 124;
+                    }
+                    else
+                    {
+                        p.WaitForExit();
+                        res.ExitCode = p.ExitCode;
+                        if (p.ExitCode == 124 || p.ExitCode == 137) res.TimedOut = true;
+                    }
+                    res.Stdout = so.ToString().TrimEnd('\r', '\n');
+                    res.Stderr = se.ToString().TrimEnd('\r', '\n');
                 }
-                else
-                {
-                    p.WaitForExit();
-                    res.ExitCode = p.ExitCode;
-                }
-                res.Stdout = so.ToString().TrimEnd('\r', '\n');
-                res.Stderr = se.ToString().TrimEnd('\r', '\n');
             }
             catch (Exception ex)
             {
                 res.Stderr = ex.Message;
                 res.ExitCode = -1;
             }
-            sw.Stop();
+            finally
+            {
+                sw.Stop();
+                if (acquired)
+                {
+                    ResourceGuard.WslJobExit(sw.ElapsedMilliseconds, res.TimedOut);
+                    _wslGate.Release();
+                }
+            }
             res.ElapsedMs = sw.ElapsedMilliseconds;
             return res;
         }

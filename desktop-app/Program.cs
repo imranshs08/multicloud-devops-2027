@@ -1345,22 +1345,55 @@ namespace DevOps2027Tracker
 
         public string RunGit(string args)
         {
-            ProcessStartInfo psi = new ProcessStartInfo();
-            psi.FileName = "git";
-            psi.Arguments = args;
-            psi.WorkingDirectory = RepoRoot;
-            psi.UseShellExecute = false;
-            psi.RedirectStandardOutput = true;
-            psi.RedirectStandardError = true;
-            psi.StandardOutputEncoding = Encoding.UTF8;
-            psi.StandardErrorEncoding = Encoding.UTF8;
-            psi.CreateNoWindow = true;
-            using (Process p = Process.Start(psi))
+            Stopwatch sw = Stopwatch.StartNew();
+            bool timedOut = false;
+            try
             {
-                string outStr = p.StandardOutput.ReadToEnd();
-                string errStr = p.StandardError.ReadToEnd();
-                p.WaitForExit(15000);
-                return string.IsNullOrWhiteSpace(outStr) ? errStr : outStr;
+                ProcessStartInfo psi = new ProcessStartInfo();
+                psi.FileName = "git";
+                psi.Arguments = args;
+                psi.WorkingDirectory = RepoRoot;
+                psi.UseShellExecute = false;
+                psi.RedirectStandardOutput = true;
+                psi.RedirectStandardError = true;
+                psi.StandardOutputEncoding = Encoding.UTF8;
+                psi.StandardErrorEncoding = Encoding.UTF8;
+                psi.CreateNoWindow = true;
+
+                using (Process p = new Process { StartInfo = psi })
+                {
+                    StringBuilder so = new StringBuilder();
+                    StringBuilder se = new StringBuilder();
+                    p.OutputDataReceived += delegate(object s, DataReceivedEventArgs e)
+                    {
+                        if (e.Data != null && so.Length < ResourceGuard.MaxSubprocessOutputBytes) so.AppendLine(e.Data);
+                    };
+                    p.ErrorDataReceived += delegate(object s, DataReceivedEventArgs e)
+                    {
+                        if (e.Data != null && se.Length < ResourceGuard.MaxSubprocessOutputBytes) se.AppendLine(e.Data);
+                    };
+                    p.Start();
+                    try { p.PriorityClass = ProcessPriorityClass.BelowNormal; } catch { }
+                    p.BeginOutputReadLine();
+                    p.BeginErrorReadLine();
+                    bool done = p.WaitForExit(12000);
+                    if (!done)
+                    {
+                        timedOut = true;
+                        try { p.Kill(); } catch { }
+                        return "git timed out after 12s: " + args;
+                    }
+                    p.WaitForExit();
+                    string outStr = so.ToString();
+                    string errStr = se.ToString();
+                    return string.IsNullOrWhiteSpace(outStr) ? errStr : outStr;
+                }
+            }
+            catch (Exception ex) { return ex.Message; }
+            finally
+            {
+                sw.Stop();
+                ResourceGuard.RecordGit(sw.ElapsedMilliseconds, timedOut);
             }
         }
 
@@ -4637,6 +4670,39 @@ namespace DevOps2027Tracker
 
             sp.Children.Add(deck);
 
+            // Runtime Resource & Health Guard Card (live CPU, RAM, Handles, Hung & Timeout telemetry)
+            HealthSnapshot hs = ResourceGuard.Sample();
+            Border healthCard = Theme.SectionCard(new Thickness(16, 12, 16, 12), new Thickness(0, 0, 0, 14), hs.PtyCircuitOpen ? Theme.Danger : Theme.GreenBorder);
+            StackPanel hsp = new StackPanel();
+            Grid hTop = new Grid { Margin = new Thickness(0, 0, 0, 6) };
+            hTop.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            hTop.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            hTop.Children.Add(new TextBlock { Text = "RESOURCE & HEALTH GUARD  ·  WINDOWS PROCESS BENCHMARK", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = hs.PtyCircuitOpen ? Theme.Danger : Theme.Green, VerticalAlignment = VerticalAlignment.Center });
+            WrapPanel hBtns = new WrapPanel();
+            TextBlock healthTxt = new TextBlock { Text = ResourceGuard.FormatShortLine(hs) + "\nGit avg: " + hs.GitAvgMs + " ms (" + hs.GitTotal + " calls, " + hs.GitTimeouts + " timeouts)  ·  WSL2 avg: " + hs.WslAvgMs + " ms (" + hs.WslTotal + " jobs, " + hs.WslTimeouts + " timeouts)  ·  Responding: " + (hs.Responding ? "YES" : "HUNG"), FontSize = 11.2, Foreground = Theme.Text, TextWrapping = TextWrapping.Wrap, FontFamily = new MediaFontFamily("Consolas"), Margin = new Thickness(0, 2, 0, 0) };
+            Button trimBtn = Theme.ActionButton("Trim Idle RAM", Theme.Card, Theme.BorderStrong, Theme.Sky, 9, 4, 10.5);
+            trimBtn.Margin = new Thickness(0, 0, 6, 0);
+            trimBtn.Click += delegate
+            {
+                double freed = ResourceGuard.TrimIdleMemory();
+                HealthSnapshot ns = ResourceGuard.Sample();
+                healthTxt.Text = ResourceGuard.FormatShortLine(ns) + "  ·  Freed " + freed.ToString("0.0") + " MB\nGit avg: " + ns.GitAvgMs + " ms (" + ns.GitTotal + " calls, " + ns.GitTimeouts + " timeouts)  ·  WSL2 avg: " + ns.WslAvgMs + " ms (" + ns.WslTotal + " jobs, " + ns.WslTimeouts + " timeouts)  ·  Responding: " + (ns.Responding ? "YES" : "HUNG");
+            };
+            hBtns.Children.Add(trimBtn);
+            Button refHealthBtn = Theme.ActionButton("Refresh", Theme.Card, Theme.Border, Theme.Muted, 9, 4, 10.5);
+            refHealthBtn.Click += delegate
+            {
+                HealthSnapshot ns = ResourceGuard.Sample();
+                healthTxt.Text = ResourceGuard.FormatShortLine(ns) + "\nGit avg: " + ns.GitAvgMs + " ms (" + ns.GitTotal + " calls, " + ns.GitTimeouts + " timeouts)  ·  WSL2 avg: " + ns.WslAvgMs + " ms (" + ns.WslTotal + " jobs, " + ns.WslTimeouts + " timeouts)  ·  Responding: " + (ns.Responding ? "YES" : "HUNG");
+            };
+            hBtns.Children.Add(refHealthBtn);
+            Grid.SetColumn(hBtns, 1);
+            hTop.Children.Add(hBtns);
+            hsp.Children.Add(hTop);
+            hsp.Children.Add(healthTxt);
+            healthCard.Child = hsp;
+            sp.Children.Add(healthCard);
+
             // Logged Notes List
             sp.Children.Add(new TextBlock { Text = "LOGGED NOTES & LAB LINKS (FROM data/week-notes.js)", FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, Margin = new Thickness(2, 0, 0, 8) });
             for (int i = 0; i < _eng.Repo.Notes.Count; i++)
@@ -4902,11 +4968,14 @@ namespace DevOps2027Tracker
                 if (_dash != null && _dash.IsVisible) _dash.RefreshTimerOnly();
             };
 
+            int clockTicks = 0;
             _clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
             _clock.Tick += delegate
             {
+                clockTicks++;
                 CheckSlotReminders();
-                _eng.RefreshGitOnlyAsync();
+                // Throttle background git polling to every 120s (75% fewer git.exe spawns!)
+                if (clockTicks % 4 == 0) _eng.RefreshGitOnlyAsync();
                 if (_widget != null && _widget.IsVisible) _widget.Render();
                 if (_dash != null && _dash.IsVisible) _dash.RefreshClockOnly();
             };
