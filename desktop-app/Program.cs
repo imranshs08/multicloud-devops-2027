@@ -1879,9 +1879,13 @@ namespace DevOps2027Tracker
                 return ex;
             }
 
-            if (wk.Id == "W02" || wk.Id == "W03")
+            if (wk.Id == "W02")
             {
-                ex.LabUrl = "app:labs";
+                ex.LabUrl = dayIdx == 0 ? "app:lab:w2_1" : (dayIdx == 1 ? "app:lab:w2_2" : (dayIdx == 2 ? "app:lab:w2_3" : (dayIdx == 3 ? "app:lab:w2_4" : (dayIdx == 4 ? "app:lab:w2_5" : "app:lab:w2_6"))));
+            }
+            else if (wk.Id == "W03")
+            {
+                ex.LabUrl = dayIdx == 0 ? "app:lab:w3_1" : (dayIdx == 1 ? "app:lab:w3_2" : (dayIdx == 2 ? "app:lab:w3_3" : (dayIdx == 3 ? "app:lab:w3_5" : (dayIdx == 4 ? "app:lab:w3_6" : (dayIdx == 5 ? "app:lab:w3_8" : "app:lab:c_1")))));
             }
             else
             {
@@ -3267,7 +3271,7 @@ namespace DevOps2027Tracker
                 if (!(_labMaximized && _labsPlaygroundMode))
                 {
                     WrapPanel modeBar = new WrapPanel { Margin = new Thickness(0, 0, 0, 10) };
-                    Button pgBtn = Theme.ActionButton("W01 Live WSL2 Playground (6)", _labsPlaygroundMode ? Theme.BlueBg : Theme.Card, _labsPlaygroundMode ? Theme.Sky : Theme.Border, _labsPlaygroundMode ? Theme.Sky : Theme.Muted, 12, 6, 11.5);
+                    Button pgBtn = Theme.ActionButton("Phase 1 Live WSL2 Playground (28)", _labsPlaygroundMode ? Theme.BlueBg : Theme.Card, _labsPlaygroundMode ? Theme.Sky : Theme.Border, _labsPlaygroundMode ? Theme.Sky : Theme.Muted, 12, 6, 11.5);
                     pgBtn.Margin = new Thickness(0, 0, 7, 4);
                     pgBtn.Click += delegate { _labsPlaygroundMode = true; RenderActiveTab(_eng.CurrentWeek()); };
                     modeBar.Children.Add(pgBtn);

@@ -43,6 +43,7 @@ namespace DevOps2027Tracker
     public class PgChallenge
     {
         public string Id { get; set; }
+        public string Section { get; set; }
         public string Code { get; set; }
         public string Difficulty { get; set; }
         public int EstMinutes { get; set; }
@@ -79,36 +80,281 @@ namespace DevOps2027Tracker
         public bool TimedOut { get; set; }
     }
 
+    // Persistent live WSL2 bash session keeping cd, env vars, PIDs & history across commands!
+    public class WslLiveShell
+    {
+        private const string MARKER = "__MD27_END__";
+        private Process _proc = null;
+        private readonly object _lock = new object();
+        public bool IsAlive { get { return _proc != null && !_proc.HasExited; } }
+        public bool IsBusy { get; private set; }
+        public string Cwd { get; private set; }
+        public int LastExit { get; private set; }
+
+        public event Action<string> OnOutput;
+        public event Action<int, string> OnPromptReady;
+
+        public WslLiveShell()
+        {
+            Cwd = "~";
+            LastExit = 0;
+        }
+
+        public void EnsureStarted()
+        {
+            lock (_lock)
+            {
+                if (_proc != null && !_proc.HasExited) return;
+                try
+                {
+                    ProcessStartInfo psi = new ProcessStartInfo("wsl.exe", "-d Ubuntu-24.04 --cd ~ -- bash -s")
+                    {
+                        UseShellExecute = false,
+                        RedirectStandardInput = true,
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = true,
+                        StandardOutputEncoding = Encoding.UTF8,
+                        StandardErrorEncoding = Encoding.UTF8,
+                        CreateNoWindow = true
+                    };
+                    psi.EnvironmentVariables["TERM"] = "xterm";
+                    Process p = new Process { StartInfo = psi };
+                    p.OutputDataReceived += HandleStdout;
+                    p.ErrorDataReceived += HandleStderr;
+                    p.Start();
+                    p.BeginOutputReadLine();
+                    p.BeginErrorReadLine();
+                    _proc = p;
+                    IsBusy = false;
+                }
+                catch (Exception ex)
+                {
+                    Emit("[WSL2 launch failed: " + ex.Message + "]\n");
+                }
+            }
+        }
+
+        private void HandleStdout(object sender, DataReceivedEventArgs e)
+        {
+            if (e.Data == null) return;
+            string line = e.Data;
+            int idx = line.IndexOf(MARKER + ":");
+            if (idx >= 0)
+            {
+                if (idx > 0) Emit(line.Substring(0, idx) + "\n");
+                string meta = line.Substring(idx + MARKER.Length + 1);
+                string[] parts = meta.Split(new char[] { ':' }, 2);
+                int ec = 0;
+                if (parts.Length >= 1) int.TryParse(parts[0], out ec);
+                string cwd = parts.Length >= 2 ? parts[1] : "~";
+                LastExit = ec;
+                Cwd = cwd;
+                IsBusy = false;
+                Action<int, string> cb = OnPromptReady;
+                if (cb != null) cb(ec, cwd);
+                return;
+            }
+            Emit(line + "\n");
+        }
+
+        private void HandleStderr(object sender, DataReceivedEventArgs e)
+        {
+            if (e.Data == null) return;
+            string line = e.Data;
+            if (line.IndexOf("a terminal is required", StringComparison.OrdinalIgnoreCase) >= 0)
+                Emit(line + "\n[Tip] This command needs sudo password — click 'Open WSL2 Window' to run it interactively!\n");
+            else
+                Emit(line + "\n");
+        }
+
+        private void Emit(string txt)
+        {
+            Action<string> cb = OnOutput;
+            if (cb != null) cb(txt);
+        }
+
+        public void SendCommand(string rawCmd)
+        {
+            EnsureStarted();
+            lock (_lock)
+            {
+                if (_proc == null || _proc.HasExited) return;
+                string lf = (rawCmd ?? "").Replace("\r\n", "\n").Replace("\r", "\n");
+                IsBusy = true;
+                try
+                {
+                    string wrapped = lf + "\n__rc=$?\nprintf '" + MARKER + ":%d:%s\\n' \"$__rc\" \"${PWD/#$HOME/~}\"\n";
+                    byte[] bytes = Encoding.UTF8.GetBytes(wrapped);
+                    _proc.StandardInput.BaseStream.Write(bytes, 0, bytes.Length);
+                    _proc.StandardInput.BaseStream.Flush();
+                }
+                catch (Exception ex)
+                {
+                    IsBusy = false;
+                    Emit("[Error writing to WSL2 shell: " + ex.Message + "]\n");
+                    Action<int, string> cb = OnPromptReady;
+                    if (cb != null) cb(-1, Cwd);
+                }
+            }
+        }
+
+        public void Restart()
+        {
+            lock (_lock)
+            {
+                try { if (_proc != null && !_proc.HasExited) _proc.Kill(); } catch { }
+                _proc = null;
+                IsBusy = false;
+            }
+            EnsureStarted();
+        }
+
+        public void DisposeQuiet()
+        {
+            lock (_lock)
+            {
+                try { if (_proc != null && !_proc.HasExited) _proc.Kill(); } catch { }
+                _proc = null;
+            }
+        }
+    }
+
     public static class LabPlaygroundUI
     {
         private static readonly JavaScriptSerializer Json = new JavaScriptSerializer { MaxJsonLength = 8 * 1024 * 1024 };
 
-        // Session UI state (kept alive across tab re-renders)
+        // Session UI state (persisted across tab refreshes)
+        private static string _selectedSec = "w01";
         private static string _selectedId = "w1_1";
         private static bool _blindMode = false;
         private static bool _consoleFull = false;
-        private static double _leftSplitStar = 1.02;
-        private static double _rightSplitStar = 1.08;
-        private static double _termOutHeight = 260;
+        private static double _leftSplitStar = 0.96;
+        private static double _rightSplitStar = 1.14;
+        private static double _termOutHeight = 400;
         private static int _hintLevel = 0;
         private static bool _solOpen = false;
         private static string _conceptTab = "architecture";
-        private static bool _isRunning = false;
+        private static bool _isGrading = false;
         private static int _timerSeconds = 0;
         private static DispatcherTimer _blindTimer = null;
         private static TextBlock _blindTimerText = null;
-        private static Dictionary<string, StringBuilder> _logs = new Dictionary<string, StringBuilder>();
-        private static Dictionary<string, List<string>> _history = new Dictionary<string, List<string>>();
         private static Dictionary<string, List<bool>> _checkResults = new Dictionary<string, List<bool>>();
         private static Dictionary<string, string> _lastStatus = new Dictionary<string, string>();
-        private static Dictionary<string, string> _draftCmd = new Dictionary<string, string>();
+
+        // Direct-typing persistent live WSL2 terminal state
+        private static WslLiveShell _shell = null;
+        private static StringBuilder _termBuffer = new StringBuilder();
+        private static int _promptEnd = 0;
+        private static bool _suppressEdit = false;
+        private static List<string> _cmdHistory = new List<string>();
+        private static int _histIdx = -1;
+        private static TextBox _activeTermBox = null;
+        private static TextBlock _activeStatusTb = null;
+        private static Dispatcher _uiDisp = null;
 
         public static void SelectChallenge(string id)
         {
             if (string.IsNullOrEmpty(id)) return;
             _selectedId = id;
+            if (id.StartsWith("d0_")) _selectedSec = "day0";
+            else if (id.StartsWith("w1_")) _selectedSec = "w01";
+            else if (id.StartsWith("w2_")) _selectedSec = "w02";
+            else if (id.StartsWith("w3_")) _selectedSec = "w03";
+            else if (id == "c_1") _selectedSec = "cleanup";
             _hintLevel = 0;
             _solOpen = false;
+        }
+
+        private static string PromptText()
+        {
+            string cwd = (_shell != null && !string.IsNullOrEmpty(_shell.Cwd)) ? _shell.Cwd : "~";
+            return "imran_pc@Imran-PC:" + cwd + "$ ";
+        }
+
+        private static void EnsureShell(Dispatcher disp)
+        {
+            _uiDisp = disp;
+            if (_shell != null) return;
+            _shell = new WslLiveShell();
+            _termBuffer.Clear();
+            _termBuffer.AppendLine("Live WSL2 Ubuntu-24.04 shell connected. Type commands directly below and press Enter!");
+            _termBuffer.AppendLine("Shortcuts: Enter = Run | Up/Down = History | Ctrl+C = Stop/Reset | Ctrl+L = Clear");
+            _termBuffer.AppendLine("(Full-screen TUIs like vim/htop/less need 'Open WSL2 Window'.)");
+            _termBuffer.AppendLine();
+            _termBuffer.Append(PromptText());
+            _promptEnd = _termBuffer.Length;
+
+            _shell.OnOutput += delegate(string chunk)
+            {
+                if (_uiDisp == null) return;
+                _uiDisp.BeginInvoke(new Action(delegate
+                {
+                    _termBuffer.Append(chunk);
+                    if (_termBuffer.Length > 60000)
+                        _termBuffer.Remove(0, _termBuffer.Length - 45000);
+                    SyncTermBox(false);
+                }));
+            };
+            _shell.OnPromptReady += delegate(int exitCode, string cwd)
+            {
+                if (_uiDisp == null) return;
+                _uiDisp.BeginInvoke(new Action(delegate
+                {
+                    if (exitCode != 0) _termBuffer.Append("[exit " + exitCode + "]\n");
+                    _termBuffer.Append(PromptText());
+                    _promptEnd = _termBuffer.Length;
+                    _lastStatus[_selectedId] = "EXIT " + exitCode + " · " + cwd;
+                    if (_activeStatusTb != null) _activeStatusTb.Text = "LIVE WSL2  ·  " + cwd + "  ·  EXIT " + exitCode;
+                    SyncTermBox(true);
+                }));
+            };
+            _shell.EnsureStarted();
+        }
+
+        private static void SyncTermBox(bool updatePromptEnd)
+        {
+            if (_activeTermBox == null) return;
+            _suppressEdit = true;
+            _activeTermBox.Text = _termBuffer.ToString();
+            if (updatePromptEnd) _promptEnd = _activeTermBox.Text.Length;
+            _activeTermBox.CaretIndex = _activeTermBox.Text.Length;
+            _activeTermBox.ScrollToEnd();
+            _suppressEdit = false;
+        }
+
+        private static void InjectAndRun(string cmd, bool echoLine)
+        {
+            if (_shell == null || string.IsNullOrEmpty(cmd)) return;
+            if (echoLine)
+            {
+                string currentTyped = "";
+                if (_activeTermBox != null && _activeTermBox.Text.Length >= _promptEnd)
+                {
+                    currentTyped = _activeTermBox.Text.Substring(_promptEnd);
+                    if (currentTyped.Length > 0) _termBuffer.Append("\n");
+                }
+                _termBuffer.Append(cmd.Replace("\r\n", "\n") + "\n");
+                SyncTermBox(false);
+            }
+            if (_cmdHistory.Count == 0 || _cmdHistory[_cmdHistory.Count - 1] != cmd)
+            {
+                _cmdHistory.Add(cmd);
+                if (_cmdHistory.Count > 50) _cmdHistory.RemoveAt(0);
+            }
+            _histIdx = _cmdHistory.Count;
+            if (_activeStatusTb != null) _activeStatusTb.Text = "RUNNING IN WSL2...";
+            _shell.SendCommand(cmd);
+        }
+
+        private static void ReplacePromptInput(string newInput)
+        {
+            if (_activeTermBox == null) return;
+            _suppressEdit = true;
+            string head = _activeTermBox.Text.Length >= _promptEnd ? _activeTermBox.Text.Substring(0, _promptEnd) : _termBuffer.ToString();
+            _activeTermBox.Text = head + (newInput ?? "");
+            _activeTermBox.CaretIndex = _activeTermBox.Text.Length;
+            _activeTermBox.ScrollToEnd();
+            _suppressEdit = false;
         }
 
         public static List<PgChallenge> LoadChallenges(string repoRoot)
@@ -116,7 +362,7 @@ namespace DevOps2027Tracker
             List<PgChallenge> list = new List<PgChallenge>();
             try
             {
-                string path = IOPath.Combine(repoRoot, "data", "labs-w01-playground.js");
+                string path = IOPath.Combine(repoRoot, "data", "labs-phase1-playground.js");
                 if (!File.Exists(path)) return list;
                 string raw = File.ReadAllText(path, Encoding.UTF8);
                 int eq = raw.IndexOf('=');
@@ -136,6 +382,7 @@ namespace DevOps2027Tracker
                     PgChallenge ch = new PgChallenge
                     {
                         Id = GetStr(d, "id"),
+                        Section = GetStr(d, "section"),
                         Code = GetStr(d, "code"),
                         Difficulty = GetStr(d, "difficulty"),
                         EstMinutes = GetInt(d, "estMinutes", 10),
@@ -211,6 +458,7 @@ namespace DevOps2027Tracker
             return fallback;
         }
 
+        // Separate read-only execution for Auto-Grader checks (never disturbs live shell state!)
         public static WslExecResult RunWslCommand(string bashScript, int timeoutMs)
         {
             WslExecResult res = new WslExecResult { ExitCode = -1, Stdout = "", Stderr = "" };
@@ -248,7 +496,6 @@ namespace DevOps2027Tracker
                     try { p.Kill(); } catch { }
                     res.TimedOut = true;
                     res.ExitCode = 124;
-                    se.AppendLine("[Timed out after " + (timeoutMs / 1000) + "s — interactive commands like vim/sudo need 'Open WSL2 Window']");
                 }
                 else
                 {
@@ -260,7 +507,7 @@ namespace DevOps2027Tracker
             }
             catch (Exception ex)
             {
-                res.Stderr = "Failed to launch wsl.exe: " + ex.Message;
+                res.Stderr = ex.Message;
                 res.ExitCode = -1;
             }
             sw.Stop();
@@ -270,18 +517,12 @@ namespace DevOps2027Tracker
 
         private static string FormatTime(int sec)
         {
-            int m = sec / 60;
-            int s = sec % 60;
-            return m.ToString("00") + ":" + s.ToString("00");
+            return (sec / 60).ToString("00") + ":" + (sec % 60).ToString("00");
         }
 
         private static void StopBlindTimer()
         {
-            if (_blindTimer != null)
-            {
-                _blindTimer.Stop();
-                _blindTimer = null;
-            }
+            if (_blindTimer != null) { _blindTimer.Stop(); _blindTimer = null; }
         }
 
         private static void StartBlindTimer(int mins)
@@ -298,56 +539,32 @@ namespace DevOps2027Tracker
             _blindTimer.Start();
         }
 
-        private static StringBuilder GetLog(string id)
-        {
-            StringBuilder sb;
-            if (!_logs.TryGetValue(id, out sb))
-            {
-                sb = new StringBuilder();
-                sb.AppendLine("# Live WSL2 Ubuntu-24.04 Playground Ready.");
-                sb.AppendLine("# Tip: Click 'Setup', type real Linux commands below, press Ctrl+Enter to run, then click 'Verify My Fix'.");
-                _logs[id] = sb;
-            }
-            return sb;
-        }
-
-        private static void AppendLog(string id, string cmd, WslExecResult res)
-        {
-            StringBuilder sb = GetLog(id);
-            sb.AppendLine();
-            sb.AppendLine("$ " + cmd.Replace("\r\n", "\n").Replace("\n", "\n  "));
-            if (!string.IsNullOrEmpty(res.Stdout)) sb.AppendLine(res.Stdout);
-            if (!string.IsNullOrEmpty(res.Stderr)) sb.AppendLine("[stderr] " + res.Stderr);
-            if (res.Stderr != null && res.Stderr.IndexOf("a terminal is required", StringComparison.OrdinalIgnoreCase) >= 0)
-                sb.AppendLine("[Tip] That command needs sudo password — click 'Open WSL2 Window' to run it interactively!");
-            sb.AppendLine("[EXIT " + res.ExitCode + " · " + res.ElapsedMs + " ms]");
-            _lastStatus[id] = "EXIT " + res.ExitCode + " · " + res.ElapsedMs + " ms";
-        }
-
         public static UIElement BuildPlayground(TrackerEngine eng, Dispatcher disp, Action refreshUi, bool isMaximized, Action onToggleMaximize)
         {
+            EnsureShell(disp);
             StackPanel sp = new StackPanel();
             List<PgChallenge> all = LoadChallenges(eng.RepoRoot);
             if (all.Count == 0)
             {
-                sp.Children.Add(new TextBlock { Text = "Could not load data/labs-w01-playground.js", Foreground = Theme.Danger, FontSize = 13, Margin = new Thickness(4) });
+                sp.Children.Add(new TextBlock { Text = "Could not load data/labs-phase1-playground.js", Foreground = Theme.Danger, FontSize = 13, Margin = new Thickness(4) });
                 return sp;
             }
 
-            PgChallenge cur = all.FirstOrDefault(c => c.Id == _selectedId) ?? all[0];
+            List<PgChallenge> visible = _selectedSec == "all" ? all : all.Where(c => c.Section == _selectedSec).ToList();
+            if (visible.Count == 0) visible = all;
+            PgChallenge cur = visible.FirstOrDefault(c => c.Id == _selectedId) ?? all.FirstOrDefault(c => c.Id == _selectedId) ?? visible[0];
             _selectedId = cur.Id;
 
             if (eng.State.LabsMastery == null) eng.State.LabsMastery = new Dictionary<string, string>();
             int masteredCnt = all.Count(c => eng.State.LabsMastery.ContainsKey(c.Id) && !string.IsNullOrEmpty(eng.State.LabsMastery[c.Id]));
 
             // Top Banner
-            Border banner = new Border { Background = Theme.Panel, BorderBrush = Theme.BlueBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 11, 14, 11), Margin = new Thickness(0, 0, 0, 10) };
+            Border banner = new Border { Background = Theme.Panel, BorderBrush = Theme.BlueBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 0, 0, 8) };
             Grid bg = new Grid();
             bg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             bg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             StackPanel bLeft = new StackPanel();
-            bLeft.Children.Add(new TextBlock { Text = "W01 LIVE WSL2 ENTERPRISE PLAYGROUND (PILOT)  ·  " + masteredCnt + " / " + all.Count + " MASTERED  ·  $0 CLOUD COST", FontSize = 12, FontWeight = FontWeights.Bold, Foreground = Theme.Sky, TextWrapping = TextWrapping.Wrap });
-            bLeft.Children.Add(new TextBlock { Text = "Real Ubuntu-24.04 commands execute directly inside this app via wsl.exe with live stdout/stderr & automated PASS/FAIL grading.", FontSize = 11, Foreground = Theme.Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
+            bLeft.Children.Add(new TextBlock { Text = "PHASE 1 LIVE WSL2 ENTERPRISE PLAYGROUND (ALL 28 LABS)  ·  " + masteredCnt + " / " + all.Count + " MASTERED  ·  $0 CLOUD COST", FontSize = 11.8, FontWeight = FontWeights.Bold, Foreground = Theme.Sky, TextWrapping = TextWrapping.Wrap });
             Border pb = Theme.ProgressBar(all.Count > 0 ? (masteredCnt * 100.0 / all.Count) : 0, Theme.Green, 5);
             pb.Margin = new Thickness(0, 6, 14, 0);
             bLeft.Children.Add(pb);
@@ -356,16 +573,14 @@ namespace DevOps2027Tracker
             WrapPanel bRight = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
             if (_blindMode)
             {
-                Border tPill = new Border { Background = Theme.BrushArgb(255, 45, 36, 15), BorderBrush = Theme.Warn, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(999), Padding = new Thickness(10, 4, 10, 4), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
-                _blindTimerText = new TextBlock { Text = "TIMER " + FormatTime(_timerSeconds), FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Theme.Warn };
+                Border tPill = new Border { Background = Theme.BrushArgb(255, 45, 36, 15), BorderBrush = Theme.Warn, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(999), Padding = new Thickness(9, 4, 9, 4), Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
+                _blindTimerText = new TextBlock { Text = "TIMER " + FormatTime(_timerSeconds), FontSize = 10.8, FontWeight = FontWeights.Bold, Foreground = Theme.Warn };
                 tPill.Child = _blindTimerText;
                 bRight.Children.Add(tPill);
             }
-            else
-            {
-                _blindTimerText = null;
-            }
-            Button blindBtn = Theme.ActionButton(_blindMode ? "Exit Blind Mode" : "Exam / Blind Mode", _blindMode ? Theme.BrushArgb(255, 45, 36, 15) : Theme.Card, _blindMode ? Theme.Warn : Theme.Border, _blindMode ? Theme.Warn : Theme.Text, 11, 5, 11);
+            else _blindTimerText = null;
+
+            Button blindBtn = Theme.ActionButton(_blindMode ? "Exit Blind" : "Exam Mode", _blindMode ? Theme.BrushArgb(255, 45, 36, 15) : Theme.Card, _blindMode ? Theme.Warn : Theme.Border, _blindMode ? Theme.Warn : Theme.Text, 10, 5, 10.8);
             blindBtn.Margin = new Thickness(0, 0, 6, 0);
             blindBtn.Click += delegate
             {
@@ -375,58 +590,85 @@ namespace DevOps2027Tracker
                 refreshUi();
             };
             bRight.Children.Add(blindBtn);
-            Button maxBtn = Theme.ActionButton(isMaximized ? "Restore Layout (Esc)" : "Maximize", isMaximized ? Theme.GreenBg : Theme.BlueBg, isMaximized ? Theme.GreenBorder : Theme.BlueBorder, isMaximized ? Theme.GreenText : Theme.BlueText, 11, 5, 11);
+
+            Button maxBtn = Theme.ActionButton(isMaximized ? "Restore (Esc)" : "Maximize", isMaximized ? Theme.GreenBg : Theme.BlueBg, isMaximized ? Theme.GreenBorder : Theme.BlueBorder, isMaximized ? Theme.GreenText : Theme.BlueText, 10, 5, 10.8);
             maxBtn.Margin = new Thickness(0, 0, 6, 0);
-            maxBtn.ToolTip = isMaximized ? "Return sidebar & top bar (or press Esc)" : "Hide sidebar & top bar to focus full-window on the Playground";
             maxBtn.Click += delegate { if (onToggleMaximize != null) onToggleMaximize(); };
             bRight.Children.Add(maxBtn);
-            Button openWin = Theme.ActionButton("Open WSL2 Window", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 10, 5, 11);
-            openWin.Click += delegate
-            {
-                try { Process.Start(new ProcessStartInfo("wsl.exe", "-d Ubuntu-24.04 --cd ~") { UseShellExecute = true }); } catch { }
-            };
+
+            Button openWin = Theme.ActionButton("WSL2 Window", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 10, 5, 10.8);
+            openWin.ToolTip = "Open external Windows Terminal for sudo password or interactive vim/htop/less";
+            openWin.Click += delegate { try { Process.Start(new ProcessStartInfo("wsl.exe", "-d Ubuntu-24.04 --cd ~") { UseShellExecute = true }); } catch { } };
             bRight.Children.Add(openWin);
-            Grid.SetColumn(bRight, 1);
-            bg.Children.Add(bRight);
+            Grid.SetColumn(bRight, 1); bg.Children.Add(bRight);
             banner.Child = bg;
             sp.Children.Add(banner);
 
-            // 6-Tile Challenge Picker
-            UniformGrid picker = new UniformGrid { Columns = 6, Margin = new Thickness(0, 0, 0, 10) };
-            for (int i = 0; i < all.Count; i++)
+            // Section Filter Pills
+            WrapPanel secBar = new WrapPanel { Margin = new Thickness(0, 0, 0, 7) };
+            string[][] secDefs = new string[][] {
+                new string[] { "day0", "Day-0 (6)" },
+                new string[] { "w01", "W01 Net & HW (6)" },
+                new string[] { "w02", "W02 Linux & LVM (6)" },
+                new string[] { "w03", "W03 Debug/Bash/Git (9)" },
+                new string[] { "cleanup", "Cleanup (1)" },
+                new string[] { "all", "All (" + all.Count + ")" }
+            };
+            for (int si = 0; si < secDefs.Length; si++)
             {
-                PgChallenge c = all[i];
+                string sk = secDefs[si][0];
+                bool sAct = (_selectedSec == sk);
+                int sDone = all.Count(c => (sk == "all" || c.Section == sk) && eng.State.LabsMastery.ContainsKey(c.Id) && !string.IsNullOrEmpty(eng.State.LabsMastery[c.Id]));
+                Button sbBtn = Theme.ActionButton(secDefs[si][1] + (sDone > 0 ? " · " + sDone : ""), sAct ? Theme.BlueBg : Theme.Card, sAct ? Theme.Sky : Theme.Border, sAct ? Theme.Sky : Theme.Muted, 10, 4, 10.8);
+                sbBtn.Margin = new Thickness(0, 0, 6, 4);
+                sbBtn.Click += delegate
+                {
+                    _selectedSec = sk;
+                    PgChallenge first = sk == "all" ? all[0] : all.FirstOrDefault(c => c.Section == sk);
+                    if (first != null) _selectedId = first.Id;
+                    _hintLevel = 0; _solOpen = false;
+                    refreshUi();
+                };
+                secBar.Children.Add(sbBtn);
+            }
+            sp.Children.Add(secBar);
+
+            // Challenge Picker Tiles (compact horizontal wrap so all sections stay super readable)
+            WrapPanel picker = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
+            for (int i = 0; i < visible.Count; i++)
+            {
+                PgChallenge c = visible[i];
                 bool act = (c.Id == cur.Id);
                 string mv = "";
                 eng.State.LabsMastery.TryGetValue(c.Id, out mv);
-                MediaBrush tBg = act ? Theme.BrushHex("#10203A") : Theme.Panel;
-                MediaBrush tBd = act ? Theme.Sky : (mv == "solo" ? Theme.GreenBorder : Theme.Border);
-
-                Border tile = new Border { Background = tBg, BorderBrush = tBd, BorderThickness = new Thickness(act ? 2 : 1), CornerRadius = new CornerRadius(9), Padding = new Thickness(9, 8, 9, 8), Margin = new Thickness(0, 0, i < all.Count - 1 ? 6 : 0, 0), Cursor = Cursors.Hand };
+                Border tile = new Border
+                {
+                    Background = act ? Theme.BrushHex("#10203A") : Theme.Panel,
+                    BorderBrush = act ? Theme.Sky : (mv == "solo" ? Theme.GreenBorder : Theme.Border),
+                    BorderThickness = new Thickness(act ? 2 : 1),
+                    CornerRadius = new CornerRadius(8),
+                    Padding = new Thickness(10, 6, 10, 6),
+                    Margin = new Thickness(0, 0, 6, 5),
+                    Cursor = Cursors.Hand,
+                    Width = _selectedSec == "all" ? 168 : 186
+                };
                 StackPanel ts = new StackPanel();
-                Grid topR = new Grid();
-                topR.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                topR.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-                topR.Children.Add(new TextBlock { Text = c.Code, FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Theme.Sky });
-                TextBlock minsTb = new TextBlock { Text = c.EstMinutes + "m", FontSize = 9.5, Foreground = Theme.Muted };
-                Grid.SetColumn(minsTb, 1); topR.Children.Add(minsTb);
-                ts.Children.Add(topR);
-
-                string shortT = c.Title.Split('!')[0].Split('?')[0];
-                if (shortT.Length > 30) shortT = shortT.Substring(0, 30) + "...";
-                ts.Children.Add(new TextBlock { Text = shortT, FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Theme.Text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 4) });
-
-                string badgeTxt = mv == "solo" ? "SOLO" : (mv == "hints" ? "HINTS" : (mv == "peeked" ? "PEEKED" : c.Difficulty));
-                MediaBrush badgeFg = mv == "solo" ? Theme.Green : (mv == "hints" ? Theme.Warn : (mv == "peeked" ? Theme.Indigo : Theme.Muted));
-                ts.Children.Add(new TextBlock { Text = c.Topic.ToUpperInvariant() + "  ·  " + badgeTxt, FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = badgeFg });
-
+                Grid tr = new Grid();
+                tr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                tr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                tr.Children.Add(new TextBlock { Text = c.Code, FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = Theme.Sky });
+                TextBlock mt = new TextBlock { Text = mv == "solo" ? "SOLO" : (mv == "hints" ? "HINTS" : (mv == "peeked" ? "PEEK" : c.EstMinutes + "m")), FontSize = 9, FontWeight = FontWeights.Bold, Foreground = mv == "solo" ? Theme.Green : (mv == "hints" ? Theme.Warn : (mv == "peeked" ? Theme.Indigo : Theme.Muted)) };
+                Grid.SetColumn(mt, 1); tr.Children.Add(mt);
+                ts.Children.Add(tr);
+                string stTitle = c.Title.Split('!')[0].Split('?')[0];
+                if (stTitle.Length > 26) stTitle = stTitle.Substring(0, 26) + "...";
+                ts.Children.Add(new TextBlock { Text = stTitle, FontSize = 10.6, FontWeight = FontWeights.SemiBold, Foreground = Theme.Text, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 2, 0, 0) });
                 tile.Child = ts;
                 string pickId = c.Id;
                 tile.MouseLeftButtonUp += delegate
                 {
                     _selectedId = pickId;
-                    _hintLevel = 0;
-                    _solOpen = false;
+                    _hintLevel = 0; _solOpen = false;
                     if (_blindMode) StartBlindTimer(c.EstMinutes);
                     refreshUi();
                 };
@@ -434,11 +676,11 @@ namespace DevOps2027Tracker
             }
             sp.Children.Add(picker);
 
-            // Split 2-Column Playground Workspace with draggable GridSplitter
+            // Split Workspace with Draggable Vertical GridSplitter
             Grid split = new Grid();
             ColumnDefinition cLeft = new ColumnDefinition { Width = _consoleFull ? new GridLength(0) : new GridLength(_leftSplitStar, GridUnitType.Star), MinWidth = _consoleFull ? 0 : 280 };
             ColumnDefinition cMid = new ColumnDefinition { Width = _consoleFull ? new GridLength(0) : new GridLength(10) };
-            ColumnDefinition cRight = new ColumnDefinition { Width = new GridLength(_consoleFull ? 1.0 : _rightSplitStar, GridUnitType.Star), MinWidth = 340 };
+            ColumnDefinition cRight = new ColumnDefinition { Width = new GridLength(_consoleFull ? 1.0 : _rightSplitStar, GridUnitType.Star), MinWidth = 360 };
             split.ColumnDefinitions.Add(cLeft);
             split.ColumnDefinitions.Add(cMid);
             split.ColumnDefinitions.Add(cRight);
@@ -453,7 +695,7 @@ namespace DevOps2027Tracker
                     Background = Theme.BrushHex("#1E293B"),
                     Cursor = Cursors.SizeWE,
                     ShowsPreview = false,
-                    ToolTip = "Drag left/right to resize panes"
+                    ToolTip = "Drag left/right to resize Ticket & Terminal panes"
                 };
                 vSplit.DragCompleted += delegate
                 {
@@ -468,363 +710,394 @@ namespace DevOps2027Tracker
             }
 
             // LEFT COLUMN: Ticket, Mission, Auto-Grader, Hints, Solution
-            StackPanel left = new StackPanel();
-            Border ticketCard = new Border { Background = Theme.Panel, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 12, 14, 12) };
-            StackPanel tc = new StackPanel();
-
-            WrapPanel metaRow = new WrapPanel { Margin = new Thickness(0, 0, 0, 6) };
-            MediaBrush sevFg = cur.TicketSeverity.Contains("OPS") ? Theme.Green : (cur.TicketSeverity.Contains("FINOPS") ? Theme.Sky : Theme.Danger);
-            Border sevB = new Border { Background = Theme.PanelSoft, BorderBrush = sevFg, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5), Padding = new Thickness(7, 2, 7, 2), Margin = new Thickness(0, 0, 7, 2) };
-            sevB.Child = new TextBlock { Text = cur.TicketSeverity, FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = sevFg };
-            metaRow.Children.Add(sevB);
-            metaRow.Children.Add(new TextBlock { Text = cur.Code + "  ·  " + cur.Difficulty + "  ·  " + cur.EstMinutes + " min", FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = Theme.Sky, VerticalAlignment = VerticalAlignment.Center });
-            tc.Children.Add(metaRow);
-
-            tc.Children.Add(new TextBlock { Text = cur.Title, FontSize = 15, FontWeight = FontWeights.Bold, Foreground = Theme.Text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
-
-            // Scenario Box
-            Border scBox = new Border { Background = Theme.BrushHex("#060A13"), BorderBrush = Theme.Sky, BorderThickness = new Thickness(3, 1, 1, 1), CornerRadius = new CornerRadius(7), Padding = new Thickness(10, 8, 10, 8), Margin = new Thickness(0, 0, 0, 8) };
-            StackPanel scs = new StackPanel();
-            scs.Children.Add(new TextBlock { Text = "INCIDENT TICKET", FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = Theme.Sky, Margin = new Thickness(0, 0, 0, 3) });
-            scs.Children.Add(new TextBlock { Text = cur.Scenario, FontSize = 11.8, Foreground = Theme.Text, TextWrapping = TextWrapping.Wrap, LineHeight = 17.5 });
-            scBox.Child = scs;
-            tc.Children.Add(scBox);
-
-            // Mission List
-            Border msBox = new Border { Background = Theme.BrushHex("#060A13"), BorderBrush = Theme.Indigo, BorderThickness = new Thickness(3, 1, 1, 1), CornerRadius = new CornerRadius(7), Padding = new Thickness(10, 8, 10, 8), Margin = new Thickness(0, 0, 0, 8) };
-            StackPanel mss = new StackPanel();
-            mss.Children.Add(new TextBlock { Text = "YOUR MISSION", FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = Theme.Indigo, Margin = new Thickness(0, 0, 0, 3) });
-            for (int mi = 0; mi < cur.Mission.Count; mi++)
-                mss.Children.Add(new TextBlock { Text = "• " + cur.Mission[mi], FontSize = 11.3, Foreground = Theme.Text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 1, 0, 2) });
-            msBox.Child = mss;
-            tc.Children.Add(msBox);
-
-            // Auto-Grader Checks
-            Border ckBox = new Border { Background = Theme.BrushHex("#060A13"), BorderBrush = Theme.GreenBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 8, 10, 8), Margin = new Thickness(0, 0, 0, 8) };
-            StackPanel cksPanel = new StackPanel();
-            Grid ckHdr = new Grid { Margin = new Thickness(0, 0, 0, 5) };
-            ckHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            ckHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            ckHdr.Children.Add(new TextBlock { Text = "LIVE WSL2 AUTO-GRADER CHECKS", FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = Theme.Green, VerticalAlignment = VerticalAlignment.Center });
-            Button verifyBtn = Theme.ActionButton(_isRunning ? "Running..." : "Verify My Fix", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 10, 4, 11);
-            verifyBtn.IsEnabled = !_isRunning;
-            verifyBtn.Click += delegate
-            {
-                if (_isRunning) return;
-                _isRunning = true;
-                refreshUi();
-                PgChallenge chCap = cur;
-                Task.Run(delegate
-                {
-                    List<bool> results = new List<bool>();
-                    int passed = 0;
-                    StringBuilder vLog = new StringBuilder();
-                    vLog.AppendLine("=== AUTO-GRADER: " + chCap.Code + " ===");
-                    for (int ci = 0; ci < chCap.Checks.Count; ci++)
-                    {
-                        WslExecResult cr = RunWslCommand(chCap.Checks[ci].Cmd, 15000);
-                        bool ok = (cr.ExitCode == 0);
-                        results.Add(ok);
-                        if (ok) passed++;
-                        vLog.AppendLine((ok ? "[PASS] " : "[FAIL] ") + chCap.Checks[ci].Label);
-                    }
-                    disp.BeginInvoke(new Action(delegate
-                    {
-                        _checkResults[chCap.Id] = results;
-                        GetLog(chCap.Id).AppendLine().Append(vLog.ToString().TrimEnd());
-                        _lastStatus[chCap.Id] = "GRADED: " + passed + "/" + chCap.Checks.Count + " PASS";
-                        if (passed == chCap.Checks.Count && chCap.Checks.Count > 0)
-                        {
-                            string rank = _solOpen ? "peeked" : (_hintLevel > 0 ? "hints" : "solo");
-                            string prev;
-                            if (!eng.State.LabsMastery.TryGetValue(chCap.Id, out prev) || string.IsNullOrEmpty(prev))
-                                eng.State.LabsMastery[chCap.Id] = rank;
-                            eng.State.LabsDone[chCap.Id] = true;
-                            eng.SaveState();
-                        }
-                        _isRunning = false;
-                        refreshUi();
-                    }));
-                });
-            };
-            Grid.SetColumn(verifyBtn, 1); ckHdr.Children.Add(verifyBtn);
-            cksPanel.Children.Add(ckHdr);
-
-            List<bool> curRes;
-            _checkResults.TryGetValue(cur.Id, out curRes);
-            for (int ci = 0; ci < cur.Checks.Count; ci++)
-            {
-                bool hasR = (curRes != null && ci < curRes.Count);
-                bool ok = hasR && curRes[ci];
-                Border crow = new Border
-                {
-                    Background = hasR ? (ok ? Theme.GreenBg : Theme.BrushHex("#2A1215")) : Theme.PanelSoft,
-                    BorderBrush = hasR ? (ok ? Theme.GreenBorder : Theme.Danger) : Theme.Border,
-                    BorderThickness = new Thickness(1),
-                    CornerRadius = new CornerRadius(5),
-                    Padding = new Thickness(8, 4, 8, 4),
-                    Margin = new Thickness(0, 0, 0, 4)
-                };
-                string pfx = hasR ? (ok ? "PASS  " : "FAIL  ") : "WAIT  ";
-                crow.Child = new TextBlock { Text = pfx + cur.Checks[ci].Label, FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = hasR ? (ok ? Theme.GreenText : Theme.Danger) : Theme.Text, TextWrapping = TextWrapping.Wrap };
-                cksPanel.Children.Add(crow);
-            }
-            ckBox.Child = cksPanel;
-            tc.Children.Add(ckBox);
-
-            // Hint + Solution Buttons
-            WrapPanel helpBar = new WrapPanel { Margin = new Thickness(0, 2, 0, 6) };
-            Button hintBtn = Theme.ActionButton("Unlock Hint (" + _hintLevel + "/3)", Theme.Card, Theme.Warn, Theme.Warn, 10, 5, 11);
-            hintBtn.IsEnabled = (!_blindMode && _hintLevel < cur.Hints.Count);
-            hintBtn.Margin = new Thickness(0, 0, 6, 4);
-            hintBtn.Click += delegate { if (_hintLevel < cur.Hints.Count) { _hintLevel++; refreshUi(); } };
-            helpBar.Children.Add(hintBtn);
-
-            Button solBtn = Theme.ActionButton(_solOpen ? "Hide Solution" : "Reveal Solution", Theme.Card, Theme.Indigo, Theme.Indigo, 10, 5, 11);
-            solBtn.IsEnabled = !_blindMode;
-            solBtn.Margin = new Thickness(0, 0, 6, 4);
-            solBtn.Click += delegate { _solOpen = !_solOpen; refreshUi(); };
-            helpBar.Children.Add(solBtn);
-            tc.Children.Add(helpBar);
-
-            if (_blindMode)
-            {
-                tc.Children.Add(new TextBlock { Text = "Exam / Blind Mode active — hints, solution & enterprise brief are locked.", FontSize = 11, Foreground = Theme.Warn, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 0, 0, 4) });
-            }
-            else
-            {
-                for (int hi = 0; hi < _hintLevel && hi < cur.Hints.Count; hi++)
-                {
-                    Border hb = new Border { Background = Theme.BrushArgb(255, 38, 30, 12), BorderBrush = Theme.Warn, BorderThickness = new Thickness(3, 1, 1, 1), CornerRadius = new CornerRadius(5), Padding = new Thickness(9, 6, 9, 6), Margin = new Thickness(0, 0, 0, 5) };
-                    hb.Child = new TextBlock { Text = "Hint " + (hi + 1) + "/3: " + cur.Hints[hi], FontSize = 11.1, Foreground = Theme.Warn, TextWrapping = TextWrapping.Wrap };
-                    tc.Children.Add(hb);
-                }
-
-                if (_solOpen)
-                {
-                    Border sb = new Border { Background = Theme.BrushHex("#060A13"), BorderBrush = Theme.Indigo, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 8, 10, 8), Margin = new Thickness(0, 4, 0, 0) };
-                    StackPanel ssp = new StackPanel();
-                    Grid sh = new Grid { Margin = new Thickness(0, 0, 0, 5) };
-                    sh.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                    sh.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-                    sh.Children.Add(new TextBlock { Text = "REFERENCE SOLUTION (marks peeked on pass)", FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = Theme.Indigo, VerticalAlignment = VerticalAlignment.Center });
-                    WrapPanel swp = new WrapPanel();
-                    Button cpBtn = Theme.ActionButton("Copy", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 8, 3, 10);
-                    cpBtn.Margin = new Thickness(0, 0, 5, 0);
-                    cpBtn.Click += delegate { try { Clipboard.SetText(cur.SolutionCmd); cpBtn.Content = "Copied!"; } catch { } };
-                    swp.Children.Add(cpBtn);
-                    Button loadSolBtn = Theme.ActionButton("Load in Console", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 8, 3, 10);
-                    loadSolBtn.Click += delegate { _draftCmd[cur.Id] = cur.SolutionCmd; refreshUi(); };
-                    swp.Children.Add(loadSolBtn);
-                    Grid.SetColumn(swp, 1); sh.Children.Add(swp);
-                    ssp.Children.Add(sh);
-
-                    ssp.Children.Add(new TextBox
-                    {
-                        Text = cur.SolutionCmd, IsReadOnly = true, Background = Theme.BrushHex("#04070F"),
-                        BorderBrush = Theme.Border, BorderThickness = new Thickness(1), Padding = new Thickness(8, 6, 8, 6),
-                        Foreground = Theme.Text, FontFamily = new FontFamily("Consolas"), FontSize = 11, TextWrapping = TextWrapping.Wrap
-                    });
-                    for (int fi = 0; fi < cur.FlagBreakdown.Count; fi++)
-                    {
-                        Border fr = new Border { Background = Theme.PanelSoft, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5), Padding = new Thickness(7, 4, 7, 4), Margin = new Thickness(0, 4, 0, 0) };
-                        Grid fg = new Grid();
-                        fg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(175) });
-                        fg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                        TextBlock ftok = new TextBlock { Text = cur.FlagBreakdown[fi].Token, FontFamily = new FontFamily("Consolas"), FontSize = 10.2, Foreground = Theme.Sky, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 6, 0) };
-                        TextBlock fdsc = new TextBlock { Text = cur.FlagBreakdown[fi].Desc, FontSize = 10.6, Foreground = Theme.Text, TextWrapping = TextWrapping.Wrap };
-                        Grid.SetColumn(ftok, 0); Grid.SetColumn(fdsc, 1);
-                        fg.Children.Add(ftok); fg.Children.Add(fdsc);
-                        fr.Child = fg;
-                        ssp.Children.Add(fr);
-                    }
-                    sb.Child = ssp;
-                    tc.Children.Add(sb);
-                }
-            }
-
-            ticketCard.Child = tc;
             if (!_consoleFull)
             {
-                left.Children.Add(ticketCard);
-                Grid.SetColumn(left, 0);
-                split.Children.Add(left);
+                Border ticketCard = new Border { Background = Theme.Panel, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(13, 11, 13, 11) };
+                StackPanel tc = new StackPanel();
+                WrapPanel metaRow = new WrapPanel { Margin = new Thickness(0, 0, 0, 5) };
+                MediaBrush sevFg = cur.TicketSeverity.Contains("OPS") ? Theme.Green : (cur.TicketSeverity.Contains("FINOPS") || cur.TicketSeverity.Contains("SETUP") ? Theme.Sky : Theme.Danger);
+                Border sevB = new Border { Background = Theme.PanelSoft, BorderBrush = sevFg, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5), Padding = new Thickness(7, 2, 7, 2), Margin = new Thickness(0, 0, 7, 2) };
+                sevB.Child = new TextBlock { Text = cur.TicketSeverity, FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = sevFg };
+                metaRow.Children.Add(sevB);
+                metaRow.Children.Add(new TextBlock { Text = cur.Code + "  ·  " + cur.Difficulty + "  ·  " + cur.EstMinutes + " min", FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = Theme.Sky, VerticalAlignment = VerticalAlignment.Center });
+                tc.Children.Add(metaRow);
+                tc.Children.Add(new TextBlock { Text = cur.Title, FontSize = 14.5, FontWeight = FontWeights.Bold, Foreground = Theme.Text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 7) });
+
+                Border scBox = new Border { Background = Theme.BrushHex("#060A13"), BorderBrush = Theme.Sky, BorderThickness = new Thickness(3, 1, 1, 1), CornerRadius = new CornerRadius(7), Padding = new Thickness(10, 7, 10, 7), Margin = new Thickness(0, 0, 0, 7) };
+                StackPanel scs = new StackPanel();
+                scs.Children.Add(new TextBlock { Text = "INCIDENT TICKET", FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = Theme.Sky, Margin = new Thickness(0, 0, 0, 2) });
+                scs.Children.Add(new TextBlock { Text = cur.Scenario, FontSize = 11.4, Foreground = Theme.Text, TextWrapping = TextWrapping.Wrap, LineHeight = 16.8 });
+                scBox.Child = scs;
+                tc.Children.Add(scBox);
+
+                Border msBox = new Border { Background = Theme.BrushHex("#060A13"), BorderBrush = Theme.Indigo, BorderThickness = new Thickness(3, 1, 1, 1), CornerRadius = new CornerRadius(7), Padding = new Thickness(10, 7, 10, 7), Margin = new Thickness(0, 0, 0, 7) };
+                StackPanel mss = new StackPanel();
+                mss.Children.Add(new TextBlock { Text = "YOUR MISSION", FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = Theme.Indigo, Margin = new Thickness(0, 0, 0, 2) });
+                for (int mi = 0; mi < cur.Mission.Count; mi++)
+                    mss.Children.Add(new TextBlock { Text = "• " + cur.Mission[mi], FontSize = 11.1, Foreground = Theme.Text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 1, 0, 2) });
+                msBox.Child = mss;
+                tc.Children.Add(msBox);
+
+                // Live Auto-Grader Checks
+                Border ckBox = new Border { Background = Theme.BrushHex("#060A13"), BorderBrush = Theme.GreenBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 7, 10, 7), Margin = new Thickness(0, 0, 0, 7) };
+                StackPanel cksPanel = new StackPanel();
+                Grid ckHdr = new Grid { Margin = new Thickness(0, 0, 0, 5) };
+                ckHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                ckHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                ckHdr.Children.Add(new TextBlock { Text = "LIVE WSL2 AUTO-GRADER", FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = Theme.Green, VerticalAlignment = VerticalAlignment.Center });
+                Button verifyBtn = Theme.ActionButton(_isGrading ? "Grading..." : "Verify My Fix", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 10, 4, 10.8);
+                verifyBtn.IsEnabled = !_isGrading;
+                verifyBtn.Click += delegate
+                {
+                    if (_isGrading) return;
+                    _isGrading = true;
+                    refreshUi();
+                    PgChallenge chCap = cur;
+                    Task.Run(delegate
+                    {
+                        List<bool> results = new List<bool>();
+                        int passed = 0;
+                        StringBuilder vlog = new StringBuilder();
+                        vlog.AppendLine("\n=== AUTO-GRADER: " + chCap.Code + " ===");
+                        for (int ci = 0; ci < chCap.Checks.Count; ci++)
+                        {
+                            WslExecResult cr = RunWslCommand(chCap.Checks[ci].Cmd, 15000);
+                            bool ok = (cr.ExitCode == 0);
+                            results.Add(ok);
+                            if (ok) passed++;
+                            vlog.AppendLine((ok ? "[PASS] " : "[FAIL] ") + chCap.Checks[ci].Label);
+                        }
+                        disp.BeginInvoke(new Action(delegate
+                        {
+                            _checkResults[chCap.Id] = results;
+                            _termBuffer.Append(vlog.ToString());
+                            _termBuffer.Append(PromptText());
+                            _promptEnd = _termBuffer.Length;
+                            _lastStatus[chCap.Id] = "GRADED " + passed + "/" + chCap.Checks.Count;
+                            if (passed == chCap.Checks.Count && chCap.Checks.Count > 0)
+                            {
+                                string rank = _solOpen ? "peeked" : (_hintLevel > 0 ? "hints" : "solo");
+                                string prev;
+                                if (!eng.State.LabsMastery.TryGetValue(chCap.Id, out prev) || string.IsNullOrEmpty(prev))
+                                    eng.State.LabsMastery[chCap.Id] = rank;
+                                eng.State.LabsDone[chCap.Id] = true;
+                                eng.SaveState();
+                            }
+                            _isGrading = false;
+                            refreshUi();
+                        }));
+                    });
+                };
+                Grid.SetColumn(verifyBtn, 1); ckHdr.Children.Add(verifyBtn);
+                cksPanel.Children.Add(ckHdr);
+
+                List<bool> curRes;
+                _checkResults.TryGetValue(cur.Id, out curRes);
+                for (int ci = 0; ci < cur.Checks.Count; ci++)
+                {
+                    bool hasR = (curRes != null && ci < curRes.Count);
+                    bool ok = hasR && curRes[ci];
+                    Border crow = new Border
+                    {
+                        Background = hasR ? (ok ? Theme.GreenBg : Theme.BrushHex("#2A1215")) : Theme.PanelSoft,
+                        BorderBrush = hasR ? (ok ? Theme.GreenBorder : Theme.Danger) : Theme.Border,
+                        BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5),
+                        Padding = new Thickness(7, 4, 7, 4), Margin = new Thickness(0, 0, 0, 3)
+                    };
+                    crow.Child = new TextBlock { Text = (hasR ? (ok ? "PASS  " : "FAIL  ") : "WAIT  ") + cur.Checks[ci].Label, FontSize = 10.8, FontWeight = FontWeights.SemiBold, Foreground = hasR ? (ok ? Theme.GreenText : Theme.Danger) : Theme.Text, TextWrapping = TextWrapping.Wrap };
+                    cksPanel.Children.Add(crow);
+                }
+                ckBox.Child = cksPanel;
+                tc.Children.Add(ckBox);
+
+                // Hints + Solution Bar
+                WrapPanel helpBar = new WrapPanel { Margin = new Thickness(0, 1, 0, 5) };
+                Button hintBtn = Theme.ActionButton("Hint (" + _hintLevel + "/3)", Theme.Card, Theme.Warn, Theme.Warn, 9, 4, 10.6);
+                hintBtn.IsEnabled = (!_blindMode && _hintLevel < cur.Hints.Count);
+                hintBtn.Margin = new Thickness(0, 0, 5, 3);
+                hintBtn.Click += delegate { if (_hintLevel < cur.Hints.Count) { _hintLevel++; refreshUi(); } };
+                helpBar.Children.Add(hintBtn);
+                Button solBtn = Theme.ActionButton(_solOpen ? "Hide Solution" : "Reveal Solution", Theme.Card, Theme.Indigo, Theme.Indigo, 9, 4, 10.6);
+                solBtn.IsEnabled = !_blindMode;
+                solBtn.Click += delegate { _solOpen = !_solOpen; refreshUi(); };
+                helpBar.Children.Add(solBtn);
+                tc.Children.Add(helpBar);
+
+                if (_blindMode)
+                    tc.Children.Add(new TextBlock { Text = "Exam / Blind Mode active — hints, solution & brief locked.", FontSize = 10.8, Foreground = Theme.Warn });
+                else
+                {
+                    for (int hi = 0; hi < _hintLevel && hi < cur.Hints.Count; hi++)
+                    {
+                        Border hb = new Border { Background = Theme.BrushArgb(255, 38, 30, 12), BorderBrush = Theme.Warn, BorderThickness = new Thickness(3, 1, 1, 1), CornerRadius = new CornerRadius(5), Padding = new Thickness(8, 5, 8, 5), Margin = new Thickness(0, 0, 0, 4) };
+                        hb.Child = new TextBlock { Text = "Hint " + (hi + 1) + "/3: " + cur.Hints[hi], FontSize = 10.8, Foreground = Theme.Warn, TextWrapping = TextWrapping.Wrap };
+                        tc.Children.Add(hb);
+                    }
+                    if (_solOpen)
+                    {
+                        Border sb = new Border { Background = Theme.BrushHex("#060A13"), BorderBrush = Theme.Indigo, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(9, 7, 9, 7), Margin = new Thickness(0, 3, 0, 0) };
+                        StackPanel ssp = new StackPanel();
+                        Grid sh = new Grid { Margin = new Thickness(0, 0, 0, 5) };
+                        sh.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                        sh.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                        sh.Children.Add(new TextBlock { Text = "REFERENCE SOLUTION", FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = Theme.Indigo, VerticalAlignment = VerticalAlignment.Center });
+                        WrapPanel swp = new WrapPanel();
+                        Button cpBtn = Theme.ActionButton("Copy", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 8, 3, 10);
+                        cpBtn.Margin = new Thickness(0, 0, 4, 0);
+                        cpBtn.Click += delegate { try { Clipboard.SetText(cur.SolutionCmd); cpBtn.Content = "Copied!"; } catch { } };
+                        swp.Children.Add(cpBtn);
+                        Button typeSolBtn = Theme.ActionButton("Run Live", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 8, 3, 10);
+                        typeSolBtn.Click += delegate { InjectAndRun(cur.SolutionCmd, true); };
+                        swp.Children.Add(typeSolBtn);
+                        Grid.SetColumn(swp, 1); sh.Children.Add(swp);
+                        ssp.Children.Add(sh);
+
+                        ssp.Children.Add(new TextBox { Text = cur.SolutionCmd, IsReadOnly = true, Background = Theme.BrushHex("#04070F"), BorderBrush = Theme.Border, BorderThickness = new Thickness(1), Padding = new Thickness(7, 5, 7, 5), Foreground = Theme.Text, FontFamily = new FontFamily("Consolas"), FontSize = 10.6, TextWrapping = TextWrapping.Wrap });
+                        for (int fi = 0; fi < cur.FlagBreakdown.Count; fi++)
+                        {
+                            Border fr = new Border { Background = Theme.PanelSoft, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5), Padding = new Thickness(6, 3, 6, 3), Margin = new Thickness(0, 3, 0, 0) };
+                            Grid fg = new Grid();
+                            fg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(160) });
+                            fg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                            TextBlock ftok = new TextBlock { Text = cur.FlagBreakdown[fi].Token, FontFamily = new FontFamily("Consolas"), FontSize = 10, Foreground = Theme.Sky, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 6, 0) };
+                            TextBlock fdsc = new TextBlock { Text = cur.FlagBreakdown[fi].Desc, FontSize = 10.4, Foreground = Theme.Text, TextWrapping = TextWrapping.Wrap };
+                            Grid.SetColumn(ftok, 0); Grid.SetColumn(fdsc, 1);
+                            fg.Children.Add(ftok); fg.Children.Add(fdsc);
+                            fr.Child = fg;
+                            ssp.Children.Add(fr);
+                        }
+                        sb.Child = ssp;
+                        tc.Children.Add(sb);
+                    }
+                }
+
+                ticketCard.Child = tc;
+                Grid.SetColumn(ticketCard, 0);
+                split.Children.Add(ticketCard);
             }
 
-            // RIGHT COLUMN: Live WSL2 Terminal Console + Enterprise Concept Brief
+            // RIGHT COLUMN: SINGLE DIRECT-TYPING PERSISTENT LIVE WSL2 CONSOLE + CONCEPT BRIEF
             StackPanel right = new StackPanel();
-            Border termCard = new Border { Background = Theme.Panel, BorderBrush = Theme.BlueBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(13, 11, 13, 11), Margin = new Thickness(0, 0, 0, 10) };
+            Border termCard = new Border { Background = Theme.Panel, BorderBrush = Theme.BlueBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 10, 12, 10), Margin = new Thickness(0, 0, 0, 9) };
             StackPanel tcs = new StackPanel();
 
-            Grid termHdr = new Grid { Margin = new Thickness(0, 0, 0, 7) };
+            Grid termHdr = new Grid { Margin = new Thickness(0, 0, 0, 6) };
             termHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             termHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            string statStr;
-            _lastStatus.TryGetValue(cur.Id, out statStr);
-            termHdr.Children.Add(new TextBlock { Text = "LIVE WSL2 CONSOLE  ·  wsl://Ubuntu-24.04" + (!string.IsNullOrEmpty(statStr) ? "  ·  " + statStr : ""), FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = Theme.Green, VerticalAlignment = VerticalAlignment.Center });
+            string statusLbl = "LIVE WSL2  ·  " + (_shell != null ? _shell.Cwd : "~") + "  ·  Direct Interactive Terminal";
+            TextBlock stTb = new TextBlock { Text = statusLbl, FontSize = 10.3, FontWeight = FontWeights.Bold, Foreground = Theme.Green, VerticalAlignment = VerticalAlignment.Center };
+            _activeStatusTb = stTb;
+            termHdr.Children.Add(stTb);
 
             WrapPanel tBtns = new WrapPanel();
-            Action<string, string> runAction = delegate(string label, string script)
-            {
-                if (_isRunning) return;
-                _isRunning = true;
-                refreshUi();
-                PgChallenge chCap = cur;
-                Task.Run(delegate
-                {
-                    WslExecResult r = RunWslCommand(script, 30000);
-                    disp.BeginInvoke(new Action(delegate
-                    {
-                        AppendLog(chCap.Id, "[" + label + "] " + script, r);
-                        _isRunning = false;
-                        refreshUi();
-                    }));
-                });
-            };
-            Button setupBtn = Theme.ActionButton("Setup", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 9, 3, 10.5);
-            setupBtn.IsEnabled = !_isRunning;
-            setupBtn.Margin = new Thickness(0, 0, 5, 0);
-            setupBtn.Click += delegate { runAction("SETUP", cur.SetupCmd); };
+            Button setupBtn = Theme.ActionButton("Setup", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 8, 3, 10.2);
+            setupBtn.Margin = new Thickness(0, 0, 4, 0);
+            setupBtn.Click += delegate { InjectAndRun(cur.SetupCmd, true); if (_activeTermBox != null) _activeTermBox.Focus(); };
             tBtns.Children.Add(setupBtn);
 
-            Button resetBtn = Theme.ActionButton("Reset", Theme.Card, Theme.Danger, Theme.Danger, 9, 3, 10.5);
-            resetBtn.IsEnabled = !_isRunning;
-            resetBtn.Margin = new Thickness(0, 0, 5, 0);
-            resetBtn.Click += delegate { runAction("RESET", cur.ResetCmd); };
+            Button starterBtn = Theme.ActionButton("Paste Starter", Theme.Card, Theme.Border, Theme.Sky, 8, 3, 10.2);
+            starterBtn.Margin = new Thickness(0, 0, 4, 0);
+            starterBtn.ToolTip = "Types starter command directly onto your prompt line (press Enter to run)";
+            starterBtn.Click += delegate { ReplacePromptInput(cur.StarterCmd.Replace("\n", " ; ")); if (_activeTermBox != null) _activeTermBox.Focus(); };
+            tBtns.Children.Add(starterBtn);
+
+            Button resetBtn = Theme.ActionButton("Reset Lab", Theme.Card, Theme.Danger, Theme.Danger, 8, 3, 10.2);
+            resetBtn.Margin = new Thickness(0, 0, 4, 0);
+            resetBtn.Click += delegate { InjectAndRun(cur.ResetCmd, true); if (_activeTermBox != null) _activeTermBox.Focus(); };
             tBtns.Children.Add(resetBtn);
 
-            Button clrBtn = Theme.ActionButton("Clear", Theme.Card, Theme.Border, Theme.Muted, 9, 3, 10.5);
-            clrBtn.Margin = new Thickness(0, 0, 5, 0);
-            clrBtn.Click += delegate { _logs.Remove(cur.Id); _lastStatus[cur.Id] = "CLEARED"; refreshUi(); };
+            Button clrBtn = Theme.ActionButton("Clear", Theme.Card, Theme.Border, Theme.Muted, 8, 3, 10.2);
+            clrBtn.Margin = new Thickness(0, 0, 4, 0);
+            clrBtn.Click += delegate { _termBuffer.Clear(); _termBuffer.Append(PromptText()); _promptEnd = _termBuffer.Length; SyncTermBox(true); if (_activeTermBox != null) _activeTermBox.Focus(); };
             tBtns.Children.Add(clrBtn);
 
-            Button fullConBtn = Theme.ActionButton(_consoleFull ? "Split View" : "Full Console", _consoleFull ? Theme.BlueBg : Theme.Card, _consoleFull ? Theme.Sky : Theme.Border, _consoleFull ? Theme.Sky : Theme.Text, 9, 3, 10.5);
-            fullConBtn.ToolTip = _consoleFull ? "Show ticket & console side-by-side" : "Expand live WSL2 console across the entire Playground width";
+            Button rstShellBtn = Theme.ActionButton("Ctrl+C", Theme.Card, Theme.Warn, Theme.Warn, 8, 3, 10.2);
+            rstShellBtn.Margin = new Thickness(0, 0, 4, 0);
+            rstShellBtn.ToolTip = "Interrupt stuck command & restart persistent WSL2 shell";
+            rstShellBtn.Click += delegate
+            {
+                if (_shell != null) _shell.Restart();
+                _termBuffer.Append("^C\n[Shell restarted]\n" + PromptText());
+                _promptEnd = _termBuffer.Length;
+                SyncTermBox(true);
+                if (_activeTermBox != null) _activeTermBox.Focus();
+            };
+            tBtns.Children.Add(rstShellBtn);
+
+            Button fullConBtn = Theme.ActionButton(_consoleFull ? "Split" : "Full", _consoleFull ? Theme.BlueBg : Theme.Card, _consoleFull ? Theme.Sky : Theme.Border, _consoleFull ? Theme.Sky : Theme.Text, 8, 3, 10.2);
             fullConBtn.Click += delegate { _consoleFull = !_consoleFull; refreshUi(); };
             tBtns.Children.Add(fullConBtn);
             Grid.SetColumn(tBtns, 1); termHdr.Children.Add(tBtns);
             tcs.Children.Add(termHdr);
 
-            // Terminal Output Scrollback (resizable via height handle below!)
-            double effTermH = _consoleFull ? Math.Max(_termOutHeight, 440) : (isMaximized ? Math.Max(_termOutHeight, 360) : _termOutHeight);
-            Border outBorder = new Border { Background = Theme.BrushHex("#04070F"), BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 8, 10, 8), Margin = new Thickness(0, 0, 0, 2) };
-            TextBox outBox = new TextBox
+            // THE REAL DIRECT-TYPING INTERACTIVE TERMINAL!
+            double effTermH = _consoleFull ? Math.Max(_termOutHeight, 520) : (isMaximized ? Math.Max(_termOutHeight, 440) : _termOutHeight);
+            Border termBorder = new Border { Background = Theme.BrushHex("#04070F"), BorderBrush = Theme.GreenBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 8, 10, 8), Margin = new Thickness(0, 0, 0, 2) };
+            TextBox termBox = new TextBox
             {
-                Text = GetLog(cur.Id).ToString(),
-                IsReadOnly = true,
+                Text = _termBuffer.ToString(),
                 Background = Brushes.Transparent,
                 BorderThickness = new Thickness(0),
-                Foreground = Theme.BrushHex("#CBD5E1"),
+                Foreground = Theme.BrushHex("#6EE7B7"),
+                CaretBrush = Theme.BrushHex("#38BDF8"),
+                SelectionBrush = Theme.BrushHex("#1D4ED8"),
                 FontFamily = new FontFamily("Consolas"),
-                FontSize = 11.2,
+                FontSize = 11.8,
                 TextWrapping = TextWrapping.Wrap,
+                AcceptsReturn = false,
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
                 Height = effTermH
             };
-            outBox.Loaded += delegate { outBox.ScrollToEnd(); };
-            outBorder.Child = outBox;
-            tcs.Children.Add(outBorder);
+            _activeTermBox = termBox;
+            termBox.Loaded += delegate
+            {
+                _promptEnd = _termBuffer.Length;
+                termBox.CaretIndex = termBox.Text.Length;
+                termBox.ScrollToEnd();
+            };
+            termBox.PreviewKeyDown += delegate(object s, KeyEventArgs e)
+            {
+                // Ctrl+L clears screen (keeps shell cwd/vars alive!)
+                if (e.Key == Key.L && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
+                {
+                    e.Handled = true;
+                    _termBuffer.Clear();
+                    _termBuffer.Append(PromptText());
+                    _promptEnd = _termBuffer.Length;
+                    SyncTermBox(true);
+                    return;
+                }
+                // Ctrl+C interrupts if nothing selected (keeps Ctrl+C copy when text IS selected!)
+                if (e.Key == Key.C && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control && termBox.SelectionLength == 0)
+                {
+                    e.Handled = true;
+                    if (_shell != null && _shell.IsBusy) _shell.Restart();
+                    _termBuffer.Append("^C\n" + PromptText());
+                    _promptEnd = _termBuffer.Length;
+                    SyncTermBox(true);
+                    return;
+                }
+                // History Up / Down
+                if (e.Key == Key.Up)
+                {
+                    e.Handled = true;
+                    if (_cmdHistory.Count > 0)
+                    {
+                        if (_histIdx > 0) _histIdx--;
+                        ReplacePromptInput(_cmdHistory[_histIdx]);
+                    }
+                    return;
+                }
+                if (e.Key == Key.Down)
+                {
+                    e.Handled = true;
+                    if (_cmdHistory.Count > 0)
+                    {
+                        if (_histIdx < _cmdHistory.Count - 1) { _histIdx++; ReplacePromptInput(_cmdHistory[_histIdx]); }
+                        else { _histIdx = _cmdHistory.Count; ReplacePromptInput(""); }
+                    }
+                    return;
+                }
+                // Protect scrollback from Backspace / Left before prompt
+                if (e.Key == Key.Back && termBox.CaretIndex <= _promptEnd && termBox.SelectionLength == 0)
+                {
+                    e.Handled = true;
+                    return;
+                }
+                if (e.Key == Key.Home)
+                {
+                    e.Handled = true;
+                    termBox.CaretIndex = _promptEnd;
+                    return;
+                }
+                if (e.Key == Key.Left && termBox.CaretIndex <= _promptEnd)
+                {
+                    e.Handled = true;
+                    return;
+                }
+                // Execute directly on Enter!
+                if (e.Key == Key.Enter)
+                {
+                    e.Handled = true;
+                    string typed = termBox.Text.Length >= _promptEnd ? termBox.Text.Substring(_promptEnd) : "";
+                    _termBuffer.Append(typed + "\n");
+                    string trimmed = typed.Trim();
+                    if (trimmed.Length == 0)
+                    {
+                        _termBuffer.Append(PromptText());
+                        _promptEnd = _termBuffer.Length;
+                        SyncTermBox(true);
+                        return;
+                    }
+                    if (trimmed == "clear")
+                    {
+                        _termBuffer.Clear();
+                        _termBuffer.Append(PromptText());
+                        _promptEnd = _termBuffer.Length;
+                        SyncTermBox(true);
+                        return;
+                    }
+                    SyncTermBox(false);
+                    InjectAndRun(typed, false);
+                    return;
+                }
+                // Allow Ctrl+A / Ctrl+C / Ctrl+V; jump typing into prompt area if user clicked scrollback
+                bool isCtrl = (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control;
+                if (!isCtrl && termBox.CaretIndex < _promptEnd)
+                {
+                    termBox.CaretIndex = termBox.Text.Length;
+                }
+            };
+            termBox.TextChanged += delegate
+            {
+                if (_suppressEdit) return;
+                if (termBox.Text.Length < _promptEnd)
+                {
+                    _suppressEdit = true;
+                    termBox.Text = _termBuffer.ToString();
+                    termBox.CaretIndex = termBox.Text.Length;
+                    _suppressEdit = false;
+                }
+            };
+            termBorder.Child = termBox;
+            tcs.Children.Add(termBorder);
 
-            // Draggable horizontal resize bar for console output height
             Thumb hGrip = new Thumb
             {
                 Height = 6,
                 Cursor = Cursors.SizeNS,
                 Background = Theme.BrushHex("#1E293B"),
-                Margin = new Thickness(6, 0, 6, 7),
-                ToolTip = "Drag up/down to resize console output height"
+                Margin = new Thickness(6, 0, 6, 4),
+                ToolTip = "Drag up/down to resize live WSL2 terminal height"
             };
             hGrip.DragDelta += delegate(object s, DragDeltaEventArgs e)
             {
-                double nextH = outBox.Height + e.VerticalChange;
-                if (nextH < 140) nextH = 140;
-                if (nextH > 720) nextH = 720;
-                outBox.Height = nextH;
+                double nextH = termBox.Height + e.VerticalChange;
+                if (nextH < 180) nextH = 180;
+                if (nextH > 760) nextH = 760;
+                termBox.Height = nextH;
                 _termOutHeight = nextH;
             };
             tcs.Children.Add(hGrip);
 
-            // Multi-line Command Input
-            string draft = "";
-            if (!_draftCmd.TryGetValue(cur.Id, out draft)) draft = cur.StarterCmd;
-            tcs.Children.Add(new TextBlock { Text = "COMMAND INPUT (real bash inside WSL2 · Ctrl+Enter to run):", FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, Margin = new Thickness(0, 0, 0, 3) });
-            TextBox cmdInput = new TextBox
+            tcs.Children.Add(new TextBlock
             {
-                Text = draft,
-                AcceptsReturn = true,
-                TextWrapping = TextWrapping.Wrap,
-                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-                Height = 84,
-                Background = Theme.BrushHex("#060A13"),
-                Foreground = Theme.Text,
-                CaretBrush = Theme.Sky,
-                BorderBrush = Theme.BlueBorder,
-                BorderThickness = new Thickness(1),
-                Padding = new Thickness(9, 7, 9, 7),
-                FontFamily = new FontFamily("Consolas"),
-                FontSize = 11.5
-            };
-            cmdInput.TextChanged += delegate { _draftCmd[cur.Id] = cmdInput.Text; };
-
-            Button runBtn = Theme.ActionButton(_isRunning ? "Executing in WSL2..." : "Run in WSL2 (Ctrl+Enter)", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 12, 6, 11.5);
-            runBtn.IsEnabled = !_isRunning;
-            Action execInput = delegate
-            {
-                if (_isRunning) return;
-                string txt = cmdInput.Text.Trim();
-                if (txt.Length == 0) return;
-                _draftCmd[cur.Id] = txt;
-                List<string> hist;
-                if (!_history.TryGetValue(cur.Id, out hist)) { hist = new List<string>(); _history[cur.Id] = hist; }
-                hist.Insert(0, txt);
-                if (hist.Count > 10) hist.RemoveAt(hist.Count - 1);
-                _isRunning = true;
-                refreshUi();
-                PgChallenge chCap = cur;
-                Task.Run(delegate
-                {
-                    WslExecResult r = RunWslCommand(txt, 30000);
-                    disp.BeginInvoke(new Action(delegate
-                    {
-                        AppendLog(chCap.Id, txt, r);
-                        _isRunning = false;
-                        refreshUi();
-                    }));
-                });
-            };
-            runBtn.Click += delegate { execInput(); };
-            cmdInput.PreviewKeyDown += delegate(object s, KeyEventArgs e)
-            {
-                if (e.Key == Key.Enter && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
-                {
-                    e.Handled = true;
-                    execInput();
-                }
-            };
-            tcs.Children.Add(cmdInput);
-
-            WrapPanel runRow = new WrapPanel { Margin = new Thickness(0, 7, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-            runRow.Children.Add(runBtn);
-            Button loadStartBtn = Theme.ActionButton("Starter Cmd", Theme.Card, Theme.Border, Theme.Sky, 9, 6, 10.5);
-            loadStartBtn.Margin = new Thickness(6, 0, 0, 0);
-            loadStartBtn.Click += delegate { _draftCmd[cur.Id] = cur.StarterCmd; refreshUi(); };
-            runRow.Children.Add(loadStartBtn);
-            Button cpOutBtn = Theme.ActionButton("Copy Output", Theme.Card, Theme.Border, Theme.Muted, 9, 6, 10.5);
-            cpOutBtn.Margin = new Thickness(6, 0, 0, 0);
-            cpOutBtn.Click += delegate { try { Clipboard.SetText(GetLog(cur.Id).ToString()); cpOutBtn.Content = "Copied!"; } catch { } };
-            runRow.Children.Add(cpOutBtn);
-            tcs.Children.Add(runRow);
+                Text = "Type directly at the prompt above & press Enter  ·  Up/Down = history  ·  Ctrl+L = clear  ·  Ctrl+C = interrupt  ·  cd & vars persist!",
+                FontSize = 10,
+                Foreground = Theme.Muted,
+                TextWrapping = TextWrapping.Wrap
+            });
 
             termCard.Child = tcs;
             right.Children.Add(termCard);
 
-            // Enterprise Concept Brief (hidden in Blind Mode)
+            // Enterprise Concept Brief
             if (!_blindMode)
             {
-                Border cCard = new Border { Background = Theme.Panel, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(13, 11, 13, 11) };
+                Border cCard = new Border { Background = Theme.Panel, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 10, 12, 10) };
                 StackPanel cs = new StackPanel();
-                cs.Children.Add(new TextBlock { Text = "ENTERPRISE CONCEPT BRIEF", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Theme.Sky, Margin = new Thickness(0, 0, 0, 6) });
-                WrapPanel ctRow = new WrapPanel { Margin = new Thickness(0, 0, 0, 7) };
+                cs.Children.Add(new TextBlock { Text = "ENTERPRISE CONCEPT BRIEF", FontSize = 9.8, FontWeight = FontWeights.Bold, Foreground = Theme.Sky, Margin = new Thickness(0, 0, 0, 5) });
+                WrapPanel ctRow = new WrapPanel { Margin = new Thickness(0, 0, 0, 6) };
                 string[][] cTabs = new string[][] {
                     new string[] { "architecture", "Architecture" },
                     new string[] { "underTheHood", "Under the Hood" },
@@ -836,8 +1109,8 @@ namespace DevOps2027Tracker
                 {
                     string tv = cTabs[ti][0];
                     bool act = (_conceptTab == tv);
-                    Button tb = Theme.ActionButton(cTabs[ti][1], act ? Theme.BlueBg : Theme.Card, act ? Theme.BlueBorder : Theme.Border, act ? Theme.BlueText : Theme.Muted, 9, 4, 10.5);
-                    tb.Margin = new Thickness(0, 0, 5, 4);
+                    Button tb = Theme.ActionButton(cTabs[ti][1], act ? Theme.BlueBg : Theme.Card, act ? Theme.BlueBorder : Theme.Border, act ? Theme.BlueText : Theme.Muted, 8, 3, 10.2);
+                    tb.Margin = new Thickness(0, 0, 4, 3);
                     tb.Click += delegate { _conceptTab = tv; refreshUi(); };
                     ctRow.Children.Add(tb);
                 }
@@ -849,15 +1122,15 @@ namespace DevOps2027Tracker
                 else if (_conceptTab == "secCostTraps") body = cur.Concept.SecCostTraps;
                 else if (_conceptTab == "interviewPitch") body = cur.Concept.InterviewPitch;
 
-                Border cbBorder = new Border { Background = Theme.BrushHex("#060A13"), BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(7), Padding = new Thickness(10, 8, 10, 8) };
+                Border cbBorder = new Border { Background = Theme.BrushHex("#060A13"), BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(7), Padding = new Thickness(9, 7, 9, 7) };
                 cbBorder.Child = new TextBlock
                 {
                     Text = body,
                     FontFamily = _conceptTab == "architecture" ? new FontFamily("Consolas") : new FontFamily("Segoe UI"),
-                    FontSize = _conceptTab == "architecture" ? 11 : 11.6,
+                    FontSize = _conceptTab == "architecture" ? 10.8 : 11.4,
                     Foreground = _conceptTab == "architecture" ? Theme.Sky : Theme.Text,
                     TextWrapping = TextWrapping.Wrap,
-                    LineHeight = 17.5
+                    LineHeight = 16.8
                 };
                 cs.Children.Add(cbBorder);
                 cCard.Child = cs;

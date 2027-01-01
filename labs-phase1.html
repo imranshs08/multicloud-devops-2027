@@ -428,13 +428,12 @@
       <p>Run step-by-step on your own Windows PC via <b>WSL2 Ubuntu</b> — <b>100% local &amp; $0 cloud cost</b>! Every single step now includes a full <b>Detailed Lab Guide</b>: what you're learning, exact tasks to work on, command-by-command flag explanations, and expected outputs to check.</p>
       <div class="badges">
         <span class="badge ok">💰 $0.00 Cloud Cost</span>
-        <span class="badge">28 Detailed Lab Guides</span>
-        <span class="badge purple">🎮 W01 Enterprise Playground Pilot</span>
+        <span class="badge purple">🎮 28 Enterprise Playground Labs</span>
         <span class="badge">Phase 1 · W01–W03 (60 hrs)</span>
         <span class="badge warn">Dec 28, 2026 – Jan 17, 2027</span>
       </div>
       <div class="mode-switch">
-        <button class="mode-btn active" type="button" id="modePgBtn">🎮 W01 Interactive Playground (6)</button>
+        <button class="mode-btn active" type="button" id="modePgBtn">🎮 Interactive Playground (28)</button>
         <button class="mode-btn" type="button" id="modeListBtn">📋 All 28 Lab Steps (Classic)</button>
       </div>
       <div class="prog-wrap">
@@ -476,7 +475,7 @@
     <footer>Progress saved in browser <code>localStorage</code> (<code>md2027_p1_labs_v1</code>). Safe local loop-file labs inside <code>/tmp/lab-*</code>. Every guide &amp; W01 challenge syncs automatically to the Windows Desktop App &amp; Android App.</footer>
   </div>
 
-  <script src="data/labs-w01-playground.js"></script>
+  <script src="data/labs-phase1-playground.js"></script>
   <script>
     const SECTIONS = [
       {
@@ -978,18 +977,22 @@
     render();
 
     // =========================================================
-    // W01 ENTERPRISE INTERACTIVE PLAYGROUND (Web & Android APK)
+    // PHASE 1 ENTERPRISE INTERACTIVE PLAYGROUND (All 28 Labs)
     // =========================================================
     (function initPlayground() {
-      const PG = window.W01_PLAYGROUND;
+      const PG = window.PHASE1_PLAYGROUND;
       if (!PG || !PG.challenges || !PG.challenges.length) return;
-      const MKEY = "md2027_w01_mastery_v1";
+      const MKEY = "md2027_p1_mastery_v2";
       const mastery = JSON.parse(localStorage.getItem(MKEY) || "{}");
       const saveM = () => localStorage.setItem(MKEY, JSON.stringify(mastery));
 
-      let curId = PG.challenges[0].id;
+      let curId = "w1_1";
+      let curSec = "w01";
       const qpLab = new URLSearchParams(window.location.search).get("lab");
-      if (qpLab && PG.challenges.some(c => c.id === qpLab)) curId = qpLab;
+      if (qpLab) {
+        const hit = PG.challenges.find(c => c.id === qpLab);
+        if (hit) { curId = hit.id; curSec = hit.section; }
+      }
       let mode = "pg"; // "pg" | "classic"
       let blindMode = false;
       let timerLeft = 0;
@@ -1108,10 +1111,70 @@
           return { out: "Protocol  : TLSv1.3\nCipher    : TLS_AES_128_GCM_SHA256\nVerify return code: 0 (ok)" };
         }
         if (c.includes("losetup")) {
-          return { out: "(0 /tmp/lab-w01 loop devices attached — clean!)" };
+          return { out: "(0 /tmp/lab-* loop devices attached — clean!)" };
+        }
+        if (c.includes("uname")) {
+          return { out: "Linux Imran-PC 6.6.87.2-microsoft-standard-WSL2 #1 SMP x86_64 GNU/Linux\nPRETTY_NAME=\"Ubuntu 24.04.2 LTS\"" };
+        }
+        if (c.includes("wsl.conf")) {
+          return { out: "[boot]\nsystemd=true\nCLEAN_LF_ENDINGS" };
+        }
+        if (c.includes("ps -p 1")) {
+          return { out: "systemd" };
+        }
+        if (c.includes("systemctl")) {
+          return { out: "● p1-demo.service - Phase 1 Demo Worker\n   Loaded: loaded (/etc/systemd/system/p1-demo.service; enabled)\n   Active: active (running)\n  Main PID: 1389 (python3)\nOLD=1204 NEW=1389" };
+        }
+        if (c.includes("journalctl")) {
+          return { out: "Jan 01 23:20:01 Imran-PC python3[1389]: beat 1\nJan 01 23:20:06 Imran-PC python3[1389]: beat 2" };
+        }
+        if (c.includes("lvextend")) {
+          return { out: "Size of logical volume vg_lab/lv_data changed from 100.00 MiB to 180.00 MiB.\nresize2fs: The filesystem on /dev/mapper/vg_lab-lv_data is now 184320 blocks long.\nFilesystem                   Size  Used Avail Use% Mounted on\n/dev/mapper/vg_lab-lv_data   176M  24K  164M   1% /tmp/lab-lvm/mnt\nalive-before-resize" };
+        }
+        if (c.includes("fstab")) {
+          return { out: "multi-user.target\nLABEL=cloudimg-rootfs / ext4 defaults 0 1\nfstab OK" };
+        }
+        if (c.includes("both.log") || c.includes("2>&1")) {
+          return { out: "/etc/hostname\nls: cannot access '/no-such-file': No such file or directory\nLast exit code: 0" };
+        }
+        if (c.includes("chmod") || c.includes("1777")) {
+          return { out: "-rw-r--r-- 1 imran_pc imran_pc    0 Jan 01 23:20 /tmp/lab-w03/f.txt\ndrwxrwxrwt 2 imran_pc imran_pc 4096 Jan 01 23:20 /tmp/lab-w03/d" };
+        }
+        if (c.includes("awk")) {
+          return { out: "2 504\n2 200\n1 502" };
+        }
+        if (c.includes("lsof")) {
+          return { out: "python3 4821 imran_pc 3w REG 8,16 52428800 10491 /tmp/lab-w03/ghost.log (deleted)" };
+        }
+        if (c.includes(": >") && c.includes("/proc/")) {
+          return { out: "Truncated /proc/4821/fd/3 to 0 bytes (0 downtime, 50 MB freed instantly!)" };
+        }
+        if (c.includes("df -i")) {
+          return { out: "Filesystem     Inodes IUsed IFree IUse% Mounted on\n/dev/loop0        512   512     0  100% /tmp/lab-inode/mnt" };
+        }
+        if (c.includes("ps -o")) {
+          return { out: "  PID  PPID STAT COMMAND\n 5102  5101 Z    python3 <defunct>" };
+        }
+        if (c.includes("strace")) {
+          return { out: "openat(AT_FDCWD, \"/tmp/does-not-exist-123\", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = -1 ENOENT (No such file or directory)" };
+        }
+        if (c.includes("logrotate")) {
+          return { out: "reading config file /tmp/lab-w03/demo.logrotate\nconsidering log /tmp/lab-w03/app.log\n  log needs rotating (copytruncate, dry-run — 0 files modified)" };
+        }
+        if (c.includes("shellcheck")) {
+          return { out: "(0 warnings — clean!)\n{\"disk_pct\":6,\"inode_pct\":1}" };
+        }
+        if (c.includes("rsync")) {
+          return { out: "sending incremental file list\ndeleting old.txt\na.txt\n(src/ trailing slash mirrored contents cleanly!)" };
+        }
+        if (c.includes("git ") || c.includes("reflog")) {
+          return { out: "a1b2c3d (HEAD -> main) feat change\n8f9e0d1 main change\n4c5b6a7 init\n[reflog HEAD@{1} restored commit cleanly!]" };
+        }
+        if (c.includes("df -h")) {
+          return { out: "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sdd       1007G   14G  942G   2% /" };
         }
         if (c.includes("rm -rf")) {
-          return { out: "Removed /tmp/lab-w01 and /tmp/pg-w01 cleanly." };
+          return { out: "Removed disposable /tmp/lab-* scratch files cleanly." };
         }
         return { out: `[Simulator] Ran: ${raw}\n(Type 'help' for supported simulated commands, or use DevOps2027Tracker.exe for real WSL2 execution!)`, err: true };
       }
@@ -1213,6 +1276,20 @@
             <div class="pg-box" style="padding:8px 10px;font-size:0.79rem;color:#bae6fd;">${esc(stages[wfSelected].detail)}</div>
           </div>`;
         }
+        if (ch.simWidget === "chmod") {
+          return `<div class="sim-widget">
+            <div class="pg-lbl" style="color:#ddd6fe;">🔐 Interactive chmod / umask / Sticky Bit Calculator</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <input id="chmInput" type="text" value="1777" maxlength="4" style="width:90px;background:#04070f;border:1px solid var(--border);border-radius:7px;padding:6px 10px;color:#f8fafc;font-family:ui-monospace,Menlo,monospace;font-size:0.86rem;" />
+              <button class="pg-btn" type="button" data-chm="1777">1777 (/tmp)</button>
+              <button class="pg-btn" type="button" data-chm="0644">0644 (file)</button>
+              <button class="pg-btn" type="button" data-chm="0600">0600 (SSH key)</button>
+              <button class="pg-btn" type="button" data-chm="0755">0755 (dir/script)</button>
+              <button class="pg-btn" type="button" data-chm="2775">2775 (SGID)</button>
+            </div>
+            <div id="chmOut" style="font-family:ui-monospace,Menlo,monospace;font-size:0.82rem;color:#6ee7b7;"></div>
+          </div>`;
+        }
         return "";
       }
 
@@ -1273,6 +1350,25 @@
           }));
           testCidr();
         }
+        const chmIn = document.getElementById("chmInput");
+        if (chmIn) {
+          const calcChm = () => {
+            const raw = chmIn.value.trim().padStart(4, "0");
+            const out = document.getElementById("chmOut");
+            if (!/^[0-7]{4}$/.test(raw)) { out.textContent = "Enter 3 or 4 octal digits (e.g. 644, 1777)"; return; }
+            const d = raw.split("").map(Number);
+            const sym = (n) => ((n & 4) ? "r" : "-") + ((n & 2) ? "w" : "-") + ((n & 1) ? "x" : "-");
+            let u = sym(d[1]), g = sym(d[2]), o = sym(d[3]);
+            if (d[0] & 4) u = u.slice(0, 2) + (u[2] === "x" ? "s" : "S");
+            if (d[0] & 2) g = g.slice(0, 2) + (g[2] === "x" ? "s" : "S");
+            if (d[0] & 1) o = o.slice(0, 2) + (o[2] === "x" ? "t" : "T");
+            const note = (d[0] & 1) ? "Sticky ON (only owner/root can delete)" : ((d[0] & 2) ? "SGID ON (new files inherit group)" : ((d[0] & 4) ? "SUID ON (runs as owner — audit carefully!)" : "Standard POSIX mode"));
+            out.textContent = `${raw}  →  ${u}${g}${o}   |   ${note}`;
+          };
+          chmIn.addEventListener("input", calcChm);
+          document.querySelectorAll("[data-chm]").forEach(b => b.addEventListener("click", () => { chmIn.value = b.dataset.chm; calcChm(); }));
+          calcChm();
+        }
         document.querySelectorAll("[data-wf]").forEach(el => el.addEventListener("click", () => {
           wfSelected = parseInt(el.dataset.wf, 10);
           renderPg();
@@ -1280,20 +1376,40 @@
       }
 
       function renderPg() {
+        const visList = curSec === "all" ? PG.challenges : PG.challenges.filter(c => c.section === curSec);
+        if (!visList.some(c => c.id === curId) && visList.length) curId = visList[0].id;
         const ch = getCur();
         const logs = simLog[ch.id] || [];
         const checks = checkState[ch.id] || ch.checks.map(() => null);
         const mCnt = PG.challenges.filter(c => mastery[c.id]).length;
         const sevCls = ch.ticketSeverity.includes("OPS") ? "ops" : (ch.ticketSeverity.includes("FINOPS") ? "fin" : "");
-        const chips = ["help", "lscpu", "free -h", "vmstat 1 3", "lsblk", "fio rand4k", "fio seq1m", "ipcalc 10.10.4.0/22", "python3 check_cidr.py", "ip route", "ss -tulpn", "dig +trace github.com", "curl -w", "openssl s_client", "rm -rf /tmp/lab-w01"];
-        const cChips = ch.id === "w1_1" ? ["lscpu", "free -h", "vmstat 1 3", "lsblk"]
+        const secMeta = [
+          ["all", `All (${PG.challenges.length})`],
+          ["day0", "Day-0 (6)"],
+          ["w01", "W01 (6)"],
+          ["w02", "W02 (6)"],
+          ["w03", "W03 (9)"],
+          ["cleanup", "Cleanup (1)"]
+        ];
+        const cChips = ch.section === "day0" ? ["uname -a", "cat /etc/wsl.conf", "ps -p 1 -o comm=", "command -v shellcheck", "df -h /"]
+          : ch.id === "w1_1" ? ["lscpu", "free -h", "vmstat 1 3", "lsblk"]
           : ch.id === "w1_2" ? ["fio rand4k", "fio seq1m"]
           : ch.id === "w1_3" ? ["truncate -s 64M d1.img", "cat /proc/mdstat", "mdadm --create"]
           : ch.id === "w1_4" ? ["ipcalc 10.10.4.0/22", "ipcalc 10.10.12.0/28", "python3 check_cidr.py"]
           : ch.id === "w1_5" ? ["ip route", "ss -tulpn", "dig +trace github.com", "curl -v", "curl -w", "openssl s_client"]
+          : ch.id === "w1_6" ? ["losetup -a", "mdadm --stop", "rm -rf /tmp/lab-w01"]
+          : ch.section === "w02" ? ["ls /etc/hostname 2>&1", "systemctl status p1-demo.service", "journalctl -u p1-demo.service", "lvextend -r", "cat /etc/fstab", "rm -rf /tmp/lab-w02"]
+          : ch.id === "w3_1" ? ["chmod 1777 /tmp/lab-w03/d", "awk 504 app.log"]
+          : ch.id === "w3_2" ? ["lsof +L1", ": > /proc/4821/fd/3"]
+          : ch.id === "w3_3" ? ["df -i", "umount && rm -rf /tmp/lab-inode"]
+          : ch.id === "w3_4" ? ["ps -o pid,ppid,stat,comm", "kill PPID"]
+          : ch.id === "w3_5" ? ["strace -e trace=openat", "logrotate -d copytruncate"]
+          : ch.id === "w3_6" ? ["shellcheck healthcheck.sh", "set -euo pipefail disk_pct"]
+          : ch.id === "w3_7" ? ["rsync -avzn --delete src/ dst/"]
+          : ch.id === "w3_8" ? ["git rebase main", "git reflog"]
           : ["losetup -a", "mdadm --stop", "rm -rf /tmp/lab-w01"];
 
-        const tiles = PG.challenges.map(c => {
+        const tiles = visList.map(c => {
           const mv = mastery[c.id];
           const mb = mv === "solo" ? `<span class="m-badge m-solo">SOLO 🏆</span>`
             : mv === "hints" ? `<span class="m-badge m-hints">HINTS 💡</span>`
@@ -1345,11 +1461,14 @@
 
         root.innerHTML = `<div class="pg-shell">
           <div class="info-box" style="margin:0;border-left-color:#38bdf8;display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;">
-            <div style="flex:1;min-width:260px;"><strong>🎮 W01 Enterprise Playground Pilot</strong> — <b>${mCnt} / ${PG.challenges.length}</b> mastered · Real WSL2 execution in <code>DevOps2027Tracker.exe</code> · Web/Android uses instant JS simulator.</div>
+            <div style="flex:1;min-width:260px;"><strong>🎮 Phase 1 Enterprise Playground</strong> — <b>${mCnt} / ${PG.challenges.length}</b> mastered · Real direct-typing WSL2 shell in <code>DevOps2027Tracker.exe</code> · Web/Android uses instant JS simulator.</div>
             <div style="display:flex;gap:7px;align-items:center;flex-shrink:0;">
               ${blindMode ? `<span class="badge warn" id="pgTimerTxt">⏱ ${fmtTime(timerLeft)}</span>` : ""}
               <button type="button" class="pg-btn ${blindMode ? "warn" : ""}" id="pgBlindBtn">${blindMode ? "Exit Blind Mode" : "🎯 Exam / Blind Mode"}</button>
             </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            ${secMeta.map(sm => `<button type="button" class="pg-btn${curSec === sm[0] ? " primary" : ""}" data-sec="${sm[0]}">${sm[1]}</button>`).join("")}
           </div>
           <div class="pg-picker">${tiles}</div>
           <div class="pg-grid">
@@ -1417,6 +1536,13 @@
           </div>
         </div>`;
 
+        root.querySelectorAll("[data-sec]").forEach(b => b.addEventListener("click", () => {
+          curSec = b.dataset.sec;
+          const first = curSec === "all" ? PG.challenges[0] : PG.challenges.find(c => c.section === curSec);
+          if (first) curId = first.id;
+          hintLevel = 0; solOpen = false;
+          renderPg();
+        }));
         root.querySelectorAll("[data-pick]").forEach(b => b.addEventListener("click", () => {
           curId = b.dataset.pick;
           hintLevel = 0; solOpen = false;
