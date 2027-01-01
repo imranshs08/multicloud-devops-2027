@@ -11,7 +11,8 @@ if (-not (Test-Path $csc)) {
 $src = @(
   (Join-Path $dir "Program.cs"),
   (Join-Path $dir "WebTabs.cs"),
-  (Join-Path $dir "PaceEngine.cs")
+  (Join-Path $dir "PaceEngine.cs"),
+  (Join-Path $dir "CareerTab.cs")
 )
 $out = Join-Path $dir "DevOps2027Tracker.exe"
 $ico = Join-Path $dir "app.ico"

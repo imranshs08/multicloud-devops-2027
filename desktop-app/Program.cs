@@ -82,6 +82,7 @@ namespace DevOps2027Tracker
         public bool SlotReminders { get; set; }
         public bool DelayReminders { get; set; }
         public string DelaySnoozeUntilIso { get; set; }
+        public CareerState Career { get; set; }
 
         public ProgressState()
         {
@@ -101,6 +102,7 @@ namespace DevOps2027Tracker
             SlotReminders = true;
             DelayReminders = true;
             DelaySnoozeUntilIso = "";
+            Career = new CareerState();
         }
     }
 
@@ -2651,6 +2653,8 @@ namespace DevOps2027Tracker
         private string _weekQuery = "";
         private string _weekPhaseFilter = "all";
         private bool _showPaceTests = false;
+        private string _careerSubTab = "overview";
+        private string _careerStageFilter = "All";
         private string _skillQuery = "";
         private string _auditFilter = "all";
         private string _recapFilter = "all";
@@ -2974,6 +2978,7 @@ namespace DevOps2027Tracker
             string sub = DateTime.Today.ToString("ddd, MMM dd, yyyy") + "  ·  " + curWk.Id + " (" + curWk.Phase + ")";
             if (_activeTab == "overview") { title = "Command Overview"; sub = "Cert targets, active week & live repo scorecard"; }
             else if (_activeTab == "pace") { title = "Pace & Drift Monitor"; sub = "11-pillar repo health, all pending catch-ups & 16 edge-case tests"; }
+            else if (_activeTab == "career") { title = "Career & Job Prep"; sub = "Readiness score, 6 STAR stories, timed mock arena & job CRM"; }
             else if (_activeTab == "skills") { title = "35 Core Skills"; sub = "Click any skill to toggle Done (Green)"; }
             else if (_activeTab == "weeks") { title = "48-Week Roadmap"; sub = "Dec 28, 2026 – Dec 26, 2027  ·  960 core hours"; }
             else if (_activeTab == "projects") { title = "18 Portfolio Projects"; sub = "8 AWS · 8 Azure · Capstone · OpenShift"; }
@@ -3149,8 +3154,11 @@ namespace DevOps2027Tracker
             AddNavItem("projects", "★", "18 Projects", dp + "/18", Theme.Indigo, "Ctrl+5");
             AddNavItem("audit", "◷", "Hours & Dates", null, Theme.Muted, "");
 
+            string _cBd;
+            int jobPct = CareerTabUI.ComputeReadinessPct(_eng, out _cBd);
             AddNavSection("PRACTICE");
             AddNavItem("qa", "?", "Q&A Bank", mq + "/" + tq, Theme.Indigo, "Ctrl+6");
+            AddNavItem("career", "◎", "Job & Career", jobPct + "%", jobPct >= 75 ? Theme.GreenText : Theme.Indigo, "");
             AddNavItem("recap", "↻", "Spaced Recap", null, Theme.Muted, "");
             AddNavItem("labs", "⌘", "Phase 1 Labs", "$0", Theme.GreenText, "Ctrl+7");
 
@@ -3219,6 +3227,12 @@ namespace DevOps2027Tracker
             else if (_activeTab == "weeks") _content.Content = BuildWeeks();
             else if (_activeTab == "projects") _content.Content = BuildProjects();
             else if (_activeTab == "qa") _content.Content = BuildQaBank();
+            else if (_activeTab == "career") _content.Content = CareerTabUI.BuildCareerTab(
+                _eng, _careerSubTab, _careerStageFilter,
+                delegate(string sub) { _careerSubTab = sub; RenderActiveTab(_eng.CurrentWeek()); if (_bodyScroll != null) _bodyScroll.ScrollToTop(); },
+                delegate(string flt) { _careerStageFilter = flt; RenderActiveTab(_eng.CurrentWeek()); },
+                delegate(string rel) { OpenDocInApp(rel); },
+                delegate { RenderTabs(); RenderActiveTab(_eng.CurrentWeek()); });
             else if (_activeTab == "audit") _content.Content = WebTabsUI.BuildHoursAudit(_eng, _auditFilter, delegate(string f) { _auditFilter = f; RenderActiveTab(_eng.CurrentWeek()); });
             else if (_activeTab == "recap") _content.Content = WebTabsUI.BuildSpacedRecap(_eng, _recapFilter, delegate(string f) { _recapFilter = f; RenderActiveTab(_eng.CurrentWeek()); });
             else if (_activeTab == "labs") _content.Content = WebTabsUI.BuildPhase1Labs(_eng, _labsFilter, _labsCompletedOnly,
