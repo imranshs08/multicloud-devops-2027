@@ -48,7 +48,7 @@
     .topbar a:hover, .topbar button:hover { border-color: var(--accent); color: var(--accent); }
     .topbar button.active { border-color: var(--ok); color: var(--ok); background: rgba(52,211,153,0.12); }
     .spacer { flex: 1; }
-    .wrap { max-width: 1060px; margin: 22px auto 72px; padding: 0 16px; transition: max-width 0.2s ease, padding 0.2s ease; }
+    .wrap { max-width: 1180px; margin: 22px auto 72px; padding: 0 16px; transition: max-width 0.2s ease, padding 0.2s ease; }
     body.full-page .wrap { max-width: none; width: 100%; margin: 14px 0 72px; padding: 0 28px; }
     body.full-page .topbar { padding: 11px 28px; }
 
@@ -74,17 +74,23 @@
     .prog-bg { height: 8px; border-radius: 999px; background: rgba(148,163,184,0.16); overflow: hidden; }
     .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--ok)); transition: width 0.25s ease; }
 
-    .jump-bar { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; align-items: center; }
+    .jump-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; align-items: center; }
     .jump-bar a, .filter-btn {
-      text-decoration: none; font-size: 0.79rem; padding: 5px 11px; border-radius: 999px;
+      text-decoration: none; font-size: 0.77rem; padding: 4px 10px; border-radius: 999px;
       border: 1px solid var(--border); background: rgba(15,23,42,0.75); color: var(--text);
-      cursor: pointer; font-family: inherit;
+      cursor: pointer; font-family: inherit; white-space: nowrap;
     }
     .jump-bar a:hover, .filter-btn:hover, .filter-btn.active {
       border-color: var(--accent); color: var(--accent); background: rgba(56,189,248,0.12);
     }
     .jump-bar a.cleanup-lk { border-color: rgba(248,113,113,0.4); color: #fca5a5; }
     .jump-bar a.cleanup-lk:hover { border-color: var(--danger); background: rgba(248,113,113,0.14); }
+    .guide-toggle-btn {
+      font-size: 0.77rem; padding: 5px 11px; border-radius: 999px;
+      border: 1px solid rgba(56,189,248,0.38); background: rgba(56,189,248,0.12); color: #bae6fd;
+      cursor: pointer; font-family: inherit; font-weight: 600;
+    }
+    .guide-toggle-btn:hover { border-color: var(--accent); color: #f8fafc; }
 
     .section-head {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px;
@@ -98,9 +104,9 @@
 
     .step {
       background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px 16px; margin-bottom: 11px; transition: border-color 0.15s ease, opacity 0.15s ease;
+      padding: 15px 16px; margin-bottom: 12px; transition: border-color 0.15s ease, opacity 0.15s ease;
     }
-    .step.done { border-color: rgba(52,211,153,0.45); opacity: 0.78; }
+    .step.done { border-color: rgba(52,211,153,0.45); opacity: 0.85; }
     .step.cleanup-step { border-left: 4px solid var(--danger); }
     .step.setup-step { border-left: 4px solid var(--ok); }
     .step.lab-step { border-left: 4px solid var(--accent); }
@@ -119,10 +125,10 @@
     .tag.lab { background: rgba(56,189,248,0.15); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
     .tag.verify { background: rgba(251,191,36,0.15); color: #fde68a; border: 1px solid rgba(251,191,36,0.35); }
     .tag.cleanup { background: rgba(248,113,113,0.15); color: #fca5a5; border: 1px solid rgba(248,113,113,0.35); }
-    .step-desc { font-size: 0.85rem; color: #cbd5e1; margin: 0 0 8px; }
+    .step-desc { font-size: 0.86rem; color: #cbd5e1; margin: 0 0 8px; }
     .step-note {
       font-size: 0.8rem; color: #fde68a; background: rgba(251,191,36,0.08);
-      border-left: 3px solid var(--warn); padding: 6px 10px; border-radius: 0 7px 7px 0; margin: 8px 0 0;
+      border-left: 3px solid var(--warn); padding: 7px 11px; border-radius: 0 8px 8px 0; margin: 9px 0 0;
     }
 
     .cmd-wrap { position: relative; margin-top: 6px; }
@@ -141,6 +147,120 @@
     .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
     .copy-btn.copied { border-color: var(--ok); color: var(--ok); background: rgba(52,211,153,0.14); }
 
+    /* Detailed Lab Guide Drawer */
+    details.lab-guide {
+      margin-top: 10px;
+      background: rgba(7, 13, 25, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 11px;
+      overflow: hidden;
+    }
+    details.lab-guide[open] {
+      border-color: rgba(56, 189, 248, 0.42);
+    }
+    details.lab-guide > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 8px 13px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #7dd3fc;
+      background: rgba(15, 23, 42, 0.75);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+    }
+    details.lab-guide > summary::-webkit-details-marker { display: none; }
+    details.lab-guide > summary::before {
+      content: "▸";
+      color: var(--accent);
+      font-size: 0.82rem;
+      transition: transform 0.15s ease;
+    }
+    details.lab-guide[open] > summary::before { transform: rotate(90deg); }
+    details.lab-guide > summary:hover { background: rgba(30, 41, 59, 0.8); color: #bae6fd; }
+    .guide-pill {
+      margin-left: auto;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: rgba(148,163,184,0.1);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 1px 8px;
+    }
+    .guide-body {
+      padding: 12px 13px 13px;
+      display: grid;
+      gap: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .guide-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 780px) {
+      .guide-grid-2 { grid-template-columns: 1fr; }
+    }
+    .gcard {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+    .gcard.explain { border-left: 3px solid var(--accent); }
+    .gcard.work { border-left: 3px solid var(--purple); }
+    .gcard.flags { border-left: 3px solid #60a5fa; }
+    .gcard.check { border-left: 3px solid var(--ok); }
+    .gcard-title {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin: 0 0 6px;
+      color: #bae6fd;
+    }
+    .gcard.work .gcard-title { color: #ddd6fe; }
+    .gcard.flags .gcard-title { color: #93c5fd; }
+    .gcard.check .gcard-title { color: #6ee7b7; }
+    .gcard p { margin: 0; line-height: 1.55; }
+    .gcard ul { margin: 0; padding-left: 17px; }
+    .gcard li { margin-bottom: 4px; line-height: 1.48; }
+    .gcard li:last-child { margin-bottom: 0; }
+
+    .flag-list {
+      display: grid;
+      gap: 5px;
+    }
+    .flag-row {
+      display: grid;
+      grid-template-columns: minmax(170px, 260px) 1fr;
+      gap: 8px;
+      align-items: start;
+      padding: 5px 7px;
+      border-radius: 7px;
+      background: rgba(6, 10, 19, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    @media (max-width: 680px) {
+      .flag-row { grid-template-columns: 1fr; gap: 3px; }
+    }
+    .flag-tok {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      color: #7dd3fc;
+      word-break: break-word;
+    }
+    .flag-desc {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
     .info-box {
       background: var(--panel-2); border: 1px solid var(--border); border-left: 4px solid var(--purple);
       border-radius: 12px; padding: 13px 16px; margin: 14px 0; font-size: 0.86rem; color: #cbd5e1;
@@ -157,6 +277,7 @@
     <a href="detail.html?week=W03">📅 W03</a>
     <a href="troubleshooting-guide.html" style="border-color:rgba(251,191,36,0.45);color:#fde68a;">🩺 Install &amp; Fixes</a>
     <div class="spacer"></div>
+    <button id="guidesBtn" type="button" title="Expand or collapse all detailed lab guides">📖 Expand All Guides</button>
     <button id="maxBtn" type="button" title="Toggle full-page width">⛶ Full Page</button>
     <button id="resetBtn" type="button" title="Reset lab checkboxes">Reset Checks</button>
   </div>
@@ -164,9 +285,10 @@
   <div class="wrap">
     <section class="hero">
       <h1>🛠️ Phase 1 Local Lab Command Center (W01–W03)</h1>
-      <p>Run step-by-step on your own Windows PC via <b>WSL2 Ubuntu</b> — <b>100% local &amp; $0 cloud cost</b>! Every lab uses isolated files inside <code>/tmp/lab-*</code> (never touches your real disk) with exact verify &amp; cleanup commands.</p>
+      <p>Run step-by-step on your own Windows PC via <b>WSL2 Ubuntu</b> — <b>100% local &amp; $0 cloud cost</b>! Every single step now includes a full <b>Detailed Lab Guide</b>: what you're learning, exact tasks to work on, command-by-command flag explanations, and expected outputs to check.</p>
       <div class="badges">
         <span class="badge ok">💰 $0.00 Cloud Cost</span>
+        <span class="badge">28 Detailed Lab Guides</span>
         <span class="badge">Phase 1 · W01–W03 (60 hrs)</span>
         <span class="badge purple">Windows + WSL2 Ubuntu (systemd ON)</span>
         <span class="badge warn">Dec 28, 2026 – Jan 17, 2027</span>
@@ -191,7 +313,7 @@
     </section>
 
     <div class="info-box">
-      <strong>💡 How to use this page:</strong> Run steps top-to-bottom. Copy-paste each block, watch what happens, then tick it off. When a lab finishes, run its <strong>Cleanup</strong> block right away so your WSL2 stays clean and fast. Anything needing real cloud billing/IAM (Entra, VPCs, Multi-AZ RDS) starts in <strong>Phase 2 (W04 Azure)</strong> — nothing in Phase 1 needs a cloud account!
+      <strong>💡 How to use this page:</strong> Run steps top-to-bottom. Before running a command, open its <strong>📖 Detailed Lab Guide</strong> so you understand <em>why</em> every flag matters instead of blindly copy-pasting. Compare your terminal output against <strong>What to Check</strong>, then run the <strong>Cleanup</strong> step when finished so WSL2 stays spotless. Anything needing real cloud IAM/billing starts in <strong>Phase 2 (W04 Azure)</strong>.
     </div>
 
     <div class="info-box" style="border-left-color:#34d399;">
@@ -203,7 +325,7 @@
 
     <div id="labs"></div>
 
-    <footer>Progress saved in browser <code>localStorage</code> (<code>md2027_p1_labs_v1</code>). Safe local loop-file labs inside <code>/tmp/lab-*</code>.</footer>
+    <footer>Progress saved in browser <code>localStorage</code> (<code>md2027_p1_labs_v1</code>). Safe local loop-file labs inside <code>/tmp/lab-*</code>. Every guide syncs automatically to the Windows Desktop App &amp; Android App.</footer>
   </div>
 
   <script>
@@ -217,37 +339,64 @@
             id: "d0_1", kind: "setup", tag: "ps", tagLabel: "Windows PS (Admin)",
             title: "0.1 Install WSL2 + Ubuntu 24.04 & verify version 2",
             desc: "Run in Windows PowerShell as Administrator. Skip if Ubuntu is already installed; reboot if prompted.",
-            cmd: `wsl --install -d Ubuntu-24.04\nwsl --set-default-version 2\nwsl -l -v`
+            cmd: `wsl --install -d Ubuntu-24.04\nwsl --set-default-version 2\nwsl -l -v`,
+            explain: `WSL2 runs a real Microsoft-shipped Linux kernel inside a lightweight Hyper-V utility VM — giving you native syscalls, Docker compatibility, and full CLI parity with AWS/Azure Linux servers at $0 cost. Version 2 is critical because WSL1 only translates syscalls and fails on iptables, loop mounts, systemd, and containers.`,
+            work: `Open Windows Terminal / PowerShell as Administrator.\nRun the install command (if VirtualMachinePlatform is newly enabled, reboot Windows once).\nCreate your Linux username and password when Ubuntu launches for the first time.\nRun wsl -l -v to confirm VERSION column shows 2 (not 1).`,
+            flags: `wsl --install -d Ubuntu-24.04 :: Enables WSL + VirtualMachinePlatform features and downloads Ubuntu 24.04 LTS distro.\nwsl --set-default-version 2 :: Sets WSL2 (real Linux kernel) as the default architecture for all future distros.\nwsl -l -v :: Lists installed distros (-l) with verbose details (-v): STATE (Running/Stopped) and VERSION (1 or 2).`,
+            check: `wsl -l -v prints Ubuntu-24.04 with VERSION 2.\nDefault marker (*) appears next to Ubuntu-24.04.\nYou can launch Ubuntu cleanly via wsl -d Ubuntu-24.04 --cd ~.`,
+            note: "If you see 'Windows Subsystem for Linux has no installed distributions' after reboot, run wsl --install -d Ubuntu-24.04 again (no admin prompt needed once the Windows feature is enabled)."
           },
           {
             id: "d0_2", kind: "setup", tag: "setup", tagLabel: "Setup · WSL2",
             title: "0.2 Enable systemd inside WSL2 Ubuntu",
             desc: "Required so systemctl, journalctl, and custom service labs in W02–W03 work just like a real Linux server.",
-            cmd: `sudo tee /etc/wsl.conf >/dev/null <<'EOF'\n[boot]\nsystemd=true\nEOF`
+            cmd: `sudo tee /etc/wsl.conf >/dev/null <<'EOF'\n[boot]\nsystemd=true\nEOF`,
+            explain: `By default older WSL2 setups started a minimal /init wrapper instead of systemd as PID 1, which breaks systemctl, journalctl, timedatectl, and real service debugging. Enabling systemd=true inside /etc/wsl.conf makes your Ubuntu instance behave like a real EC2/Azure VM/RHEL server.`,
+            work: `Paste the block inside your WSL2 Ubuntu terminal and enter your sudo password.\nDo NOT run wsl --shutdown yet — we verify the file and do that in step 0.3.\nConfirm /etc/wsl.conf contains both [boot] and systemd=true.`,
+            flags: `sudo tee /etc/wsl.conf :: Writes stdin to a root-owned file safely (shell redirection > fails with sudo permissions).\n>/dev/null :: Discards tee's duplicate stdout copy so the terminal stays clean.\n<<'EOF' ... EOF :: Single-quoted heredoc passes text literally without expanding any $variables or backticks.\n[boot] / systemd=true :: Tells WSL's boot loader to launch systemd as PID 1 on the next distro start.`,
+            check: `Command exits with code 0 and prints no errors.\nRunning cat /etc/wsl.conf shows exactly [boot] followed by systemd=true.\nNote: Takes effect ONLY after wsl --shutdown in step 0.3.`,
+            note: "Never edit /etc/wsl.conf with Notepad (CRLF line endings can break INI parsing). Writing inside Ubuntu with tee keeps clean LF endings."
           },
           {
             id: "d0_3", kind: "setup", tag: "ps", tagLabel: "Windows PS",
             title: "0.3 Restart WSL2 so systemd boots as PID 1",
             desc: "Run from Windows PowerShell, then reopen your Ubuntu terminal.",
-            cmd: `wsl --shutdown\nwsl -d Ubuntu-24.04`
+            cmd: `wsl --shutdown\nwsl -d Ubuntu-24.04`,
+            explain: `Closing the terminal window does NOT stop the WSL2 VM — it stays cached in RAM for a few seconds. Running wsl --shutdown cleanly terminates the utility VM so your new /etc/wsl.conf is read on the next cold boot.`,
+            work: `Exit Ubuntu (or open a new Windows PowerShell tab).\nRun wsl --shutdown to stop all running WSL2 distros.\nRe-enter Ubuntu with wsl -d Ubuntu-24.04 (add --cd ~ to land in your Linux home instead of /mnt/c/...).`,
+            flags: `wsl --shutdown :: Immediately stops the WSL2 VM and all active Linux distributions cleanly.\nwsl -d Ubuntu-24.04 :: Starts and attaches specifically (-d) to the Ubuntu-24.04 distribution.`,
+            check: `Ubuntu prompt returns cleanly in 2–5 seconds.\nFirst boot with systemd may take ~2 seconds longer than before.\nStep 0.6 will verify ps -p 1 -o comm= prints systemd.`
           },
           {
             id: "d0_4", kind: "setup", tag: "setup", tagLabel: "Setup · WSL2",
             title: "0.4 Install all Phase 1 CLI tools in one shot",
             desc: "Installs networking, hardware, debugging, LVM/RAID, Bash linting, Git, SSH, and logrotate tools inside Ubuntu.",
-            cmd: `sudo apt-get update && sudo apt-get install -y \\\n  git curl wget jq vim tree htop unzip zip xz-utils \\\n  iproute2 ipcalc dnsutils netcat-openbsd tcpdump lsof \\\n  strace sysstat fio lvm2 mdadm parted numactl util-linux \\\n  openssh-client rsync logrotate shellcheck python3`
+            cmd: `sudo apt-get update && sudo apt-get install -y \\\n  git curl wget jq vim tree htop unzip zip xz-utils \\\n  iproute2 ipcalc dnsutils netcat-openbsd tcpdump lsof \\\n  strace sysstat fio lvm2 mdadm parted numactl util-linux \\\n  openssh-client rsync logrotate shellcheck python3`,
+            explain: `Instead of installing packages mid-lab and losing flow, this single command equips your sandbox with the exact production SRE toolkit used across W01–W03: packet inspection (tcpdump, dig, ss), hardware/storage benchmarking (fio, iostat, numactl, lvm2, mdadm), process debugging (lsof, strace), and scripting/Git tooling (shellcheck, jq, rsync, git).`,
+            work: `Run the command once inside Ubuntu (requires internet access).\nWatch for any yellow dpkg prompts (on mdadm postfix config, pick 'No configuration' if asked).\nWait until the prompt returns with exit code 0.`,
+            flags: `apt-get update :: Refreshes local package index from Ubuntu mirrors so apt downloads current versions and avoids 404s.\n&& :: Chains install only if update succeeds (fails fast instead of installing stale metadata).\napt-get install -y :: Installs packages non-interactively (-y auto-answers Yes).\niproute2 / dnsutils / tcpdump :: Modern Linux net tools (ip, ss, dig, packet capture).\nsysstat / fio / numactl :: Provides vmstat/iostat/mpstat/sar, disk IOPS benchmarks, and NUMA topology.\nlvm2 / mdadm / parted :: Logical Volume Manager, software RAID, and disk partitioning utilities.\nlsof / strace / shellcheck :: Open-file/FD finder, syscall tracer, and static Bash bug linter.`,
+            check: `No 'E: Unable to locate package' or dpkg errors at the end.\nRe-running takes <2 seconds and reports '0 newly installed'.\nTotal disk footprint is small (~250 MB).`,
+            note: "If mdadm asks about 'mail server / postfix' during install, press Tab → Ok → 'No configuration'. You don't need email alerts inside a local lab VM."
           },
           {
             id: "d0_5", kind: "setup", tag: "setup", tagLabel: "Setup · WSL2",
             title: "0.5 Create lab folder, configure Git & generate ed25519 SSH key",
             desc: "Replace your name/email if different. Skips overwriting an existing SSH key.",
-            cmd: `mkdir -p ~/devops-labs/phase1\ngit config --global user.name "Imran Ahmad"\ngit config --global user.email "imranshs08@gmail.com"\ngit config --global init.defaultBranch main\n[ -f ~/.ssh/id_ed25519 ] || ssh-keygen -t ed25519 -C "imranshs08@gmail.com" -f ~/.ssh/id_ed25519 -N ""\ncat ~/.ssh/id_ed25519.pub`
+            cmd: `mkdir -p ~/devops-labs/phase1\ngit config --global user.name "Imran Ahmad"\ngit config --global user.email "imranshs08@gmail.com"\ngit config --global init.defaultBranch main\n[ -f ~/.ssh/id_ed25519 ] || ssh-keygen -t ed25519 -C "imranshs08@gmail.com" -f ~/.ssh/id_ed25519 -N ""\ncat ~/.ssh/id_ed25519.pub`,
+            explain: `Sets up your dedicated Linux workspace folder (never work inside /mnt/c for Linux labs — Linux filesystem ext4 is 5–10x faster and preserves chmod permissions!), records your Git commit author metadata, and creates a modern ed25519 SSH keypair for passwordless GitHub/server auth.`,
+            work: `Run the block (update name/email to your own if needed).\nCopy the printed ssh-ed25519 ... public key if you want to add it to GitHub → Settings → SSH Keys.\nNever share or paste the private key (~/.ssh/id_ed25519 without .pub)!`,
+            flags: `mkdir -p ~/devops-labs/phase1 :: Creates nested directories (-p) without failing if they already exist.\ngit config --global ... :: Writes settings to ~/.gitconfig used by every repo you commit in.\ninit.defaultBranch main :: Ensures new git init repos start on main instead of legacy master.\n[ -f ... ] || ssh-keygen :: Only generates the key if it does not already exist (idempotent!).\n-t ed25519 :: Uses elliptic-curve Ed25519 (shorter, faster, stronger than RSA-2048).\n-C / -f / -N "" :: Sets comment label, output file path, and empty passphrase (for local lab convenience).`,
+            check: `git config --global --list shows user.name, user.email, and init.defaultbranch=main.\nls -la ~/.ssh shows id_ed25519 (600) and id_ed25519.pub (644).\nOutput starts with ssh-ed25519 AAAA...`
           },
           {
             id: "d0_6", kind: "verify", tag: "verify", tagLabel: "Verify",
             title: "0.6 Verify PID 1 is systemd & every Phase 1 tool is ready",
             desc: "Confirm 'systemd' prints first and zero tools report MISSING.",
-            cmd: `ps -p 1 -o comm=\nfor c in git curl jq lsof strace fio vmstat iostat ss dig tcpdump ipcalc lvm mdadm shellcheck rsync ssh python3; do\n  command -v "$c" >/dev/null && echo "OK   $c" || echo "MISS $c"\ndone`
+            cmd: `ps -p 1 -o comm=\nfor c in git curl jq lsof strace fio vmstat iostat ss dig tcpdump ipcalc lvm mdadm shellcheck rsync ssh python3; do\n  command -v "$c" >/dev/null && echo "OK   $c" || echo "MISS $c"\ndone`,
+            explain: `A quick smoke-test gate before starting Phase 1 labs. Verifying PID 1 and binary resolution prevents wasting 20 minutes troubleshooting a missing tool or disabled systemd mid-week.`,
+            work: `Run the verification loop inside Ubuntu.\nCheck the very first output line (PID 1) and scan every OK/MISS line below it.\nIf any tool shows MISS, re-run sudo apt-get install -y <package> for that binary.`,
+            flags: `ps -p 1 -o comm= :: Selects PID 1 (-p 1) and prints only the command name (-o comm=) without a header row.\nfor c in ...; do ... done :: Iterates across every required CLI binary in your Phase 1 labs.\ncommand -v "$c" :: POSIX-safe check returning exit 0 if binary exists in $PATH (better than which).\n&& echo OK || echo MISS :: Prints pass/fail status cleanly per tool without stopping on the first failure.`,
+            check: `Line 1 MUST print: systemd (NOT init).\nAll 18 lines show OK <tool> with zero MISS lines.\nDay-0 setup is 100% done — you are ready for W01–W03!`
           }
         ]
       },
@@ -260,13 +409,21 @@
             id: "w1_1", kind: "lab", tag: "lab", tagLabel: "Lab · Hardware",
             title: "1.1 Inspect CPU cores, hyperthreads, L1–L3 cache, NUMA & RAM",
             desc: "Compare logical CPUs vs physical cores (vCPU sizing!) and inspect available RAM vs free RAM.",
-            cmd: `lscpu | grep -E 'Model name|CPU\\(s\\)|Thread|Core|Socket|cache|NUMA'\nfree -h\nvmstat 1 5\nlsblk -d -o NAME,ROTA,SIZE,MODEL\ncommand -v numactl >/dev/null && numactl --hardware || true`
+            cmd: `lscpu | grep -E 'Model name|CPU\\(s\\)|Thread|Core|Socket|cache|NUMA'\nfree -h\nvmstat 1 5\nlsblk -d -o NAME,ROTA,SIZE,MODEL\ncommand -v numactl >/dev/null && numactl --hardware || true`,
+            explain: `In AWS/Azure, 1 vCPU is usually 1 Hyper-Thread (NOT 1 full physical core). Understanding physical cores vs threads, L1/L2/L3 cache sizes, NUMA nodes, and Linux's 'available' vs 'free' RAM (page cache!) prevents wildly overpaying or mis-sizing Kubernetes nodes and databases.`,
+            work: `Run the command and note your total CPU(s), Thread(s) per core, and Core(s) per socket.\nDivide CPU(s) ÷ Thread(s) per core to find real physical cores.\nIn free -h, compare 'free' vs 'buff/cache' vs 'available' — explain aloud why high cache is healthy!\nWatch vmstat 1 5 columns r (runnable queue), si/so (swap in/out), wa (I/O wait), and id (idle).`,
+            flags: `lscpu | grep -E ... :: Prints CPU topology with extended regex (-E) filtering model, sockets, cores, threads, cache, NUMA.\nfree -h :: Shows RAM and Swap in human-readable units (-h: MiB/GiB); watch the 'available' column!\nvmstat 1 5 :: Samples CPU/RAM/swap/IO every 1 second, 5 times (ignore row 1 — it's an average since boot!).\nlsblk -d -o NAME,ROTA,SIZE,MODEL :: Lists whole block devices only (-d, no partitions) with custom columns (-o); ROTA=0 means SSD/NVMe, ROTA=1 means spinning HDD.\nnumactl --hardware :: Shows NUMA memory nodes and CPU-to-memory locality distances (important on large DB hosts).`,
+            check: `Verify CPU(s) = Sockets × Cores × Threads.\nIn vmstat rows 2–5: si=0 and so=0 means zero swap thrashing; r <= CPU count means zero CPU queueing.\nIn free -h, 'available' is much larger than 'free' because Linux reuses buff/cache instantly on demand.`
           },
           {
             id: "w1_2", kind: "lab", tag: "lab", tagLabel: "Lab · Storage",
             title: "1.2 Benchmark random 4KB IOPS vs sequential 1MB throughput (fio)",
             desc: "Runs safely inside /tmp/lab-w01 using a 128 MB file — see why DBs choke on IOPS before MB/s.",
             cmd: `mkdir -p /tmp/lab-w01\n# Random 4K reads (IOPS-bound DB simulation)\nfio --name=rand4k --filename=/tmp/lab-w01/test.bin --size=128M --bs=4k --rw=randread --ioengine=libaio --direct=1 --iodepth=16 --time_based --runtime=10 --group_reporting\n# Sequential 1M reads (Throughput-bound backup simulation)\nfio --name=seq1m --filename=/tmp/lab-w01/test.bin --size=128M --bs=1M --rw=read --ioengine=libaio --direct=1 --iodepth=4 --time_based --runtime=10 --group_reporting`,
+            explain: `Throughput = IOPS × Block Size. Databases (Postgres/MySQL) do tiny random 4KB–16KB lookups, so they hit the IOPS ceiling first even while MB/s looks tiny. Backups and Kafka sequential scans use huge 1MB blocks, so they hit the MB/s ceiling with very low IOPS. This lab proves both formulas live on your disk.`,
+            work: `Run both fio jobs (10 seconds each) and write down IOPS, BW (MB/s), and avg clat (latency) for each.\nVerify the math yourself: rand4k IOPS × 4 KB ≈ rand4k BW (MB/s), and seq1m IOPS × 1 MB ≈ seq1m BW (MB/s).\nTry re-running rand4k with --iodepth=1 vs --iodepth=16 to see how queue depth boosts IOPS at the cost of tail latency!`,
+            flags: `--name=... / --filename=... :: Labels the job and targets an isolated 128 MB test file in /tmp/lab-w01.\n--bs=4k / --bs=1M :: Block size per I/O request (4 KB simulates DB pages; 1 MB simulates streaming backups).\n--rw=randread / --rw=read :: Random read pattern vs sequential read pattern.\n--ioengine=libaio :: Uses Linux native asynchronous I/O so multiple requests stay in flight together.\n--direct=1 :: Bypasses Linux RAM page cache (O_DIRECT) so you measure real storage, not memory speed!\n--iodepth=16 :: Keeps up to 16 parallel I/O requests queued (like busy concurrent DB queries).\n--time_based --runtime=10 :: Runs continuously for 10 seconds even if the 128 MB file finishes early.\n--group_reporting :: Prints one clean summary block instead of per-worker lines.`,
+            check: `Compare the two summaries: rand4k shows HIGH IOPS (thousands) + LOW MB/s; seq1m shows LOW IOPS (hundreds–thousands) + VERY HIGH MB/s.\nCheck clat (usec/msec) line — watch p99 latency under queue depth 16.\nVerify the formula IOPS × BlockSize matches reported BW within ~5%.`,
             note: "On WSL2, --direct=1 benchmarks your virtual VHDX/NVMe speed. Focus on comparing random 4K IOPS vs sequential MB/s!"
           },
           {
@@ -274,25 +431,42 @@
             title: "1.3 Safe loop-file RAID 1 mirror test (mdadm)",
             desc: "Uses two 64 MB sparse files (zero risk to your real disk). Checks if your kernel supports mdadm first.",
             cmd: `mkdir -p /tmp/lab-w01/raid\ntruncate -s 64M /tmp/lab-w01/raid/d1.img /tmp/lab-w01/raid/d2.img\nL1=$(sudo losetup --show -f /tmp/lab-w01/raid/d1.img)\nL2=$(sudo losetup --show -f /tmp/lab-w01/raid/d2.img)\necho "Attached: $L1 $L2"\nsudo mdadm --create /dev/md127 --level=1 --raid-devices=2 "$L1" "$L2" --force\ncat /proc/mdstat`,
+            explain: `Linux software RAID (mdadm) combines block devices into redundant arrays without hardware cards. Using sparse loop files lets you practice building a RAID 1 mirror, inspecting [UU] disk health in /proc/mdstat, and simulating a failed disk completely safely — zero risk to your laptop drive.`,
+            work: `Create the two 64 MB sparse image files and attach them as loop devices ($L1, $L2).\nBuild the RAID 1 array /dev/md127 and immediately inspect /proc/mdstat.\nOptional bonus: run sudo mdadm --detail /dev/md127 to inspect metadata, chunk/state, and Active Devices.\nOptional failure drill: run sudo mdadm /dev/md127 --fail "$L2" and check /proc/mdstat turns [U_]!`,
+            flags: `truncate -s 64M :: Creates a 64 MB sparse file instantaneously (consumes near-zero bytes until data is written).\nlosetup --show -f <file> :: Finds the first free loop device (-f), binds the file to it, and prints the device path (--show).\nmdadm --create /dev/md127 :: Creates a new software RAID array named /dev/md127.\n--level=1 --raid-devices=2 :: Builds a RAID 1 mirror across 2 disks (usable capacity = 50%, tolerates 1 disk failure).\n--force :: Allows array creation even with non-standard loop devices without extra interactive warnings.\ncat /proc/mdstat :: Kernel live status view of RAID arrays — [UU] = both disks healthy, [U_] = degraded!`,
+            check: `echo "Attached: ..." prints two /dev/loopN paths.\n/proc/mdstat shows md127 : active raid1 ... [2/2] [UU] (after resync completes in seconds).\nIf you run step 1.6 afterwards, /dev/md127 disappears cleanly.`,
             note: "If WSL2 says 'md module not found' or 'Invalid argument', skip running mdadm locally — WSL2's default kernel omits some md RAID modules. Read /proc/mdstat theory & complete John Savill / Gagan Singh videos instead!"
           },
           {
             id: "w1_4", kind: "lab", tag: "lab", tagLabel: "Lab · CIDR",
             title: "1.4 Verify CIDR subnet math + AWS/Azure 5-reserved-IP rule",
             desc: "Splits 10.10.0.0/16 across 2 AZs (2 public /24, 2 app /22, 2 DB /24) and checks zero overlap in Python.",
-            cmd: `ipcalc 10.10.0.0/24\nipcalc 10.10.4.0/22\nipcalc 10.10.12.0/28\npython3 - <<'PY'\nimport ipaddress\nfor cidr in ["10.10.0.0/24","10.10.1.0/24","10.10.4.0/22","10.10.8.0/22","10.10.2.0/24","10.10.3.0/24","10.10.12.0/28"]:\n    n = ipaddress.ip_network(cidr)\n    print(f"{cidr:15} total={n.num_addresses:<6} cloud_usable={n.num_addresses-5:<6} range={n.network_address} - {n.broadcast_address}")\nPY`
+            cmd: `ipcalc 10.10.0.0/24\nipcalc 10.10.4.0/22\nipcalc 10.10.12.0/28\npython3 - <<'PY'\nimport ipaddress\nfor cidr in ["10.10.0.0/24","10.10.1.0/24","10.10.4.0/22","10.10.8.0/22","10.10.2.0/24","10.10.3.0/24","10.10.12.0/28"]:\n    n = ipaddress.ip_network(cidr)\n    print(f"{cidr:15} total={n.num_addresses:<6} cloud_usable={n.num_addresses-5:<6} range={n.network_address} - {n.broadcast_address}")\nPY`,
+            explain: `In AWS VPCs and Azure VNets, every subnet loses 5 IP addresses (not 2 like classic on-prem!) — network address, router/gateway, DNS, future use, and broadcast. Picking a /28 (16 total) leaves only 11 usable IPs, which quickly starves EKS/AKS pods or NAT/ALB nodes if you miscalculate!`,
+            work: `Run ipcalc for /24, /22, and /28 and compare Netmask, Wildcard, HostMin, HostMax, and Hosts/Net.\nRun the Python table and verify total IPs = 2^(32 - prefix) and cloud_usable = total - 5.\nBonus drill: add a second Python check using n1.overlaps(n2) across all 7 CIDRs to mathematically prove zero overlap!\nTry sketching on paper where the next /22 (10.10.16.0/22) fits cleanly without collision.`,
+            flags: `ipcalc <cidr> :: Prints binary breakdown, netmask, network address, broadcast, usable host range, and host count.\npython3 - <<'PY' ... PY :: Runs an inline Python 3 script cleanly from stdin (no temp file needed).\nipaddress.ip_network(cidr) :: Python stdlib parser that validates CIDR alignment and exposes .num_addresses, .network_address, .broadcast_address.\nnum_addresses - 5 :: Applies the exact AWS VPC & Azure VNet 5-reserved-IP rule (on-prem uses -2).`,
+            check: `/24 = 256 total → 251 cloud usable (on-prem 254).\n/22 = 1024 total → 1019 cloud usable (great for K8s/app subnets!).\n/28 = 16 total → 11 cloud usable (smallest AWS subnet size).\nEvery range ends cleanly before the next subnet starts (zero overlaps!).`
           },
           {
             id: "w1_5", kind: "verify", tag: "verify", tagLabel: "Lab · Net/TLS",
-            title: "1.5 Trace IP, listening sockets, DNS, HTTP timings & TLS 1.3",
-            desc: "End-to-end packet/handshake inspection you'll use in every real production outage.",
-            cmd: `ip -br a && ip route show\nss -tulpn\ndig +short github.com A\ncurl -sS -o /dev/null -w 'dns=%{time_namelookup}s tcp=%{time_connect}s tls=%{time_appconnect}s ttfb=%{time_starttransfer}s http=%{http_code}\\n' https://github.com\nopenssl s_client -connect github.com:443 -servername github.com -tls1_3 </dev/null 2>/dev/null | grep -E 'Protocol|Cipher|Verify return code'`
+            title: "1.5 Trace IP, routes/NAT, listening sockets, DNS (+trace), HTTP (-v) & TLS 1.3",
+            desc: "End-to-end DNS, DHCP/gateway, NAT, socket, curl -v & TLS 1.3 handshake inspection used in every real production outage.",
+            cmd: `ip -br a && ip route show\nss -tulpn\ndig +short github.com A\ndig +trace github.com\ncurl -v -sS -o /dev/null https://github.com 2>&1 | head -n 40\ncurl -sS -o /dev/null -w 'dns=%{time_namelookup}s tcp=%{time_connect}s tls=%{time_appconnect}s ttfb=%{time_starttransfer}s http=%{http_code}\\n' https://github.com\nopenssl s_client -connect github.com:443 -servername github.com -tls1_3 </dev/null 2>/dev/null | grep -E 'Protocol|Cipher|Verify return code'`,
+            explain: `When an app 'times out' in production, senior SREs isolate which OSI layer failed in under 60 seconds: L3 IP/default gateway & NAT (ip a, ip route), L4 listening ports (ss -tulpn), L7 DNS recursion (dig +trace), HTTP headers/status codes & per-phase latency (curl -v / -w), and TLS certificate + cipher negotiation (openssl s_client). In WSL2, your eth0 IP (172.x.x.x) sits behind a virtual NAT gateway — exact same concept as a private cloud subnet behind an AWS NAT Gateway!`,
+            work: `Note your eth0 IP address and 'default via <gw>' IP (that's your WSL2 DHCP-assigned virtual NAT gateway).\nInspect ss -tulpn to see which processes own listening TCP/UDP ports locally (note 127.0.0.53:53 = systemd-resolved stub DNS).\nCompare dig +short (fast cached answer) vs dig +trace (full Root → .com TLD → Authoritative DNS walk!).\nRead curl -v output line-by-line: DNS resolve → TCP 'Connected to' → TLS ALPN/cert → '> GET /' request → '< HTTP/2 200' response.\nRecord DNS/TCP/TLS/TTFB timings and verify TLS 1.3 cipher + 'Verify return code: 0 (ok)'.`,
+            flags: `ip -br a :: Shows interfaces and IPv4/IPv6 addresses in compact brief format (-br).\nip route show :: Prints kernel routing table; 'default via X.X.X.X dev eth0' is your gateway/NAT hop out to the internet.\nss -tulpn :: Lists listening sockets — -t (TCP), -u (UDP), -l (listening only), -p (process/PID, use sudo for all), -n (numeric IPs/ports, skips slow DNS).\ndig +short github.com A :: Queries only the final IPv4 A record cleanly (ideal for scripts).\ndig +trace github.com :: Walks the full live DNS hierarchy: Root servers (.) → TLD (.com) → Authoritative nameservers.\ncurl -v -sS -o /dev/null :: Verbose (-v) prints TCP/TLS/HTTP headers to stderr; -sS hides progress bar but keeps errors; -o /dev/null discards body.\n2>&1 | head -n 40 :: Merges curl -v stderr into stdout and shows the first 40 handshake lines.\ncurl -w '...' :: Formats exact cumulative phase timestamps (namelookup, connect, appconnect/TLS, starttransfer/TTFB, http_code).\nopenssl s_client -servername ... -tls1_3 :: Sends SNI hostname (mandatory for multi-tenant CDNs!) and forces TLS 1.3 handshake.\n</dev/null 2>/dev/null :: Immediately sends EOF so s_client exits cleanly instead of hanging for input.`,
+            check: `ip route show includes a 'default via ... dev eth0' line.\ndig +trace shows 4 hops: . (root) → com. (TLD) → github.com. NS → final A record IPs.\ncurl -v shows 'Connected to github.com', TLS handshake, and '< HTTP/2 200' (or 301/302 if redirected).\ncurl -w shows dns < tcp < tls < ttfb (each is cumulative from 0.000s!) and http=200.\nopenssl outputs: Protocol : TLSv1.3 and Verify return code: 0 (ok).`,
+            note: "On corporate VPNs or strict firewalls, dig +trace may time out reaching root servers (UDP/53 blocked externally). That itself proves why recursive resolvers/VPC DNS exist — rely on dig +short + curl -v in that case."
           },
           {
             id: "w1_6", kind: "cleanup", tag: "cleanup", tagLabel: "Cleanup · W01",
             title: "1.6 Clean up W01 fio & RAID loop files",
             desc: "Stops /dev/md127 if created, detaches any /tmp/lab-w01 loop devices, and deletes temp files.",
-            cmd: `[ -e /dev/md127 ] && sudo mdadm --stop /dev/md127 || true\nfor lp in $(sudo losetup -j /tmp/lab-w01/raid/d1.img 2>/dev/null | cut -d: -f1) $(sudo losetup -j /tmp/lab-w01/raid/d2.img 2>/dev/null | cut -d: -f1); do\n  [ -n "$lp" ] && sudo losetup -d "$lp"\ndone\nrm -rf /tmp/lab-w01\nlosetup -a`
+            cmd: `[ -e /dev/md127 ] && sudo mdadm --stop /dev/md127 || true\nfor lp in $(sudo losetup -j /tmp/lab-w01/raid/d1.img 2>/dev/null | cut -d: -f1) $(sudo losetup -j /tmp/lab-w01/raid/d2.img 2>/dev/null | cut -d: -f1); do\n  [ -n "$lp" ] && sudo losetup -d "$lp"\ndone\nrm -rf /tmp/lab-w01\nlosetup -a`,
+            explain: `Always tear down loop devices in reverse order (stop md RAID → detach loop → delete backing file). Deleting a file while a loop device or RAID still references it keeps kernel space locked until reboot.`,
+            work: `Run the entire block once you finish steps 1.1–1.5.\nVerify no /tmp/lab-w01 loop entries remain attached.\nConfirm /tmp/lab-w01 is gone and disk space is returned.`,
+            flags: `[ -e /dev/md127 ] && ... || true :: Only stops the RAID array if it actually exists (safe if you skipped step 1.3).\nlosetup -j <file> :: Lists loop devices associated (-j) with that backing image file.\ncut -d: -f1 :: Extracts just /dev/loopN before the first colon.\nlosetup -d "$lp" :: Detaches (-d) the loop device cleanly from the kernel.\nlosetup -a :: Prints all currently active loop devices (should be empty for lab-w01).`,
+            check: `No errors printed even if you skipped the optional RAID lab.\nlosetup -a shows zero lines containing /tmp/lab-w01.\nls /tmp/lab-w01 returns 'No such file or directory'.`
           }
         ]
       },
@@ -305,38 +479,62 @@
             id: "w2_1", kind: "lab", tag: "lab", tagLabel: "Lab · Streams",
             title: "2.1 FHS layout, stdin/stdout/stderr (0/1/2) & redirect drill",
             desc: "Practice separating stdout (1) from stderr (2) and combining both (2>&1) cleanly.",
-            cmd: `mkdir -p /tmp/lab-w02\nls / /etc/systemd/system >/tmp/lab-w02/out.log 2>/tmp/lab-w02/err.log\nls /etc/hostname /no-such-file >/tmp/lab-w02/both.log 2>&1\ncat /tmp/lab-w02/both.log\necho "Exit code of last cmd: $?"`
+            cmd: `mkdir -p /tmp/lab-w02\nls / /etc/systemd/system >/tmp/lab-w02/out.log 2>/tmp/lab-w02/err.log\nls /etc/hostname /no-such-file >/tmp/lab-w02/both.log 2>&1\ncat /tmp/lab-w02/both.log\necho "Exit code of last cmd: $?"`,
+            explain: `Every Linux process gets 3 default file descriptors: 0 (stdin), 1 (stdout), and 2 (stderr). Cron jobs, CI/CD runners, and Docker logs constantly lose error messages when engineers forget the order of >/file 2>&1! Mastering redirection order and exit codes ($?) is foundational for every Bash script.`,
+            work: `Run the commands and inspect out.log, err.log, and both.log separately.\nCompare what happens if you reverse the order to 2>&1 >/tmp/lab-w02/bad.log (stderr leaks to screen!).\nCheck $? right after the failing ls vs right after cat (remember $? is overwritten by EVERY command!).`,
+            flags: `>/file (same as 1>/file) :: Redirects stdout (FD 1) to a file, truncating previous contents.\n2>/file :: Redirects stderr (FD 2) to a separate error file.\n2>&1 :: Sends stderr (FD 2) to wherever stdout (FD 1) currently points — MUST come after >/file!\n$? :: Special shell variable holding the exit code of the immediately preceding command (0 = success, non-zero = error).`,
+            check: `out.log contains directory listings; err.log is empty (0 bytes).\nboth.log contains BOTH '/etc/hostname' AND 'cannot access /no-such-file'.\nExit code printed is 0 (because cat succeeded, overwriting ls's exit code 2!).`
           },
           {
             id: "w2_2", kind: "lab", tag: "lab", tagLabel: "Lab · systemd",
             title: "2.2 Create & enable a custom systemd unit with Restart=always",
             desc: "Deploys a lightweight Python heartbeat loop as a real systemd service (p1-demo.service).",
-            cmd: `sudo tee /etc/systemd/system/p1-demo.service >/dev/null <<'EOF'\n[Unit]\nDescription=Phase 1 Demo Worker\nAfter=network.target\n\n[Service]\nType=simple\nExecStart=/usr/bin/python3 -c "import time; [print('beat', i, flush=True) or time.sleep(5) for i in range(1,9999)]"\nRestart=always\nRestartSec=2\n\n[Install]\nWantedBy=multi-user.target\nEOF\nsudo systemctl daemon-reload\nsudo systemctl enable --now p1-demo.service\nsystemctl status p1-demo.service --no-pager`
+            cmd: `sudo tee /etc/systemd/system/p1-demo.service >/dev/null <<'EOF'\n[Unit]\nDescription=Phase 1 Demo Worker\nAfter=network.target\n\n[Service]\nType=simple\nExecStart=/usr/bin/python3 -c "import time; [print('beat', i, flush=True) or time.sleep(5) for i in range(1,9999)]"\nRestart=always\nRestartSec=2\n\n[Install]\nWantedBy=multi-user.target\nEOF\nsudo systemctl daemon-reload\nsudo systemctl enable --now p1-demo.service\nsystemctl status p1-demo.service --no-pager`,
+            explain: `Almost every production Linux daemon (nginx, dockerd, kubelet, sshd, node_exporter) runs as a systemd unit inside /etc/systemd/system/. Writing your own unit teaches [Unit] ordering, [Service] crash-recovery policies (Restart=always + RestartSec), and [Install] boot targets so you can diagnose CrashLoop-style service failures on bare EC2/VMs.`,
+            work: `Create the unit file and notice flush=True inside Python (without flush, stdout buffers and won't show live in journald!).\nReload systemd so it detects the new unit file, then enable+start it.\nRead the status output: find Active state, Main PID, Memory used, and recent journal lines at the bottom.`,
+            flags: `/etc/systemd/system/*.service :: Admin-managed unit directory (overrides vendor defaults in /lib/systemd/system/).\nAfter=network.target :: Starts this unit after networking initializes (ordering only, not a hard failure dependency).\nType=simple :: systemd treats the ExecStart process itself as the main daemon (no forking).\nRestart=always / RestartSec=2 :: Auto-restarts the service 2 seconds after ANY exit/crash.\nWantedBy=multi-user.target :: Defines which boot target symlink enables auto-start on boot.\nsystemctl daemon-reload :: Re-reads unit files from disk (mandatory after creating or editing a unit!).\nenable --now :: Both enables boot symlink AND starts the service immediately in one command.\n--no-pager :: Prints status directly without opening an interactive less pager.`,
+            check: `Active: active (running) in green.\nLoaded: loaded (.../p1-demo.service; enabled; ...).\nBottom lines show 'beat 1', 'beat 2' arriving every 5 seconds.`
           },
           {
             id: "w2_3", kind: "verify", tag: "verify", tagLabel: "Verify · systemd",
             title: "2.3 Kill the PID & prove systemd auto-restarts it",
             desc: "Send SIGTERM to the running PID, wait 3 seconds, and compare the new PID + journalctl logs.",
-            cmd: `OLD_PID=$(systemctl show -p MainPID --value p1-demo.service)\necho "Old PID: $OLD_PID"\nsudo kill "$OLD_PID"\nsleep 3\nNEW_PID=$(systemctl show -p MainPID --value p1-demo.service)\necho "New PID: $NEW_PID"\njournalctl -u p1-demo.service -n 10 --no-pager`
+            cmd: `OLD_PID=$(systemctl show -p MainPID --value p1-demo.service)\necho "Old PID: $OLD_PID"\nsudo kill "$OLD_PID"\nsleep 3\nNEW_PID=$(systemctl show -p MainPID --value p1-demo.service)\necho "New PID: $NEW_PID"\njournalctl -u p1-demo.service -n 10 --no-pager`,
+            explain: `Never trust a Restart=always config until you kill the process and watch it self-heal! This drill also practices querying structured systemd properties (systemctl show) and pulling service-scoped logs (journalctl -u) — the exact commands you'll run when an app crashes at 3 AM.`,
+            work: `Run the block and compare Old PID vs New PID.\nRead journalctl lines to spot the exact 'Scheduled restart job' and 'Started Phase 1 Demo Worker' entries.\nBonus: try journalctl -u p1-demo.service -f (Ctrl+C to exit) to watch live streaming heartbeats.`,
+            flags: `systemctl show -p MainPID --value :: Prints only the raw numeric MainPID property (-p) with no 'MainPID=' prefix (--value).\nsudo kill "$OLD_PID" :: Sends default SIGTERM (15) asking the process to exit cleanly (not kill -9!).\nsleep 3 :: Waits past RestartSec=2 so systemd completes restart before checking.\njournalctl -u <unit> -n 10 --no-pager :: Shows the last 10 log lines (-n 10) scoped strictly to that unit (-u).`,
+            check: `NEW_PID is a non-zero number DIFFERENT from OLD_PID.\njournalctl shows 'Main process exited', 'Scheduled restart job', 'Started Phase 1 Demo Worker', and fresh 'beat 1'.`
           },
           {
             id: "w2_4", kind: "lab", tag: "lab", tagLabel: "Lab · LVM",
             title: "2.4 Safe Loop-File LVM Live-Extend Lab (zero disk risk!)",
             desc: "Creates a 256 MB sparse file, builds PV → VG → 100 MB LV → ext4, mounts it, writes a file, then live-extends to 180 MB with lvextend -r!",
             cmd: `mkdir -p /tmp/lab-lvm/mnt\ntruncate -s 256M /tmp/lab-lvm/disk.img\nLP=$(sudo losetup --show -f /tmp/lab-lvm/disk.img)\necho "Using loop device: $LP"\nsudo pvcreate "$LP"\nsudo vgcreate vg_lab "$LP"\nsudo lvcreate -L 100M -n lv_data vg_lab\nsudo mkfs.ext4 -q /dev/vg_lab/lv_data\nsudo mount /dev/vg_lab/lv_data /tmp/lab-lvm/mnt\necho "alive-before-resize" | sudo tee /tmp/lab-lvm/mnt/check.txt\ndf -h /tmp/lab-lvm/mnt\nsudo lvextend -r -L +80M /dev/vg_lab/lv_data\ndf -h /tmp/lab-lvm/mnt\ncat /tmp/lab-lvm/mnt/check.txt`,
+            explain: `LVM (Logical Volume Manager) lets you expand live production disks WITHOUT unmounting or losing data using 3 abstraction layers: Physical Volume (PV = raw disk) → Volume Group (VG = storage pool) → Logical Volume (LV = resizable virtual partition). On AWS/Azure, growing an EBS/Managed Disk still requires growing the LV + filesystem inside Linux!`,
+            work: `Run the command and compare the two df -h outputs side by side.\nVerify check.txt survived the online resize untouched.\nBonus: run sudo pvs && sudo vgs && sudo lvs to see free remaining space (~76 MB) inside vg_lab!`,
+            flags: `truncate -s 256M :: Creates a 256 MB sparse backing disk image safely in /tmp.\npvcreate "$LP" :: Writes LVM Physical Volume metadata onto the loop device.\nvgcreate vg_lab "$LP" :: Pools one or more PVs into a Volume Group named vg_lab.\nlvcreate -L 100M -n lv_data vg_lab :: Carves a 100 MB Logical Volume (-L) named (-n) lv_data out of vg_lab.\nmkfs.ext4 -q :: Formats the LV with ext4 filesystem quietly (-q).\nlvextend -r -L +80M :: Adds 80 MB (+80M) to the LV AND auto-resizes the mounted filesystem (-r = resize2fs/xfs_growfs) live!`,
+            check: `First df -h shows ~93–98M total size.\nSecond df -h shows ~173–178M total size (grown live while mounted!).\ncat check.txt still outputs: alive-before-resize.`,
             note: "If WSL2's kernel blocks dm-mod (device-mapper) inside Ubuntu, you'll see 'Cannot open /dev/mapper/control'. In that case use a quick Ubuntu VM (Multipass/VirtualBox) or Killercoda Linux playground to run LVM hands-on."
           },
           {
             id: "w2_5", kind: "verify", tag: "verify", tagLabel: "Verify · Boot",
             title: "2.5 Inspect boot targets, systemd-analyze & /etc/fstab safety",
             desc: "Always validate /etc/fstab with 'sudo mount -a' before rebooting real Linux servers!",
-            cmd: `systemctl get-default\nsystemd-analyze || true\ncat /etc/fstab\nsudo mount -a && echo "fstab OK"`
+            cmd: `systemctl get-default\nsystemd-analyze || true\ncat /etc/fstab\nsudo mount -a && echo "fstab OK"`,
+            explain: `One typo in /etc/fstab (wrong UUID, bad mount option, missing disk) drops a cloud VM into emergency boot mode on reboot — a top real-world outage cause! Always add 'nofail' for non-root data disks and ALWAYS test with sudo mount -a before closing your SSH session.`,
+            work: `Check the default boot target (multi-user.target = headless server; graphical.target = desktop GUI).\nInspect systemd-analyze boot timing if WSL2 reports it.\nReview /etc/fstab columns: device · mountpoint · fstype · options · dump · pass.\nRun sudo mount -a to confirm zero syntax or mount errors.`,
+            flags: `systemctl get-default :: Prints the default target symlink systemd boots into.\nsystemd-analyze :: Breaks down kernel + userspace boot time (|| true ignores WSL2 container quirk).\nsudo mount -a :: Attempts to mount every entry in /etc/fstab not marked noauto — catches typos immediately without rebooting!`,
+            check: `systemctl get-default prints multi-user.target or graphical.target.\nsudo mount -a exits 0 and prints: fstab OK.\nZero broken/missing device warnings appear.`
           },
           {
             id: "w2_6", kind: "cleanup", tag: "cleanup", tagLabel: "Cleanup · W02",
             title: "2.6 Remove p1-demo.service & tear down LVM loop device",
             desc: "Restores systemd and cleanly removes VG/PV/loop device + temp files.",
-            cmd: `sudo systemctl disable --now p1-demo.service 2>/dev/null || true\nsudo rm -f /etc/systemd/system/p1-demo.service\nsudo systemctl daemon-reload\nsudo umount /tmp/lab-lvm/mnt 2>/dev/null || true\nsudo lvremove -y vg_lab/lv_data 2>/dev/null || true\nsudo vgremove -y vg_lab 2>/dev/null || true\nfor lp in $(sudo losetup -j /tmp/lab-lvm/disk.img 2>/dev/null | cut -d: -f1); do\n  sudo pvremove -y "$lp" 2>/dev/null || true\n  sudo losetup -d "$lp"\ndone\nrm -rf /tmp/lab-lvm /tmp/lab-w02`
+            cmd: `sudo systemctl disable --now p1-demo.service 2>/dev/null || true\nsudo rm -f /etc/systemd/system/p1-demo.service\nsudo systemctl daemon-reload\nsudo umount /tmp/lab-lvm/mnt 2>/dev/null || true\nsudo lvremove -y vg_lab/lv_data 2>/dev/null || true\nsudo vgremove -y vg_lab 2>/dev/null || true\nfor lp in $(sudo losetup -j /tmp/lab-lvm/disk.img 2>/dev/null | cut -d: -f1); do\n  sudo pvremove -y "$lp" 2>/dev/null || true\n  sudo losetup -d "$lp"\ndone\nrm -rf /tmp/lab-lvm /tmp/lab-w02`,
+            explain: `Cleanly reverses every layer in exact opposite order: systemd unit (disable → delete → daemon-reload) and LVM stack (unmount → lvremove → vgremove → pvremove → losetup -d → rm). Skipping umount or lvremove leaves stale /dev/mapper entries behind.`,
+            work: `Run the entire cleanup block once W02 labs are verified.\nOptionally check systemctl status p1-demo.service (should say could not be found).\nConfirm no vg_lab remains via sudo vgs.`,
+            flags: `disable --now :: Removes boot symlink and stops the running daemon immediately.\ndaemon-reload :: Clears the deleted unit file from systemd's in-memory cache.\nlvremove -y / vgremove -y / pvremove -y :: Removes LVM layers non-interactively (-y) from top to bottom.\nlosetup -d "$lp" :: Detaches the loop device before deleting disk.img.`,
+            check: `Command completes cleanly with no errors.\nsudo vgs shows no vg_lab.\nlosetup -a shows nothing from /tmp/lab-lvm.`
           }
         ]
       },
@@ -349,55 +547,91 @@
             id: "w3_1", kind: "lab", tag: "lab", tagLabel: "Lab · Perms/Text",
             title: "3.1 Permissions, umask, sticky bit & awk/sed/find drill",
             desc: "Practice directory +x behavior, umask math, and quick log aggregation.",
-            cmd: `mkdir -p /tmp/lab-w03\numask\ntouch /tmp/lab-w03/f.txt && mkdir -p /tmp/lab-w03/d && chmod 1777 /tmp/lab-w03/d\nls -ld /tmp/lab-w03/f.txt /tmp/lab-w03/d\nprintf '200 /api\\n504 /pay\\n504 /pay\\n200 /home\\n502 /pay\\n' > /tmp/lab-w03/app.log\nawk '{c[$1]++} END{for (k in c) print c[k], k}' /tmp/lab-w03/app.log | sort -nr`
+            cmd: `mkdir -p /tmp/lab-w03\numask\ntouch /tmp/lab-w03/f.txt && mkdir -p /tmp/lab-w03/d && chmod 1777 /tmp/lab-w03/d\nls -ld /tmp/lab-w03/f.txt /tmp/lab-w03/d\nprintf '200 /api\\n504 /pay\\n504 /pay\\n200 /home\\n502 /pay\\n' > /tmp/lab-w03/app.log\nawk '{c[$1]++} END{for (k in c) print c[k], k}' /tmp/lab-w03/app.log | sort -nr`,
+            explain: `Linux file defaults start at 666 (files) and 777 (dirs) minus umask (usually 0022 → 644/755). Sticky bit (1777, like /tmp) allows anyone to create files while preventing users from deleting someone else's files. Combined with awk + sort, this is daily SRE log triage speed.`,
+            work: `Verify umask math manually: 666-022 = 644 (-rw-r--r--) and 777-022 = 755.\nInspect the trailing lowercase 't' in drwxrwxrwt on /tmp/lab-w03/d (sticky bit).\nChange the awk script to count by column $2 (endpoint path) instead of $1 (HTTP status code)!`,
+            flags: `umask :: Displays octal permission bits masked OFF newly created files/dirs.\nchmod 1777 :: Leading 1 = sticky bit; 777 = rwx for user/group/other (displayed as 't').\nls -ld :: Long format (-l) describing the directory itself (-d) instead of its contents.\nawk '{c[$1]++} END{...}' :: Counts occurrences of column 1 in a hash map and prints totals at EOF.\nsort -nr :: Sorts numerically (-n) in reverse/descending order (-r) so top errors appear first.`,
+            check: `f.txt shows -rw-r--r-- (or -rw-rw-r-- if umask is 0002).\nd shows drwxrwxrwt (note the 't' sticky bit!).\nawk output prints: 2 504, 2 200, 1 502.`
           },
           {
             id: "w3_2", kind: "lab", tag: "lab", tagLabel: "Lab · lsof +L1",
             title: "3.2 Recreate 'Deleted-But-Open File' outage & fix safely",
             desc: "A classic 5-YOE interview incident: deleting an open log keeps blocks occupied until truncated or PID reloaded.",
-            cmd: `mkdir -p /tmp/lab-w03\npython3 -c "import time; f=open('/tmp/lab-w03/ghost.log','wb'); f.write(b'X'*50*1024*1024); f.flush(); time.sleep(300)" &\nGPID=$!\nsleep 1\nrm /tmp/lab-w03/ghost.log\nls -lh /tmp/lab-w03/ghost.log 2>&1 || true\nlsof +L1 2>/dev/null | grep ghost.log\nFD=$(ls -l /proc/$GPID/fd | awk '/ghost.log/{print $9}')\necho "Truncating PID=$GPID FD=$FD safely..."\n: > "/proc/$GPID/fd/$FD"\nlsof +L1 2>/dev/null | grep ghost.log || true\nkill "$GPID"`
+            cmd: `mkdir -p /tmp/lab-w03\npython3 -c "import time; f=open('/tmp/lab-w03/ghost.log','wb'); f.write(b'X'*50*1024*1024); f.flush(); time.sleep(300)" &\nGPID=$!\nsleep 1\nrm /tmp/lab-w03/ghost.log\nls -lh /tmp/lab-w03/ghost.log 2>&1 || true\nlsof +L1 2>/dev/null | grep ghost.log\nFD=$(ls -l /proc/$GPID/fd | awk '/ghost.log/{print $9}')\necho "Truncating PID=$GPID FD=$FD safely..."\n: > "/proc/$GPID/fd/$FD"\nlsof +L1 2>/dev/null | grep ghost.log || true\nkill "$GPID"`,
+            explain: `The #1 classic Linux interview outage: 'df -h shows 100% full, du -sh /* only totals 40% — why?' Because someone ran rm on a huge log file while nginx/Java still held its file descriptor open! Unlinking removes the directory entry, NOT the disk blocks. Truncating /proc/<PID>/fd/<FD> frees the 50 MB INSTANTLY with zero process downtime.`,
+            work: `Watch rm succeed and ls report 'No such file or directory' — yet lsof +L1 STILL shows a 52428800-byte deleted file held open!\nRead the exact PID and FD number extracted from /proc/$GPID/fd.\nWatch ': > /proc/$GPID/fd/$FD' truncate the open FD size straight down to 0 bytes WITHOUT killing the process first!`,
+            flags: `& and GPID=$! :: Starts Python in background (&) and saves its PID ($!).\nrm /tmp/lab-w03/ghost.log :: Removes only the directory link while the open kernel FD keeps the 50 MB inode alive.\nlsof +L1 :: Lists open files with link count < 1 (deleted files still held open by running processes!).\n/proc/$GPID/fd/$FD :: Kernel virtual path directly referencing the running process's open file descriptor.\n: > "<file>" :: POSIX no-op (:) redirecting empty stdout to truncate the file in-place to 0 bytes.`,
+            check: `Before truncate: lsof +L1 shows ghost.log (deleted) with size ~52428800 bytes (50 MiB).\nAfter truncate: lsof +L1 shows size 0 (or zero bytes occupied).\nProcess gets killed cleanly at the end so nothing lingers.`
           },
           {
             id: "w3_3", kind: "lab", tag: "lab", tagLabel: "Lab · Inodes",
             title: "3.3 Safe Inode Exhaustion Lab (df -h free, df -i 100%!)",
             desc: "Uses a tiny 16 MB ext4 image formatted with only 512 inodes so you safely trigger 'No space left on device'!",
-            cmd: `mkdir -p /tmp/lab-inode/mnt\ntruncate -s 16M /tmp/lab-inode/tiny.img\nmkfs.ext4 -q -N 512 /tmp/lab-inode/tiny.img\nsudo mount -o loop /tmp/lab-inode/tiny.img /tmp/lab-inode/mnt\nsudo bash -c 'for i in $(seq 1 600); do touch /tmp/lab-inode/mnt/f_$i || { echo "Hit inode wall at file #$i"; break; }; done'\ndf -h /tmp/lab-inode/mnt\ndf -i /tmp/lab-inode/mnt\nsudo umount /tmp/lab-inode/mnt && rm -rf /tmp/lab-inode`
+            cmd: `mkdir -p /tmp/lab-inode/mnt\ntruncate -s 16M /tmp/lab-inode/tiny.img\nmkfs.ext4 -q -N 512 /tmp/lab-inode/tiny.img\nsudo mount -o loop /tmp/lab-inode/tiny.img /tmp/lab-inode/mnt\nsudo bash -c 'for i in $(seq 1 600); do touch /tmp/lab-inode/mnt/f_$i || { echo "Hit inode wall at file #$i"; break; }; done'\ndf -h /tmp/lab-inode/mnt\ndf -i /tmp/lab-inode/mnt\nsudo umount /tmp/lab-inode/mnt && rm -rf /tmp/lab-inode`,
+            explain: `Every Linux file/directory consumes 1 inode (metadata entry) regardless of file size. Millions of tiny 0-byte session/cache/mail files can hit 100% IUse% while df -h still shows 90% free disk space — causing the exact same 'No space left on device' error! This safe 16 MB image lets you trigger and prove it in 3 seconds.`,
+            work: `Run the loop until touch fails with ENOSPC ('No space left on device').\nCompare df -h (almost completely EMPTY!) right next to df -i (100% FULL!).\nRemember in real incidents to locate offending dirs with: sudo find / -xdev -type f | cut -d/ -f1-4 | sort | uniq -c | sort -nr | head.`,
+            flags: `mkfs.ext4 -q -N 512 :: Formats ext4 quietly (-q) with strictly 512 total inodes (-N 512) instead of the default thousands.\nmount -o loop :: Mounts a regular file directly as a block filesystem via an auto-managed loop device.\ndf -h :: Shows disk block space (bytes) in human units.\ndf -i :: Shows inode counts (Inodes, IUsed, IFree, IUse%).\numount ... && rm -rf :: Safely unmounts the image before removing the temp folder.`,
+            check: `Loop breaks around file #501 (10–11 inodes reserved for /, lost+found, journal).\ndf -h shows Use% near 1% (tons of free MB!).\ndf -i shows IUse% = 100% and IFree = 0!`
           },
           {
             id: "w3_4", kind: "lab", tag: "lab", tagLabel: "Lab · Zombie",
             title: "3.4 Zombie (Z) Process Demo — kill parent, not zombie",
             desc: "Shows why kill -9 on a zombie does nothing and how checking PPID resolves it.",
-            cmd: `python3 - <<'PY' &\nimport os, time\npid = os.fork()\nif pid == 0:\n    os._exit(0)\ntime.sleep(30)\nPY\nPPID_DEMO=$!\nsleep 1\nps -o pid,ppid,stat,comm --ppid "$PPID_DEMO"\nkill "$PPID_DEMO"\nsleep 1\necho "Parent killed — zombie reaped by PID 1!"`
+            cmd: `python3 - <<'PY' &\nimport os, time\npid = os.fork()\nif pid == 0:\n    os._exit(0)\ntime.sleep(30)\nPY\nPPID_DEMO=$!\nsleep 1\nps -o pid,ppid,stat,comm --ppid "$PPID_DEMO"\nkill "$PPID_DEMO"\nsleep 1\necho "Parent killed — zombie reaped by PID 1!"`,
+            explain: `A Zombie (Z / <defunct>) process is ALREADY dead — it uses 0 CPU and 0 RAM, only 1 tiny PID slot in the kernel process table waiting for its parent to call wait(). That's why kill -9 on a zombie does nothing! You must notify (SIGCHLD) or restart/kill its parent (PPID), after which PID 1 (systemd) adopts and reaps it instantly.`,
+            work: `Run the snippet and examine the STAT column showing Z (or Z+).\nConfirm PID vs PPID relationship: the zombie's PPID equals $PPID_DEMO.\nWatch the zombie disappear cleanly as soon as the parent process is killed (PID 1 reaps orphans automatically).`,
+            flags: `os.fork() / os._exit(0) :: Child exits immediately while parent sleeps 30s without calling wait(), creating a real zombie.\nps -o pid,ppid,stat,comm :: Custom columns: PID, Parent PID, State (Z = zombie, S = sleeping, R = running, D = uninterruptible IO), command name.\n--ppid "$PPID_DEMO" :: Filters strictly to child processes owned by our demo parent PID.\nkill "$PPID_DEMO" :: Kills the parent so systemd (PID 1) adopts and reaps the zombie slot.`,
+            check: `ps output prints STAT = Z and comm = python3 <defunct>.\nAfter kill "$PPID_DEMO", the zombie vanishes completely (ps --ppid returns empty).`
           },
           {
             id: "w3_5", kind: "lab", tag: "lab", tagLabel: "Lab · strace & Logs",
             title: "3.5 Trace a failing syscall with strace & dry-run logrotate",
             desc: "See the exact ENOENT error a binary hits, then validate a logrotate config without touching system logs.",
-            cmd: `strace -e trace=openat ls /tmp/does-not-exist-123 2>&1 | grep does-not-exist-123\ncat >/tmp/lab-w03/demo.logrotate <<'EOF'\n/tmp/lab-w03/app.log {\n    daily\n    rotate 7\n    compress\n    missingok\n    notifempty\n    copytruncate\n}\nEOF\nlogrotate -d /tmp/lab-w03/demo.logrotate 2>&1 | tail -n 20`
+            cmd: `strace -e trace=openat ls /tmp/does-not-exist-123 2>&1 | grep does-not-exist-123\ncat >/tmp/lab-w03/demo.logrotate <<'EOF'\n/tmp/lab-w03/app.log {\n    daily\n    rotate 7\n    compress\n    missingok\n    notifempty\n    copytruncate\n}\nEOF\nlogrotate -d /tmp/lab-w03/demo.logrotate 2>&1 | tail -n 20`,
+            explain: `When logs are silent or a binary prints a vague 'permission denied' or 'config error', strace shows the exact Linux kernel syscall that failed (ENOENT = missing file, EACCES = perms, ECONNREFUSED = closed port). Paired with logrotate -d (debug dry-run), you can safely prevent disk-full outages caused by runaway app logs.`,
+            work: `Run strace and read the exact openat(..., "/tmp/does-not-exist-123", ...) = -1 ENOENT line.\nInspect the logrotate policy — note copytruncate avoids restarting apps that don't handle SIGHUP/USR1 log reopen!\nRun logrotate -d to validate syntax and simulate rotation without modifying any file.`,
+            flags: `strace -e trace=openat :: Traces only openat file-open syscalls (reduces thousands of noisy lines to the ones you care about!).\n2>&1 | grep ... :: strace writes trace output to stderr (FD 2), so 2>&1 is required before piping to grep.\ncopytruncate :: Copies live log and truncates original in place (prevents the 'deleted-but-open' bug from step 3.2!).\nmissingok / notifempty :: Skips errors if log doesn't exist yet and avoids rotating 0-byte empty logs.\nlogrotate -d :: Debug/dry-run mode — prints exactly what would happen without rotating anything!`,
+            check: `strace shows: -1 ENOENT (No such file or directory).\nlogrotate -d parses cleanly with 'considering log /tmp/lab-w03/app.log' and zero syntax errors.`
           },
           {
             id: "w3_6", kind: "lab", tag: "lab", tagLabel: "Lab · Bash",
             title: "3.6 Write a defensive Bash health check + lint with shellcheck",
             desc: "Uses set -euo pipefail, strict IFS, mktemp, and trap cleanup EXIT.",
-            cmd: `cat >~/devops-labs/phase1/healthcheck.sh <<'EOF'\n#!/usr/bin/env bash\nset -euo pipefail\nIFS=$'\\n\\t'\nTMP=$(mktemp)\ncleanup() { rm -f "$TMP"; }\ntrap cleanup EXIT\n\nDISK_PCT=$(df -P / | awk 'NR==2 {gsub("%","",$5); print $5}')\nINODE_PCT=$(df -Pi / | awk 'NR==2 {gsub("%","",$5); print $5}')\nprintf '{"disk_pct":%s,"inode_pct":%s}\\n' "$DISK_PCT" "$INODE_PCT" | tee "$TMP"\nif [ "$DISK_PCT" -ge 85 ] || [ "$INODE_PCT" -ge 85 ]; then\n  echo "ALERT: threshold breached" >&2\n  exit 1\nfi\nEOF\nchmod +x ~/devops-labs/phase1/healthcheck.sh\nshellcheck ~/devops-labs/phase1/healthcheck.sh\n~/devops-labs/phase1/healthcheck.sh`
+            cmd: `cat >~/devops-labs/phase1/healthcheck.sh <<'EOF'\n#!/usr/bin/env bash\nset -euo pipefail\nIFS=$'\\n\\t'\nTMP=$(mktemp)\ncleanup() { rm -f "$TMP"; }\ntrap cleanup EXIT\n\nDISK_PCT=$(df -P / | awk 'NR==2 {gsub("%","",$5); print $5}')\nINODE_PCT=$(df -Pi / | awk 'NR==2 {gsub("%","",$5); print $5}')\nprintf '{"disk_pct":%s,"inode_pct":%s}\\n' "$DISK_PCT" "$INODE_PCT" | tee "$TMP"\nif [ "$DISK_PCT" -ge 85 ] || [ "$INODE_PCT" -ge 85 ]; then\n  echo "ALERT: threshold breached" >&2\n  exit 1\nfi\nEOF\nchmod +x ~/devops-labs/phase1/healthcheck.sh\nshellcheck ~/devops-labs/phase1/healthcheck.sh\n~/devops-labs/phase1/healthcheck.sh`,
+            explain: `Production automation scripts must fail loudly, clean up temp files even on Ctrl+C/crash, quote variables properly, and output machine-parseable JSON for monitoring tools. Running shellcheck catches classic Bash bugs (word-splitting, unquoted vars, broken tests) before they run in CI/CD or prod!`,
+            work: `Create the script in ~/devops-labs/phase1/healthcheck.sh (persists even after W03 cleanup!).\nWatch shellcheck return zero warnings (exit code 0).\nRun healthcheck.sh and verify valid JSON output — bonus: pipe it into jq .!`,
+            flags: `#!/usr/bin/env bash :: Portable shebang locating bash from PATH across Linux/macOS.\nset -euo pipefail :: -e exit on error, -u error on unset variables, -o pipefail fail pipeline if ANY stage fails.\nIFS=$'\\n\\t' :: Safer word splitting (only newline/tab, never breaks on spaces in filenames).\nmktemp + trap cleanup EXIT :: Safely creates a unique temp file and guarantees deletion on ANY exit/error/Ctrl+C.\ndf -P / df -Pi :: POSIX single-line output (-P) so long device names never wrap onto 2 lines and break awk NR==2!\nshellcheck <script> :: Static analyzer flagging Bash quoting, escaping, and logic traps.`,
+            check: `shellcheck prints NOTHING (0 warnings, exit code 0).\nhealthcheck.sh prints clean JSON like {"disk_pct":5,"inode_pct":1}.\nNo leftover /tmp/tmp.* temp file remains after execution.`
           },
           {
             id: "w3_7", kind: "lab", tag: "lab", tagLabel: "Lab · rsync",
             title: "3.7 Safe rsync mirror drill (always --dry-run first!)",
             desc: "Notice the trailing slash difference on src/ vs src before adding --delete.",
-            cmd: `mkdir -p /tmp/lab-w03/src /tmp/lab-w03/dst\necho "v1" > /tmp/lab-w03/src/a.txt\necho "stale" > /tmp/lab-w03/dst/old.txt\nrsync -avzn --delete /tmp/lab-w03/src/ /tmp/lab-w03/dst/\nrsync -avz --delete /tmp/lab-w03/src/ /tmp/lab-w03/dst/\nls -la /tmp/lab-w03/dst/`
+            cmd: `mkdir -p /tmp/lab-w03/src /tmp/lab-w03/dst\necho "v1" > /tmp/lab-w03/src/a.txt\necho "stale" > /tmp/lab-w03/dst/old.txt\nrsync -avzn --delete /tmp/lab-w03/src/ /tmp/lab-w03/dst/\nrsync -avz --delete /tmp/lab-w03/src/ /tmp/lab-w03/dst/\nls -la /tmp/lab-w03/dst/`,
+            explain: `rsync copies only changed blocks (delta sync) — vastly faster and safer than scp/cp for backups and deployments. The #1 catastrophic rsync mistake is forgetting the trailing slash (src vs src/) when combined with --delete, which can wipe the wrong directory! ALWAYS run with -n (--dry-run) first.`,
+            work: `Run the dry-run (-avzn) FIRST and read every planned action ('deleting old.txt', 'a.txt').\nRun the real sync (-avz) only after reviewing dry-run output.\nVerify dst/ now mirrors src/ identically (contains a.txt, old.txt is gone).`,
+            flags: `-a (archive) :: Recursive + preserves permissions, symlinks, timestamps, owner/group.\n-v (verbose) / -z (compress) :: Prints transferred filenames and compresses data over the wire.\n-n (--dry-run) :: Simulates everything and prints what WOULD change/delete — touches ZERO files!\n--delete :: Removes files in dst/ that no longer exist in src/ (true mirror).\nsrc/ (trailing slash!) :: Copies the CONTENTS of src into dst/ (without slash, it creates dst/src/ nested inside!).`,
+            check: `First rsync ends with '(DRY RUN)' and lists deleting old.txt + a.txt.\nAfter second rsync, ls -la /tmp/lab-w03/dst/ shows ONLY a.txt (old.txt removed).\nZero nested src/ folder inside dst/.`
           },
           {
             id: "w3_8", kind: "lab", tag: "lab", tagLabel: "Lab · Git",
             title: "3.8 Isolated Git sandbox: rebase, conflict, revert, cherry-pick & reflog",
             desc: "Runs completely inside /tmp/lab-git — zero risk to your real portfolio repos!",
-            cmd: `rm -rf /tmp/lab-git && mkdir -p /tmp/lab-git && cd /tmp/lab-git\ngit init -b main\necho "line1" > app.txt && git add app.txt && git commit -m "init"\ngit checkout -b feat\necho "from-feat" > app.txt && git commit -am "feat change"\ngit checkout main\necho "from-main" > app.txt && git commit -am "main change"\ngit checkout feat\ngit rebase main || true\n# Resolve conflict cleanly, continue rebase, then practice reflog rescue\necho "line1-main-and-feat" > app.txt && git add app.txt && GIT_EDITOR=true git rebase --continue\ngit checkout main && git merge --ff-only feat\ngit log --oneline -n 5\ngit reset --hard HEAD~1\ngit reflog -n 5\ngit reset --hard HEAD@{1}\ngit log --oneline -n 5`
+            cmd: `rm -rf /tmp/lab-git && mkdir -p /tmp/lab-git && cd /tmp/lab-git\ngit init -b main\necho "line1" > app.txt && git add app.txt && git commit -m "init"\ngit checkout -b feat\necho "from-feat" > app.txt && git commit -am "feat change"\ngit checkout main\necho "from-main" > app.txt && git commit -am "main change"\ngit checkout feat\ngit rebase main || true\n# Resolve conflict cleanly, continue rebase, then practice reflog rescue\necho "line1-main-and-feat" > app.txt && git add app.txt && GIT_EDITOR=true git rebase --continue\ngit checkout main && git merge --ff-only feat\ngit log --oneline -n 5\ngit reset --hard HEAD~1\ngit reflog -n 5\ngit reset --hard HEAD@{1}\ngit log --oneline -n 5`,
+            explain: `Every senior DevOps engineer eventually breaks history or hits a nasty merge/rebase conflict under deploy pressure. Practicing rebase + conflict resolution + 'git reset --hard HEAD~1' + 'git reflog' rescue inside an isolated /tmp sandbox builds calm muscle memory so you NEVER lose committed work.`,
+            work: `Watch git rebase main pause on conflict in app.txt (both branches edited the same line!).\nWatch GIT_EDITOR=true git rebase --continue finish the rebase linearly.\nWatch git reset --hard HEAD~1 temporarily 'lose' the feat commit — then rescue it in 1 command via git reflog + HEAD@{1}!`,
+            flags: `git init -b main :: Initializes a clean repo with default branch main.\ngit checkout -b feat :: Creates and switches to a new feature branch.\ngit rebase main :: Replays feat commits on top of the latest main (linear history; rewrites SHAs — never rebase shared main!).\nGIT_EDITOR=true git rebase --continue :: Continues rebase non-interactively without popping vim/nano.\ngit merge --ff-only feat :: Moves main pointer forward cleanly ONLY if fast-forward is possible (zero extra merge commit).\ngit reset --hard HEAD~1 :: Moves branch pointer back 1 commit AND discards working-tree changes.\ngit reflog -n 5 :: Shows Git's local recovery log of every recent HEAD movement (even 'deleted' commits!).`,
+            check: `First git log shows 3 linear commits: init → main change → feat change.\nAfter reset --hard HEAD~1, feat change disappears from git log.\nAfter git reset --hard HEAD@{1}, feat change is 100% restored!`
           },
           {
             id: "w3_9", kind: "cleanup", tag: "cleanup", tagLabel: "Cleanup · W03",
             title: "3.9 Clean up W03 temp labs (keeps ~/devops-labs/phase1/healthcheck.sh)",
             desc: "Removes /tmp/lab-w03, /tmp/lab-inode, /tmp/lab-git and kills any lingering ghost process.",
-            cmd: `pkill -f ghost.log 2>/dev/null || true\nsudo umount /tmp/lab-inode/mnt 2>/dev/null || true\nrm -rf /tmp/lab-w03 /tmp/lab-inode /tmp/lab-git\ncd ~`
+            cmd: `pkill -f ghost.log 2>/dev/null || true\nsudo umount /tmp/lab-inode/mnt 2>/dev/null || true\nrm -rf /tmp/lab-w03 /tmp/lab-inode /tmp/lab-git\ncd ~`,
+            explain: `Clears all disposable W03 scratch directories and ensures no background Python ghost.log process stays alive in RAM, while intentionally keeping your reusable ~/devops-labs/phase1/healthcheck.sh script.`,
+            work: `Run after finishing steps 3.1–3.8.\nVerify your reusable script is still intact with ls -l ~/devops-labs/phase1/healthcheck.sh.`,
+            flags: `pkill -f ghost.log :: Matches and kills any lingering process whose full command line (-f) contains 'ghost.log'.\nsudo umount ... || true :: Safely unmounts the tiny inode image if a previous command aborted early.\nrm -rf /tmp/lab-* :: Deletes only disposable W03 scratch folders.\ncd ~ :: Returns shell working directory safely out of the deleted /tmp/lab-git folder!`,
+            check: `Prompt returns to ~ (home directory) cleanly.\nls /tmp/lab-w03 /tmp/lab-inode /tmp/lab-git reports none exist.\n~/devops-labs/phase1/healthcheck.sh is still present and executable.`
           }
         ]
       },
@@ -411,7 +645,11 @@
             id: "c_1", kind: "cleanup", tag: "cleanup", tagLabel: "Cleanup · All",
             title: "4.1 Tear down every Phase 1 lab artifact & verify WSL2 is spotless",
             desc: "Safely removes custom systemd demo, RAID/LVM/inode loop mounts, and all /tmp/lab-* folders.",
-            cmd: `pkill -f ghost.log 2>/dev/null || true\nsudo systemctl disable --now p1-demo.service 2>/dev/null || true\nsudo rm -f /etc/systemd/system/p1-demo.service\nsudo systemctl daemon-reload\n[ -e /dev/md127 ] && sudo mdadm --stop /dev/md127 || true\nsudo umount /tmp/lab-lvm/mnt 2>/dev/null || true\nsudo umount /tmp/lab-inode/mnt 2>/dev/null || true\nsudo lvremove -y vg_lab/lv_data 2>/dev/null || true\nsudo vgremove -y vg_lab 2>/dev/null || true\nfor lp in $(sudo losetup -a | awk -F: '/\\/tmp\\/lab-/{print $1}'); do\n  sudo pvremove -y "$lp" 2>/dev/null || true\n  sudo losetup -d "$lp" 2>/dev/null || true\ndone\nrm -rf /tmp/lab-w01 /tmp/lab-w02 /tmp/lab-w03 /tmp/lab-lvm /tmp/lab-inode /tmp/lab-git\necho "--- Loop devices remaining ---"\nsudo losetup -a\necho "--- Disk check ---"\ndf -h /`
+            cmd: `pkill -f ghost.log 2>/dev/null || true\nsudo systemctl disable --now p1-demo.service 2>/dev/null || true\nsudo rm -f /etc/systemd/system/p1-demo.service\nsudo systemctl daemon-reload\n[ -e /dev/md127 ] && sudo mdadm --stop /dev/md127 || true\nsudo umount /tmp/lab-lvm/mnt 2>/dev/null || true\nsudo umount /tmp/lab-inode/mnt 2>/dev/null || true\nsudo lvremove -y vg_lab/lv_data 2>/dev/null || true\nsudo vgremove -y vg_lab 2>/dev/null || true\nfor lp in $(sudo losetup -a | awk -F: '/\\/tmp\\/lab-/{print $1}'); do\n  sudo pvremove -y "$lp" 2>/dev/null || true\n  sudo losetup -d "$lp" 2>/dev/null || true\ndone\nrm -rf /tmp/lab-w01 /tmp/lab-w02 /tmp/lab-w03 /tmp/lab-lvm /tmp/lab-inode /tmp/lab-git\necho "--- Loop devices remaining ---"\nsudo losetup -a\necho "--- Disk check ---"\ndf -h /`,
+            explain: `Single idempotent safety sweep you can run at any time (even if a lab failed halfway). Tears down every Phase 1 process, unit, RAID array, mount, LVM volume, loop device, and temp folder — while preserving all installed CLI tools, Git config, SSH keys, and ~/devops-labs/phase1 scripts for Phase 2 (Azure/Docker/K8s)!`,
+            work: `Run once at the end of W03 (or anytime you want a completely fresh lab slate).\nCheck the two bottom summary lines: remaining loop devices and root disk usage.`,
+            flags: `2>/dev/null || true :: Makes every teardown step idempotent (safe to re-run even when already cleaned).\nawk -F: '/\\/tmp\\/lab-/{print $1}' :: Selects ONLY loop devices backed by /tmp/lab-* so nothing outside our labs is ever touched!\npvremove / losetup -d :: Strips LVM label and detaches loop device cleanly.\ndf -h / :: Confirms root filesystem free space looks healthy before starting Phase 2.`,
+            check: `'--- Loop devices remaining ---' prints NO /tmp/lab-* lines.\n'--- Disk check ---' shows low Use% on /.\nYour CLI tools (git, dig, fio, shellcheck, etc.) and ~/.ssh/id_ed25519 remain untouched and ready for Phase 2.`
           }
         ]
       }
@@ -421,6 +659,7 @@
     const st = JSON.parse(localStorage.getItem(KEY) || "{}");
     const save = () => localStorage.setItem(KEY, JSON.stringify(st));
     let curF = "all";
+    let allGuidesOpen = false;
 
     function allSteps() {
       return SECTIONS.flatMap(s => s.steps);
@@ -434,7 +673,43 @@
     }
 
     function esc(s) {
-      return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function renderLinesAsList(raw) {
+      const items = String(raw || "").split("\n").map(x => x.trim()).filter(Boolean);
+      return `<ul>${items.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+    }
+
+    function renderFlagsTable(raw) {
+      const rows = String(raw || "").split("\n").map(x => x.trim()).filter(Boolean);
+      return `<div class="flag-list">${rows.map(r => {
+        const idx = r.indexOf("::");
+        if (idx === -1) return `<div class="flag-row"><span class="flag-tok">${esc(r)}</span><span class="flag-desc"></span></div>`;
+        const tok = r.slice(0, idx).trim();
+        const desc = r.slice(idx + 2).trim();
+        return `<div class="flag-row"><span class="flag-tok">${esc(tok)}</span><span class="flag-desc">${esc(desc)}</span></div>`;
+      }).join("")}</div>`;
+    }
+
+    function renderGuide(s) {
+      if (!s.explain && !s.work && !s.flags && !s.check) return "";
+      const flagCnt = s.flags ? s.flags.split("\n").filter(x => x.trim()).length : 0;
+      const checkCnt = s.check ? s.check.split("\n").filter(x => x.trim()).length : 0;
+      return `<details class="lab-guide"${allGuidesOpen ? " open" : ""}>
+        <summary>
+          <span>📖 Detailed Lab Guide — What to Learn · Tasks · Command Breakdown · What to Check</span>
+          <span class="guide-pill">${flagCnt} cmd notes · ${checkCnt} checks</span>
+        </summary>
+        <div class="guide-body">
+          ${s.explain ? `<div class="gcard explain"><div class="gcard-title">💡 Why This Lab Matters (Plain-English Explain)</div><p>${esc(s.explain)}</p></div>` : ""}
+          <div class="guide-grid-2">
+            ${s.work ? `<div class="gcard work"><div class="gcard-title">🛠️ What to Work On (Step-by-Step)</div>${renderLinesAsList(s.work)}</div>` : ""}
+            ${s.check ? `<div class="gcard check"><div class="gcard-title">✅ What to Check (Expected Output)</div>${renderLinesAsList(s.check)}</div>` : ""}
+          </div>
+          ${s.flags ? `<div class="gcard flags"><div class="gcard-title">🔎 Command &amp; Flag Explanation</div>${renderFlagsTable(s.flags)}</div>` : ""}
+        </div>
+      </details>`;
     }
 
     function copyText(text, btn) {
@@ -480,6 +755,7 @@
               <pre><code>${esc(s.cmd)}</code></pre>
               <button class="copy-btn" type="button" data-copy="${s.id}">Copy</button>
             </div>
+            ${renderGuide(s)}
             ${s.note ? `<div class="step-note">⚠️ ${esc(s.note)}</div>` : ""}
           </article>`;
         }).join("");
@@ -516,6 +792,14 @@
         curF = b.dataset.f;
         render();
       });
+    });
+
+    document.getElementById("guidesBtn").addEventListener("click", () => {
+      allGuidesOpen = !allGuidesOpen;
+      document.querySelectorAll("details.lab-guide").forEach(d => { d.open = allGuidesOpen; });
+      const btn = document.getElementById("guidesBtn");
+      btn.classList.toggle("active", allGuidesOpen);
+      btn.textContent = allGuidesOpen ? "📕 Collapse All Guides" : "📖 Expand All Guides";
     });
 
     document.getElementById("resetBtn").addEventListener("click", () => {

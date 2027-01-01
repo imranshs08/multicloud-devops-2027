@@ -55,6 +55,10 @@ namespace DevOps2027Tracker
         public string Desc { get; set; }
         public string Cmd { get; set; }
         public string Note { get; set; }
+        public string Explain { get; set; }
+        public string Work { get; set; }
+        public string Flags { get; set; }
+        public string Check { get; set; }
     }
 
     public static class WebDataParser
@@ -207,34 +211,36 @@ namespace DevOps2027Tracker
                 if (!m.Success) return list;
                 string src = m.Groups[1].Value;
 
-                MatchCollection secs = Regex.Matches(src, "title:\\s*\"([^\"]+)\"[\\s\\S]*?steps:\\s*\\[([\\s\\S]*?)\\]\\s*\\}");
-                foreach (Match s in secs)
+                List<string> secObjs = SplitTopLevelJsObjects(src);
+                for (int si = 0; si < secObjs.Count; si++)
                 {
-                    string secTitle = s.Groups[1].Value;
-                    string stepsBody = s.Groups[2].Value;
-                    MatchCollection objs = Regex.Matches(stepsBody, "\\{([\\s\\S]*?)\\}(?=\\s*(?:,|\\z))");
-                    foreach (Match ob in objs)
+                    string secBody = secObjs[si];
+                    string secTitle = ExtractJsField(secBody, "title");
+                    int stepsKeyIdx = secBody.IndexOf("steps:");
+                    if (stepsKeyIdx < 0) continue;
+                    int arrStart = secBody.IndexOf('[', stepsKeyIdx);
+                    if (arrStart < 0) continue;
+                    string stepsArr = ExtractBalancedBracket(secBody, arrStart, '[', ']');
+                    List<string> stepObjs = SplitTopLevelJsObjects(stepsArr);
+                    for (int oi = 0; oi < stepObjs.Count; oi++)
                     {
-                        string b = ob.Groups[1].Value;
-                        string id = Regex.Match(b, "id:\\s*\"([^\"]+)\"").Groups[1].Value;
+                        string b = stepObjs[oi];
+                        string id = ExtractJsField(b, "id");
                         if (string.IsNullOrEmpty(id)) continue;
-                        string kind = Regex.Match(b, "kind:\\s*\"([^\"]+)\"").Groups[1].Value;
-                        string tagLabel = Regex.Match(b, "tagLabel:\\s*\"([^\"]+)\"").Groups[1].Value;
-                        string title = Regex.Match(b, "title:\\s*\"([^\"]+)\"").Groups[1].Value;
-                        string desc = Regex.Match(b, "desc:\\s*\"([^\"]+)\"").Groups[1].Value;
-                        string note = Regex.Match(b, "note:\\s*\"([^\"]+)\"").Groups[1].Value;
-                        Match mc = Regex.Match(b, "cmd:\\s*`([\\s\\S]*?)`");
-                        string cmd = mc.Success ? UnescapeJsTemplate(mc.Groups[1].Value) : "";
                         list.Add(new LabStepItem
                         {
                             SectionTitle = secTitle,
                             Id = id,
-                            Kind = kind,
-                            TagLabel = tagLabel,
-                            Title = title,
-                            Desc = desc,
-                            Cmd = cmd,
-                            Note = note
+                            Kind = ExtractJsField(b, "kind"),
+                            TagLabel = ExtractJsField(b, "tagLabel"),
+                            Title = ExtractJsField(b, "title"),
+                            Desc = ExtractJsField(b, "desc"),
+                            Cmd = ExtractJsField(b, "cmd"),
+                            Note = ExtractJsField(b, "note"),
+                            Explain = ExtractJsField(b, "explain"),
+                            Work = ExtractJsField(b, "work"),
+                            Flags = ExtractJsField(b, "flags"),
+                            Check = ExtractJsField(b, "check")
                         });
                     }
                 }
@@ -243,9 +249,93 @@ namespace DevOps2027Tracker
             return list;
         }
 
-        private static string UnescapeJsTemplate(string raw)
+        private static string ExtractBalancedBracket(string src, int startIdx, char openCh, char closeCh)
         {
-            return raw.Replace("\\n", "\n").Replace("\\\\", "\\").Replace("\\`", "`").Replace("\\\"", "\"");
+            int depth = 0;
+            char quote = '\0';
+            for (int i = startIdx; i < src.Length; i++)
+            {
+                char ch = src[i];
+                if (quote != '\0')
+                {
+                    if (ch == '\\' && i + 1 < src.Length) { i++; continue; }
+                    if (ch == quote) quote = '\0';
+                    continue;
+                }
+                if (ch == '"' || ch == '\'' || ch == '`') { quote = ch; continue; }
+                if (ch == openCh) depth++;
+                else if (ch == closeCh)
+                {
+                    depth--;
+                    if (depth == 0) return src.Substring(startIdx, i - startIdx + 1);
+                }
+            }
+            return src.Substring(startIdx);
+        }
+
+        private static List<string> SplitTopLevelJsObjects(string arrayText)
+        {
+            List<string> result = new List<string>();
+            int arrDepth = 0;
+            int objDepth = 0;
+            int objStart = -1;
+            char quote = '\0';
+            for (int i = 0; i < arrayText.Length; i++)
+            {
+                char ch = arrayText[i];
+                if (quote != '\0')
+                {
+                    if (ch == '\\' && i + 1 < arrayText.Length) { i++; continue; }
+                    if (ch == quote) quote = '\0';
+                    continue;
+                }
+                if (ch == '"' || ch == '\'' || ch == '`') { quote = ch; continue; }
+                if (ch == '[' && objDepth == 0) { arrDepth++; continue; }
+                if (ch == ']' && objDepth == 0) { arrDepth--; continue; }
+                if (arrDepth == 1 && ch == '{')
+                {
+                    if (objDepth == 0) objStart = i + 1;
+                    objDepth++;
+                }
+                else if (objDepth > 0 && ch == '}')
+                {
+                    objDepth--;
+                    if (objDepth == 0 && objStart >= 0)
+                    {
+                        result.Add(arrayText.Substring(objStart, i - objStart));
+                        objStart = -1;
+                    }
+                }
+            }
+            return result;
+        }
+
+        private static string ExtractJsField(string objBody, string fieldName)
+        {
+            Match m = Regex.Match(objBody, @"(?:^|[,\s])" + Regex.Escape(fieldName) + @"\s*:\s*");
+            if (!m.Success) return "";
+            int idx = m.Index + m.Length;
+            if (idx >= objBody.Length) return "";
+            char q = objBody[idx];
+            if (q != '"' && q != '\'' && q != '`') return "";
+            StringBuilder sb = new StringBuilder();
+            for (int i = idx + 1; i < objBody.Length; i++)
+            {
+                char ch = objBody[i];
+                if (ch == '\\' && i + 1 < objBody.Length)
+                {
+                    char nx = objBody[i + 1];
+                    if (nx == 'n') sb.Append('\n');
+                    else if (nx == 'r') sb.Append('\r');
+                    else if (nx == 't') sb.Append('\t');
+                    else sb.Append(nx);
+                    i++;
+                    continue;
+                }
+                if (ch == q) break;
+                sb.Append(ch);
+            }
+            return sb.ToString();
         }
 
         public static bool IsBreakDay(DateTime d)
@@ -599,8 +689,19 @@ namespace DevOps2027Tracker
                 b.Click += delegate { onFilter(fv); };
                 fb.Children.Add(b);
             }
+            List<Expander> allGuideExpanders = new List<Expander>();
+            bool guidesExpanded = false;
+            Button expandAllBtn = Theme.ActionButton("Expand All Guides", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 10, 5, 11);
+            expandAllBtn.Margin = new Thickness(4, 0, 6, 4);
+            expandAllBtn.Click += delegate
+            {
+                guidesExpanded = !guidesExpanded;
+                for (int gi = 0; gi < allGuideExpanders.Count; gi++) allGuideExpanders[gi].IsExpanded = guidesExpanded;
+                expandAllBtn.Content = guidesExpanded ? "Collapse All Guides" : "Expand All Guides";
+            };
+            fb.Children.Add(expandAllBtn);
             Button webLabsBtn = Theme.ActionButton("Web ↗", Theme.Card, Theme.Border, Theme.Sky, 10, 5, 11);
-            webLabsBtn.Margin = new Thickness(4, 0, 6, 4);
+            webLabsBtn.Margin = new Thickness(0, 0, 6, 4);
             webLabsBtn.Click += delegate { TrackerEngine.OpenUrl(Catalog.WebBase + "labs-phase1.html"); };
             fb.Children.Add(webLabsBtn);
             Button fixBtn = Theme.ActionButton("Install & Fixes ↗", Theme.Card, Theme.Warn, Theme.Warn, 10, 5, 11);
@@ -665,6 +766,106 @@ namespace DevOps2027Tracker
                     TextWrapping = TextWrapping.Wrap
                 };
                 cs.Children.Add(cmdBox);
+
+                bool hasGuide = !string.IsNullOrEmpty(st.Explain) || !string.IsNullOrEmpty(st.Work) || !string.IsNullOrEmpty(st.Flags) || !string.IsNullOrEmpty(st.Check);
+                if (hasGuide)
+                {
+                    int flagCnt = string.IsNullOrEmpty(st.Flags) ? 0 : st.Flags.Split('\n').Count(x => x.Trim().Length > 0);
+                    int checkCnt = string.IsNullOrEmpty(st.Check) ? 0 : st.Check.Split('\n').Count(x => x.Trim().Length > 0);
+                    Expander guide = new Expander
+                    {
+                        Header = "Detailed Lab Guide — Explain · What to Work · Command Flags (" + flagCnt + ") · Checks (" + checkCnt + ")",
+                        IsExpanded = false,
+                        Foreground = Theme.Sky,
+                        FontSize = 11.5,
+                        FontWeight = FontWeights.SemiBold,
+                        Margin = new Thickness(0, 8, 0, 0),
+                        Background = Theme.BrushHex("#070D19"),
+                        BorderBrush = Theme.BlueBorder,
+                        BorderThickness = new Thickness(1),
+                        Padding = new Thickness(8, 5, 8, 8)
+                    };
+                    StackPanel gsp = new StackPanel { Margin = new Thickness(0, 6, 0, 0) };
+                    if (!string.IsNullOrEmpty(st.Explain))
+                    {
+                        Border exCard = new Border { Background = Theme.PanelSoft, BorderBrush = Theme.Sky, BorderThickness = new Thickness(3, 1, 1, 1), CornerRadius = new CornerRadius(6), Padding = new Thickness(10, 7, 10, 7), Margin = new Thickness(0, 0, 0, 6) };
+                        StackPanel exs = new StackPanel();
+                        exs.Children.Add(new TextBlock { Text = "WHY THIS LAB MATTERS (PLAIN-ENGLISH EXPLAIN)", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Theme.Sky, Margin = new Thickness(0, 0, 0, 3) });
+                        exs.Children.Add(new TextBlock { Text = st.Explain, FontSize = 11.5, FontWeight = FontWeights.Normal, Foreground = Theme.Text, TextWrapping = TextWrapping.Wrap, LineHeight = 17 });
+                        exCard.Child = exs;
+                        gsp.Children.Add(exCard);
+                    }
+                    if (!string.IsNullOrEmpty(st.Work) || !string.IsNullOrEmpty(st.Check))
+                    {
+                        Grid twoCol = new Grid { Margin = new Thickness(0, 0, 0, 6) };
+                        twoCol.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                        twoCol.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
+                        twoCol.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                        if (!string.IsNullOrEmpty(st.Work))
+                        {
+                            Border wc = new Border { Background = Theme.PanelSoft, BorderBrush = Theme.Indigo, BorderThickness = new Thickness(3, 1, 1, 1), CornerRadius = new CornerRadius(6), Padding = new Thickness(10, 7, 10, 7) };
+                            StackPanel ws = new StackPanel();
+                            ws.Children.Add(new TextBlock { Text = "WHAT TO WORK ON (STEP-BY-STEP)", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Theme.Indigo, Margin = new Thickness(0, 0, 0, 3) });
+                            string[] wlines = st.Work.Split('\n');
+                            for (int wi = 0; wi < wlines.Length; wi++)
+                            {
+                                string wl = wlines[wi].Trim();
+                                if (wl.Length == 0) continue;
+                                ws.Children.Add(new TextBlock { Text = "• " + wl, FontSize = 11.2, FontWeight = FontWeights.Normal, Foreground = Theme.Text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 1, 0, 2) });
+                            }
+                            wc.Child = ws;
+                            Grid.SetColumn(wc, 0);
+                            twoCol.Children.Add(wc);
+                        }
+                        if (!string.IsNullOrEmpty(st.Check))
+                        {
+                            Border cc = new Border { Background = Theme.PanelSoft, BorderBrush = Theme.Green, BorderThickness = new Thickness(3, 1, 1, 1), CornerRadius = new CornerRadius(6), Padding = new Thickness(10, 7, 10, 7) };
+                            StackPanel ccs = new StackPanel();
+                            ccs.Children.Add(new TextBlock { Text = "WHAT TO CHECK (EXPECTED OUTPUT)", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Theme.Green, Margin = new Thickness(0, 0, 0, 3) });
+                            string[] clines = st.Check.Split('\n');
+                            for (int ci = 0; ci < clines.Length; ci++)
+                            {
+                                string cl = clines[ci].Trim();
+                                if (cl.Length == 0) continue;
+                                ccs.Children.Add(new TextBlock { Text = "✓ " + cl, FontSize = 11.2, FontWeight = FontWeights.Normal, Foreground = Theme.GreenText, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 1, 0, 2) });
+                            }
+                            cc.Child = ccs;
+                            Grid.SetColumn(cc, 2);
+                            twoCol.Children.Add(cc);
+                        }
+                        gsp.Children.Add(twoCol);
+                    }
+                    if (!string.IsNullOrEmpty(st.Flags))
+                    {
+                        Border fc = new Border { Background = Theme.PanelSoft, BorderBrush = Theme.BlueBorder, BorderThickness = new Thickness(3, 1, 1, 1), CornerRadius = new CornerRadius(6), Padding = new Thickness(10, 7, 10, 7) };
+                        StackPanel fs = new StackPanel();
+                        fs.Children.Add(new TextBlock { Text = "COMMAND & FLAG EXPLANATION", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Theme.BlueText, Margin = new Thickness(0, 0, 0, 4) });
+                        string[] flines = st.Flags.Split('\n');
+                        for (int fi = 0; fi < flines.Length; fi++)
+                        {
+                            string fl = flines[fi].Trim();
+                            if (fl.Length == 0) continue;
+                            int sep = fl.IndexOf("::");
+                            string tok = sep >= 0 ? fl.Substring(0, sep).Trim() : fl;
+                            string dsc = sep >= 0 ? fl.Substring(sep + 2).Trim() : "";
+                            Border fr = new Border { Background = Theme.BrushHex("#060A13"), BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5), Padding = new Thickness(7, 4, 7, 4), Margin = new Thickness(0, 0, 0, 4) };
+                            Grid fg = new Grid();
+                            fg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(240) });
+                            fg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                            TextBlock ftok = new TextBlock { Text = tok, FontFamily = new FontFamily("Consolas"), FontSize = 10.8, FontWeight = FontWeights.SemiBold, Foreground = Theme.Sky, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 8, 0) };
+                            TextBlock fdesc = new TextBlock { Text = dsc, FontSize = 11, FontWeight = FontWeights.Normal, Foreground = Theme.Text, TextWrapping = TextWrapping.Wrap };
+                            Grid.SetColumn(ftok, 0); Grid.SetColumn(fdesc, 1);
+                            fg.Children.Add(ftok); fg.Children.Add(fdesc);
+                            fr.Child = fg;
+                            fs.Children.Add(fr);
+                        }
+                        fc.Child = fs;
+                        gsp.Children.Add(fc);
+                    }
+                    guide.Content = gsp;
+                    allGuideExpanders.Add(guide);
+                    cs.Children.Add(guide);
+                }
 
                 if (!string.IsNullOrEmpty(st.Note))
                     cs.Children.Add(new TextBlock { Text = "Note: " + st.Note, FontSize = 11, Foreground = Theme.Warn, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 6, 0, 0) });
