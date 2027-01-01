@@ -1,0 +1,85 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - "android-app/**"
+      - "icons/icon-512.png"
+      - ".github/workflows/build-android-apk.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Generate Android mipmap launcher icons from icons/icon-512.png
+        run: |
+          python3 -m pip install -q pillow
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          src = Image.open("icons/icon-512.png").convert("RGBA")
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          res_root = Path("android-app/app/src/main/res")
+          for folder, px in sizes.items():
+              d = res_root / folder
+              d.mkdir(parents=True, exist_ok=True)
+              src.resize((px, px), Image.LANCZOS).save(d / "ic_launcher.png")
+          print("Generated all mipmap launcher icons!")
+          PY
+
+      - name: Build installable APK (debug-signed for instant sideload)
+        working-directory: android-app
+        run: gradle assembleDebug --no-daemon
+
+      - name: Prepare APK artifact
+        run: |
+          cp android-app/app/build/outputs/apk/debug/app-debug.apk DevOps2027Tracker.apk
+          ls -lh DevOps2027Tracker.apk
+
+      - name: Upload APK to Actions Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: DevOps2027Tracker-apk
+          path: DevOps2027Tracker.apk
+          retention-days: 90
+
+      - name: Publish APK to GitHub Release (android-latest)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: "DevOps 2027 Tracker — Android APK"
+          body: |
+            Direct installable Android `.apk` wrapping your live GitHub-synced mobile app (`mobile.html`).
+            - Auto-loads the latest notes, 35 visual field manuals, 770 Q&As, Pace Monitor & `progress.json`
+            - Opens YouTube / Duolingo / external links in native Android apps
+            - Supports offline reading + optional 2-way GitHub Sync (PAT stored only on phone)
+          files: DevOps2027Tracker.apk
+          make_latest: "true"
