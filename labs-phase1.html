@@ -266,6 +266,146 @@
       border-radius: 12px; padding: 13px 16px; margin: 14px 0; font-size: 0.86rem; color: #cbd5e1;
     }
     .info-box strong { color: #f8fafc; }
+
+    /* Mode Switcher & Enterprise Playground */
+    .mode-switch {
+      display: inline-flex; gap: 6px; padding: 5px; margin-top: 14px;
+      background: rgba(6, 10, 19, 0.72); border: 1px solid var(--border); border-radius: 12px;
+    }
+    .mode-btn {
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      padding: 7px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 700;
+      cursor: pointer; font-family: inherit; transition: 0.15s ease;
+    }
+    .mode-btn:hover { color: var(--text); }
+    .mode-btn.active {
+      background: rgba(56, 189, 248, 0.15); border-color: rgba(56, 189, 248, 0.42); color: #bae6fd;
+    }
+
+    .pg-shell { display: grid; gap: 14px; margin-top: 14px; }
+    .pg-picker { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
+    @media (max-width: 1020px) { .pg-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 600px) { .pg-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .pg-tile {
+      display: flex; flex-direction: column; justify-content: space-between; height: 100%; min-width: 0;
+      text-align: left; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 11px; cursor: pointer; font-family: inherit;
+      color: var(--text); transition: 0.15s ease;
+    }
+    .pg-tile:hover { border-color: rgba(56, 189, 248, 0.45); }
+    .pg-tile.active {
+      background: rgba(17, 31, 56, 0.96); border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25) inset;
+    }
+    .pg-tile-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 0.68rem; font-weight: 800; color: #7dd3fc; }
+    .pg-tile-title { font-size: 0.78rem; font-weight: 700; margin-top: 4px; line-height: 1.3; color: #f8fafc; }
+    .pg-tile-meta { font-size: 0.68rem; color: var(--muted); margin-top: 5px; display: flex; justify-content: space-between; }
+    .m-badge { padding: 1px 6px; border-radius: 999px; font-size: 0.64rem; font-weight: 800; }
+    .m-solo { background: rgba(52,211,153,0.18); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.4); }
+    .m-hints { background: rgba(251,191,36,0.16); color: #fde68a; border: 1px solid rgba(251,191,36,0.4); }
+    .m-peeked { background: rgba(167,139,250,0.18); color: #ddd6fe; border: 1px solid rgba(167,139,250,0.4); }
+
+    .pg-grid { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr); gap: 14px; align-items: start; }
+    @media (max-width: 980px) { .pg-grid { grid-template-columns: minmax(0, 1fr); } }
+    .pg-card {
+      min-width: 0; overflow: hidden;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 15px 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 11px;
+    }
+    .pg-card pre { max-width: 100%; overflow-x: auto; padding-right: 12px; }
+    .pg-hdr { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; min-width: 0; }
+    .sev-pill {
+      font-size: 0.67rem; font-weight: 800; letter-spacing: 0.05em; padding: 3px 8px; border-radius: 6px;
+      background: rgba(248,113,113,0.16); border: 1px solid rgba(248,113,113,0.4); color: #fca5a5;
+    }
+    .sev-pill.ops { background: rgba(52,211,153,0.14); border-color: rgba(52,211,153,0.36); color: #6ee7b7; }
+    .sev-pill.fin { background: rgba(56,189,248,0.14); border-color: rgba(56,189,248,0.36); color: #7dd3fc; }
+    .pg-btn {
+      background: rgba(30,41,59,0.9); color: #e2e8f0; border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 11px; font-size: 0.77rem; font-weight: 700;
+      cursor: pointer; font-family: inherit; transition: 0.15s ease;
+    }
+    .pg-btn:hover { border-color: var(--accent); color: #bae6fd; }
+    .pg-btn.primary { background: rgba(56,189,248,0.18); border-color: rgba(56,189,248,0.5); color: #bae6fd; }
+    .pg-btn.ok { background: rgba(52,211,153,0.16); border-color: rgba(52,211,153,0.45); color: #6ee7b7; }
+    .pg-btn.warn { background: rgba(251,191,36,0.14); border-color: rgba(251,191,36,0.45); color: #fde68a; }
+    .pg-btn.purple { background: rgba(167,139,250,0.16); border-color: rgba(167,139,250,0.45); color: #ddd6fe; }
+    .pg-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .pg-box {
+      min-width: 0; overflow-wrap: anywhere;
+      background: rgba(6, 10, 19, 0.75); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px;
+      font-size: 0.83rem; color: #cbd5e1;
+    }
+    .pg-lbl { font-size: 0.69rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #7dd3fc; margin-bottom: 5px; }
+    .pg-check-row {
+      display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 7px;
+      background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(148,163,184,0.14); font-size: 0.8rem; margin-bottom: 5px;
+    }
+    .pg-check-row.pass { border-color: rgba(52,211,153,0.45); background: rgba(52,211,153,0.09); color: #a7f3d0; }
+    .pg-check-row.fail { border-color: rgba(248,113,113,0.4); background: rgba(248,113,113,0.07); color: #fecaca; }
+
+    .hint-item {
+      border-left: 3px solid var(--warn); background: rgba(251,191,36,0.07); border-radius: 0 8px 8px 0;
+      padding: 7px 10px; font-size: 0.8rem; color: #fde68a; margin-top: 6px;
+    }
+    .ctabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+    .ctab {
+      background: rgba(15,23,42,0.85); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 7px; padding: 4px 9px; font-size: 0.72rem; font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+    .ctab.active { background: rgba(56,189,248,0.16); border-color: var(--accent); color: #bae6fd; }
+
+    /* Built-in JS Terminal Simulator */
+    .term-wrap {
+      background: #04070f; border: 1px solid rgba(56,189,248,0.3); border-radius: 12px; overflow: hidden;
+    }
+    .term-bar {
+      display: flex; align-items: center; gap: 7px; padding: 8px 12px;
+      background: rgba(15, 23, 42, 0.92); border-bottom: 1px solid var(--border); font-size: 0.74rem; color: #94a3b8;
+    }
+    .term-dot { width: 9px; height: 9px; border-radius: 50%; background: #475569; }
+    .term-dot.r { background: #f87171; } .term-dot.y { background: #fbbf24; } .term-dot.g { background: #34d399; }
+    .term-out {
+      min-height: 250px; max-height: 360px; overflow-y: auto; padding: 11px 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem; line-height: 1.5; color: #cbd5e1; white-space: pre-wrap; word-break: break-word;
+    }
+    .term-cmd-line { color: #6ee7b7; font-weight: 700; }
+    .term-err-line { color: #fca5a5; }
+    .term-in-row {
+      display: flex; gap: 7px; align-items: center; padding: 8px 10px;
+      background: rgba(10, 15, 28, 0.95); border-top: 1px solid var(--border);
+    }
+    .term-prompt { font-family: ui-monospace, Menlo, Consolas, monospace; color: #34d399; font-weight: 700; font-size: 0.8rem; white-space: nowrap; }
+    .term-in {
+      flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: #f8fafc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem;
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .cmd-chip {
+      background: rgba(15,23,42,0.8); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.28);
+      border-radius: 6px; padding: 3px 8px; font-size: 0.7rem; font-family: ui-monospace, Menlo, Consolas, monospace;
+      cursor: pointer;
+    }
+    .cmd-chip:hover { border-color: var(--accent); background: rgba(56,189,248,0.14); }
+
+    /* Interactive Micro-Playgrounds */
+    .sim-widget {
+      min-width: 0; overflow: hidden;
+      background: rgba(7, 13, 25, 0.86); border: 1px solid rgba(167,139,250,0.34);
+      border-radius: 12px; padding: 12px 13px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px;
+    }
+    .sim-bar-bg { height: 11px; border-radius: 999px; background: rgba(148,163,184,0.16); overflow: hidden; }
+    .sim-bar-fill { height: 100%; border-radius: 999px; transition: width 0.15s ease; }
+    .wf-row {
+      display: grid; grid-template-columns: 115px 1fr 64px; gap: 8px; align-items: center;
+      padding: 5px 7px; border-radius: 7px; cursor: pointer; font-size: 0.76rem;
+      border: 1px solid transparent;
+    }
+    .wf-row:hover, .wf-row.active { background: rgba(56,189,248,0.1); border-color: rgba(56,189,248,0.38); }
+    .wf-track { position: relative; height: 12px; background: rgba(148,163,184,0.12); border-radius: 4px; }
+    .wf-bar { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
     footer { color: var(--muted); font-size: 0.78rem; margin-top: 32px; text-align: center; }
   </style>
 </head>
@@ -289,15 +429,19 @@
       <div class="badges">
         <span class="badge ok">💰 $0.00 Cloud Cost</span>
         <span class="badge">28 Detailed Lab Guides</span>
+        <span class="badge purple">🎮 W01 Enterprise Playground Pilot</span>
         <span class="badge">Phase 1 · W01–W03 (60 hrs)</span>
-        <span class="badge purple">Windows + WSL2 Ubuntu (systemd ON)</span>
         <span class="badge warn">Dec 28, 2026 – Jan 17, 2027</span>
+      </div>
+      <div class="mode-switch">
+        <button class="mode-btn active" type="button" id="modePgBtn">🎮 W01 Interactive Playground (6)</button>
+        <button class="mode-btn" type="button" id="modeListBtn">📋 All 28 Lab Steps (Classic)</button>
       </div>
       <div class="prog-wrap">
         <div class="prog-meta"><span>Lab Progress (Saved in Browser)</span><span id="progTxt">0 / 0 steps</span></div>
         <div class="prog-bg"><div class="prog-fill" id="progFill"></div></div>
       </div>
-      <div class="jump-bar">
+      <div class="jump-bar" id="classicJumpBar" style="display:none;">
         <a href="#day0">0. Day-0 Setup</a>
         <a href="#w01">1. W01 Hardware &amp; Net</a>
         <a href="#w02">2. W02 Linux &amp; LVM</a>
@@ -312,22 +456,27 @@
       </div>
     </section>
 
-    <div class="info-box">
-      <strong>💡 How to use this page:</strong> Run steps top-to-bottom. Before running a command, open its <strong>📖 Detailed Lab Guide</strong> so you understand <em>why</em> every flag matters instead of blindly copy-pasting. Compare your terminal output against <strong>What to Check</strong>, then run the <strong>Cleanup</strong> step when finished so WSL2 stays spotless. Anything needing real cloud IAM/billing starts in <strong>Phase 2 (W04 Azure)</strong>.
+    <div id="playgroundRoot"></div>
+
+    <div id="classicWrap" style="display:none;">
+      <div class="info-box">
+        <strong>💡 How to use this page:</strong> Run steps top-to-bottom. Before running a command, open its <strong>📖 Detailed Lab Guide</strong> so you understand <em>why</em> every flag matters instead of blindly copy-pasting. Compare your terminal output against <strong>What to Check</strong>, then run the <strong>Cleanup</strong> step when finished so WSL2 stays spotless. Anything needing real cloud IAM/billing starts in <strong>Phase 2 (W04 Azure)</strong>.
+      </div>
+
+      <div class="info-box" style="border-left-color:#34d399;">
+        <strong>🐧 Your Local WSL2 Sandbox:</strong>
+        Distro <code>Ubuntu-24.04</code> (WSL2) · User <code>imran_pc</code> · Host <code>Imran-PC</code> · Lab Folder <code>~/devops-labs/phase1</code><br />
+        Launch directly in Linux home: <code>wsl -d Ubuntu-24.04 --cd ~</code> · Forgot sudo password? <code>wsl -u root -- passwd imran_pc</code><br />
+        <span style="color:#94a3b8;font-size:0.78rem;">Passwords are intentionally kept out of this public GitHub repo.</span>
+      </div>
+
+      <div id="labs"></div>
     </div>
 
-    <div class="info-box" style="border-left-color:#34d399;">
-      <strong>🐧 Your Local WSL2 Sandbox:</strong>
-      Distro <code>Ubuntu-24.04</code> (WSL2) · User <code>imran_pc</code> · Host <code>Imran-PC</code> · Lab Folder <code>~/devops-labs/phase1</code><br />
-      Launch directly in Linux home: <code>wsl -d Ubuntu-24.04 --cd ~</code> · Forgot sudo password? <code>wsl -u root -- passwd imran_pc</code><br />
-      <span style="color:#94a3b8;font-size:0.78rem;">Passwords are intentionally kept out of this public GitHub repo.</span>
-    </div>
-
-    <div id="labs"></div>
-
-    <footer>Progress saved in browser <code>localStorage</code> (<code>md2027_p1_labs_v1</code>). Safe local loop-file labs inside <code>/tmp/lab-*</code>. Every guide syncs automatically to the Windows Desktop App &amp; Android App.</footer>
+    <footer>Progress saved in browser <code>localStorage</code> (<code>md2027_p1_labs_v1</code>). Safe local loop-file labs inside <code>/tmp/lab-*</code>. Every guide &amp; W01 challenge syncs automatically to the Windows Desktop App &amp; Android App.</footer>
   </div>
 
+  <script src="data/labs-w01-playground.js"></script>
   <script>
     const SECTIONS = [
       {
@@ -827,6 +976,487 @@
     })();
 
     render();
+
+    // =========================================================
+    // W01 ENTERPRISE INTERACTIVE PLAYGROUND (Web & Android APK)
+    // =========================================================
+    (function initPlayground() {
+      const PG = window.W01_PLAYGROUND;
+      if (!PG || !PG.challenges || !PG.challenges.length) return;
+      const MKEY = "md2027_w01_mastery_v1";
+      const mastery = JSON.parse(localStorage.getItem(MKEY) || "{}");
+      const saveM = () => localStorage.setItem(MKEY, JSON.stringify(mastery));
+
+      let curId = PG.challenges[0].id;
+      let mode = "pg"; // "pg" | "classic"
+      let blindMode = false;
+      let timerLeft = 0;
+      let timerRef = null;
+      let hintLevel = 0;
+      let solOpen = false;
+      let conceptTab = "architecture";
+      let simLog = {};      // id -> [{cmd, out, err}]
+      let simHistory = {};  // id -> [rawCmd]
+      let checkState = {};  // id -> bool[]
+      let wfSelected = 2;   // default TLS bar in waterfall
+
+      const root = document.getElementById("playgroundRoot");
+      const classicWrap = document.getElementById("classicWrap");
+      const classicJumpBar = document.getElementById("classicJumpBar");
+      const modePgBtn = document.getElementById("modePgBtn");
+      const modeListBtn = document.getElementById("modeListBtn");
+
+      function getCur() { return PG.challenges.find(c => c.id === curId) || PG.challenges[0]; }
+
+      function setMode(m) {
+        mode = m;
+        modePgBtn.classList.toggle("active", m === "pg");
+        modeListBtn.classList.toggle("active", m === "classic");
+        root.style.display = m === "pg" ? "" : "none";
+        classicWrap.style.display = m === "classic" ? "" : "none";
+        classicJumpBar.style.display = m === "classic" ? "flex" : "none";
+        if (m === "pg") renderPg();
+      }
+      modePgBtn.addEventListener("click", () => setMode("pg"));
+      modeListBtn.addEventListener("click", () => setMode("classic"));
+
+      function fmtTime(sec) {
+        const m = Math.floor(sec / 60), s = sec % 60;
+        return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+      function stopTimer() { if (timerRef) { clearInterval(timerRef); timerRef = null; } }
+      function startTimer(mins) {
+        stopTimer();
+        timerLeft = mins * 60;
+        timerRef = setInterval(() => {
+          timerLeft = Math.max(0, timerLeft - 1);
+          const el = document.getElementById("pgTimerTxt");
+          if (el) el.textContent = fmtTime(timerLeft);
+          if (timerLeft === 0) stopTimer();
+        }, 1000);
+      }
+
+      // Pure-JS realistic Phase 1 simulator (for browser/phone practice!)
+      function simExec(raw) {
+        const c = raw.trim().toLowerCase();
+        if (!c) return { out: "" };
+        if (c === "help") {
+          return { out: "Simulated commands: lscpu | free -h | vmstat 1 3 | lsblk | fio rand4k | fio seq1m | truncate | cat /proc/mdstat | mdadm | ipcalc 10.10.4.0/22 | python3 check_cidr.py | ip route | ss -tulpn | dig +short | dig +trace | curl -v | curl -w | openssl s_client | losetup -a | rm -rf /tmp/lab-w01 | clear\n\nTip: For REAL kernel execution & live WSL2 grading, open DevOps2027Tracker.exe → Phase 1 Labs!" };
+        }
+        if (c.includes("lscpu")) {
+          return { out: "Model name:          Intel(R) Core(TM) i7-13620H\nCPU(s):              16\nThread(s) per core:  2\nCore(s) per socket:  8\nSocket(s):           1\nL1d cache:           384 KiB   L2 cache: 9.5 MiB   L3 cache: 24 MiB\nNUMA node(s):        1\n[Note: 16 vCPUs = 8 physical cores × 2 Hyper-Threads!]" };
+        }
+        if (c.includes("free")) {
+          return { out: "               total        used        free      shared  buff/cache   available\nMem:            15Gi       2.4Gi       7.1Gi        12Mi       6.1Gi        12Gi\nSwap:          4.0Gi          0B       4.0Gi\n[Note: 'available' (12Gi) >> 'free' (7.1Gi) because buff/cache is reclaimable!]" };
+        }
+        if (c.includes("vmstat")) {
+          return { out: "procs -----------memory---------- ---swap-- -----io---- -system-- ------cpu-----\n r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st\n 1  0      0 7430120 124100 6214000  0    0    12    45  610  920  4  2 94  0  0\n 0  0      0 7430120 124100 6214000  0    0     0     0  412  780  1  1 98  0  0\n 0  0      0 7430120 124100 6214000  0    0     0     8  398  740  1  1 98  0  0\n[Healthy: r <= CPU count, si=0 so=0 (zero swap thrash), wa=0%]" };
+        }
+        if (c.includes("lsblk")) {
+          return { out: "NAME ROTA   SIZE MODEL\nsda     0 256.0G Virtual Disk\nsdb     0   1.0T NVMe Virtual Disk\n[ROTA=0 = SSD/NVMe · ROTA=1 = spinning HDD]" };
+        }
+        if (c.includes("fio") && c.includes("seq1m")) {
+          return { out: "seq1m: (groupid=0, jobs=1): err= 0: pid=4211\n  read: IOPS=1680, BW=1680MiB/s (1762MB/s) (8400MiB/5000msec)\n  clat (usec): min=1400, max=6120, avg=2360.4, p99=3850\n[Sequential 1M: LOW IOPS, VERY HIGH MB/s — throughput ceiling!]" };
+        }
+        if (c.includes("fio")) {
+          return { out: "rand4k: (groupid=0, jobs=1): err= 0: pid=4198\n  read: IOPS=42.3k, BW=165MiB/s (173MB/s) (826MiB/5000msec)\n  clat (usec): min=95, max=2140, avg=374.1, p99=780\n[Random 4K (direct=1): 42,300 × 4KB ≈ 165 MiB/s — IOPS-bound!]" };
+        }
+        if (c.includes("truncate")) {
+          return { out: "Created sparse files: /tmp/lab-w01/raid/d1.img (64M), /tmp/lab-w01/raid/d2.img (64M)" };
+        }
+        if (c.includes("mdadm --stop")) {
+          return { out: "mdadm: stopped /dev/md127" };
+        }
+        if (c.includes("mdadm")) {
+          return { out: "mdadm: array /dev/md127 started.\nPersonalities : [raid1]\nmd127 : active raid1 loop1[1] loop0[0]\n      64512 blocks super 1.2 [2/2] [UU]" };
+        }
+        if (c.includes("mdstat")) {
+          return { out: "Personalities : [raid1]\nmd127 : active raid1 loop1[1] loop0[0]\n      64512 blocks super 1.2 [2/2] [UU]\nunused devices: <none>" };
+        }
+        if (c.includes("ipcalc")) {
+          const m = raw.match(/(\d+\.\d+\.\d+\.\d+)\/(\d+)/);
+          if (m) {
+            const info = cidrCalc(m[1], parseInt(m[2], 10));
+            if (info) return { out: `CIDR:      ${info.cidr}\nNetmask:   ${info.mask}\nNetwork:   ${info.net}\nBroadcast: ${info.bcast}\nTotal IPs: ${info.total}\nOn-Prem Usable (-2): ${Math.max(0, info.total - 2)}\nAWS/Azure Usable (-5): ${Math.max(0, info.total - 5)}` };
+          }
+          return { out: "Usage: ipcalc 10.10.4.0/22" };
+        }
+        if (c.includes("check_cidr") || c.includes("ipaddress") || c.includes("zero_overlap")) {
+          return { out: "10.10.0.0/24    total=256   cloud_usable=251   range=10.10.0.0 - 10.10.0.255\n10.10.1.0/24    total=256   cloud_usable=251   range=10.10.1.0 - 10.10.1.255\n10.10.4.0/22    total=1024  cloud_usable=1019  range=10.10.4.0 - 10.10.7.255\n10.10.8.0/22    total=1024  cloud_usable=1019  range=10.10.8.0 - 10.10.11.255\n10.10.2.0/24    total=256   cloud_usable=251   range=10.10.2.0 - 10.10.2.255\n10.10.3.0/24    total=256   cloud_usable=251   range=10.10.3.0 - 10.10.3.255\n10.10.12.0/28   total=16    cloud_usable=11    range=10.10.12.0 - 10.10.12.15\nZERO_OVERLAP" };
+        }
+        if (c.includes("ip route") || c.includes("ip -br a")) {
+          return { out: "lo               UNKNOWN        127.0.0.1/8\neth0             UP             172.24.112.9/20\ndefault via 172.24.112.1 dev eth0 proto kernel\n172.24.112.0/20 dev eth0 proto kernel scope link src 172.24.112.9" };
+        }
+        if (c.includes("ss ")) {
+          return { out: "Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:Port Process\nudp   UNCONN 0      0      127.0.0.53:53       0.0.0.0:*         systemd-resolve\ntcp   LISTEN 0      4096   127.0.0.53:53       0.0.0.0:*         systemd-resolve\ntcp   LISTEN 0      128    0.0.0.0:22          0.0.0.0:*         sshd" };
+        }
+        if (c.includes("dig") && c.includes("+trace")) {
+          return { out: ".                       518400  IN  NS  a.root-servers.net.\ncom.                    172800  IN  NS  a.gtld-servers.net.\ngithub.com.             172800  IN  NS  dns1.p08.nsone.net.\ngithub.com.             60      IN  A   140.82.121.3\n;; Received 56 bytes from 198.51.44.8#53 (dns1.p08.nsone.net) in 18 ms" };
+        }
+        if (c.includes("dig")) {
+          return { out: "140.82.121.3" };
+        }
+        if (c.includes("curl") && c.includes("-w")) {
+          return { out: "dns=0.014s tcp=0.041s tls=0.098s ttfb=0.146s http=200\n[Deltas: DNS=14ms · TCP=27ms · TLS1.3=57ms · App TTFB=48ms]" };
+        }
+        if (c.includes("curl")) {
+          return { out: "* Host github.com:443 was resolved.\n* Connected to github.com (140.82.121.3) port 443\n* ALPN: curl offers h2,http/1.1\n* SSL connection using TLSv1.3 / TLS_AES_128_GCM_SHA256\n> GET / HTTP/2\n< HTTP/2 200\ndns=0.014s tcp=0.041s tls=0.098s ttfb=0.146s http=200" };
+        }
+        if (c.includes("openssl")) {
+          return { out: "Protocol  : TLSv1.3\nCipher    : TLS_AES_128_GCM_SHA256\nVerify return code: 0 (ok)" };
+        }
+        if (c.includes("losetup")) {
+          return { out: "(0 /tmp/lab-w01 loop devices attached — clean!)" };
+        }
+        if (c.includes("rm -rf")) {
+          return { out: "Removed /tmp/lab-w01 and /tmp/pg-w01 cleanly." };
+        }
+        return { out: `[Simulator] Ran: ${raw}\n(Type 'help' for supported simulated commands, or use DevOps2027Tracker.exe for real WSL2 execution!)`, err: true };
+      }
+
+      // IPv4 CIDR helper
+      function ipToInt(ip) {
+        const p = ip.trim().split(".").map(Number);
+        if (p.length !== 4 || p.some(x => isNaN(x) || x < 0 || x > 255)) return null;
+        return ((p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3]) >>> 0;
+      }
+      function intToIp(n) { return [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join("."); }
+      function cidrCalc(ipStr, pfx) {
+        const n = ipToInt(ipStr);
+        if (n === null || isNaN(pfx) || pfx < 8 || pfx > 30) return null;
+        const mask = (pfx === 0 ? 0 : (0xffffffff << (32 - pfx))) >>> 0;
+        const net = (n & mask) >>> 0;
+        const total = Math.pow(2, 32 - pfx);
+        const bcast = (net + total - 1) >>> 0;
+        return { cidr: `${intToIp(net)}/${pfx}`, mask: intToIp(mask), net: intToIp(net), bcast: intToIp(bcast), start: net, end: bcast, total };
+      }
+
+      function runSimCmd(ch, raw) {
+        if (!raw.trim()) return;
+        if (raw.trim().toLowerCase() === "clear") { simLog[ch.id] = []; renderPg(); return; }
+        if (!simLog[ch.id]) simLog[ch.id] = [];
+        if (!simHistory[ch.id]) simHistory[ch.id] = [];
+        simHistory[ch.id].push(raw);
+        const parts = raw.split(/\n|&&|;/).map(s => s.trim()).filter(Boolean);
+        let out = "", err = false;
+        parts.forEach(p => {
+          const r = simExec(p);
+          if (r.out) out += (out ? "\n" : "") + r.out;
+          if (r.err) err = true;
+        });
+        simLog[ch.id].push({ cmd: raw, out, err });
+        renderPg();
+        const o = document.getElementById("pgTermOut");
+        if (o) o.scrollTop = o.scrollHeight;
+      }
+
+      function verifySim(ch) {
+        const hist = (simHistory[ch.id] || []).join("\n").toLowerCase();
+        const results = ch.checks.map(ck => (ck.simMatch || []).some(tok => hist.includes(tok.toLowerCase())));
+        checkState[ch.id] = results;
+        const allOk = results.every(Boolean);
+        if (allOk) {
+          if (!mastery[ch.id]) mastery[ch.id] = solOpen ? "peeked" : (hintLevel > 0 ? "hints" : "solo");
+          saveM();
+          st[ch.id] = true; save(); updateProg();
+        }
+        renderPg();
+      }
+
+      function buildWidget(ch) {
+        if (ch.simWidget === "iops") {
+          return `<div class="sim-widget" id="iopsWidget">
+            <div class="pg-lbl" style="color:#ddd6fe;">⚡ Interactive IOPS × Block Size Bottleneck Lab</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button class="pg-btn" type="button" data-preset="4,3000,125">4K OLTP DB (gp3)</button>
+              <button class="pg-btn" type="button" data-preset="16,3000,125">16K Postgres</button>
+              <button class="pg-btn" type="button" data-preset="1024,3000,125">1M Backup</button>
+              <button class="pg-btn" type="button" data-preset="4,16000,1000">4K Tuned gp3</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:0.76rem;">
+              <label>Block Size: <b id="iwBsLbl">4 KB</b><input id="iwBs" type="range" min="0" max="5" value="0" style="width:100%" /></label>
+              <label>Volume Max IOPS: <b id="iwIopsLbl">3000</b><input id="iwIops" type="range" min="500" max="16000" step="500" value="3000" style="width:100%" /></label>
+              <label>Volume Max MB/s: <b id="iwBwLbl">125</b><input id="iwBw" type="range" min="50" max="1000" step="25" value="125" style="width:100%" /></label>
+            </div>
+            <div id="iwResult" style="font-size:0.8rem;color:#e2e8f0;"></div>
+          </div>`;
+        }
+        if (ch.simWidget === "cidr") {
+          return `<div class="sim-widget" id="cidrWidget">
+            <div class="pg-lbl" style="color:#ddd6fe;">🧮 Live AWS/Azure CIDR Overlap &amp; 5-IP Checker</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <input id="cwInput" type="text" value="10.10.6.0/24" placeholder="e.g. 10.10.6.0/24" style="flex:1;min-width:150px;background:#04070f;border:1px solid var(--border);border-radius:7px;padding:6px 10px;color:#f8fafc;font-family:ui-monospace,Menlo,monospace;font-size:0.8rem;" />
+              <button class="pg-btn primary" type="button" id="cwTestBtn">Check Against 2-AZ Plan</button>
+              <button class="pg-btn" type="button" data-cw="10.10.16.0/22">Try 10.10.16.0/22</button>
+              <button class="pg-btn" type="button" data-cw="10.10.12.0/28">Try /28</button>
+            </div>
+            <div id="cwResult" style="font-size:0.79rem;"></div>
+          </div>`;
+        }
+        if (ch.simWidget === "waterfall") {
+          const stages = [
+            { name: "1. DNS Lookup", s: 0, w: 10, ms: "14 ms", col: "#38bdf8", detail: "L7 UDP/53 · dig +trace github.com · Slow here? CoreDNS ndots:5 or dead resolver." },
+            { name: "2. TCP 3-Way", s: 10, w: 18, ms: "27 ms", col: "#a78bfa", detail: "L4 SYN/SYN-ACK/ACK · Timeout = SG/NACL/route drop · RST = port closed (check ss -tulpn)." },
+            { name: "3. TLS 1.3 (1-RTT)", s: 28, w: 38, ms: "57 ms", col: "#fbbf24", detail: "L6 Handshake + SNI + cert chain · openssl s_client -servername github.com -tls1_3." },
+            { name: "4. App TTFB", s: 66, w: 32, ms: "48 ms", col: "#34d399", detail: "L7 Backend processing before byte 1 · Slow here? Slow SQL query, GC pause, or cold pod!" }
+          ];
+          const rows = stages.map((stx, i) => `<div class="wf-row${wfSelected === i ? " active" : ""}" data-wf="${i}">
+            <span style="font-weight:700;color:${stx.col}">${stx.name}</span>
+            <div class="wf-track"><div class="wf-bar" style="left:${stx.s}%;width:${stx.w}%;background:${stx.col}"></div></div>
+            <span style="text-align:right;font-family:ui-monospace,Menlo,monospace;color:#cbd5e1">${stx.ms}</span>
+          </div>`).join("");
+          return `<div class="sim-widget">
+            <div class="pg-lbl" style="color:#ddd6fe;">🌊 Interactive Request Waterfall (click any phase)</div>
+            ${rows}
+            <div class="pg-box" style="padding:8px 10px;font-size:0.79rem;color:#bae6fd;">${esc(stages[wfSelected].detail)}</div>
+          </div>`;
+        }
+        return "";
+      }
+
+      function wireWidgets() {
+        const bsMap = [4, 8, 16, 64, 256, 1024];
+        const iwBs = document.getElementById("iwBs");
+        if (iwBs) {
+          const updateIops = () => {
+            const bs = bsMap[parseInt(iwBs.value, 10)];
+            const maxI = parseInt(document.getElementById("iwIops").value, 10);
+            const maxB = parseInt(document.getElementById("iwBw").value, 10);
+            document.getElementById("iwBsLbl").textContent = bs >= 1024 ? "1 MB" : `${bs} KB`;
+            document.getElementById("iwIopsLbl").textContent = maxI.toLocaleString();
+            document.getElementById("iwBwLbl").textContent = `${maxB} MB/s`;
+            const bwFromIops = maxI * (bs / 1024);
+            const effBw = Math.min(maxB, bwFromIops);
+            const effIops = Math.round((effBw * 1024) / bs);
+            const iopsBound = bwFromIops < maxB;
+            const iopsPct = Math.min(100, Math.round((effIops / maxI) * 100));
+            const bwPct = Math.min(100, Math.round((effBw / maxB) * 100));
+            document.getElementById("iwResult").innerHTML = `
+              <div style="margin-bottom:6px;">Effective Output: <b style="color:#6ee7b7">${effIops.toLocaleString()} IOPS</b> · <b style="color:#7dd3fc">${effBw.toFixed(1)} MB/s</b> — <b style="color:${iopsBound ? "#fbbf24" : "#a78bfa"}">${iopsBound ? "⚠️ IOPS-BOUND (DB stalls while MB/s looks idle!)" : "⚠️ THROUGHPUT-BOUND (MB/s ceiling hit first!)"}</b></div>
+              <div style="font-size:0.72rem;color:#94a3b8;margin-bottom:2px;">IOPS Ceiling Used (${iopsPct}%)</div>
+              <div class="sim-bar-bg"><div class="sim-bar-fill" style="width:${iopsPct}%;background:${iopsBound ? "#fbbf24" : "#34d399"}"></div></div>
+              <div style="font-size:0.72rem;color:#94a3b8;margin:6px 0 2px;">MB/s Bandwidth Used (${bwPct}%)</div>
+              <div class="sim-bar-bg"><div class="sim-bar-fill" style="width:${bwPct}%;background:${!iopsBound ? "#f87171" : "#38bdf8"}"></div></div>`;
+          };
+          ["iwBs", "iwIops", "iwBw"].forEach(id => document.getElementById(id).addEventListener("input", updateIops));
+          document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("click", () => {
+            const [bs, iops, bw] = b.dataset.preset.split(",").map(Number);
+            iwBs.value = String(Math.max(0, bsMap.indexOf(bs)));
+            document.getElementById("iwIops").value = String(iops);
+            document.getElementById("iwBw").value = String(bw);
+            updateIops();
+          }));
+          updateIops();
+        }
+        const cwBtn = document.getElementById("cwTestBtn");
+        if (cwBtn) {
+          const base = ["10.10.0.0/24","10.10.1.0/24","10.10.2.0/24","10.10.3.0/24","10.10.4.0/22","10.10.8.0/22","10.10.12.0/28"]
+            .map(c => cidrCalc(c.split("/")[0], parseInt(c.split("/")[1], 10)));
+          const testCidr = () => {
+            const raw = document.getElementById("cwInput").value.trim();
+            const m = raw.match(/^(\d+\.\d+\.\d+\.\d+)\/(\d+)$/);
+            const out = document.getElementById("cwResult");
+            if (!m) { out.innerHTML = `<span style="color:#fca5a5">Enter valid CIDR (e.g. 10.10.6.0/24)</span>`; return; }
+            const cand = cidrCalc(m[1], parseInt(m[2], 10));
+            if (!cand) { out.innerHTML = `<span style="color:#fca5a5">Invalid IPv4 or prefix (/8–/30)</span>`; return; }
+            const hits = base.filter(b => cand.start <= b.end && b.start <= cand.end);
+            out.innerHTML = hits.length
+              ? `<div style="color:#fca5a5;font-weight:700;">❌ COLLISION! ${cand.cidr} overlaps: ${hits.map(h => h.cidr).join(", ")}</div><div style="color:#94a3b8;margin-top:3px;">Range: ${cand.net} – ${cand.bcast} · Total: ${cand.total} · AWS/Azure usable (-5): ${cand.total - 5}</div>`
+              : `<div style="color:#6ee7b7;font-weight:700;">✅ ZERO OVERLAP! ${cand.cidr} fits cleanly!</div><div style="color:#94a3b8;margin-top:3px;">Range: ${cand.net} – ${cand.bcast} · Total: ${cand.total} · AWS/Azure usable (-5): ${cand.total - 5}</div>`;
+          };
+          cwBtn.addEventListener("click", testCidr);
+          document.querySelectorAll("[data-cw]").forEach(b => b.addEventListener("click", () => {
+            document.getElementById("cwInput").value = b.dataset.cw;
+            testCidr();
+          }));
+          testCidr();
+        }
+        document.querySelectorAll("[data-wf]").forEach(el => el.addEventListener("click", () => {
+          wfSelected = parseInt(el.dataset.wf, 10);
+          renderPg();
+        }));
+      }
+
+      function renderPg() {
+        const ch = getCur();
+        const logs = simLog[ch.id] || [];
+        const checks = checkState[ch.id] || ch.checks.map(() => null);
+        const mCnt = PG.challenges.filter(c => mastery[c.id]).length;
+        const sevCls = ch.ticketSeverity.includes("OPS") ? "ops" : (ch.ticketSeverity.includes("FINOPS") ? "fin" : "");
+        const chips = ["help", "lscpu", "free -h", "vmstat 1 3", "lsblk", "fio rand4k", "fio seq1m", "ipcalc 10.10.4.0/22", "python3 check_cidr.py", "ip route", "ss -tulpn", "dig +trace github.com", "curl -w", "openssl s_client", "rm -rf /tmp/lab-w01"];
+        const cChips = ch.id === "w1_1" ? ["lscpu", "free -h", "vmstat 1 3", "lsblk"]
+          : ch.id === "w1_2" ? ["fio rand4k", "fio seq1m"]
+          : ch.id === "w1_3" ? ["truncate -s 64M d1.img", "cat /proc/mdstat", "mdadm --create"]
+          : ch.id === "w1_4" ? ["ipcalc 10.10.4.0/22", "ipcalc 10.10.12.0/28", "python3 check_cidr.py"]
+          : ch.id === "w1_5" ? ["ip route", "ss -tulpn", "dig +trace github.com", "curl -v", "curl -w", "openssl s_client"]
+          : ["losetup -a", "mdadm --stop", "rm -rf /tmp/lab-w01"];
+
+        const tiles = PG.challenges.map(c => {
+          const mv = mastery[c.id];
+          const mb = mv === "solo" ? `<span class="m-badge m-solo">SOLO 🏆</span>`
+            : mv === "hints" ? `<span class="m-badge m-hints">HINTS 💡</span>`
+            : mv === "peeked" ? `<span class="m-badge m-peeked">PEEKED</span>`
+            : `<span style="color:#64748b;font-size:0.64rem">${c.difficulty}</span>`;
+          return `<button type="button" class="pg-tile${c.id === ch.id ? " active" : ""}" data-pick="${c.id}">
+            <div class="pg-tile-top"><span>${esc(c.code)}</span><span>${c.estMinutes}m</span></div>
+            <div class="pg-tile-title">${esc(c.title.split("!")[0].split("?")[0].slice(0, 38))}</div>
+            <div class="pg-tile-meta"><span>${c.topic.toUpperCase()}</span>${mb}</div>
+          </button>`;
+        }).join("");
+
+        const termLines = logs.length
+          ? logs.map(l => `<span class="term-cmd-line">imran_pc@Imran-PC:~$ ${esc(l.cmd)}</span>\n<span class="${l.err ? "term-err-line" : ""}">${esc(l.out)}</span>`).join("\n\n")
+          : `<span style="color:#64748b"># Browser Simulator Ready (${esc(ch.code)}) — try the quick chips below or type commands!\n# For REAL live Linux execution & auto-grading, open DevOps2027Tracker.exe → Phase 1 Labs.</span>`;
+
+        const conceptTabs = [
+          ["architecture", "Architecture"],
+          ["underTheHood", "Under the Hood"],
+          ["multiCloud", "Multi-Cloud"],
+          ["secCostTraps", "Security & Cost"],
+          ["interviewPitch", "60s Interview"]
+        ];
+        const cBody = conceptTab === "architecture"
+          ? `<pre style="padding:10px 12px;font-size:0.76rem;color:#7dd3fc;">${esc(ch.concept.architecture)}</pre>`
+          : `<p style="margin:0;line-height:1.58;color:#cbd5e1;font-size:0.82rem;">${esc(ch.concept[conceptTab])}</p>`;
+
+        const checksHtml = ch.checks.map((ck, i) => {
+          const r = checks[i];
+          const cls = r === true ? "pass" : (r === false ? "fail" : "");
+          const ic = r === true ? "✅" : (r === false ? "❌" : "○");
+          return `<div class="pg-check-row ${cls}"><span>${ic}</span><span>${esc(ck.label)}</span></div>`;
+        }).join("");
+
+        const hintsHtml = !blindMode ? Array.from({ length: hintLevel }).map((_, i) =>
+          `<div class="hint-item"><b>Hint ${i + 1}/3:</b> ${esc(ch.hints[i])}</div>`
+        ).join("") : `<div class="pg-box" style="color:#fde68a;font-size:0.78rem;">🙈 Exam / Blind Mode active — hints &amp; solution locked until you exit Blind Mode.</div>`;
+
+        const solHtml = (!blindMode && solOpen) ? `<div class="pg-box" style="border-color:rgba(167,139,250,0.4);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span class="pg-lbl" style="margin:0;color:#ddd6fe;">Reference Solution</span>
+            <button type="button" class="pg-btn" id="pgCopySolBtn">Copy</button>
+          </div>
+          <pre style="padding:10px 12px;font-size:0.76rem;"><code>${esc(ch.solutionCmd)}</code></pre>
+          <div class="flag-list" style="margin-top:8px;">
+            ${ch.flagBreakdown.map(f => `<div class="flag-row"><span class="flag-tok">${esc(f[0])}</span><span class="flag-desc">${esc(f[1])}</span></div>`).join("")}
+          </div>
+        </div>` : "";
+
+        root.innerHTML = `<div class="pg-shell">
+          <div class="info-box" style="margin:0;border-left-color:#38bdf8;display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;">
+            <div style="flex:1;min-width:260px;"><strong>🎮 W01 Enterprise Playground Pilot</strong> — <b>${mCnt} / ${PG.challenges.length}</b> mastered · Real WSL2 execution in <code>DevOps2027Tracker.exe</code> · Web/Android uses instant JS simulator.</div>
+            <div style="display:flex;gap:7px;align-items:center;flex-shrink:0;">
+              ${blindMode ? `<span class="badge warn" id="pgTimerTxt">⏱ ${fmtTime(timerLeft)}</span>` : ""}
+              <button type="button" class="pg-btn ${blindMode ? "warn" : ""}" id="pgBlindBtn">${blindMode ? "Exit Blind Mode" : "🎯 Exam / Blind Mode"}</button>
+            </div>
+          </div>
+          <div class="pg-picker">${tiles}</div>
+          <div class="pg-grid">
+            <div class="pg-card">
+              <div class="pg-hdr">
+                <span class="sev-pill ${sevCls}">${esc(ch.ticketSeverity)}</span>
+                <span style="font-size:0.78rem;font-weight:800;color:#7dd3fc">${esc(ch.code)}</span>
+                <span class="badge" style="margin:0">${esc(ch.difficulty)} · ${ch.estMinutes}m</span>
+              </div>
+              <h2 style="margin:0;font-size:1.15rem;color:#f8fafc;">${esc(ch.title)}</h2>
+              <div class="pg-box"><div class="pg-lbl">Incident Ticket</div>${esc(ch.scenario)}</div>
+              <div class="pg-box">
+                <div class="pg-lbl">Your Mission</div>
+                <ul style="margin:0;padding-left:17px;">${ch.mission.map(m => `<li style="margin-bottom:3px">${esc(m)}</li>`).join("")}</ul>
+              </div>
+              ${buildWidget(ch)}
+              <div class="pg-box">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+                  <span class="pg-lbl" style="margin:0;color:#6ee7b7;">Auto-Grader Checks</span>
+                  <button type="button" class="pg-btn ok" id="pgVerifyBtn">✅ Verify My Fix</button>
+                </div>
+                ${checksHtml}
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:7px;">
+                <button type="button" class="pg-btn warn" id="pgHintBtn" ${blindMode || hintLevel >= 3 ? "disabled" : ""}>💡 Unlock Hint (${hintLevel}/3)</button>
+                <button type="button" class="pg-btn purple" id="pgSolBtn" ${blindMode ? "disabled" : ""}>${solOpen ? "Hide Solution" : "👀 Reveal Solution"}</button>
+                <button type="button" class="pg-btn" id="pgSetupBtn">⚡ Setup / Copy Starter</button>
+              </div>
+              ${hintsHtml}
+              ${solHtml}
+            </div>
+            <div class="pg-card">
+              <div class="pg-hdr" style="justify-content:space-between;">
+                <span class="pg-lbl" style="margin:0;">Interactive Browser Simulator</span>
+                <div style="display:flex;gap:6px;flex-shrink:0;">
+                  <button type="button" class="pg-btn" id="pgClearBtn">Clear</button>
+                  <button type="button" class="pg-btn primary" id="pgCopyAllBtn">Copy Solution</button>
+                </div>
+              </div>
+              <div class="term-wrap">
+                <div class="term-bar">
+                  <span class="term-dot r"></span><span class="term-dot y"></span><span class="term-dot g"></span>
+                  <span>sim://ubuntu-24.04 (${esc(ch.code)})</span>
+                </div>
+                <div class="term-out" id="pgTermOut">${termLines}</div>
+                <form class="term-in-row" id="pgTermForm">
+                  <span class="term-prompt">$</span>
+                  <input class="term-in" id="pgTermIn" autocomplete="off" placeholder="Type command (e.g. ${esc(cChips[0])}, help, clear)..." />
+                  <button type="submit" class="pg-btn primary" style="padding:4px 10px;">Run</button>
+                </form>
+              </div>
+              <div class="chip-row">
+                ${cChips.map(x => `<button type="button" class="cmd-chip" data-run="${esc(x)}">${esc(x)}</button>`).join("")}
+                <button type="button" class="cmd-chip" data-run="help">help</button>
+              </div>
+              ${!blindMode ? `<div class="pg-box">
+                <div class="pg-lbl" style="color:#bae6fd;">🏢 Enterprise Concept Brief</div>
+                <div class="ctabs">${conceptTabs.map(t => `<button type="button" class="ctab${conceptTab === t[0] ? " active" : ""}" data-ctab="${t[0]}">${t[1]}</button>`).join("")}</div>
+                ${cBody}
+              </div>` : ""}
+              <div class="pg-box" style="border-left:3px solid #34d399;font-size:0.78rem;">
+                <b>💻 Want REAL Linux execution?</b> Open <b>DevOps2027Tracker.exe → Phase 1 Labs</b> — it embeds a live <b>WSL2 Ubuntu-24.04 runner</b> with real stdout/stderr streaming &amp; filesystem auto-grading!
+              </div>
+            </div>
+          </div>
+        </div>`;
+
+        root.querySelectorAll("[data-pick]").forEach(b => b.addEventListener("click", () => {
+          curId = b.dataset.pick;
+          hintLevel = 0; solOpen = false;
+          if (blindMode) startTimer(getCur().estMinutes);
+          renderPg();
+        }));
+        document.getElementById("pgBlindBtn").addEventListener("click", () => {
+          blindMode = !blindMode;
+          if (blindMode) { hintLevel = 0; solOpen = false; startTimer(ch.estMinutes); } else stopTimer();
+          renderPg();
+        });
+        document.getElementById("pgVerifyBtn").addEventListener("click", () => verifySim(ch));
+        document.getElementById("pgHintBtn").addEventListener("click", () => {
+          if (hintLevel < 3) { hintLevel++; if (!mastery[ch.id]) { /* Wait until pass */ } renderPg(); }
+        });
+        document.getElementById("pgSolBtn").addEventListener("click", () => {
+          solOpen = !solOpen;
+          if (solOpen && !mastery[ch.id]) { /* Tracked on verify */ }
+          renderPg();
+        });
+        document.getElementById("pgSetupBtn").addEventListener("click", (e) => {
+          copyText(ch.starterCmd, e.currentTarget);
+          runSimCmd(ch, ch.starterCmd.split("\n")[0]);
+        });
+        document.getElementById("pgClearBtn").addEventListener("click", () => { simLog[ch.id] = []; renderPg(); });
+        document.getElementById("pgCopyAllBtn").addEventListener("click", (e) => copyText(ch.solutionCmd, e.currentTarget));
+        const copySol = document.getElementById("pgCopySolBtn");
+        if (copySol) copySol.addEventListener("click", () => copyText(ch.solutionCmd, copySol));
+        document.getElementById("pgTermForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const inp = document.getElementById("pgTermIn");
+          const val = inp.value;
+          inp.value = "";
+          runSimCmd(ch, val);
+        });
+        root.querySelectorAll("[data-run]").forEach(b => b.addEventListener("click", () => runSimCmd(ch, b.dataset.run)));
+        root.querySelectorAll("[data-ctab]").forEach(b => b.addEventListener("click", () => { conceptTab = b.dataset.ctab; renderPg(); }));
+        wireWidgets();
+      }
+
+      setMode("pg");
+    })();
   </script>
   <script src="data/progress-sync.js"></script>
 </body>

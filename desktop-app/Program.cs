@@ -73,6 +73,7 @@ namespace DevOps2027Tracker
         public Dictionary<string, bool> MasteredQAs { get; set; }
         public Dictionary<string, bool> RecapDone { get; set; }
         public Dictionary<string, bool> LabsDone { get; set; }
+        public Dictionary<string, string> LabsMastery { get; set; }
         public Dictionary<string, DailyLog> DailyLogs { get; set; }
         public double WidgetLeft { get; set; }
         public double WidgetTop { get; set; }
@@ -93,6 +94,7 @@ namespace DevOps2027Tracker
             MasteredQAs = new Dictionary<string, bool>();
             RecapDone = new Dictionary<string, bool>();
             LabsDone = new Dictionary<string, bool>();
+            LabsMastery = new Dictionary<string, string>();
             DailyLogs = new Dictionary<string, DailyLog>();
             WidgetLeft = -1;
             WidgetTop = -1;
@@ -893,6 +895,7 @@ namespace DevOps2027Tracker
                 if (st.MasteredQAs == null) st.MasteredQAs = new Dictionary<string, bool>();
                 if (st.RecapDone == null) st.RecapDone = new Dictionary<string, bool>();
                 if (st.LabsDone == null) st.LabsDone = new Dictionary<string, bool>();
+                if (st.LabsMastery == null) st.LabsMastery = new Dictionary<string, string>();
                 if (st.DailyLogs == null) st.DailyLogs = new Dictionary<string, DailyLog>();
                 return st;
             }
@@ -2660,6 +2663,7 @@ namespace DevOps2027Tracker
         private string _recapFilter = "all";
         private string _labsFilter = "all";
         private bool _labsCompletedOnly = true;
+        private bool _labsPlaygroundMode = true;
         private string _docRel = "01-Roadmap/5-month-master-plan.md";
         private readonly List<string> _docHistory = new List<string> { "01-Roadmap/5-month-master-plan.md" };
         private int _docHistIdx = 0;
@@ -3235,9 +3239,28 @@ namespace DevOps2027Tracker
                 delegate { RenderTabs(); RenderActiveTab(_eng.CurrentWeek()); });
             else if (_activeTab == "audit") _content.Content = WebTabsUI.BuildHoursAudit(_eng, _auditFilter, delegate(string f) { _auditFilter = f; RenderActiveTab(_eng.CurrentWeek()); });
             else if (_activeTab == "recap") _content.Content = WebTabsUI.BuildSpacedRecap(_eng, _recapFilter, delegate(string f) { _recapFilter = f; RenderActiveTab(_eng.CurrentWeek()); });
-            else if (_activeTab == "labs") _content.Content = WebTabsUI.BuildPhase1Labs(_eng, _labsFilter, _labsCompletedOnly,
-                delegate(string f) { _labsFilter = f; RenderActiveTab(_eng.CurrentWeek()); },
-                delegate(bool only) { _labsCompletedOnly = only; RenderActiveTab(_eng.CurrentWeek()); });
+            else if (_activeTab == "labs")
+            {
+                StackPanel labsHost = new StackPanel();
+                WrapPanel modeBar = new WrapPanel { Margin = new Thickness(0, 0, 0, 10) };
+                Button pgBtn = Theme.ActionButton("W01 Live WSL2 Playground (6)", _labsPlaygroundMode ? Theme.BlueBg : Theme.Card, _labsPlaygroundMode ? Theme.Sky : Theme.Border, _labsPlaygroundMode ? Theme.Sky : Theme.Muted, 12, 6, 11.5);
+                pgBtn.Margin = new Thickness(0, 0, 7, 4);
+                pgBtn.Click += delegate { _labsPlaygroundMode = true; RenderActiveTab(_eng.CurrentWeek()); };
+                modeBar.Children.Add(pgBtn);
+                Button clsBtn = Theme.ActionButton("All 28 Lab Steps (Classic)", !_labsPlaygroundMode ? Theme.BlueBg : Theme.Card, !_labsPlaygroundMode ? Theme.Sky : Theme.Border, !_labsPlaygroundMode ? Theme.Sky : Theme.Muted, 12, 6, 11.5);
+                clsBtn.Margin = new Thickness(0, 0, 7, 4);
+                clsBtn.Click += delegate { _labsPlaygroundMode = false; RenderActiveTab(_eng.CurrentWeek()); };
+                modeBar.Children.Add(clsBtn);
+                labsHost.Children.Add(modeBar);
+
+                if (_labsPlaygroundMode)
+                    labsHost.Children.Add(LabPlaygroundUI.BuildPlayground(_eng, Dispatcher, delegate { RenderActiveTab(_eng.CurrentWeek()); }));
+                else
+                    labsHost.Children.Add(WebTabsUI.BuildPhase1Labs(_eng, _labsFilter, _labsCompletedOnly,
+                        delegate(string f) { _labsFilter = f; RenderActiveTab(_eng.CurrentWeek()); },
+                        delegate(bool only) { _labsCompletedOnly = only; RenderActiveTab(_eng.CurrentWeek()); }));
+                _content.Content = labsHost;
+            }
             else _content.Content = BuildNotesAndGit();
         }
 
