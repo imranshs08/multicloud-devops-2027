@@ -605,7 +605,8 @@ namespace DevOps2027Tracker
                     p.BeginOutputReadLine();
                     p.BeginErrorReadLine();
 
-                    byte[] bytes = Encoding.UTF8.GetBytes(lf + "\n");
+                    // Always include ~/.local/bin so non-interactive probes find user-installed CLIs (kubectl, oc, argocd, gitleaks)!
+                byte[] bytes = Encoding.UTF8.GetBytes("export PATH=\"$HOME/.local/bin:$PATH\"\n" + lf + "\n");
                     p.StandardInput.BaseStream.Write(bytes, 0, bytes.Length);
                     p.StandardInput.BaseStream.Flush();
                     p.StandardInput.Close();

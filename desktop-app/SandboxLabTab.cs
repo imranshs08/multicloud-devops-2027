@@ -59,6 +59,7 @@ namespace DevOps2027Tracker
                         "curl -fsSL https://raw.githubusercontent.com/k3d-io/k3d/main/install.sh | bash\n" +
                         "curl -fsSL https://github.com/argoproj/argo-cd/releases/latest/download/argocd-linux-amd64 -o \"$HOME/.local/bin/argocd\" && chmod +x \"$HOME/.local/bin/argocd\"\n" +
                         "curl -fsSL https://mirror.openshift.com/pub/openshift-v4/clients/ocp/stable/openshift-client-linux.tar.gz | tar -xz -C /tmp oc && mv /tmp/oc \"$HOME/.local/bin/oc\" && chmod +x \"$HOME/.local/bin/oc\"\n" +
+                        "sudo ln -sf \"$HOME/.local/bin/kubectl\" \"$HOME/.local/bin/argocd\" \"$HOME/.local/bin/oc\" /usr/local/bin/\n" +
                         "grep -q '.local/bin' \"$HOME/.bashrc\" || echo 'export PATH=\"$HOME/.local/bin:$PATH\"' >> \"$HOME/.bashrc\"\n"
                 },
                 new SandboxItem
@@ -75,7 +76,8 @@ namespace DevOps2027Tracker
                         "echo \"deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb generic main\" | sudo tee /etc/apt/sources.list.d/trivy.list >/dev/null\n" +
                         "sudo apt-get update && sudo apt-get install -y terraform vault trivy\n" +
                         "GLVER=$(curl -fsSL https://api.github.com/repos/gitleaks/gitleaks/releases/latest | jq -r '.tag_name' | tr -d v)\n" +
-                        "curl -fsSL \"https://github.com/gitleaks/gitleaks/releases/download/v${GLVER}/gitleaks_${GLVER}_linux_x64.tar.gz\" | tar -xz -C /tmp gitleaks && mkdir -p \"$HOME/.local/bin\" && mv /tmp/gitleaks \"$HOME/.local/bin/gitleaks\" && chmod +x \"$HOME/.local/bin/gitleaks\"\n"
+                        "curl -fsSL \"https://github.com/gitleaks/gitleaks/releases/download/v${GLVER}/gitleaks_${GLVER}_linux_x64.tar.gz\" | tar -xz -C /tmp gitleaks && mkdir -p \"$HOME/.local/bin\" && mv /tmp/gitleaks \"$HOME/.local/bin/gitleaks\" && chmod +x \"$HOME/.local/bin/gitleaks\"\n" +
+                        "sudo ln -sf \"$HOME/.local/bin/gitleaks\" /usr/local/bin/\n"
                 },
                 new SandboxItem
                 {
