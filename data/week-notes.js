@@ -808,5 +808,5 @@ window.WEEK_NOTES = {
 // Automatically maintained by Desktop App's Sync Trackers Now / Commit & Push!
 window.TOPIC_STATUS = {
   "hardware": { status: "done", label: "11/11" },
-  "networking": { status: "in-progress", label: "3/18" }
+  "networking": { status: "in-progress", label: "9/18" }
 };
