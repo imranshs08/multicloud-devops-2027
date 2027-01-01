@@ -106,11 +106,53 @@ namespace DevOps2027Tracker
     public static class SandboxLabUI
     {
         private static readonly Dictionary<string, string> _status = new Dictionary<string, string>();
+        private static readonly HashSet<string> _busyIds = new HashSet<string>();
+        private static readonly object _logLock = new object();
         private static readonly StringBuilder _console = new StringBuilder();
         private static bool _busy = false;
         private static string _catFilter = "All";
         private static string _searchText = "";
         private static string _hostSummary = "Click 'Refresh Status' to probe Docker, CLIs & all 39 playgrounds.";
+
+        private static string ContainerForCard(SandboxCardSpec c)
+        {
+            if (c == null) return "";
+            if (c.Id == "combo-cicd") return "sb-combo-ops";
+            if (c.Id == "combo-gitops") return "sb-vault";
+            if (c.Id == "combo-sec") return "sb-sonar";
+            if (c.Id == "combo-obs") return "sb-grafana";
+            if (c.Id == "db-ops") return "sb-postgres";
+            if (c.Id == "rag") return "sb-chroma";
+            if (c.Id == "grafana") return "sb-grafana";
+            if (c.Id == "prometheus") return "sb-prom";
+            if (c.Id == "opentelemetry") return "sb-otel";
+            if (c.Id == "sonarqube") return "sb-sonar";
+            return "sb-" + c.Id;
+        }
+
+        private static void OpenInteractiveShell(SandboxCardSpec c)
+        {
+            try
+            {
+                string args;
+                if (c.Mode == "compose")
+                {
+                    string ctr = ContainerForCard(c);
+                    // Prefer bash if installed inside container, gracefully fall back to sh!
+                    args = "-d Ubuntu-24.04 -- bash -lc \"echo '=== Connected to " + c.Title.Replace("\"", "") + " (" + ctr + ") ==='; docker exec -it " + ctr + " sh -c 'command -v bash >/dev/null 2>&1 && exec bash || exec sh'; echo; read -p 'Session ended — press Enter to close...'\"";
+                }
+                else if (c.Mode == "k3d")
+                {
+                    args = "-d Ubuntu-24.04 -- bash -lc \"echo '=== Kubernetes (k3d-devops-lab) Interactive Shell ==='; kubectl get nodes; exec bash\"";
+                }
+                else
+                {
+                    args = "-d Ubuntu-24.04 --cd ~/devops-sandboxes/" + c.Id + " -- bash -lc \"mkdir -p ~/devops-sandboxes/" + c.Id + " && cd ~/devops-sandboxes/" + c.Id + " && echo '=== Local Sandbox: " + c.Title.Replace("\"", "") + " ===' && exec bash\"";
+                }
+                Process.Start(new ProcessStartInfo("wsl.exe", args) { UseShellExecute = true });
+            }
+            catch { }
+        }
 
         public static int RunningCount()
         {
@@ -126,12 +168,15 @@ namespace DevOps2027Tracker
 
         private static void AppendOut(string header, WslExecResult res)
         {
-            _console.AppendLine();
-            _console.AppendLine("=== " + header + " ===");
-            if (!string.IsNullOrEmpty(res.Stdout)) _console.AppendLine(res.Stdout);
-            if (!string.IsNullOrEmpty(res.Stderr)) _console.AppendLine("[stderr] " + res.Stderr);
-            _console.AppendLine("[EXIT " + res.ExitCode + " · " + res.ElapsedMs + " ms]");
-            if (_console.Length > 35000) _console.Remove(0, _console.Length - 25000);
+            lock (_logLock)
+            {
+                _console.AppendLine();
+                _console.AppendLine("=== " + header + " ===");
+                if (!string.IsNullOrEmpty(res.Stdout)) _console.AppendLine(res.Stdout);
+                if (!string.IsNullOrEmpty(res.Stderr)) _console.AppendLine("[stderr] " + res.Stderr);
+                _console.AppendLine("[EXIT " + res.ExitCode + " · " + res.ElapsedMs + " ms]");
+                if (_console.Length > 35000) _console.Remove(0, _console.Length - 25000);
+            }
         }
 
         private static void WriteScript(SandboxItem item)
@@ -214,8 +259,8 @@ namespace DevOps2027Tracker
 
         private static void RunCardCmdAsync(SandboxCardSpec c, string label, string cmd, bool writeYaml, Dispatcher disp, Action refreshUi)
         {
-            if (_busy || string.IsNullOrEmpty(cmd)) return;
-            _busy = true;
+            if (string.IsNullOrEmpty(cmd)) return;
+            lock (_busyIds) { if (_busyIds.Contains(c.Id)) return; _busyIds.Add(c.Id); }
             refreshUi();
             Task.Run(delegate
             {
@@ -227,7 +272,7 @@ namespace DevOps2027Tracker
                 {
                     AppendOut(c.Badge + " · " + c.Title + " · " + label, r);
                     _status[c.Id] = sv.Length > 22 ? sv.Substring(0, 22) : sv;
-                    _busy = false;
+                    lock (_busyIds) { _busyIds.Remove(c.Id); }
                     refreshUi();
                 }));
             });
@@ -347,11 +392,11 @@ namespace DevOps2027Tracker
             preExp.Content = preRow;
             root.Children.Add(preExp);
 
-            // Filter Pills + Live Focus-Safe Search Box
+            // Filter Pills + Live Focus-Safe Search Box (pinned cleanly inside width)
             Grid fBar = new Grid { Margin = new Thickness(0, 0, 0, 9) };
             fBar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            fBar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(210) });
-            WrapPanel pills = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+            fBar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(200) });
+            WrapPanel pills = new WrapPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
             string[] cats = new string[] { "All", "Combos", "Cloud", "Foundations", "SCM & CI/CD", "IaC & Python", "Containers & K8s", "Obs & GenAI" };
             Panel gridHost = new WrapPanel(); // replaced inside filterCards
 
@@ -381,7 +426,7 @@ namespace DevOps2027Tracker
             }
             fBar.Children.Add(pills);
 
-            TextBox srch = new TextBox { Text = _searchText, Height = 28, FontSize = 11.2, Padding = new Thickness(8, 4, 8, 4), ToolTip = "Filter all 39 sandboxes (e.g. jenkins, vault, aws, loki, ocp)" };
+            TextBox srch = new TextBox { Text = _searchText, Height = 28, FontSize = 11.2, Padding = new Thickness(8, 4, 8, 4), HorizontalAlignment = HorizontalAlignment.Stretch, ToolTip = "Search all 39 sandboxes (e.g. jenkins, vault, aws, loki, ocp)" };
             srch.TextChanged += delegate { _searchText = srch.Text; renderCards(); };
             Grid.SetColumn(srch, 1); fBar.Children.Add(srch);
             root.Children.Add(fBar);
@@ -422,16 +467,18 @@ namespace DevOps2027Tracker
         {
             string st = _status.ContainsKey(c.Id) ? _status[c.Id] : (c.Mode == "hosted" ? "HOSTED" : "READY");
             bool isUp = (st == "UP");
+            bool cardBusy;
+            lock (_busyIds) { cardBusy = _busyIds.Contains(c.Id); }
             MediaBrush accent = Theme.BrushHex(c.ColorHex);
             MediaBrush bd = isUp ? Theme.GreenBorder : (c.Category == "Combos" ? Theme.Warn : Theme.Border);
             MediaBrush bg = isUp ? Theme.BrushHex("#0C1E19") : Theme.Panel;
-            MediaBrush stFg = isUp ? Theme.GreenText : (st == "MISS" ? Theme.Warn : (st == "HOSTED" ? Theme.Indigo : Theme.Muted));
+            MediaBrush stFg = cardBusy ? Theme.Warn : (isUp ? Theme.GreenText : (st == "MISS" ? Theme.Warn : (st == "HOSTED" ? Theme.Indigo : Theme.Muted)));
 
             Border card = new Border
             {
                 Background = bg, BorderBrush = bd, BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(11), Padding = new Thickness(12, 10, 12, 10),
-                Margin = new Thickness(0, 0, 9, 9), Width = 472
+                Margin = new Thickness(0, 0, 8, 8), Width = 420
             };
             StackPanel sp = new StackPanel();
             sp.Children.Add(new Border { Height = 3, Background = accent, CornerRadius = new CornerRadius(2), Margin = new Thickness(0, 0, 0, 7) });
@@ -446,7 +493,7 @@ namespace DevOps2027Tracker
             hdr.Children.Add(tag);
             TextBlock ttl = new TextBlock { Text = c.Title, FontSize = 12, FontWeight = FontWeights.Bold, Foreground = isUp ? Theme.GreenText : Theme.Text, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
             Grid.SetColumn(ttl, 1); hdr.Children.Add(ttl);
-            Border sb = Theme.Pill(isUp ? "RUNNING" : st, Theme.PanelSoft, stFg, stFg, 8.5);
+            Border sb = Theme.Pill(cardBusy ? "BUSY..." : (isUp ? "RUNNING" : st), Theme.PanelSoft, stFg, stFg, 8.5);
             sb.Margin = new Thickness(6, 0, 0, 0);
             Grid.SetColumn(sb, 2); hdr.Children.Add(sb);
             sp.Children.Add(hdr);
@@ -456,9 +503,16 @@ namespace DevOps2027Tracker
 
             WrapPanel btns = new WrapPanel();
             Button startB = Theme.ActionButton(c.Mode == "hosted" ? "Setup Guide" : (c.Mode == "cli" ? "Run / Init" : "Start"), Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 9, 3, 10.2);
-            startB.IsEnabled = !_busy; startB.Margin = new Thickness(0, 0, 4, 3);
+            startB.IsEnabled = !cardBusy; startB.Margin = new Thickness(0, 0, 4, 3);
             startB.Click += delegate { RunCardCmdAsync(c, "START", c.StartCmd, c.Mode == "compose", disp, refreshUi); };
             btns.Children.Add(startB);
+
+            // 1-Click Open Interactive Shell Session (supports unlimited parallel terminal windows!)
+            Button shB = Theme.ActionButton("Open Shell", Theme.BrushHex("#132A4A"), Theme.Sky, Theme.Sky, 8, 3, 10);
+            shB.Margin = new Thickness(0, 0, 4, 3);
+            shB.ToolTip = "Open a new live interactive bash/sh terminal window directly inside this sandbox (run multiple sessions side-by-side!)";
+            shB.Click += delegate { OpenInteractiveShell(c); };
+            btns.Children.Add(shB);
 
             if (!string.IsNullOrEmpty(c.PortUrl))
             {
@@ -470,24 +524,24 @@ namespace DevOps2027Tracker
             if (!string.IsNullOrEmpty(c.HelperLabel))
             {
                 Button hb = Theme.ActionButton(c.HelperLabel, Theme.Card, Theme.Warn, Theme.Warn, 8, 3, 9.8);
-                hb.IsEnabled = !_busy; hb.Margin = new Thickness(0, 0, 4, 3);
+                hb.IsEnabled = !cardBusy; hb.Margin = new Thickness(0, 0, 4, 3);
                 hb.Click += delegate { RunCardCmdAsync(c, c.HelperLabel.ToUpperInvariant(), c.HelperCmd, false, disp, refreshUi); };
                 btns.Children.Add(hb);
             }
             if (c.Mode == "compose" || c.Mode == "k3d")
             {
                 Button logB = Theme.ActionButton("Logs", Theme.Card, Theme.Border, Theme.Sky, 7, 3, 9.8);
-                logB.IsEnabled = !_busy; logB.Margin = new Thickness(0, 0, 4, 3);
+                logB.IsEnabled = !cardBusy; logB.Margin = new Thickness(0, 0, 4, 3);
                 logB.Click += delegate { RunCardCmdAsync(c, "LOGS", c.LogsCmd, false, disp, refreshUi); };
                 btns.Children.Add(logB);
 
                 Button stopB = Theme.ActionButton("Stop", Theme.Card, Theme.Border, Theme.Muted, 7, 3, 9.8);
-                stopB.IsEnabled = !_busy; stopB.Margin = new Thickness(0, 0, 4, 3);
+                stopB.IsEnabled = !cardBusy; stopB.Margin = new Thickness(0, 0, 4, 3);
                 stopB.Click += delegate { RunCardCmdAsync(c, "STOP", c.StopCmd, false, disp, refreshUi); };
                 btns.Children.Add(stopB);
 
                 Button delB = Theme.ActionButton("Destroy", Theme.Card, Theme.Danger, Theme.Danger, 7, 3, 9.8);
-                delB.IsEnabled = !_busy; delB.Margin = new Thickness(0, 0, 0, 3);
+                delB.IsEnabled = !cardBusy; delB.Margin = new Thickness(0, 0, 0, 3);
                 delB.Click += delegate
                 {
                     if (!Theme.ConfirmToggle("Destroy '" + c.Title + "' & delete its lab volumes", false)) return;
