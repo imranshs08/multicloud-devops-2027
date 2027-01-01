@@ -634,11 +634,33 @@ namespace DevOps2027Tracker
             Expander exp = new Expander { Header = "Guide & Quick Command", FontSize = 10, Foreground = Theme.Sky, Margin = new Thickness(0, 4, 0, 0), Background = Brushes.Transparent, BorderThickness = new Thickness(0) };
             Border gb = new Border { Background = Theme.BrushHex("#060A13"), BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 6, 8, 6), Margin = new Thickness(0, 4, 0, 0) };
             StackPanel gsp = new StackPanel();
-            gsp.Children.Add(new TextBlock { Text = c.Guide, FontSize = 10.4, Foreground = Theme.Text, TextWrapping = TextWrapping.Wrap, LineHeight = 15.5 });
+            gsp.Children.Add(LabPlaygroundUI.MakeSelectableText(c.Guide, Theme.Text, 10.4, "Segoe UI", false));
             if (!string.IsNullOrEmpty(c.LoginNote))
-                gsp.Children.Add(new TextBlock { Text = "Auth/Note: " + c.LoginNote, FontSize = 10, Foreground = Theme.Warn, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 0) });
+            {
+                TextBox lnTb = LabPlaygroundUI.MakeSelectableText("Auth/Note: " + c.LoginNote, Theme.Warn, 10, "Segoe UI", false);
+                lnTb.Margin = new Thickness(0, 4, 0, 0);
+                gsp.Children.Add(lnTb);
+            }
             if (!string.IsNullOrEmpty(c.QuickCmd))
-                gsp.Children.Add(new TextBlock { Text = "$ " + c.QuickCmd, FontFamily = new MediaFontFamily("Consolas"), FontSize = 9.8, Foreground = Theme.GreenText, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 0) });
+            {
+                Grid qcRow = new Grid { Margin = new Thickness(0, 5, 0, 0) };
+                qcRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                qcRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                TextBox qcTb = LabPlaygroundUI.MakeSelectableText("$ " + c.QuickCmd, Theme.GreenText, 9.8, "Consolas", false);
+                qcTb.VerticalAlignment = VerticalAlignment.Center;
+                qcRow.Children.Add(qcTb);
+                Button cpCmd = LabPlaygroundUI.MakeCopyButton(c.QuickCmd, "Copy Cmd");
+                cpCmd.Margin = new Thickness(6, 0, 0, 0);
+                cpCmd.VerticalAlignment = VerticalAlignment.Center;
+                Grid.SetColumn(cpCmd, 1); qcRow.Children.Add(cpCmd);
+                gsp.Children.Add(qcRow);
+            }
+            WrapPanel gBtns = new WrapPanel { Margin = new Thickness(0, 5, 0, 0) };
+            string fullGuide = c.Guide + (!string.IsNullOrEmpty(c.LoginNote) ? "\nAuth/Note: " + c.LoginNote : "");
+            Button cpGuide = LabPlaygroundUI.MakeCopyButton(fullGuide, "Copy Guide");
+            cpGuide.Margin = new Thickness(0, 0, 5, 0);
+            gBtns.Children.Add(cpGuide);
+            gsp.Children.Add(gBtns);
             gb.Child = gsp;
             exp.Content = gb;
             sp.Children.Add(exp);
