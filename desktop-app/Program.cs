@@ -4346,7 +4346,9 @@ namespace DevOps2027Tracker
 
             StackPanel ql = new StackPanel();
             ql.Children.Add(new TextBlock { Text = q.Topic.ToUpperInvariant() + "  ·  Q#" + (q.Index + 1) + (mastered ? "  ·  MASTERED" : ""), FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = mastered ? Theme.GreenText : Theme.Muted });
-            ql.Children.Add(new TextBlock { Text = q.Question, FontSize = 12.5, FontWeight = FontWeights.SemiBold, Foreground = mastered ? Theme.GreenText : Theme.Text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 1, 0, 0) });
+            TextBox qTxt = LabPlaygroundUI.MakeSelectableText(q.Question, mastered ? Theme.GreenText : Theme.Text, 12.5, "Segoe UI", true);
+            qTxt.Margin = new Thickness(0, 1, 0, 0);
+            ql.Children.Add(qTxt);
             Grid.SetColumn(ql, 1);
             top.Children.Add(ql);
 
@@ -4360,19 +4362,36 @@ namespace DevOps2027Tracker
                 Padding = new Thickness(10, 7, 10, 7),
                 Margin = new Thickness(26, 7, 0, 2)
             };
-            ansBox.Child = new TextBlock { Text = q.Answer, FontSize = 12, Foreground = Theme.Text, TextWrapping = TextWrapping.Wrap };
+            ansBox.Child = LabPlaygroundUI.MakeSelectableText(q.Answer, Theme.Text, 12, "Segoe UI", false);
+
+            StackPanel btnRow = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(8, 0, 0, 0) };
+            Button cpBtn = Theme.ActionButton("Copy", Theme.Card, Theme.Border, Theme.Muted, 9, 4, 10.5);
+            cpBtn.Margin = new Thickness(0, 0, 5, 0);
+            cpBtn.ToolTip = "Copy question to clipboard (paste into Gemini or Google)";
+            cpBtn.Click += delegate
+            {
+                try
+                {
+                    Clipboard.SetText(capQ.Question ?? "");
+                    cpBtn.Content = "Copied!";
+                    DispatcherTimer resetT = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1400) };
+                    resetT.Tick += delegate { resetT.Stop(); cpBtn.Content = "Copy"; };
+                    resetT.Start();
+                }
+                catch { }
+            };
+            btnRow.Children.Add(cpBtn);
 
             Button revBtn = Theme.ActionButton(startOpen ? "Hide" : "Answer", Theme.Card, Theme.Border, Theme.Sky, 9, 4, 10.5);
-            revBtn.VerticalAlignment = VerticalAlignment.Top;
-            revBtn.Margin = new Thickness(8, 0, 0, 0);
             revBtn.Click += delegate
             {
                 bool open = (ansBox.Visibility == Visibility.Visible);
                 ansBox.Visibility = open ? Visibility.Collapsed : Visibility.Visible;
                 revBtn.Content = open ? "Answer" : "Hide";
             };
-            Grid.SetColumn(revBtn, 2);
-            top.Children.Add(revBtn);
+            btnRow.Children.Add(revBtn);
+            Grid.SetColumn(btnRow, 2);
+            top.Children.Add(btnRow);
 
             cs.Children.Add(top);
             cs.Children.Add(ansBox);

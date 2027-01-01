@@ -338,7 +338,7 @@ namespace DevOps2027Tracker
             return tpl;
         }
 
-        private static TextBox MakeSelectableText(string text, MediaBrush fg, double fontSize, string fontFamilyName, bool bold)
+        public static TextBox MakeSelectableText(string text, MediaBrush fg, double fontSize, string fontFamilyName, bool bold)
         {
             return new TextBox
             {
@@ -365,7 +365,7 @@ namespace DevOps2027Tracker
             };
         }
 
-        private static Button MakeCopyButton(string textToCopy, string label)
+        public static Button MakeCopyButton(string textToCopy, string label)
         {
             Button b = Theme.ActionButton(label, Theme.PanelSoft, Theme.Border, Theme.Muted, 7, 1, 9.2);
             b.ToolTip = "Copy text to clipboard (or highlight & press Ctrl+C)";
