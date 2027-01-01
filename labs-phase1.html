@@ -988,6 +988,8 @@
       const saveM = () => localStorage.setItem(MKEY, JSON.stringify(mastery));
 
       let curId = PG.challenges[0].id;
+      const qpLab = new URLSearchParams(window.location.search).get("lab");
+      if (qpLab && PG.challenges.some(c => c.id === qpLab)) curId = qpLab;
       let mode = "pg"; // "pg" | "classic"
       let blindMode = false;
       let timerLeft = 0;

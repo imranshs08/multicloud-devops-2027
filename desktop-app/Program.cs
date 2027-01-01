@@ -1742,6 +1742,7 @@ namespace DevOps2027Tracker
                 {
                     if (hwOk)
                     {
+                        ex.LabUrl = "app:lab:w1_1";
                         ex.LabTitle = "W01 Lab 1.1 · Hardware Inspection";
                         ex.LabTask = "Run lscpu, free -h, vmstat 1 5, lsblk & numactl inside WSL2 Ubuntu.";
                     }
@@ -1758,6 +1759,7 @@ namespace DevOps2027Tracker
                 {
                     if (hwOk)
                     {
+                        ex.LabUrl = "app:lab:w1_2";
                         ex.LabTitle = "W01 Lab 1.2 · fio IOPS vs Throughput";
                         ex.LabTask = "Run 4KB random read vs 1MB sequential read in /tmp/lab-w01 & compare latency.";
                     }
@@ -1774,16 +1776,19 @@ namespace DevOps2027Tracker
                 {
                     if (hwOk && netOk)
                     {
+                        ex.LabUrl = "app:lab:w1_5";
                         ex.LabTitle = "W01 Lab 1.3 & 1.5 · RAID + Net/TLS Trace";
                         ex.LabTask = "Run safe loop-file RAID check (or read /proc/mdstat) + ip, ss -tulpn, dig, curl timings & TLS 1.3 check.";
                     }
                     else if (hwOk)
                     {
+                        ex.LabUrl = "app:lab:w1_3";
                         ex.LabTitle = "W01 Lab 1.3 · Safe Loop-File RAID 1 (mdadm)";
                         ex.LabTask = "Hardware & RAID lab only (Networking Lab 1.5 unlocks once you start/complete Networking & CIDR).";
                     }
                     else if (netOk)
                     {
+                        ex.LabUrl = "app:lab:w1_5";
                         ex.LabTitle = "W01 Lab 1.5 · Net & TLS 1.3 Trace";
                         ex.LabTask = "Networking lab only (Hardware RAID Lab 1.3 unlocks once you start/complete Hardware & RAID).";
                     }
@@ -1800,6 +1805,7 @@ namespace DevOps2027Tracker
                 {
                     if (netOk)
                     {
+                        ex.LabUrl = "app:lab:w1_4";
                         ex.LabTitle = "W01 Lab 1.4 · Python CIDR Verifier";
                         ex.LabTask = "Run ipcalc + Python ipaddress script to split 10.10.0.0/16 w/ AWS/Azure -5 reserved IPs.";
                     }
@@ -1816,6 +1822,7 @@ namespace DevOps2027Tracker
                 {
                     if (netOk)
                     {
+                        ex.LabUrl = "app:lab:w1_5";
                         ex.LabTitle = "W01 Lab · DNS, DHCP & NAT Trace";
                         ex.LabTask = "Run dig +trace, inspect default gateway/routes (ip route) & test HTTP status codes with curl -v.";
                     }
@@ -1832,11 +1839,13 @@ namespace DevOps2027Tracker
                 {
                     if (netOk)
                     {
+                        ex.LabUrl = "app:lab:w1_6";
                         ex.LabTitle = "W01 Build Sprint & Lab 1.6 Cleanup";
                         ex.LabTask = "Design 2-AZ VPC CIDR on paper (0 overlap), run openssl TLS 1.3 check, then run W01 cleanup!";
                     }
                     else if (hwOk)
                     {
+                        ex.LabUrl = "app:lab:w1_6";
                         ex.LabTitle = "W01 Lab 1.6 · Hardware & RAID Cleanup";
                         ex.LabTask = "Clean up /tmp/lab-w01 fio & RAID loop files (Networking VPC CIDR sprint unlocks with Networking).";
                     }
@@ -1853,11 +1862,13 @@ namespace DevOps2027Tracker
                 {
                     if (netOk)
                     {
+                        ex.LabUrl = "app:lab:w1_4";
                         ex.LabTitle = "W01 Exit Drill · Paper CIDR Split Cold";
                         ex.LabTask = "Zero AI: split 10.10.0.0/16 into 2 pub /24, 2 app /22, 2 DB /24 + verify usable counts.";
                     }
                     else
                     {
+                        ex.LabUrl = "app:lab:w1_1";
                         ex.LabTitle = "W01 Drill · Hardware & RAID Check Cold";
                         ex.LabTask = "Zero AI: explain RAID 0/1/5/10, IOPS vs throughput & ECC/NUMA (CIDR drill unlocks w/ Networking).";
                     }
@@ -3617,7 +3628,7 @@ namespace DevOps2027Tracker
             Border labCard = BuildPillarCard(
                 "HANDS-ON LAB  ·  " + ex.LabSlot, ex.LabTitle, ex.LabTask, viewLog.LabDone, Theme.Sky,
                 delegate(bool v) { viewLog.LabDone = v; _eng.SaveState(); },
-                ex.LabUrl.StartsWith("app:") ? "Open Lab" : "Open Lab ↗", ex.LabUrl, null, null);
+                ex.LabUrl.StartsWith("app:lab:") ? "Open Playground →" : (ex.LabUrl.StartsWith("app:") ? "Open Lab" : "Open Lab ↗"), ex.LabUrl, null, null);
             labCard.Margin = new Thickness(0, 0, 0, 10);
             rightCol.Children.Add(labCard);
 
@@ -3797,7 +3808,14 @@ namespace DevOps2027Tracker
             g.Children.Add(top);
 
             StackPanel mid = new StackPanel { Margin = new Thickness(0, 7, 0, 10) };
-            mid.Children.Add(new TextBlock { Text = title, FontSize = 13, FontWeight = FontWeights.Bold, Foreground = done ? Theme.GreenText : Theme.Text, TextWrapping = TextWrapping.Wrap });
+            TextBlock titleTb = new TextBlock { Text = title, FontSize = 13, FontWeight = FontWeights.Bold, Foreground = done ? Theme.GreenText : Theme.Text, TextWrapping = TextWrapping.Wrap };
+            if (!string.IsNullOrEmpty(btn1Url) && btn1Url.StartsWith("app:lab:"))
+            {
+                titleTb.Cursor = Cursors.Hand;
+                titleTb.ToolTip = "Click to open this lab directly in the W01 Live WSL2 Playground";
+                titleTb.MouseLeftButtonUp += delegate { HandleNavTarget(btn1Url); };
+            }
+            mid.Children.Add(titleTb);
             mid.Children.Add(new TextBlock { Text = desc, FontSize = 11.5, Foreground = Theme.Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 0) });
             Grid.SetRow(mid, 1);
             g.Children.Add(mid);
@@ -3964,6 +3982,17 @@ namespace DevOps2027Tracker
         private void HandleNavTarget(string target)
         {
             if (string.IsNullOrEmpty(target)) return;
+            if (target.StartsWith("app:lab:"))
+            {
+                string labId = target.Substring(8);
+                LabPlaygroundUI.SelectChallenge(labId);
+                _labsPlaygroundMode = true;
+                _activeTab = "labs";
+                RenderTabs();
+                RenderActiveTab(_eng.CurrentWeek());
+                if (_bodyScroll != null) _bodyScroll.ScrollToTop();
+                return;
+            }
             if (target.StartsWith("app:day:"))
             {
                 int dayNum;

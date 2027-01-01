@@ -99,6 +99,14 @@ namespace DevOps2027Tracker
         private static Dictionary<string, string> _lastStatus = new Dictionary<string, string>();
         private static Dictionary<string, string> _draftCmd = new Dictionary<string, string>();
 
+        public static void SelectChallenge(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return;
+            _selectedId = id;
+            _hintLevel = 0;
+            _solOpen = false;
+        }
+
         public static List<PgChallenge> LoadChallenges(string repoRoot)
         {
             List<PgChallenge> list = new List<PgChallenge>();
