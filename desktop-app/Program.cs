@@ -3018,7 +3018,9 @@ namespace DevOps2027Tracker
             else if (_activeTab == "qa") { title = "Senior 5-YOE Q&A Bank"; sub = "770 interview questions across 35 topics"; }
             else if (_activeTab == "audit") { title = "Hours & Dates Audit"; sub = "Watch time, buffers, exams & revision budget"; }
             else if (_activeTab == "recap") { title = "Spaced Recap Plan"; sub = "D+1 / D+7 / D+30 retention tracker"; }
-            else if (_activeTab == "labs") { title = "Phase 1 Local Labs ($0)"; sub = "WSL2 Ubuntu-24.04 commands & cleanup"; }
+            else if (_activeTab == "analytics") { title = "Time & Study Analytics"; sub = "Crash-safe Focus Timer · Day, Week, Month, Category & Topic breakdown"; }
+            else if (_activeTab == "sandbox") { title = "1-Click DevOps Sandbox Lab"; sub = "Docker Engine, CLI packs, Combo CI/CD stack & LocalStack ($0 WSL2)"; }
+            else if (_activeTab == "labs") { title = "Enterprise Labs Playground (P1–P12)"; sub = "106 incident labs across all 12 phases + direct live WSL2 shell"; }
             else if (_activeTab == "docs") { title = "Docs & Visual Field Manuals"; sub = "35/35 deep SRE notes + diagrams + PDFs"; }
             else if (_activeTab == "notes") { title = "Notes, Backups & Git Sync"; sub = "Commit, push & Windows startup controls"; }
 
@@ -3195,6 +3197,8 @@ namespace DevOps2027Tracker
             AddNavItem("career", "◎", "Job & Career", jobPct + "%", jobPct >= 75 ? Theme.GreenText : Theme.Indigo, "");
             AddNavItem("recap", "↻", "Spaced Recap", null, Theme.Muted, "");
             AddNavItem("labs", "⌘", "Labs Playground", "106", Theme.GreenText, "Ctrl+7");
+            int sbUp = SandboxLabUI.RunningCount();
+            AddNavItem("sandbox", "▣", "Sandbox Lab", sbUp > 0 ? (sbUp + " UP") : "1-Click", sbUp > 0 ? Theme.GreenText : Theme.Warn, "");
 
             AddNavSection("LIBRARY");
             AddNavItem("docs", "▤", "Docs & PDFs", "35", Theme.Sky, "Ctrl+8");
@@ -3281,6 +3285,7 @@ namespace DevOps2027Tracker
                 delegate { RenderTabs(); RenderActiveTab(_eng.CurrentWeek()); });
             else if (_activeTab == "audit") _content.Content = WebTabsUI.BuildHoursAudit(_eng, _auditFilter, delegate(string f) { _auditFilter = f; RenderActiveTab(_eng.CurrentWeek()); });
             else if (_activeTab == "recap") _content.Content = WebTabsUI.BuildSpacedRecap(_eng, _recapFilter, delegate(string f) { _recapFilter = f; RenderActiveTab(_eng.CurrentWeek()); });
+            else if (_activeTab == "sandbox") _content.Content = SandboxLabUI.BuildTab(_eng, Dispatcher, delegate { RenderTabs(); RenderActiveTab(_eng.CurrentWeek()); });
             else if (_activeTab == "labs")
             {
                 if (_labMaximized && _labsPlaygroundMode) _bodyScroll.Padding = new Thickness(10, 8, 10, 8);
