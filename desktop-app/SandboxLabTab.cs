@@ -547,6 +547,48 @@ namespace DevOps2027Tracker
             refBtn.Click += delegate { RefreshStatusesAsync(items, disp, refreshUi); };
             br.Children.Add(refBtn);
 
+            Button instAll = Theme.ActionButton("Install All CLIs + Docker", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 11, 5, 11);
+            instAll.IsEnabled = !_busy;
+            instAll.Margin = new Thickness(0, 0, 6, 0);
+            instAll.ToolTip = "Silently installs Docker Engine + CLI Packs A–D inside WSL2 in 1 click (uses local passwordless sudo)";
+            instAll.Click += delegate
+            {
+                if (_busy) return;
+                _busy = true;
+                refreshUi();
+                Task.Run(delegate
+                {
+                    WslExecResult su = LabPlaygroundUI.RunWslCommand("sudo -n true", 6000);
+                    if (su.ExitCode != 0)
+                    {
+                        disp.BeginInvoke(new Action(delegate
+                        {
+                            AppendOut("INSTALL ALL PREREQUISITES", new WslExecResult { ExitCode = 1, Stderr = "Passwordless sudo not active in WSL2 (/etc/sudoers.d). Run sudoers setup once or click individual Install buttons." });
+                            _busy = false;
+                            refreshUi();
+                        }));
+                        return;
+                    }
+                    List<SandboxItem> prereqs = items.Where(x => x.Kind == "engine" || x.Kind == "cli").ToList();
+                    for (int pi = 0; pi < prereqs.Count; pi++)
+                    {
+                        SandboxItem pItem = prereqs[pi];
+                        WriteFilesInWsl(pItem);
+                        WslExecResult r = LabPlaygroundUI.RunWslCommand("bash " + WinToBashScriptPath(pItem.Id), 300000);
+                        WslExecResult sr = LabPlaygroundUI.RunWslCommand(pItem.CheckCmd, 10000);
+                        string sv = (sr.Stdout ?? "").Trim().Split('\n').LastOrDefault() ?? "MISS";
+                        disp.BeginInvoke(new Action(delegate
+                        {
+                            AppendOut("INSTALL · " + pItem.Title, r);
+                            _status[pItem.Id] = sv.Length > 26 ? sv.Substring(0, 26) : sv;
+                            refreshUi();
+                        }));
+                    }
+                    disp.BeginInvoke(new Action(delegate { _busy = false; refreshUi(); }));
+                });
+            };
+            br.Children.Add(instAll);
+
             Button killAll = Theme.ActionButton("Destroy All", Theme.Card, Theme.Danger, Theme.Danger, 11, 5, 11);
             killAll.IsEnabled = !_busy;
             killAll.Click += delegate
@@ -574,7 +616,7 @@ namespace DevOps2027Tracker
 
             // Render Groups
             string[][] groups = new string[][] {
-                new string[] { "engine", "1. BASE ENGINE (INSTALL ONCE · SUDO REQUIRED ONCE)" },
+                new string[] { "engine", "1. BASE ENGINE (1-CLICK SILENT INSTALL — PASSWORDLESS SUDO ACTIVE)" },
                 new string[] { "cli", "2. 1-CLICK CLI TOOL PACKS (AWS, AZURE, OC, TERRAFORM, ANSIBLE, K8S, TRIVY, MAVEN)" },
                 new string[] { "combo", "3. MULTI-TOOL COMBO STACK (JENKINS + ANSIBLE + TERRAFORM + K3D KUBERNETES)" },
                 new string[] { "stack", "4. SINGLE-TOOL 1-CLICK SANDBOX STACKS (DOCKER COMPOSE)" }
@@ -656,18 +698,46 @@ namespace DevOps2027Tracker
             WrapPanel btns = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
             if (item.Kind == "engine" || item.Kind == "cli")
             {
-                Button inst = Theme.ActionButton("Install (WSL2 Window)", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 10, 4, 10.5);
+                Button inst = Theme.ActionButton(_busy ? "Installing..." : "1-Click Install", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 10, 4, 10.5);
                 inst.IsEnabled = !_busy;
                 inst.Margin = new Thickness(0, 0, 5, 2);
-                inst.ToolTip = "Writes script to ~/devops-sandboxes/scripts/ and opens WSL2 interactively for sudo";
+                inst.ToolTip = "Silently installs inside WSL2 using passwordless sudo (zero pop-ups!); falls back to WSL2 window only if sudo asks for a password";
                 inst.Click += delegate
                 {
-                    WriteFilesInWsl(item);
-                    try
+                    if (_busy) return;
+                    _busy = true;
+                    refreshUi();
+                    Task.Run(delegate
                     {
-                        Process.Start(new ProcessStartInfo("wsl.exe", "-d Ubuntu-24.04 -- bash -lc \"bash " + WinToBashScriptPath(item.Id) + "; echo; read -p 'Press Enter to close...'\"") { UseShellExecute = true });
-                    }
-                    catch { }
+                        WriteFilesInWsl(item);
+                        WslExecResult su = LabPlaygroundUI.RunWslCommand("sudo -n true", 6000);
+                        if (su.ExitCode == 0)
+                        {
+                            WslExecResult r = LabPlaygroundUI.RunWslCommand("bash " + WinToBashScriptPath(item.Id), 300000);
+                            WslExecResult sr = LabPlaygroundUI.RunWslCommand(item.CheckCmd, 10000);
+                            string sv = (sr.Stdout ?? "").Trim().Split('\n').LastOrDefault() ?? "MISS";
+                            disp.BeginInvoke(new Action(delegate
+                            {
+                                AppendOut("1-CLICK INSTALL · " + item.Title, r);
+                                _status[item.Id] = sv.Length > 26 ? sv.Substring(0, 26) : sv;
+                                _busy = false;
+                                refreshUi();
+                            }));
+                        }
+                        else
+                        {
+                            disp.BeginInvoke(new Action(delegate
+                            {
+                                _busy = false;
+                                refreshUi();
+                                try
+                                {
+                                    Process.Start(new ProcessStartInfo("wsl.exe", "-d Ubuntu-24.04 -- bash -lc \"bash " + WinToBashScriptPath(item.Id) + "; echo; read -p 'Press Enter to close...'\"") { UseShellExecute = true });
+                                }
+                                catch { }
+                            }));
+                        }
+                    });
                 };
                 btns.Children.Add(inst);
 
