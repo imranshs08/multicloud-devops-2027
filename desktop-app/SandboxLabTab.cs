@@ -144,9 +144,9 @@ namespace DevOps2027Tracker
             _searchText = idOrQuery ?? "";
         }
 
-        private static string InjectResourceLimits(string yaml, string ramEst)
+        private static string InjectResourceLimits(string yaml, string sandboxId, string ramEst)
         {
-            if (string.IsNullOrEmpty(yaml) || yaml.Contains("mem_limit:")) return yaml;
+            if (string.IsNullOrEmpty(yaml)) return yaml;
             string low = (ramEst ?? "").ToLowerInvariant();
             string memLim = "512m";
             string pidsLim = "256";
@@ -154,6 +154,8 @@ namespace DevOps2027Tracker
             else if (low.Contains("1.4") || low.Contains("900") || low.Contains("700") || low.Contains("550")) { memLim = "1024m"; pidsLim = "512"; }
             else if (low.Contains("60 mb") || low.Contains("50 mb") || low.Contains("45 mb") || low.Contains("25 mb") || low.Contains("80 mb")) { memLim = "256m"; pidsLim = "256"; }
 
+            bool hasMem = yaml.Contains("mem_limit:");
+            bool hasLbl = yaml.Contains("com.devops2027.sandbox=");
             string[] lines = yaml.Replace("\r\n", "\n").Split('\n');
             StringBuilder sb = new StringBuilder();
             for (int i = 0; i < lines.Length; i++)
@@ -162,11 +164,80 @@ namespace DevOps2027Tracker
                 if (lines[i].TrimStart().StartsWith("container_name:"))
                 {
                     string indent = lines[i].Substring(0, lines[i].Length - lines[i].TrimStart().Length);
-                    sb.AppendLine(indent + "mem_limit: " + memLim);
-                    sb.AppendLine(indent + "pids_limit: " + pidsLim);
+                    if (!hasMem)
+                    {
+                        sb.AppendLine(indent + "mem_limit: " + memLim);
+                        sb.AppendLine(indent + "pids_limit: " + pidsLim);
+                    }
+                    if (!hasLbl && !string.IsNullOrEmpty(sandboxId))
+                    {
+                        sb.AppendLine(indent + "labels: [\"com.devops2027.sandbox=" + sandboxId + "\"]");
+                    }
                 }
             }
             return sb.ToString();
+        }
+
+        private static List<string> ExtractPublishedHostPorts(string composeYaml)
+        {
+            List<string> ports = new List<string>();
+            if (string.IsNullOrEmpty(composeYaml)) return ports;
+            System.Text.RegularExpressions.MatchCollection ms = System.Text.RegularExpressions.Regex.Matches(composeYaml, "127\\.0\\.0\\.1:(\\d+):");
+            for (int i = 0; i < ms.Count; i++)
+            {
+                string p = ms[i].Groups[1].Value;
+                if (!ports.Contains(p)) ports.Add(p);
+            }
+            return ports;
+        }
+
+        private static List<string> ExtractContainerNames(string composeYaml)
+        {
+            List<string> names = new List<string>();
+            if (string.IsNullOrEmpty(composeYaml)) return names;
+            System.Text.RegularExpressions.MatchCollection ms = System.Text.RegularExpressions.Regex.Matches(composeYaml, "container_name:\\s*([A-Za-z0-9_.-]+)");
+            for (int i = 0; i < ms.Count; i++)
+            {
+                string nm = ms[i].Groups[1].Value;
+                if (!names.Contains(nm)) names.Add(nm);
+            }
+            return names;
+        }
+
+        // Standard Pre-Start Port Conflict Guard for all 39 existing + any future compose sandboxes
+        private static string CheckHostPortConflicts(SandboxCardSpec c)
+        {
+            if (c == null || c.Mode != "compose" || string.IsNullOrEmpty(c.ComposeYaml)) return "";
+            List<string> wantedPorts = ExtractPublishedHostPorts(c.ComposeYaml);
+            if (wantedPorts.Count == 0) return "";
+            List<string> ownCtrs = ExtractContainerNames(c.ComposeYaml);
+
+            WslExecResult ps = LabPlaygroundUI.RunWslCommand("docker ps --format '{{.Names}}|{{.Label \"com.devops2027.sandbox\"}}|{{.Ports}}' 2>/dev/null || true", 8000);
+            List<string> conflicts = new List<string>();
+            string[] lines = (ps.Stdout ?? "").Replace("\r\n", "\n").Split('\n');
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string ln = lines[i].Trim();
+                if (ln.Length == 0 || !ln.Contains("|")) continue;
+                string[] sp = ln.Split('|');
+                string ctrName = sp.Length > 0 ? sp[0].Trim() : "";
+                string ctrLabel = sp.Length > 1 ? sp[1].Trim() : "";
+                string ctrPorts = sp.Length > 2 ? sp[2].Trim() : "";
+                if (string.IsNullOrEmpty(ctrPorts)) continue;
+                if (ownCtrs.Contains(ctrName) || (!string.IsNullOrEmpty(ctrLabel) && ctrLabel == c.Id)) continue;
+
+                for (int pi = 0; pi < wantedPorts.Count; pi++)
+                {
+                    string p = wantedPorts[pi];
+                    if (ctrPorts.Contains(":" + p + "->"))
+                    {
+                        string owner = !string.IsNullOrEmpty(ctrLabel) ? (ctrName + " (sandbox: " + ctrLabel + ")") : ctrName;
+                        string line = "• Host port " + p + " is already bound by running container '" + owner + "'";
+                        if (!conflicts.Contains(line)) conflicts.Add(line);
+                    }
+                }
+            }
+            return string.Join("\n", conflicts.ToArray());
         }
 
         private static string WriteRecommendedWslConfig()
@@ -195,10 +266,10 @@ namespace DevOps2027Tracker
         private static string ContainerForCard(SandboxCardSpec c)
         {
             if (c == null) return "";
-            if (c.Id == "combo-cicd") return "sb-combo-ops";
-            if (c.Id == "combo-gitops") return "sb-vault";
-            if (c.Id == "combo-sec") return "sb-sonar";
-            if (c.Id == "combo-obs") return "sb-grafana";
+            if (c.Id == "combo-cicd") return "sb-c1-ops";
+            if (c.Id == "combo-gitops") return "sb-c2-vault";
+            if (c.Id == "combo-sec") return "sb-c3-sonar";
+            if (c.Id == "combo-obs") return "sb-c4-grafana";
             if (c.Id == "db-ops") return "sb-postgres";
             if (c.Id == "rag") return "sb-chroma";
             if (c.Id == "grafana") return "sb-grafana";
@@ -536,7 +607,7 @@ namespace DevOps2027Tracker
         private static void WriteCompose(SandboxCardSpec c)
         {
             if (string.IsNullOrEmpty(c.ComposeYaml)) return;
-            string hardened = InjectResourceLimits(c.ComposeYaml, c.RamEst);
+            string hardened = InjectResourceLimits(c.ComposeYaml, c.Id, c.RamEst);
             string b64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(hardened.Replace("\r\n", "\n")));
             string cmd = "mkdir -p ~/devops-sandboxes/" + c.Id + " && printf '%s' '" + b64 + "' | base64 -d > ~/devops-sandboxes/" + c.Id + "/compose.yaml";
             LabPlaygroundUI.RunWslCommand(cmd, 15000);
@@ -595,11 +666,11 @@ namespace DevOps2027Tracker
                 {
                     SandboxCardSpec c = cards[i];
                     if (c.Mode == "k3d") next[c.Id] = k3dUp ? "UP" : "OFF";
-                    else if (c.Id == "combo-cicd") next[c.Id] = (runningCtrs.Contains(" sb-combo-ops ") && k3dUp) ? "UP" : "OFF";
-                    else if (c.Id == "combo-gitops") next[c.Id] = (runningCtrs.Contains(" sb-vault ") && k3dUp) ? "UP" : "OFF";
+                    else if (c.Id == "combo-cicd") next[c.Id] = (runningCtrs.Contains(" sb-c1-ops ") && k3dUp) ? "UP" : "OFF";
+                    else if (c.Id == "combo-gitops") next[c.Id] = (runningCtrs.Contains(" sb-c2-vault ") && k3dUp) ? "UP" : "OFF";
                     else if (c.Mode == "compose")
                     {
-                        string cn = c.Id == "combo-sec" ? "sb-sonar" : (c.Id == "combo-obs" ? "sb-grafana" : (c.Id == "db-ops" ? "sb-postgres" : (c.Id == "rag" ? "sb-chroma" : (c.Id == "grafana" ? "sb-grafana" : (c.Id == "prometheus" ? "sb-prom" : (c.Id == "opentelemetry" ? "sb-otel" : (c.Id == "sonarqube" ? "sb-sonar" : ("sb-" + c.Id))))))));
+                        string cn = ContainerForCard(c);
                         if (runningCtrs.Contains(" " + cn + " ")) next[c.Id] = "UP";
                         else if (allCtrs.Contains(" " + cn + " ")) next[c.Id] = "STOPPED";
                         else next[c.Id] = "OFF";
@@ -682,6 +753,31 @@ namespace DevOps2027Tracker
 
             Task.Run(delegate
             {
+                if (label == "START" && c.Mode == "compose")
+                {
+                    string portConflicts = CheckHostPortConflicts(c);
+                    if (!string.IsNullOrEmpty(portConflicts))
+                    {
+                        string cTitle = "⚠ PORT CONFLICT · [" + c.Badge + "] " + c.Title + " cannot start";
+                        string cDet = portConflicts + "\nAction: Stop or Destroy the conflicting sandbox in the Active Running tray above, then click Start again.";
+                        disp.BeginInvoke(new Action(delegate
+                        {
+                            AppendLineRaw("══════════════════════════════════════════════════════════════════\n[" + DateTime.Now.ToString("HH:mm:ss") + "] " + cTitle + "\n" + cDet + "\n══════════════════════════════════════════════════════════════════");
+                            _opKind = "error";
+                            _opTitle = cTitle;
+                            _opDetails = cDet;
+                            _opShortTag = "";
+                            _opCard = c;
+                            lock (_busyIds)
+                            {
+                                _busyIds.Remove(c.Id);
+                                _busyAction.Remove(c.Id);
+                            }
+                            refreshUi();
+                        }));
+                        return;
+                    }
+                }
                 if (writeYaml) WriteCompose(c);
                 WslExecResult r = LabPlaygroundUI.RunWslCommand(cmd, 180000);
                 WslExecResult st = LabPlaygroundUI.RunWslCommand(c.CheckCmd, 10000);

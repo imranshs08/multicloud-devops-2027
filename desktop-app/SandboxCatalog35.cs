@@ -84,17 +84,17 @@ namespace DevOps2027Tracker
                 Title = "Jenkins + Ansible + Terraform + k3d K8s",
                 Subtitle = "Full CI/CD + IaC + Kubernetes lab wired together",
                 RamEst = "~2.5–3.5 GB", PortUrl = "http://localhost:8080", Mode = "compose",
-                CheckCmd = "(docker ps --format '{{.Names}}' 2>/dev/null | grep -qx 'sb-combo-ops') && (k3d cluster list 2>/dev/null | grep -q 'devops-lab') && echo UP || echo OFF",
+                CheckCmd = "(docker ps --format '{{.Names}}' 2>/dev/null | grep -qx 'sb-c1-ops') && (k3d cluster list 2>/dev/null | grep -q 'devops-lab') && echo UP || echo OFF",
                 ComposeYaml =
                     "services:\n" +
-                    "  jenkins:\n    image: jenkins/jenkins:lts-jdk17\n    container_name: sb-jenkins\n    ports: [\"127.0.0.1:8080:8080\",\"127.0.0.1:50000:50000\"]\n    volumes: [jenkins_home:/var/jenkins_home]\n    restart: unless-stopped\n" +
-                    "  ops-toolbox:\n    image: python:3.12-slim\n    container_name: sb-combo-ops\n    command: sleep infinity\n    working_dir: /workspace\n    volumes: [\"./workspace:/workspace\"]\n    restart: unless-stopped\n" +
+                    "  jenkins:\n    image: jenkins/jenkins:lts-jdk17\n    container_name: sb-c1-jenkins\n    ports: [\"127.0.0.1:8080:8080\",\"127.0.0.1:50000:50000\"]\n    volumes: [jenkins_home:/var/jenkins_home]\n    restart: unless-stopped\n" +
+                    "  ops-toolbox:\n    image: python:3.12-slim\n    container_name: sb-c1-ops\n    command: sleep infinity\n    working_dir: /workspace\n    volumes: [\"./workspace:/workspace\"]\n    restart: unless-stopped\n" +
                     "volumes:\n  jenkins_home:\n",
                 StartCmd = "mkdir -p ~/devops-sandboxes/combo-cicd/workspace && docker compose -f ~/devops-sandboxes/combo-cicd/compose.yaml up -d && (k3d cluster list 2>/dev/null | grep -q 'devops-lab' && k3d cluster start devops-lab || k3d cluster create devops-lab --agents 1 -p '8081:80@loadbalancer') && k3d kubeconfig merge devops-lab --kubeconfig-switch-context",
                 StopCmd = "docker compose -f ~/devops-sandboxes/combo-cicd/compose.yaml stop && (k3d cluster list 2>/dev/null | grep -q 'devops-lab' && k3d cluster stop devops-lab || true)",
                 DestroyCmd = "docker compose -f ~/devops-sandboxes/combo-cicd/compose.yaml down -v && (k3d cluster list 2>/dev/null | grep -q 'devops-lab' && k3d cluster delete devops-lab || true) && rm -rf ~/devops-sandboxes/combo-cicd",
                 LogsCmd = "docker ps --format 'table {{.Names}}\\t{{.Status}}\\t{{.Ports}}' && kubectl get nodes",
-                HelperLabel = "Jenkins Pass", HelperCmd = "docker exec sb-jenkins cat /var/jenkins_home/secrets/initialAdminPassword",
+                HelperLabel = "Jenkins Pass", HelperCmd = "docker exec sb-c1-jenkins cat /var/jenkins_home/secrets/initialAdminPassword",
                 Guide = "Spins up Jenkins LTS (8080), shared ops toolbox (/workspace), AND a real 2-node k3d Kubernetes cluster. Run Terraform, Ansible & kubectl together end-to-end!",
                 LoginNote = "Click 'Jenkins Pass' once booted to retrieve the live initial admin token.",
                 QuickCmd = "kubectl get nodes && terraform -version && ansible --version"
@@ -106,13 +106,13 @@ namespace DevOps2027Tracker
                 Title = "k3d + Argo CD + HashiCorp Vault (GitOps)",
                 Subtitle = "Pull-based GitOps delivery with Vault secrets",
                 RamEst = "~2.5–3.2 GB", PortUrl = "http://localhost:8200", Mode = "compose",
-                CheckCmd = "(docker ps --format '{{.Names}}' 2>/dev/null | grep -qx 'sb-vault') && (k3d cluster list 2>/dev/null | grep -q 'devops-lab') && echo UP || echo OFF",
+                CheckCmd = "(docker ps --format '{{.Names}}' 2>/dev/null | grep -qx 'sb-c2-vault') && (k3d cluster list 2>/dev/null | grep -q 'devops-lab') && echo UP || echo OFF",
                 ComposeYaml =
-                    "services:\n  vault:\n    image: hashicorp/vault:1.17\n    container_name: sb-vault\n    ports: [\"127.0.0.1:8200:8200\"]\n    environment:\n      VAULT_DEV_ROOT_TOKEN_ID: local-dev-root\n      VAULT_DEV_LISTEN_ADDRESS: 0.0.0.0:8200\n    cap_add: [IPC_LOCK]\n    restart: unless-stopped\n",
+                    "services:\n  vault:\n    image: hashicorp/vault:1.17\n    container_name: sb-c2-vault\n    ports: [\"127.0.0.1:8200:8200\"]\n    environment:\n      VAULT_DEV_ROOT_TOKEN_ID: local-dev-root\n      VAULT_DEV_LISTEN_ADDRESS: 0.0.0.0:8200\n    cap_add: [IPC_LOCK]\n    restart: unless-stopped\n",
                 StartCmd = "docker compose -f ~/devops-sandboxes/combo-gitops/compose.yaml up -d && (k3d cluster list 2>/dev/null | grep -q 'devops-lab' && k3d cluster start devops-lab || k3d cluster create devops-lab --agents 1 -p '8081:80@loadbalancer') && k3d kubeconfig merge devops-lab --kubeconfig-switch-context",
                 StopCmd = "docker compose -f ~/devops-sandboxes/combo-gitops/compose.yaml stop && (k3d cluster list 2>/dev/null | grep -q 'devops-lab' && k3d cluster stop devops-lab || true)",
                 DestroyCmd = "docker compose -f ~/devops-sandboxes/combo-gitops/compose.yaml down -v && rm -rf ~/devops-sandboxes/combo-gitops",
-                LogsCmd = "docker logs --tail 40 sb-vault && kubectl get pods -n argocd 2>/dev/null || echo 'Install Argo CD in k3d via helper cmd!'",
+                LogsCmd = "docker logs --tail 40 sb-c2-vault && kubectl get pods -n argocd 2>/dev/null || echo 'Install Argo CD in k3d via helper cmd!'",
                 HelperLabel = "Install ArgoCD", HelperCmd = "kubectl create namespace argocd 2>/dev/null || true; kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml",
                 Guide = "Starts Vault dev server (8200) + k3d cluster. Click 'Install ArgoCD' to deploy Argo CD straight into the argocd namespace!",
                 LoginNote = "Vault dev token is local-only (local-dev-root) on 127.0.0.1:8200 — never use dev mode in prod!",
@@ -123,8 +123,8 @@ namespace DevOps2027Tracker
                 "combo-sec", "Combos", "COMBO 3", "#F87171",
                 "SonarQube + Local Registry (DevSecOps Gate)", "SAST quality gate + private image registry + Trivy",
                 "~2.5–3.2 GB", "http://localhost:9000",
-                "services:\n  sonarqube:\n    image: sonarqube:lts-community\n    container_name: sb-sonar\n    ports: [\"127.0.0.1:9000:9000\"]\n    environment:\n      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: \"true\"\n    volumes: [sonar_data:/opt/sonarqube/data]\n    restart: unless-stopped\n  registry:\n    image: registry:2\n    container_name: sb-registry\n    ports: [\"127.0.0.1:5000:5000\"]\n    restart: unless-stopped\nvolumes:\n  sonar_data:\n",
-                "sb-sonar", "Check Registry", "curl -sS http://localhost:5000/v2/_catalog",
+                "services:\n  sonarqube:\n    image: sonarqube:lts-community\n    container_name: sb-c3-sonar\n    ports: [\"127.0.0.1:9000:9000\"]\n    environment:\n      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: \"true\"\n    volumes: [sonar_data:/opt/sonarqube/data]\n    restart: unless-stopped\n  registry:\n    image: registry:2\n    container_name: sb-c3-registry\n    ports: [\"127.0.0.1:5000:5000\"]\n    restart: unless-stopped\nvolumes:\n  sonar_data:\n",
+                "sb-c3-sonar", "Check Registry", "curl -sS http://localhost:5000/v2/_catalog",
                 "Spins up SonarQube Community (localhost:9000) + local Docker Registry (localhost:5000). Pair with local Trivy & Gitleaks CLIs!",
                 "Default SonarQube first login: admin / admin (prompts to change on first sign-in).",
                 "trivy image nginx:1.27-alpine --severity CRITICAL,HIGH"
@@ -134,8 +134,8 @@ namespace DevOps2027Tracker
                 "combo-obs", "Combos", "COMBO 4", "#38BDF8",
                 "Prometheus + Grafana + Loki + Jaeger (Obs Stack)", "Full 3-pillar Metrics, Logs & Traces stack in 1 click!",
                 "~1.4–2.0 GB", "http://localhost:3000",
-                "services:\n  prometheus:\n    image: prom/prometheus:latest\n    container_name: sb-prom\n    ports: [\"127.0.0.1:9090:9090\"]\n    restart: unless-stopped\n  grafana:\n    image: grafana/grafana:latest\n    container_name: sb-grafana\n    ports: [\"127.0.0.1:3000:3000\"]\n    restart: unless-stopped\n  loki:\n    image: grafana/loki:3.1.0\n    container_name: sb-loki\n    ports: [\"127.0.0.1:3100:3100\"]\n    restart: unless-stopped\n  jaeger:\n    image: jaegertracing/all-in-one:latest\n    container_name: sb-jaeger\n    ports: [\"127.0.0.1:16686:16686\",\"127.0.0.1:4317:4317\",\"127.0.0.1:4318:4318\"]\n    restart: unless-stopped\n",
-                "sb-grafana", "Ports Health", "curl -sS -o /dev/null -w 'prom=%{http_code} ' http://localhost:9090/-/healthy; curl -sS -o /dev/null -w 'graf=%{http_code} ' http://localhost:3000/api/health; curl -sS -o /dev/null -w 'loki=%{http_code} ' http://localhost:3100/ready; curl -sS -o /dev/null -w 'jaeger=%{http_code}\\n' http://localhost:16686",
+                "services:\n  prometheus:\n    image: prom/prometheus:latest\n    container_name: sb-c4-prom\n    ports: [\"127.0.0.1:9090:9090\"]\n    restart: unless-stopped\n  grafana:\n    image: grafana/grafana:latest\n    container_name: sb-c4-grafana\n    ports: [\"127.0.0.1:3000:3000\"]\n    restart: unless-stopped\n  loki:\n    image: grafana/loki:3.1.0\n    container_name: sb-c4-loki\n    ports: [\"127.0.0.1:3100:3100\"]\n    restart: unless-stopped\n  jaeger:\n    image: jaegertracing/all-in-one:latest\n    container_name: sb-c4-jaeger\n    ports: [\"127.0.0.1:16686:16686\",\"127.0.0.1:4317:4317\",\"127.0.0.1:4318:4318\"]\n    restart: unless-stopped\n",
+                "sb-c4-grafana", "Ports Health", "curl -sS -o /dev/null -w 'prom=%{http_code} ' http://localhost:9090/-/healthy; curl -sS -o /dev/null -w 'graf=%{http_code} ' http://localhost:3000/api/health; curl -sS -o /dev/null -w 'loki=%{http_code} ' http://localhost:3100/ready; curl -sS -o /dev/null -w 'jaeger=%{http_code}\\n' http://localhost:16686",
                 "One-click 3-pillar stack: Grafana (3000), Prometheus (9090), Loki (3100), Jaeger UI (16686) with OTLP gRPC/HTTP (4317/4318)!",
                 "Grafana default login: admin / admin (prompts to update locally).",
                 "curl -sS -o /dev/null -w 'prom=%{http_code} ' http://localhost:9090/-/healthy; curl -sS -o /dev/null -w 'graf=%{http_code} ' http://localhost:3000/api/health; curl -sS -o /dev/null -w 'loki=%{http_code} ' http://localhost:3100/ready; curl -sS -o /dev/null -w 'jaeger=%{http_code}\\n' http://localhost:16686"
@@ -510,11 +510,11 @@ namespace DevOps2027Tracker
 
             list.Add(SimpleCompose(
                 "opentelemetry", "Obs & GenAI", "OTEL", "#A78BFA",
-                "OpenTelemetry Collector (4317 / 4318)", "OTLP gRPC/HTTP receiver & batch pipeline",
+                "OpenTelemetry Collector (4319 / 4320)", "OTLP gRPC 4319 / HTTP 4320 (runs side-by-side w/ Jaeger!)",
                 "~120 MB", "http://localhost:13133",
-                "services:\n  otel:\n    image: otel/opentelemetry-collector-contrib:latest\n    container_name: sb-otel\n    ports: [\"127.0.0.1:4317:4317\",\"127.0.0.1:4318:4318\",\"127.0.0.1:13133:13133\"]\n    restart: unless-stopped\n",
+                "services:\n  otel:\n    image: otel/opentelemetry-collector-contrib:latest\n    container_name: sb-otel\n    ports: [\"127.0.0.1:4319:4317\",\"127.0.0.1:4320:4318\",\"127.0.0.1:13133:13133\"]\n    restart: unless-stopped\n",
                 "sb-otel", "Ports", "docker ps --filter name=sb-otel --format '{{.Ports}}'",
-                "Real OTel Collector Contrib listening on 4317 (gRPC), 4318 (HTTP) & 13133 (health).",
+                "Real OTel Collector Contrib listening on 4319 (gRPC), 4320 (HTTP) & 13133 (health) — isolated from Jaeger's 4317/4318 so both can run side-by-side!",
                 "No login required.",
                 "curl -sS http://localhost:13133/ && echo && docker ps --filter name=sb-otel --format 'table {{.Names}}\\t{{.Status}}\\t{{.Ports}}'"
             ));
