@@ -94,6 +94,8 @@ namespace DevOps2027Tracker
         public bool SlotReminders { get; set; }
         public bool DelayReminders { get; set; }
         public string DelaySnoozeUntilIso { get; set; }
+        public bool AutoGitBackup { get; set; }
+        public string LastGitBackupIso { get; set; }
         public CareerState Career { get; set; }
 
         public ProgressState()
@@ -118,6 +120,8 @@ namespace DevOps2027Tracker
             SlotReminders = true;
             DelayReminders = true;
             DelaySnoozeUntilIso = "";
+            AutoGitBackup = true;
+            LastGitBackupIso = "";
             Career = new CareerState();
         }
     }
@@ -1614,6 +1618,50 @@ namespace DevOps2027Tracker
             string updated = orig.Substring(0, mBlock.Index) + body.ToString() + orig.Substring(mBlock.Index + mBlock.Length);
             File.WriteAllText(wnPath, updated, new UTF8Encoding(false));
             return true;
+        }
+
+        private readonly object _gitSyncLock = new object();
+        private volatile bool _gitBackupRunning = false;
+        public string LastGitBackupStatus { get; private set; }
+
+        public void RunAutoGitBackupAsync()
+        {
+            if (_gitBackupRunning || !State.AutoGitBackup) return;
+            System.Threading.Tasks.Task.Run(delegate { RunAutoGitBackupBlocking(); });
+        }
+
+        public string RunAutoGitBackupBlocking()
+        {
+            if (_gitBackupRunning) return "Backup already in progress.";
+            lock (_gitSyncLock)
+            {
+                _gitBackupRunning = true;
+                try
+                {
+                    string res = SyncStudyNotesToGit();
+                    if (res.IndexOf("No new study-note", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        LastGitBackupStatus = "Up to date (0 changes)";
+                    }
+                    else if (res.IndexOf("fatal:", StringComparison.OrdinalIgnoreCase) >= 0 || res.IndexOf("error:", StringComparison.OrdinalIgnoreCase) >= 0 || res.IndexOf("timed out", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        LastGitBackupStatus = "Offline / retry next cycle";
+                    }
+                    else
+                    {
+                        State.LastGitBackupIso = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+                        SaveStateQuiet();
+                        LastGitBackupStatus = "Backed up to GitHub";
+                    }
+                    return res;
+                }
+                catch (Exception ex)
+                {
+                    LastGitBackupStatus = "Retry next cycle (" + ex.Message + ")";
+                    return LastGitBackupStatus;
+                }
+                finally { _gitBackupRunning = false; }
+            }
         }
 
         public string SyncStudyNotesToGit()
@@ -4919,9 +4967,18 @@ namespace DevOps2027Tracker
             };
             ps.Children.Add(autoCb);
 
-            CheckBox remCb = new CheckBox { Content = "Study-slot tray reminders (08:00 / 09:00 / 09:45)", IsChecked = _eng.State.SlotReminders, Foreground = Theme.Text, FontSize = 12, Margin = new Thickness(0, 0, 0, 12), Cursor = Cursors.Hand };
+            CheckBox remCb = new CheckBox { Content = "Study-slot tray reminders (08:00 / 09:00 / 09:45)", IsChecked = _eng.State.SlotReminders, Foreground = Theme.Text, FontSize = 12, Margin = new Thickness(0, 0, 0, 8), Cursor = Cursors.Hand };
             remCb.Click += delegate { _eng.State.SlotReminders = (remCb.IsChecked == true); _eng.SaveState(); syncOut.Text = "Reminders " + (_eng.State.SlotReminders ? "enabled." : "muted."); };
             ps.Children.Add(remCb);
+
+            CheckBox drCb = new CheckBox { Content = "Auto-backup progress to GitHub every 30m & on exit (DR)", IsChecked = _eng.State.AutoGitBackup, Foreground = Theme.GreenText, FontSize = 12, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4), Cursor = Cursors.Hand };
+            drCb.ToolTip = "Safely commits & pushes only progress.json, week-notes.js, live-stats.js & study notes (never secrets!)";
+            drCb.Click += delegate { _eng.State.AutoGitBackup = (drCb.IsChecked == true); _eng.SaveState(); syncOut.Text = "GitHub DR Auto-Backup " + (_eng.State.AutoGitBackup ? "enabled (every 30m + on exit)." : "paused."); };
+            ps.Children.Add(drCb);
+
+            string drInfo = "Last Cloud DR Backup: " + (string.IsNullOrEmpty(_eng.State.LastGitBackupIso) ? "Not yet pushed this session" : _eng.State.LastGitBackupIso)
+                + (string.IsNullOrEmpty(_eng.LastGitBackupStatus) ? "" : ("  ·  " + _eng.LastGitBackupStatus));
+            ps.Children.Add(new TextBlock { Text = drInfo, FontSize = 10.5, Foreground = Theme.Muted, Margin = new Thickness(22, 0, 0, 10), TextWrapping = TextWrapping.Wrap });
 
             WrapPanel bakRow = new WrapPanel();
             Button bakBtn = Theme.ActionButton("Open Backups (" + _eng.BackupCount() + ")", Theme.Card, Theme.BorderStrong, Theme.Sky, 11, 6, 11.2);
@@ -5289,6 +5346,9 @@ namespace DevOps2027Tracker
                 CheckSlotReminders();
                 // Throttle background git polling to every 120s (75% fewer git.exe spawns!)
                 if (clockTicks % 4 == 0) _eng.RefreshGitOnlyAsync();
+                // Disaster Recovery: auto-backup progress & trackers to GitHub every 30 min when dirty!
+                if (clockTicks % 60 == 0 && _eng.State.AutoGitBackup && _eng.Repo.ProgressDirtyCount > 0)
+                    _eng.RunAutoGitBackupAsync();
                 if (_widget != null && _widget.IsVisible) _widget.Render();
                 if (_dash != null && _dash.IsVisible) _dash.RefreshClockOnly();
             };
@@ -5457,6 +5517,16 @@ namespace DevOps2027Tracker
             if (_clock != null) _clock.Stop();
             if (_watcher != null) _watcher.Dispose();
             if (_tray != null) { _tray.Visible = false; _tray.Dispose(); }
+            // Final DR safety push on clean exit (non-blocking max 10s so app never hangs!)
+            try
+            {
+                if (_eng != null && _eng.State.AutoGitBackup && _eng.Repo.ProgressDirtyCount > 0)
+                {
+                    System.Threading.Tasks.Task t = System.Threading.Tasks.Task.Run(delegate { _eng.RunAutoGitBackupBlocking(); });
+                    t.Wait(10000);
+                }
+            }
+            catch { }
             Shutdown();
         }
     }
