@@ -10,6 +10,6 @@ window.LIVE_STATS = {
   labsDone: 9, labsTotal: 106,
   qaMastered: 15, qaDue: 0, qaTotal: 770,
   videosWatched: 27,
-  todayMinutes: 116, weekMinutes: 119, monthMinutes: 119, totalMinutes: 119,
+  todayMinutes: 117, weekMinutes: 119, monthMinutes: 119, totalMinutes: 119,
   streakDays: 1, sessionCount: 9
 };
