@@ -3329,7 +3329,8 @@ namespace DevOps2027Tracker
         {
             if (_topSandboxBtn == null) return;
             string tip;
-            string summary = SandboxLabUI.TopBladeSummary(out tip);
+            bool isBusyOp;
+            string summary = SandboxLabUI.TopBladeSummary(out tip, out isBusyOp);
             if (string.IsNullOrEmpty(summary))
             {
                 _topSandboxBtn.Visibility = Visibility.Collapsed;
@@ -3338,6 +3339,9 @@ namespace DevOps2027Tracker
             {
                 _topSandboxBtn.Content = summary;
                 _topSandboxBtn.ToolTip = tip;
+                _topSandboxBtn.Background = isBusyOp ? Theme.WarnBg : Theme.GreenBg;
+                _topSandboxBtn.BorderBrush = isBusyOp ? Theme.Warn : Theme.GreenBorder;
+                _topSandboxBtn.Foreground = isBusyOp ? Theme.Warn : Theme.GreenText;
                 _topSandboxBtn.Visibility = Visibility.Visible;
             }
         }

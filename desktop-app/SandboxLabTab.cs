@@ -111,6 +111,7 @@ namespace DevOps2027Tracker
         private static readonly Dictionary<string, string> _ctrMem = new Dictionary<string, string>();
         private static readonly Dictionary<string, string> _ctrFull = new Dictionary<string, string>();
         private static readonly HashSet<string> _busyIds = new HashSet<string>();
+        private static readonly Dictionary<string, string> _busyAction = new Dictionary<string, string>();
         private static readonly object _logLock = new object();
         private static readonly StringBuilder _console = new StringBuilder();
         private static bool _busy = false;
@@ -121,6 +122,13 @@ namespace DevOps2027Tracker
         private static int _availRamMb = -1;
         private static bool _k3dUp = false;
         private static string _kubeCtx = "";
+
+        // Standardized Lifecycle Banner state (works uniformly for all 39 existing + any future sandboxes)
+        private static string _opKind = "";       // "", "working", "provisioned", "stopped", "destroyed", "installed", "error", "info"
+        private static string _opTitle = "";
+        private static string _opDetails = "";
+        private static string _opShortTag = "";   // Shown in global top header blade while an action is in-flight
+        private static SandboxCardSpec _opCard = null;
 
         public static void FocusSandbox(string idOrQuery)
         {
@@ -257,9 +265,15 @@ namespace DevOps2027Tracker
             return t ?? "";
         }
 
-        public static string TopBladeSummary(out string tooltip)
+        public static string TopBladeSummary(out string tooltip, out bool isBusyOp)
         {
+            isBusyOp = (_opKind == "working" && !string.IsNullOrEmpty(_opShortTag));
             List<SandboxCardSpec> up = RunningCards();
+            if (isBusyOp)
+            {
+                tooltip = _opTitle + "\n" + _opDetails + "\nClick to view live progress in Sandbox Lab.";
+                return _opShortTag;
+            }
             if (up.Count == 0)
             {
                 tooltip = "";
@@ -287,6 +301,140 @@ namespace DevOps2027Tracker
             if (up.Count == 2)
                 return "● 2 LABS UP · " + up[0].Badge + ", " + up[1].Badge;
             return "● " + up.Count + " LABS UP · " + up[0].Badge + ", " + up[1].Badge + " +" + (up.Count - 2);
+        }
+
+        private static string GetBusyVerb(string cardId)
+        {
+            lock (_busyIds)
+            {
+                string v;
+                if (_busyAction.TryGetValue(cardId, out v) && !string.IsNullOrEmpty(v)) return v;
+                return "BUSY...";
+            }
+        }
+
+        private static void AppendLineRaw(string text)
+        {
+            lock (_logLock)
+            {
+                _console.AppendLine(text);
+                if (_console.Length > 45000) _console.Remove(0, _console.Length - 32000);
+            }
+        }
+
+        private static string ProbeHostRamLine()
+        {
+            WslExecResult mem = LabPlaygroundUI.RunWslCommand("free -h | awk 'NR==2{print \"RAM \" $3 \"/\" $2 \" (avail \" $7 \")\"}'; free -m | awk 'NR==2{print \"AVAIL_MB=\" $7}'", 6000);
+            string ramLine = "";
+            string[] lines = (mem.Stdout ?? "").Replace("\r\n", "\n").Split('\n');
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string ln = lines[i].Trim();
+                if (ln.StartsWith("AVAIL_MB="))
+                {
+                    int amb;
+                    if (int.TryParse(ln.Substring(9), out amb)) _availRamMb = amb;
+                }
+                else if (ln.Length > 0) ramLine = ln;
+            }
+            return ramLine;
+        }
+
+        // Standard version + runtime introspection probe for ANY sandbox (compose, k3d, cli, hosted)
+        private static void ProbeProvisionedDetails(SandboxCardSpec c, string statCtr, out string containersText, out string versionsText, out string liveMemVal, out string liveFullVal, out string hostRamLine)
+        {
+            containersText = "";
+            versionsText = "";
+            liveMemVal = "";
+            liveFullVal = "";
+            hostRamLine = "";
+
+            StringBuilder script = new StringBuilder();
+            script.AppendLine("echo \"HOSTRAM=$(free -h | awk 'NR==2{print \"RAM \" $3 \"/\" $2 \" (avail \" $7 \")\"}')\"");
+            script.AppendLine("echo \"AVAILMB=$(free -m | awk 'NR==2{print $7}')\"");
+            if (c.Mode == "compose")
+            {
+                script.AppendLine("if [ -f \"$HOME/devops-sandboxes/" + c.Id + "/compose.yaml\" ]; then");
+                script.AppendLine("  docker compose -f \"$HOME/devops-sandboxes/" + c.Id + "/compose.yaml\" ps --format 'CTR={{.Name}}|{{.Image}}|{{.Status}}|{{.Ports}}' 2>/dev/null || true");
+                script.AppendLine("fi");
+                if (!string.IsNullOrEmpty(statCtr))
+                {
+                    script.AppendLine("docker stats --no-stream --format 'STAT={{.MemUsage}}|{{.CPUPerc}}' " + statCtr + " 2>/dev/null || true");
+                    script.AppendLine("VER=$(docker exec " + statCtr + " sh -c '" +
+                        "V=\"\"; " +
+                        "for p in \"terraform:terraform version | head -n1\" \"ansible:ansible --version | head -n1\" \"kubectl:kubectl version --client 2>/dev/null | head -n1\" \"helm:helm version --short\" \"nginx:nginx -v 2>&1\" \"python3:python3 --version\" \"psql:psql --version\" \"vault:vault --version\" \"git:git --version\" \"mvn:mvn -v | head -n1\" \"trivy:trivy --version | head -n1\" \"prometheus:prometheus --version 2>&1 | head -n1\" \"grafana:grafana-server -v 2>&1 | head -n1\" \"java:java -version 2>&1 | head -n1\" \"curl:curl --version | head -n1\"; do " +
+                        "b=${p%%:*}; cmd=${p#*:}; " +
+                        "if command -v \"$b\" >/dev/null 2>&1; then o=$(eval \"$cmd\" 2>/dev/null | head -n1 | tr -d \"\\r\"); [ -n \"$o\" ] && V=\"${V}${V:+ | }${o}\"; fi; " +
+                        "done; " +
+                        "[ -z \"$V\" ] && [ -f /etc/os-release ] && V=$(grep \"^PRETTY_NAME=\" /etc/os-release | cut -d= -f2 | tr -d \"\\\"\"); " +
+                        "echo \"$V\"' 2>/dev/null || true)");
+                    script.AppendLine("echo \"VER=$VER\"");
+                }
+            }
+            else if (c.Mode == "k3d")
+            {
+                script.AppendLine("kubectl get nodes --no-headers -o custom-columns='NAME:.metadata.name,STATUS:.status.conditions[-1].type,VER:.status.nodeInfo.kubeletVersion' 2>/dev/null | sed 's/^/NODE=/' || true");
+                script.AppendLine("echo \"VER=$(k3d version 2>/dev/null | head -n1 | tr -d '\\r') | $(kubectl version --client 2>/dev/null | head -n1 | tr -d '\\r') | ctx: $(kubectl config current-context 2>/dev/null || echo none)\"");
+                script.AppendLine("docker stats --no-stream --format 'STAT={{.MemUsage}}|{{.CPUPerc}}' k3d-devops-lab-server-0 2>/dev/null || true");
+            }
+            else
+            {
+                script.AppendLine("V=\"\"; for p in \"aws:aws --version 2>&1\" \"az:az version --output tsv 2>/dev/null | head -n1\" \"gh:gh --version | head -n1\" \"act:act --version\" \"oc:oc version --client 2>/dev/null | head -n1\" \"argocd:argocd version --client --short 2>/dev/null\" \"terraform:terraform version | head -n1\" \"ansible:ansible --version | head -n1\" \"kubectl:kubectl version --client 2>/dev/null | head -n1\" \"helm:helm version --short\" \"mvn:mvn -v | head -n1\" \"python3:python3 --version\"; do b=${p%%:*}; cmd=${p#*:}; if command -v \"$b\" >/dev/null 2>&1; then o=$(eval \"$cmd\" 2>/dev/null | head -n1 | tr -d '\\r'); [ -n \"$o\" ] && V=\"${V}${V:+ | }${o}\"; fi; done; echo \"VER=$V\"");
+            }
+
+            WslExecResult pr = LabPlaygroundUI.RunWslCommand(script.ToString(), 12000);
+            List<string> ctrs = new List<string>();
+            string[] lines = (pr.Stdout ?? "").Replace("\r\n", "\n").Split('\n');
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string ln = lines[i].Trim();
+                if (ln.StartsWith("HOSTRAM=")) hostRamLine = ln.Substring(8).Trim();
+                else if (ln.StartsWith("AVAILMB=")) { int amb; if (int.TryParse(ln.Substring(8).Trim(), out amb)) _availRamMb = amb; }
+                else if (ln.StartsWith("CTR="))
+                {
+                    string[] sp = ln.Substring(4).Split('|');
+                    string nm = sp.Length > 0 ? sp[0].Trim() : "";
+                    string im = sp.Length > 1 ? sp[1].Trim() : "";
+                    string st2 = sp.Length > 2 ? sp[2].Trim() : "";
+                    string pt = sp.Length > 3 ? sp[3].Trim() : "";
+                    string entry = "• " + nm + "  [" + im + "]  —  " + st2 + (pt.Length > 0 ? ("  (" + pt + ")") : "");
+                    ctrs.Add(entry);
+                }
+                else if (ln.StartsWith("NODE="))
+                {
+                    ctrs.Add("• k3d node: " + ln.Substring(5).Trim());
+                }
+                else if (ln.StartsWith("STAT="))
+                {
+                    string[] sp2 = ln.Substring(5).Split('|');
+                    liveMemVal = sp2.Length > 0 ? sp2[0].Split('/')[0].Trim() : "";
+                    string cpuPart = sp2.Length > 1 ? sp2[1].Trim() : "";
+                    liveFullVal = "RAM " + (sp2.Length > 0 ? sp2[0].Trim() : "") + (cpuPart.Length > 0 ? (" · CPU " + cpuPart) : "");
+                }
+                else if (ln.StartsWith("VER="))
+                {
+                    string v = ln.Substring(4).Trim();
+                    if (v.Length > 220) v = v.Substring(0, 220) + "...";
+                    versionsText = v;
+                }
+            }
+            containersText = string.Join("\n", ctrs.ToArray());
+        }
+
+        private static string ProbePrereqVersions(SandboxItem item)
+        {
+            string cmd = "";
+            if (item.Id == "docker-engine") cmd = "docker --version 2>/dev/null; docker compose version 2>/dev/null";
+            else if (item.Id == "cli-k8s") cmd = "kubectl version --client 2>/dev/null | head -n1; helm version --short 2>/dev/null; k3d version 2>/dev/null | head -n1; argocd version --client --short 2>/dev/null; oc version --client 2>/dev/null | head -n1";
+            else if (item.Id == "cli-iac-sec") cmd = "terraform version 2>/dev/null | head -n1; ansible --version 2>/dev/null | head -n1; trivy --version 2>/dev/null | head -n1; gitleaks version 2>/dev/null; vault --version 2>/dev/null";
+            else if (item.Id == "cli-cloud") cmd = "aws --version 2>&1; az version --output tsv 2>/dev/null | head -n1; gh --version 2>/dev/null | head -n1; act --version 2>/dev/null";
+            else if (item.Id == "cli-py-mvn") cmd = "mvn -v 2>/dev/null | head -n1; \"$HOME/devops-sandboxes/pyvenv/bin/python\" --version 2>/dev/null; \"$HOME/devops-sandboxes/pyvenv/bin/pytest\" --version 2>/dev/null";
+            else return "";
+            WslExecResult vr = LabPlaygroundUI.RunWslCommand(cmd, 10000);
+            string[] ls = (vr.Stdout ?? "").Replace("\r\n", "\n").Split('\n');
+            List<string> clean = new List<string>();
+            for (int i = 0; i < ls.Length; i++) { string s = ls[i].Trim(); if (s.Length > 0) clean.Add(s); }
+            return string.Join("  |  ", clean.ToArray());
         }
 
         public static void ProbeOnStartupAsync(Dispatcher disp, Action onDone)
@@ -422,8 +570,48 @@ namespace DevOps2027Tracker
         private static void RunCardCmdAsync(SandboxCardSpec c, string label, string cmd, bool writeYaml, Dispatcher disp, Action refreshUi)
         {
             if (string.IsNullOrEmpty(cmd)) return;
-            lock (_busyIds) { if (_busyIds.Contains(c.Id)) return; _busyIds.Add(c.Id); }
+            string verb = label == "START" ? "PROVISIONING..." : (label == "DESTROY" ? "KILLING..." : (label == "STOP" ? "STOPPING..." : (label == "LOGS" ? "LOGS..." : "RUNNING...")));
+            lock (_busyIds)
+            {
+                if (_busyIds.Contains(c.Id)) return;
+                _busyIds.Add(c.Id);
+                _busyAction[c.Id] = verb;
+            }
+
+            // Immediate live lifecycle feedback in BOTH top banner & console (works for all 39 + future sandboxes!)
+            string nowTs = DateTime.Now.ToString("HH:mm:ss");
+            _opKind = "working";
+            _opCard = c;
+            if (label == "START")
+            {
+                _opShortTag = "⚙ PROVISIONING · " + c.Badge;
+                _opTitle = "⚙ PROVISIONING LAB · [" + c.Badge + "] " + c.Title + "...";
+                _opDetails = "Applying mem_limit/pids_limit, pulling/starting " + c.Mode + " runtime & probing versions/ports (workspace: ~/devops-sandboxes/" + c.Id + ")...";
+                AppendLineRaw("\n[" + nowTs + "] ⚙ PROVISIONING [" + c.Badge + "] " + c.Title + " (mode=" + c.Mode + ")...");
+            }
+            else if (label == "DESTROY")
+            {
+                _opShortTag = "🔥 KILLING · " + c.Badge;
+                _opTitle = "🔥 KILLING & DESTROYING LAB · [" + c.Badge + "] " + c.Title + "...";
+                _opDetails = "Force-stopping containers, removing Docker networks/volumes & cleaning ~/devops-sandboxes/" + c.Id + "...";
+                AppendLineRaw("\n[" + nowTs + "] 🔥 KILLING & DESTROYING [" + c.Badge + "] " + c.Title + "...");
+            }
+            else if (label == "STOP")
+            {
+                _opShortTag = "⏹ STOPPING · " + c.Badge;
+                _opTitle = "⏹ STOPPING LAB · [" + c.Badge + "] " + c.Title + "...";
+                _opDetails = "Gracefully halting containers (volumes & workspace preserved for fast resume)...";
+                AppendLineRaw("\n[" + nowTs + "] ⏹ STOPPING [" + c.Badge + "] " + c.Title + "...");
+            }
+            else
+            {
+                _opShortTag = "⚙ " + label + " · " + c.Badge;
+                _opTitle = "⚙ RUNNING " + label + " · [" + c.Badge + "] " + c.Title + "...";
+                _opDetails = "Executing sandbox action in WSL2 Ubuntu-24.04...";
+                AppendLineRaw("\n[" + nowTs + "] ⚙ " + label + " [" + c.Badge + "] " + c.Title + "...");
+            }
             refreshUi();
+
             Task.Run(delegate
             {
                 if (writeYaml) WriteCompose(c);
@@ -433,28 +621,88 @@ namespace DevOps2027Tracker
                 string statCtr = c.Mode == "k3d" ? "k3d-devops-lab-server-0" : ContainerForCard(c);
                 string liveMemVal = "";
                 string liveFullVal = "";
-                if (sv == "UP" && !string.IsNullOrEmpty(statCtr) && (c.Mode == "compose" || c.Mode == "k3d"))
+                string ctrsText = "";
+                string versText = "";
+                string hostRam = "";
+
+                if (label == "START" && (r.ExitCode == 0 || sv == "UP"))
                 {
-                    WslExecResult stRes = LabPlaygroundUI.RunWslCommand("docker stats --no-stream --format '{{.MemUsage}}|{{.CPUPerc}}' " + statCtr + " 2>/dev/null || true", 8000);
-                    string sLine = (stRes.Stdout ?? "").Trim().Split('\n').FirstOrDefault() ?? "";
-                    if (sLine.Contains("|"))
-                    {
-                        string[] sp2 = sLine.Split('|');
-                        liveMemVal = sp2.Length > 0 ? sp2[0].Split('/')[0].Trim() : "";
-                        string cpuPart = sp2.Length > 1 ? sp2[1].Trim() : "";
-                        liveFullVal = "Live Docker Stats: RAM " + (sp2.Length > 0 ? sp2[0].Trim() : "") + (cpuPart.Length > 0 ? (" · CPU " + cpuPart) : "");
-                    }
+                    ProbeProvisionedDetails(c, statCtr, out ctrsText, out versText, out liveMemVal, out liveFullVal, out hostRam);
                 }
+                else if (label == "STOP" || label == "DESTROY")
+                {
+                    hostRam = ProbeHostRamLine();
+                }
+
+                string secStr = (r.ElapsedMs / 1000.0).ToString("0.0") + "s";
+                string doneTs = DateTime.Now.ToString("HH:mm:ss");
+                StringBuilder summary = new StringBuilder();
+                string nextKind = "info";
+                string nextTitle = "";
+
+                if (r.ExitCode != 0 && !(label == "START" && sv == "UP"))
+                {
+                    nextKind = "error";
+                    nextTitle = "❌ " + label + " FAILED · [" + c.Badge + "] " + c.Title + " · " + secStr + " (Exit " + r.ExitCode + ")";
+                    string errSnip = !string.IsNullOrEmpty(r.Stderr) ? r.Stderr.Trim() : (r.Stdout ?? "").Trim();
+                    if (errSnip.Length > 320) errSnip = errSnip.Substring(0, 320) + "...";
+                    summary.AppendLine("Status: " + sv + "  |  Workspace: ~/devops-sandboxes/" + c.Id);
+                    if (errSnip.Length > 0) summary.AppendLine("Error: " + errSnip);
+                }
+                else if (label == "START")
+                {
+                    nextKind = "provisioned";
+                    nextTitle = "✅ LAB PROVISIONED · [" + c.Badge + "] " + c.Title + "  ·  " + secStr + "  ·  Status: " + sv;
+                    summary.AppendLine("Workspace: ~/devops-sandboxes/" + c.Id + "  |  Mode: " + c.Mode + "  |  Resource Guard: mem_limit + pids_limit active");
+                    if (!string.IsNullOrEmpty(ctrsText)) summary.AppendLine("Running Runtime:\n" + ctrsText);
+                    if (!string.IsNullOrEmpty(versText)) summary.AppendLine("Detected Versions: " + versText);
+                    if (!string.IsNullOrEmpty(c.PortUrl)) summary.AppendLine("Access URL: " + c.PortUrl + " (localhost-only 127.0.0.1)");
+                    if (!string.IsNullOrEmpty(liveFullVal) || !string.IsNullOrEmpty(hostRam))
+                        summary.AppendLine("Resources: " + (!string.IsNullOrEmpty(liveFullVal) ? (liveFullVal + "  |  ") : "") + (!string.IsNullOrEmpty(hostRam) ? ("Host " + hostRam) : ""));
+                    if (!string.IsNullOrEmpty(c.LoginNote)) summary.AppendLine("Auth / Credentials: " + c.LoginNote);
+                    if (!string.IsNullOrEmpty(c.QuickCmd)) summary.AppendLine("Quick Command: " + c.QuickCmd);
+                }
+                else if (label == "STOP")
+                {
+                    nextKind = "stopped";
+                    nextTitle = "⏹ LAB STOPPED · [" + c.Badge + "] " + c.Title + "  ·  " + secStr + "  ·  Status: " + sv;
+                    summary.AppendLine("Containers gracefully halted. Volumes & workspace preserved at ~/devops-sandboxes/" + c.Id + " (click 'Start' to resume).");
+                    if (!string.IsNullOrEmpty(hostRam)) summary.AppendLine("WSL2 Host: " + hostRam);
+                }
+                else if (label == "DESTROY")
+                {
+                    nextKind = "destroyed";
+                    nextTitle = "🗑 LAB DESTROYED & CLEANED · [" + c.Badge + "] " + c.Title + "  ·  " + secStr + "  ·  Status: " + sv;
+                    summary.AppendLine("Killed containers, removed networks/volumes & deleted ~/devops-sandboxes/" + c.Id + " cleanly.");
+                    if (!string.IsNullOrEmpty(hostRam)) summary.AppendLine("Memory Reclaimed · WSL2 Host: " + hostRam);
+                }
+                else
+                {
+                    nextKind = "info";
+                    nextTitle = "✓ " + label + " COMPLETE · [" + c.Badge + "] " + c.Title + "  ·  " + secStr;
+                    string snip = (r.Stdout ?? "").Trim();
+                    if (snip.Length > 260) snip = snip.Substring(0, 260) + "...";
+                    summary.AppendLine(snip.Length > 0 ? snip : "Completed with exit code 0 (see live console below for full output).");
+                }
+
+                string reportBody = summary.ToString().TrimEnd();
+                StringBuilder logBlock = new StringBuilder();
+                logBlock.AppendLine("══════════════════════════════════════════════════════════════════");
+                logBlock.AppendLine("[" + doneTs + "] " + nextTitle);
+                if (reportBody.Length > 0) logBlock.AppendLine(reportBody);
+                logBlock.AppendLine("══════════════════════════════════════════════════════════════════");
+
                 disp.BeginInvoke(new Action(delegate
                 {
-                    AppendOut(c.Badge + " · " + c.Title + " · " + label, r);
+                    AppendLineRaw(logBlock.ToString());
+                    AppendOut(c.Badge + " · " + label + " RAW OUTPUT", r);
                     _status[c.Id] = sv.Length > 22 ? sv.Substring(0, 22) : sv;
                     if (!string.IsNullOrEmpty(statCtr))
                     {
                         if (sv == "UP" && liveMemVal.Length > 0)
                         {
                             _ctrMem[statCtr] = liveMemVal;
-                            _ctrFull[statCtr] = liveFullVal;
+                            _ctrFull[statCtr] = "Live Docker Stats: " + liveFullVal;
                         }
                         else if (sv != "UP")
                         {
@@ -462,7 +710,17 @@ namespace DevOps2027Tracker
                             _ctrFull.Remove(statCtr);
                         }
                     }
-                    lock (_busyIds) { _busyIds.Remove(c.Id); }
+                    if (!string.IsNullOrEmpty(hostRam)) _hostSummary = hostRam;
+                    _opKind = nextKind;
+                    _opTitle = nextTitle;
+                    _opDetails = reportBody;
+                    _opShortTag = "";
+                    _opCard = c;
+                    lock (_busyIds)
+                    {
+                        _busyIds.Remove(c.Id);
+                        _busyAction.Remove(c.Id);
+                    }
                     refreshUi();
                 }));
             });
@@ -507,24 +765,50 @@ namespace DevOps2027Tracker
             instAll.Click += delegate
             {
                 if (_busy) return;
-                _busy = true; refreshUi();
+                _busy = true;
+                _opKind = "working";
+                _opCard = null;
+                _opShortTag = "⬇ INSTALLING ALL CLIS";
+                _opTitle = "⬇ INSTALLING ALL 5 PREREQUISITE PACKS (Docker + K8s + IaC + Cloud + Python/Maven)...";
+                _opDetails = "Running 1-click WSL2 setup scripts sequentially and verifying binary versions...";
+                AppendLineRaw("\n[" + DateTime.Now.ToString("HH:mm:ss") + "] ⬇ INSTALLING ALL 5 PREREQUISITE PACKS...");
+                refreshUi();
                 Task.Run(delegate
                 {
+                    List<string> installedSummary = new List<string>();
                     for (int pi = 0; pi < prereqs.Count; pi++)
                     {
                         SandboxItem pItem = prereqs[pi];
+                        disp.BeginInvoke(new Action(delegate
+                        {
+                            _opTitle = "⬇ INSTALLING (" + (pi + 1) + "/5) · " + pItem.Title + "...";
+                            _opDetails = "Tools: " + pItem.Tools;
+                            refreshUi();
+                        }));
                         WriteScript(pItem);
                         WslExecResult r = LabPlaygroundUI.RunWslCommand("bash ~/devops-sandboxes/scripts/" + pItem.Id + ".sh", 300000);
                         WslExecResult sr = LabPlaygroundUI.RunWslCommand(pItem.CheckCmd, 10000);
                         string sv = (sr.Stdout ?? "").Trim().Split('\n').LastOrDefault() ?? "MISS";
+                        string vers = ProbePrereqVersions(pItem);
+                        installedSummary.Add((sv == "UP" ? "✓ " : "✗ ") + pItem.Title + (vers.Length > 0 ? (": " + vers) : ""));
                         disp.BeginInvoke(new Action(delegate
                         {
+                            AppendLineRaw("[" + DateTime.Now.ToString("HH:mm:ss") + "] " + (sv == "UP" ? "✅ INSTALLED" : "⚠ CHECK") + " · " + pItem.Title + (vers.Length > 0 ? (" — " + vers) : ""));
                             AppendOut("INSTALL · " + pItem.Title, r);
                             _status[pItem.Id] = sv.Length > 22 ? sv.Substring(0, 22) : sv;
                             refreshUi();
                         }));
                     }
-                    disp.BeginInvoke(new Action(delegate { _busy = false; refreshUi(); }));
+                    string allSum = string.Join("\n", installedSummary.ToArray());
+                    disp.BeginInvoke(new Action(delegate
+                    {
+                        _opKind = "installed";
+                        _opTitle = "✅ ALL PREREQUISITE PACKS COMPLETED";
+                        _opDetails = allSum;
+                        _opShortTag = "";
+                        _busy = false;
+                        refreshUi();
+                    }));
                 });
             };
             br.Children.Add(instAll);
@@ -546,17 +830,114 @@ namespace DevOps2027Tracker
             killAll.Click += delegate
             {
                 if (!Theme.ConfirmToggle("Destroy ALL running sandboxes & k3d cluster (frees RAM & volumes)", false)) return;
-                _busy = true; refreshUi();
+                _busy = true;
+                _opKind = "working";
+                _opCard = null;
+                _opShortTag = "🔥 KILLING ALL LABS";
+                _opTitle = "🔥 KILLING & DESTROYING ALL RUNNING SANDBOXES + K3D CLUSTER...";
+                _opDetails = "Running 'docker compose down -v' across ~/devops-sandboxes/* and deleting k3d-devops-lab...";
+                AppendLineRaw("\n[" + DateTime.Now.ToString("HH:mm:ss") + "] 🔥 KILLING & DESTROYING ALL RUNNING SANDBOXES...");
+                refreshUi();
                 Task.Run(delegate
                 {
                     WslExecResult r = LabPlaygroundUI.RunWslCommand("for f in ~/devops-sandboxes/*/compose.yaml; do [ -f \"$f\" ] && docker compose -f \"$f\" down -v || true; done; (k3d cluster list 2>/dev/null | grep -q 'devops-lab' && k3d cluster delete devops-lab || true); echo 'ALL_DESTROYED'", 120000);
-                    disp.BeginInvoke(new Action(delegate { AppendOut("DESTROY ALL SANDBOXES", r); _status.Clear(); _busy = false; refreshUi(); }));
+                    string hostRam = ProbeHostRamLine();
+                    string secStr = (r.ElapsedMs / 1000.0).ToString("0.0") + "s";
+                    disp.BeginInvoke(new Action(delegate
+                    {
+                        AppendLineRaw("══════════════════════════════════════════════════════════════════\n[" + DateTime.Now.ToString("HH:mm:ss") + "] 🗑 ALL SANDBOXES DESTROYED & CLEANED (" + secStr + ") · " + hostRam + "\n══════════════════════════════════════════════════════════════════");
+                        AppendOut("DESTROY ALL SANDBOXES", r);
+                        for (int ci = 0; ci < allCards.Count; ci++)
+                        {
+                            SandboxCardSpec sc = allCards[ci];
+                            if (sc.Mode == "compose" || sc.Mode == "k3d") _status[sc.Id] = "OFF";
+                        }
+                        _ctrMem.Clear();
+                        _ctrFull.Clear();
+                        _k3dUp = false;
+                        if (!string.IsNullOrEmpty(hostRam)) _hostSummary = hostRam;
+                        _opKind = "destroyed";
+                        _opTitle = "🗑 ALL SANDBOXES DESTROYED & CLEANED · " + secStr;
+                        _opDetails = "Stopped & removed all compose stacks, volumes & k3d cluster.\nMemory Reclaimed · WSL2 Host: " + hostRam;
+                        _opShortTag = "";
+                        _busy = false;
+                        refreshUi();
+                    }));
                 });
             };
             br.Children.Add(killAll);
             Grid.SetColumn(br, 1); bg.Children.Add(br);
             banner.Child = bg;
             root.Children.Add(banner);
+
+            // STANDARD LIFECYCLE ACTIVITY & PROVISIONED/DESTROYED REPORT BANNER (All 39 + future sandboxes!)
+            if (!string.IsNullOrEmpty(_opKind) && !string.IsNullOrEmpty(_opTitle))
+            {
+                bool isWork = (_opKind == "working");
+                bool isOk = (_opKind == "provisioned" || _opKind == "installed");
+                bool isDest = (_opKind == "destroyed");
+                bool isErr = (_opKind == "error");
+                MediaBrush opBg = isWork ? Theme.BrushHex("#132036") : (isOk ? Theme.BrushHex("#0A2018") : (isDest ? Theme.BrushHex("#241219") : (isErr ? Theme.BrushHex("#2A1115") : Theme.PanelSoft)));
+                MediaBrush opBd = isWork ? Theme.Sky : (isOk ? Theme.GreenBorder : (isDest ? Theme.Danger : (isErr ? Theme.Danger : Theme.Warn)));
+                MediaBrush opFg = isWork ? Theme.Sky : (isOk ? Theme.GreenText : (isDest ? Theme.BrushHex("#FDA4AF") : (isErr ? Theme.Danger : Theme.Warn)));
+
+                Border opBanner = new Border
+                {
+                    Background = opBg, BorderBrush = opBd, BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(11), Padding = new Thickness(13, 9, 13, 9),
+                    Margin = new Thickness(0, 0, 0, 9)
+                };
+                StackPanel opSp = new StackPanel();
+                Grid opHdr = new Grid();
+                opHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                opHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                opHdr.Children.Add(new TextBlock { Text = _opTitle, FontSize = 11.4, FontWeight = FontWeights.Bold, Foreground = opFg, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
+
+                WrapPanel opBtns = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+                if (_opKind == "provisioned" && _opCard != null)
+                {
+                    SandboxCardSpec capOpCard = _opCard;
+                    Button opSh = Theme.ActionButton("Open Shell", Theme.BrushHex("#132A4A"), Theme.Sky, Theme.Sky, 8, 3, 9.8);
+                    opSh.Margin = new Thickness(6, 0, 4, 0);
+                    opSh.Click += delegate { OpenInteractiveShell(capOpCard); };
+                    opBtns.Children.Add(opSh);
+                    if (!string.IsNullOrEmpty(capOpCard.PortUrl))
+                    {
+                        Button opUi = Theme.ActionButton("Open UI", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 8, 3, 9.8);
+                        opUi.Margin = new Thickness(0, 0, 4, 0);
+                        opUi.Click += delegate { TrackerEngine.OpenUrl(capOpCard.PortUrl); };
+                        opBtns.Children.Add(opUi);
+                    }
+                    if (!string.IsNullOrEmpty(capOpCard.QuickCmd))
+                    {
+                        Button opCpCmd = LabPlaygroundUI.MakeCopyButton(capOpCard.QuickCmd, "Copy Quick Cmd");
+                        opCpCmd.Margin = new Thickness(0, 0, 4, 0);
+                        opBtns.Children.Add(opCpCmd);
+                    }
+                }
+                if (!isWork)
+                {
+                    Button opCp = LabPlaygroundUI.MakeCopyButton(_opTitle + "\n" + _opDetails, "Copy Details");
+                    opCp.Margin = new Thickness(4, 0, 4, 0);
+                    opBtns.Children.Add(opCp);
+                    Button opDim = Theme.ActionButton("✕", Theme.Card, Theme.Border, Theme.Muted, 7, 2, 9.6);
+                    opDim.ToolTip = "Dismiss status report";
+                    opDim.Click += delegate { _opKind = ""; _opTitle = ""; _opDetails = ""; _opCard = null; refreshUi(); };
+                    opBtns.Children.Add(opDim);
+                }
+                Grid.SetColumn(opBtns, 1);
+                opHdr.Children.Add(opBtns);
+                opSp.Children.Add(opHdr);
+
+                if (!string.IsNullOrEmpty(_opDetails))
+                {
+                    TextBox detTb = LabPlaygroundUI.MakeSelectableText(_opDetails, Theme.BrushHex("#E2E8F0"), 10.4, "Consolas", false);
+                    detTb.Margin = new Thickness(0, 6, 0, 0);
+                    opSp.Children.Add(detTb);
+                }
+                opBanner.Child = opSp;
+                root.Children.Add(opBanner);
+            }
 
             // ACTIVE RUNNING SANDBOXES TOP BLADE — Instant visibility & 1-click controls without scrolling!
             if (runningCards.Count > 0)
@@ -618,7 +999,7 @@ namespace DevOps2027Tracker
                     rLeft.Children.Add(rBadge);
                     rLeft.Children.Add(new TextBlock { Text = rc.Title, FontSize = 11.4, FontWeight = FontWeights.Bold, Foreground = Theme.GreenText, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
 
-                    Border rMemPill = Theme.Pill(rcBusy ? "BUSY..." : (string.IsNullOrEmpty(rcMem) ? "RUNNING" : ("UP · " + rcMem)), Theme.PanelSoft, rcBusy ? Theme.Warn : Theme.GreenText, rcBusy ? Theme.Warn : Theme.GreenText, 8.5);
+                    Border rMemPill = Theme.Pill(rcBusy ? GetBusyVerb(rc.Id) : (string.IsNullOrEmpty(rcMem) ? "RUNNING" : ("UP · " + rcMem)), Theme.PanelSoft, rcBusy ? Theme.Warn : Theme.GreenText, rcBusy ? Theme.Warn : Theme.GreenText, 8.5);
                     if (!string.IsNullOrEmpty(rcTip)) rMemPill.ToolTip = rcTip;
                     rMemPill.Margin = new Thickness(0, 0, 8, 0);
                     rLeft.Children.Add(rMemPill);
@@ -739,14 +1120,36 @@ namespace DevOps2027Tracker
                 ib.Click += delegate
                 {
                     if (_busy) return;
-                    _busy = true; refreshUi();
+                    _busy = true;
+                    _opKind = "working";
+                    _opCard = null;
+                    _opShortTag = "⬇ INSTALLING · " + capIt.Id;
+                    _opTitle = "⬇ INSTALLING PREREQUISITE · " + capIt.Title + "...";
+                    _opDetails = "Tools: " + capIt.Tools + " — running 1-click WSL2 setup script & verifying binary versions...";
+                    AppendLineRaw("\n[" + DateTime.Now.ToString("HH:mm:ss") + "] ⬇ INSTALLING " + capIt.Title + " (" + capIt.Tools + ")...");
+                    refreshUi();
                     Task.Run(delegate
                     {
                         WriteScript(capIt);
                         WslExecResult r = LabPlaygroundUI.RunWslCommand("bash ~/devops-sandboxes/scripts/" + capIt.Id + ".sh", 300000);
                         WslExecResult sr = LabPlaygroundUI.RunWslCommand(capIt.CheckCmd, 10000);
                         string sv = (sr.Stdout ?? "").Trim().Split('\n').LastOrDefault() ?? "MISS";
-                        disp.BeginInvoke(new Action(delegate { AppendOut("INSTALL · " + capIt.Title, r); _status[capIt.Id] = sv.Length > 22 ? sv.Substring(0, 22) : sv; _busy = false; refreshUi(); }));
+                        string vers = ProbePrereqVersions(capIt);
+                        string secStr = (r.ElapsedMs / 1000.0).ToString("0.0") + "s";
+                        disp.BeginInvoke(new Action(delegate
+                        {
+                            string hdrLine = (sv == "UP" ? "✅ INSTALLED · " : "⚠ CHECK INSTALL · ") + capIt.Title + " · " + secStr;
+                            string detLine = "Tools: " + capIt.Tools + "\nStatus: " + sv + (vers.Length > 0 ? ("\nInstalled Versions: " + vers) : "");
+                            AppendLineRaw("══════════════════════════════════════════════════════════════════\n[" + DateTime.Now.ToString("HH:mm:ss") + "] " + hdrLine + "\n" + detLine + "\n══════════════════════════════════════════════════════════════════");
+                            AppendOut("INSTALL · " + capIt.Title + " RAW OUTPUT", r);
+                            _status[capIt.Id] = sv.Length > 22 ? sv.Substring(0, 22) : sv;
+                            _opKind = sv == "UP" ? "installed" : "error";
+                            _opTitle = hdrLine;
+                            _opDetails = detLine;
+                            _opShortTag = "";
+                            _busy = false;
+                            refreshUi();
+                        }));
                     });
                 };
                 pw.Children.Add(ib);
@@ -809,10 +1212,15 @@ namespace DevOps2027Tracker
             Grid ch = new Grid { Margin = new Thickness(0, 0, 0, 5) };
             ch.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             ch.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            ch.Children.Add(new TextBlock { Text = "SANDBOX EXECUTION CONSOLE (LIVE OUTPUT)", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Theme.Green, VerticalAlignment = VerticalAlignment.Center });
+            ch.Children.Add(new TextBlock { Text = "SANDBOX EXECUTION CONSOLE (STANDARD LIFECYCLE REPORTS + LIVE OUTPUT)", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Theme.Green, VerticalAlignment = VerticalAlignment.Center });
+            WrapPanel cBtns = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+            Button cpLog = LabPlaygroundUI.MakeCopyButton(_console.ToString(), "Copy Logs");
+            cpLog.Margin = new Thickness(0, 0, 5, 0);
+            cBtns.Children.Add(cpLog);
             Button clr = Theme.ActionButton("Clear", Theme.Card, Theme.Border, Theme.Muted, 8, 2, 10);
             clr.Click += delegate { _console.Clear(); refreshUi(); };
-            Grid.SetColumn(clr, 1); ch.Children.Add(clr);
+            cBtns.Children.Add(clr);
+            Grid.SetColumn(cBtns, 1); ch.Children.Add(cBtns);
             csp.Children.Add(ch);
             TextBox outTb = new TextBox
             {
@@ -870,7 +1278,7 @@ namespace DevOps2027Tracker
                 _ctrMem.TryGetValue(statCtr, out liveMem);
                 _ctrFull.TryGetValue(statCtr, out liveTip);
             }
-            string pillText = cardBusy ? "BUSY..." : (isUp ? (string.IsNullOrEmpty(liveMem) ? "RUNNING" : ("UP · " + liveMem)) : st);
+            string pillText = cardBusy ? GetBusyVerb(c.Id) : (isUp ? (string.IsNullOrEmpty(liveMem) ? "RUNNING" : ("UP · " + liveMem)) : st);
             Border sb = Theme.Pill(pillText, Theme.PanelSoft, stFg, stFg, 8.5);
             if (!string.IsNullOrEmpty(liveTip)) sb.ToolTip = liveTip;
             sb.Margin = new Thickness(6, 0, 0, 0);
