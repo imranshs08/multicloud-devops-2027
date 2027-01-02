@@ -242,6 +242,14 @@ namespace DevOps2027Tracker
         private static Dictionary<string, List<bool>> _checkResults = new Dictionary<string, List<bool>>();
         private static Dictionary<string, string> _lastStatus = new Dictionary<string, string>();
 
+        // #6: 15-Minute Timed CKA / SRE Incident Drill Mode (3 random labs + live Cert Readiness sync)
+        private static bool _drillActive = false;
+        private static bool _pendingStartDrill = false;
+        private static List<string> _drillIds = new List<string>();
+        private static HashSet<string> _drillPassed = new HashSet<string>();
+        private static DateTime _drillStartUtc = DateTime.UtcNow;
+        private static string _drillSummary = "";
+
         // Direct-typing persistent native WSL2 conhost.exe terminal state
         private static WslConhostHost _activeHost = null;
         private static TextBlock _activeStatusTb = null;
@@ -250,6 +258,11 @@ namespace DevOps2027Tracker
         public static void SelectChallenge(string id)
         {
             if (string.IsNullOrEmpty(id)) return;
+            if (id == "__DRILL__")
+            {
+                _pendingStartDrill = true;
+                return;
+            }
             _selectedId = id;
             if (id.StartsWith("p2_")) { _selectedPhase = "P2"; }
             else if (id.StartsWith("p3_")) { _selectedPhase = "P3"; }
@@ -684,6 +697,63 @@ namespace DevOps2027Tracker
             _blindTimer.Start();
         }
 
+        private static void BeginIncidentDrill(List<PgChallenge> phasePool, List<PgChallenge> grandPool, Func<string, bool> isLabDone)
+        {
+            List<PgChallenge> candidates = new List<PgChallenge>();
+            for (int i = 0; i < phasePool.Count; i++)
+                if (phasePool[i].Checks != null && phasePool[i].Checks.Count > 0 && !isLabDone(phasePool[i].Id))
+                    candidates.Add(phasePool[i]);
+            if (candidates.Count < 3)
+            {
+                for (int i = 0; i < phasePool.Count; i++)
+                    if (phasePool[i].Checks != null && phasePool[i].Checks.Count > 0 && !candidates.Contains(phasePool[i]))
+                        candidates.Add(phasePool[i]);
+            }
+            if (candidates.Count < 3)
+            {
+                for (int i = 0; i < grandPool.Count; i++)
+                    if (grandPool[i].Checks != null && grandPool[i].Checks.Count > 0 && !candidates.Contains(grandPool[i]))
+                        candidates.Add(grandPool[i]);
+            }
+            Random rng = new Random();
+            for (int i = candidates.Count - 1; i > 0; i--)
+            {
+                int j = rng.Next(i + 1);
+                PgChallenge tmp = candidates[i];
+                candidates[i] = candidates[j];
+                candidates[j] = tmp;
+            }
+            _drillIds.Clear();
+            _drillPassed.Clear();
+            int take = Math.Min(3, candidates.Count);
+            for (int i = 0; i < take; i++) _drillIds.Add(candidates[i].Id);
+            if (_drillIds.Count == 0) return;
+
+            _drillActive = true;
+            _drillSummary = "";
+            _drillStartUtc = DateTime.UtcNow;
+            _blindMode = true;
+            _hintLevel = 0;
+            _solOpen = false;
+            SelectChallenge(_drillIds[0]);
+            StartBlindTimer(15);
+        }
+
+        private static void FinishIncidentDrill(bool completedAll)
+        {
+            TimeSpan elapsed = DateTime.UtcNow - _drillStartUtc;
+            int mins = (int)elapsed.TotalMinutes;
+            int secs = elapsed.Seconds;
+            int passed = _drillPassed.Count;
+            int total = _drillIds.Count;
+            _drillActive = false;
+            _blindMode = false;
+            StopBlindTimer();
+            _drillSummary = (completedAll ? "🏆 15m INCIDENT DRILL COMPLETE" : "⏱ 15m INCIDENT DRILL ENDED") +
+                "  ·  Score: " + passed + " / " + total + " Passed (" + mins + "m " + secs.ToString("00") + "s)" +
+                "  ·  Passed labs auto-synced to Cert Exam Domain Readiness Matrix (AZ-104 · CKA · SAA-C03)!";
+        }
+
         public static UIElement BuildPlayground(TrackerEngine eng, Dispatcher disp, Action refreshUi, bool isMaximized, Action onToggleMaximize)
         {
             EnsureShell(disp);
@@ -714,6 +784,17 @@ namespace DevOps2027Tracker
                 string mv = "";
                 return eng.State.LabsMastery.TryGetValue(lid, out mv) && !string.IsNullOrEmpty(mv);
             };
+            if (_pendingStartDrill)
+            {
+                _pendingStartDrill = false;
+                BeginIncidentDrill(all, grandAll, isLabDone);
+                curPack = packs.FirstOrDefault(p => p.Phase == _selectedPhase) ?? packs[0];
+                all = curPack.Challenges;
+                visible = _selectedSec == "all" ? all : all.Where(c => c.Section == _selectedSec).ToList();
+                if (visible.Count == 0) { _selectedSec = "all"; visible = all; }
+                cur = visible.FirstOrDefault(c => c.Id == _selectedId) ?? all.FirstOrDefault(c => c.Id == _selectedId) ?? visible[0];
+                _selectedId = cur.Id;
+            }
             int doneCnt = all.Count(c => isLabDone(c.Id));
             int masteredCnt = all.Count(c => eng.State.LabsMastery.ContainsKey(c.Id) && !string.IsNullOrEmpty(eng.State.LabsMastery[c.Id]));
             int grandDone = grandAll.Count(c => isLabDone(c.Id));
@@ -764,6 +845,17 @@ namespace DevOps2027Tracker
             }
             else _blindTimerText = null;
 
+            Button drillBtn = Theme.ActionButton(_drillActive ? "End Drill" : "15m Incident Drill", _drillActive ? Theme.BrushArgb(255, 50, 22, 26) : Theme.BrushHex("#1A1838"), _drillActive ? Theme.Danger : Theme.Indigo, _drillActive ? Theme.Danger : Theme.Indigo, 10, 5, 10.8);
+            drillBtn.Margin = new Thickness(0, 0, 6, 0);
+            drillBtn.ToolTip = "15-Minute Timed CKA/SRE Exam Drill: draws 3 random incident labs in Blind Mode, auto-grades via live WSL2 & updates Cert Readiness!";
+            drillBtn.Click += delegate
+            {
+                if (_drillActive) { FinishIncidentDrill(false); }
+                else { BeginIncidentDrill(all, grandAll, isLabDone); }
+                refreshUi();
+            };
+            bRight.Children.Add(drillBtn);
+
             Button blindBtn = Theme.ActionButton(_blindMode ? "Exit Blind" : "Exam Mode", _blindMode ? Theme.BrushArgb(255, 45, 36, 15) : Theme.Card, _blindMode ? Theme.Warn : Theme.Border, _blindMode ? Theme.Warn : Theme.Text, 10, 5, 10.8);
             blindBtn.Margin = new Thickness(0, 0, 6, 0);
             blindBtn.Click += delegate
@@ -787,6 +879,74 @@ namespace DevOps2027Tracker
             Grid.SetColumn(bRight, 1); bg.Children.Add(bRight);
             banner.Child = bg;
             sp.Children.Add(banner);
+
+            // Active 15m Incident Drill Scorecard Strip (or Final Drill Result Banner)
+            if (_drillActive && _drillIds.Count > 0)
+            {
+                Border dBox = new Border
+                {
+                    Background = Theme.BrushHex("#12152E"),
+                    BorderBrush = Theme.Indigo,
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(10),
+                    Padding = new Thickness(12, 8, 12, 8),
+                    Margin = new Thickness(0, 0, 0, 8)
+                };
+                Grid dg = new Grid();
+                dg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                dg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                dg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                dg.Children.Add(new TextBlock
+                {
+                    Text = "⚡ 15m TIMED INCIDENT DRILL  ·  " + _drillPassed.Count + "/" + _drillIds.Count + " PASSED  ",
+                    FontSize = 10.8, FontWeight = FontWeights.Bold, Foreground = Theme.Indigo, VerticalAlignment = VerticalAlignment.Center
+                });
+
+                WrapPanel dPills = new WrapPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 8, 0) };
+                for (int di = 0; di < _drillIds.Count; di++)
+                {
+                    string did = _drillIds[di];
+                    PgChallenge dCh = grandAll.FirstOrDefault(x => x.Id == did);
+                    bool dPass = _drillPassed.Contains(did);
+                    bool dCur = (did == _selectedId);
+                    string lbl = "#" + (di + 1) + " " + (dCh != null ? dCh.Code : did) + (dPass ? " ✓" : (dCur ? " ●" : ""));
+                    Button db = Theme.ActionButton(lbl, dPass ? Theme.GreenBg : (dCur ? Theme.BlueBg : Theme.Card), dPass ? Theme.GreenBorder : (dCur ? Theme.Sky : Theme.Border), dPass ? Theme.GreenText : (dCur ? Theme.Sky : Theme.Muted), 9, 3, 10.2);
+                    db.Margin = new Thickness(0, 0, 5, 0);
+                    db.ToolTip = dCh != null ? (dCh.Title + " — click to jump") : did;
+                    string capDid = did;
+                    db.Click += delegate { SelectChallenge(capDid); refreshUi(); };
+                    dPills.Children.Add(db);
+                }
+                Grid.SetColumn(dPills, 1); dg.Children.Add(dPills);
+
+                Button finBtn = Theme.ActionButton("Submit Drill", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 9, 3, 10);
+                finBtn.Click += delegate { FinishIncidentDrill(_drillPassed.Count == _drillIds.Count); refreshUi(); };
+                Grid.SetColumn(finBtn, 2); dg.Children.Add(finBtn);
+
+                dBox.Child = dg;
+                sp.Children.Add(dBox);
+            }
+            else if (!string.IsNullOrEmpty(_drillSummary))
+            {
+                Border dsBox = new Border
+                {
+                    Background = Theme.BrushHex("#0B2018"),
+                    BorderBrush = Theme.GreenBorder,
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(10),
+                    Padding = new Thickness(12, 8, 12, 8),
+                    Margin = new Thickness(0, 0, 0, 8)
+                };
+                Grid dsg = new Grid();
+                dsg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                dsg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                dsg.Children.Add(new TextBlock { Text = _drillSummary, FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Theme.GreenText, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
+                Button dimDs = Theme.ActionButton("✕", Theme.Card, Theme.Border, Theme.Muted, 7, 2, 9.6);
+                dimDs.Click += delegate { _drillSummary = ""; refreshUi(); };
+                Grid.SetColumn(dimDs, 1); dsg.Children.Add(dimDs);
+                dsBox.Child = dsg;
+                sp.Children.Add(dsBox);
+            }
 
             // Dynamic Section Filter Pills for Active Phase
             WrapPanel secBar = new WrapPanel { Margin = new Thickness(0, 0, 0, 7) };
@@ -1035,6 +1195,19 @@ namespace DevOps2027Tracker
                                     eng.State.LabsMastery[chCap.Id] = rank;
                                 eng.State.LabsDone[chCap.Id] = true;
                                 eng.SaveState();
+                                if (_drillActive && _drillIds.Contains(chCap.Id))
+                                {
+                                    _drillPassed.Add(chCap.Id);
+                                    if (_drillPassed.Count >= _drillIds.Count)
+                                    {
+                                        FinishIncidentDrill(true);
+                                    }
+                                    else
+                                    {
+                                        string nextPending = _drillIds.FirstOrDefault(x => !_drillPassed.Contains(x));
+                                        if (!string.IsNullOrEmpty(nextPending)) SelectChallenge(nextPending);
+                                    }
+                                }
                             }
                             _isGrading = false;
                             refreshUi();

@@ -130,6 +130,11 @@ namespace DevOps2027Tracker
         private static int _autoStopMinutes = 60; // KodeKloud-style RAM guard: 60 -> 120 -> 0 (OFF)
         private static DispatcherTimer _autoStopTimer = null;
         private static Action _lastRefreshUi = null;
+        private static string _rightPaneMode = "logs"; // "logs" or "pty" (embedded xterm.js ConPTY!)
+        private static bool _liveStatsAuto = true;
+        private static bool _liveStatsBusy = false;
+        private static DispatcherTimer _liveStatsTimer = null;
+        public static bool IsSandboxTabActive = false;
 
         // Standardized Lifecycle Banner state (works uniformly for all 39 existing + any future sandboxes)
         private static string _opKind = "";       // "", "working", "provisioned", "stopped", "destroyed", "installed", "error", "info"
@@ -710,6 +715,167 @@ namespace DevOps2027Tracker
                 Process.Start(new ProcessStartInfo("wsl.exe", "-d Ubuntu-24.04 -- bash -lc \"echo '=== WSL2 Ubuntu-24.04 Interactive DevOps Shell ==='; docker ps --format 'table {{.Names}}\\t{{.Image}}\\t{{.Status}}' 2>/dev/null || true; exec bash\"") { UseShellExecute = true });
             }
             catch { }
+        }
+
+        private static void AttachToEmbeddedPty(SandboxCardSpec c, Dispatcher disp, Action refreshUi)
+        {
+            if (c == null) return;
+            _showConsolePane = true;
+            _rightPaneMode = "pty";
+            if (refreshUi != null) refreshUi();
+            string cmd;
+            if (c.Mode == "compose")
+            {
+                string ctr = ContainerForCard(c);
+                cmd = "docker exec -it " + ctr + " sh -c 'command -v bash >/dev/null 2>&1 && exec bash || exec sh'";
+            }
+            else if (c.Mode == "k3d")
+            {
+                cmd = "kubectl config current-context && kubectl get nodes -o wide";
+            }
+            else
+            {
+                cmd = "mkdir -p ~/devops-sandboxes/" + c.Id + " && cd ~/devops-sandboxes/" + c.Id + " && pwd";
+            }
+            // Delay slightly so WebView2/ConPTY finishes mounting/focusing before sending attach command
+            Task.Run(delegate
+            {
+                System.Threading.Thread.Sleep(350);
+                if (disp != null) disp.BeginInvoke(new Action(delegate { XtermTerminalHost.SendCommand(cmd, true); }));
+            });
+        }
+
+        private static void OpenSandboxFolder(SandboxCardSpec c, Dispatcher disp, Action refreshUi)
+        {
+            if (c == null) return;
+            Task.Run(delegate
+            {
+                WslExecResult r = LabPlaygroundUI.RunWslCommand("mkdir -p ~/devops-sandboxes/" + c.Id + " && wslpath -w ~/devops-sandboxes/" + c.Id, 8000);
+                string winPath = (r.Stdout ?? "").Trim().Split('\n').LastOrDefault() ?? "";
+                disp.BeginInvoke(new Action(delegate
+                {
+                    if (!string.IsNullOrEmpty(winPath))
+                    {
+                        AppendLineRaw("[" + DateTime.Now.ToString("HH:mm:ss") + "] 📂 Opened workspace folder: " + winPath);
+                        TrackerEngine.OpenUrl(winPath);
+                    }
+                    else
+                    {
+                        AppendLineRaw("[" + DateTime.Now.ToString("HH:mm:ss") + "] ⚠ Could not resolve WSL folder path for " + c.Id);
+                    }
+                    if (refreshUi != null) refreshUi();
+                }));
+            });
+        }
+
+        private static void InspectComposeYaml(SandboxCardSpec c, Action refreshUi)
+        {
+            if (c == null || string.IsNullOrEmpty(c.ComposeYaml)) return;
+            string hardened = InjectResourceLimits(c.ComposeYaml, c.Id, c.RamEst);
+            _showConsolePane = true;
+            _rightPaneMode = "logs";
+            AppendLineRaw("\n══════════════════════════════════════════════════════════════════");
+            AppendLineRaw("[" + DateTime.Now.ToString("HH:mm:ss") + "] 📄 HARDENED COMPOSE YAML · [" + c.Badge + "] ~/devops-sandboxes/" + c.Id + "/compose.yaml");
+            AppendLineRaw("──────────────────────────────────────────────────────────────────");
+            AppendLineRaw(hardened.TrimEnd());
+            AppendLineRaw("══════════════════════════════════════════════════════════════════");
+            if (refreshUi != null) refreshUi();
+        }
+
+        // #4 Portfolio Project 1-Click Validator (runs $0 terraform fmt/validate/test + trivy + gitleaks + yamllint)
+        public static void RunPortfolioValidation(string projId, string relFolder, string repoRoot, Dispatcher disp, Action refreshUi)
+        {
+            if (_busy || string.IsNullOrEmpty(relFolder)) return;
+            string norm = relFolder.Replace('\\', '/').Trim('/');
+            string subProj = norm.StartsWith("07-Projects-Portfolio/") ? norm.Substring("07-Projects-Portfolio/".Length) : norm;
+            _busy = true;
+            _showConsolePane = true;
+            _rightPaneMode = "logs";
+            _opKind = "working";
+            _opCard = null;
+            _opShortTag = "⚙ VALIDATING · " + projId;
+            _opTitle = "⚙ VALIDATING PORTFOLIO PROJECT · [" + projId + "] " + subProj + "...";
+            _opDetails = "Running 'make -C 07-Projects-Portfolio check-all PROJECT=" + subProj + "' (terraform fmt/validate/test mocks + trivy + gitleaks + yamllint)...";
+            AppendLineRaw("\n[" + DateTime.Now.ToString("HH:mm:ss") + "] ⚙ PORTFOLIO CI CHECK · [" + projId + "] " + subProj + "...");
+            if (refreshUi != null) refreshUi();
+
+            Task.Run(delegate
+            {
+                string winRepo = (repoRoot ?? "").Replace("\\", "\\\\").Replace("'", "");
+                string cmd = "REPO=$(wslpath -u '" + winRepo + "') && cd \"$REPO\" && make -C 07-Projects-Portfolio check-all PROJECT=" + subProj;
+                WslExecResult r = LabPlaygroundUI.RunWslCommand(cmd, 180000);
+                string sec = (r.ElapsedMs / 1000.0).ToString("0.0") + "s";
+                bool ok = (r.ExitCode == 0);
+                disp.BeginInvoke(new Action(delegate
+                {
+                    string hdr = (ok ? "✅ PORTFOLIO CHECK PASSED" : "❌ PORTFOLIO CHECK FAILED") + " · [" + projId + "] " + subProj + " · " + sec;
+                    string det = ok
+                        ? "All gates passed ($0 Terraform fmt/validate/mock tests + Trivy IaC + Gitleaks + YAML/Shell checks). Full report logged in console."
+                        : "One or more gates failed (Exit " + r.ExitCode + "). Inspect the right-side console logs for exact findings.";
+                    AppendLineRaw("══════════════════════════════════════════════════════════════════\n[" + DateTime.Now.ToString("HH:mm:ss") + "] " + hdr + "\n" + det + "\n══════════════════════════════════════════════════════════════════");
+                    AppendOut("PORTFOLIO CI · " + projId, r);
+                    _opKind = ok ? "provisioned" : "error";
+                    _opTitle = hdr;
+                    _opDetails = det;
+                    _opShortTag = "";
+                    _opCard = null;
+                    _busy = false;
+                    if (refreshUi != null) refreshUi();
+                }));
+            });
+        }
+
+        // #3 Zero-Idle-Cost Live Stats Auto-Poll (runs ONLY when runningCount > 0 AND user is viewing Sandbox Lab!)
+        private static void EnsureLiveStatsTimer(Dispatcher disp)
+        {
+            if (_liveStatsTimer != null || disp == null) return;
+            _liveStatsTimer = new DispatcherTimer(TimeSpan.FromSeconds(15), DispatcherPriority.Background, delegate
+            {
+                if (!_liveStatsAuto || !IsSandboxTabActive || _busy || _liveStatsBusy) return;
+                if (RunningCount() == 0) return;
+                _liveStatsBusy = true;
+                Task.Run(delegate
+                {
+                    string q =
+                        "free -h | awk 'NR==2{print \"HRAM=RAM \" $3 \"/\" $2 \" (avail \" $7 \")\"}'; " +
+                        "free -m | awk 'NR==2{print \"AVAIL=\" $7}'; " +
+                        "df -h / | awk 'NR==2{print \"HDISK=Disk \" $4 \" free\"}'; " +
+                        "docker ps --format 'UPTIME_{{.Name}}={{.RunningFor}}' 2>/dev/null || true; " +
+                        "docker stats --no-stream --format 'STAT_{{.Name}}={{.MemUsage}}|{{.CPUPerc}}' 2>/dev/null || true";
+                    WslExecResult r = LabPlaygroundUI.RunWslCommand(q, 10000);
+                    disp.BeginInvoke(new Action(delegate
+                    {
+                        string hRam = "";
+                        string hDisk = "";
+                        string[] ls = (r.Stdout ?? "").Replace("\r\n", "\n").Split('\n');
+                        for (int i = 0; i < ls.Length; i++)
+                        {
+                            string ln = ls[i].Trim();
+                            int eq = ln.IndexOf('=');
+                            if (eq < 0) continue;
+                            string k = ln.Substring(0, eq);
+                            string v = ln.Substring(eq + 1).Trim();
+                            if (k == "HRAM") hRam = v;
+                            else if (k == "HDISK") hDisk = v;
+                            else if (k == "AVAIL") { int amb; if (int.TryParse(v, out amb)) _availRamMb = amb; }
+                            else if (k.StartsWith("UPTIME_")) _ctrUptime[k.Substring(7)] = ShortenRunningFor(v);
+                            else if (k.StartsWith("STAT_"))
+                            {
+                                string cn = k.Substring(5);
+                                string[] sp2 = v.Split('|');
+                                string mp = sp2.Length > 0 ? sp2[0].Split('/')[0].Trim() : "";
+                                string cp = sp2.Length > 1 ? sp2[1].Trim() : "";
+                                if (mp.Length > 0) _ctrMem[cn] = mp;
+                                _ctrFull[cn] = "Live Docker Stats: RAM " + (sp2.Length > 0 ? sp2[0].Trim() : "") + (cp.Length > 0 ? (" · CPU " + cp) : "");
+                            }
+                        }
+                        if (hRam.Length > 0 && hDisk.Length > 0) _hostSummary = hRam + "  ·  " + hDisk;
+                        _liveStatsBusy = false;
+                        if (IsSandboxTabActive && _lastRefreshUi != null) _lastRefreshUi();
+                    }));
+                });
+            }, disp);
+            _liveStatsTimer.Start();
         }
 
         private static void RunQuickCmdAsync(string rawCmd, Dispatcher disp, Action refreshUi)
@@ -1326,6 +1492,7 @@ namespace DevOps2027Tracker
         public static UIElement BuildTab(TrackerEngine eng, Dispatcher disp, Action refreshUi, Action<string> openDoc)
         {
             EnsureAutoStopTimer(disp, refreshUi);
+            EnsureLiveStatsTimer(disp);
             List<SandboxItem> prereqs = SandboxCatalog.BuildPrereqs();
             List<SandboxCardSpec> allCards = SandboxCatalog35.BuildAll39();
             StackPanel root = new StackPanel();
@@ -1440,6 +1607,12 @@ namespace DevOps2027Tracker
                 refreshUi();
             };
             br.Children.Add(autoStopBtn);
+
+            Button liveStatsBtn = Theme.ActionButton(_liveStatsAuto ? "Live Stats: 15s" : "Live Stats: OFF", _liveStatsAuto ? Theme.GreenBg : Theme.Card, _liveStatsAuto ? Theme.GreenBorder : Theme.Border, _liveStatsAuto ? Theme.GreenText : Theme.Muted, 9, 5, 10.4);
+            liveStatsBtn.Margin = new Thickness(0, 0, 5, 0);
+            liveStatsBtn.ToolTip = "Auto-poll live container RAM/CPU/Uptime every 15s ONLY while sandboxes are running & this tab is open (0% CPU when idle)";
+            liveStatsBtn.Click += delegate { _liveStatsAuto = !_liveStatsAuto; refreshUi(); };
+            br.Children.Add(liveStatsBtn);
 
             Button killAll = Theme.ActionButton("Destroy All", Theme.Card, Theme.Danger, Theme.Danger, 10, 5, 10.8);
             killAll.IsEnabled = !_busy;
@@ -1629,10 +1802,23 @@ namespace DevOps2027Tracker
 
                     WrapPanel rBtns = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
                     SandboxCardSpec capRc = rc;
-                    Button rSh = Theme.ActionButton("Open Shell", Theme.BrushHex("#132A4A"), Theme.Sky, Theme.Sky, 8, 3, 9.8);
+                    Button rPty = Theme.ActionButton("Attach PTY", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 7, 3, 9.6);
+                    rPty.Margin = new Thickness(0, 0, 4, 0);
+                    rPty.ToolTip = "Attach directly inside this running sandbox in the embedded right-side Live PTY terminal (no external window!)";
+                    rPty.Click += delegate { AttachToEmbeddedPty(capRc, disp, refreshUi); };
+                    rBtns.Children.Add(rPty);
+
+                    Button rSh = Theme.ActionButton("Pop Shell", Theme.BrushHex("#132A4A"), Theme.Sky, Theme.Sky, 7, 3, 9.6);
                     rSh.Margin = new Thickness(0, 0, 4, 0);
+                    rSh.ToolTip = "Open an external WSL2 terminal window attached to this sandbox";
                     rSh.Click += delegate { OpenInteractiveShell(capRc); };
                     rBtns.Children.Add(rSh);
+
+                    Button rFld = Theme.ActionButton("Folder", Theme.Card, Theme.Border, Theme.Muted, 7, 3, 9.6);
+                    rFld.Margin = new Thickness(0, 0, 4, 0);
+                    rFld.ToolTip = "Open ~/devops-sandboxes/" + capRc.Id + " in Windows File Explorer";
+                    rFld.Click += delegate { OpenSandboxFolder(capRc, disp, refreshUi); };
+                    rBtns.Children.Add(rFld);
 
                     string rcNoteRel = ResolveNotePath(eng, rc);
                     if (!string.IsNullOrEmpty(rcNoteRel) && openDoc != null)
@@ -1883,67 +2069,135 @@ namespace DevOps2027Tracker
                 cGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); // Full-Height Live Logs
                 cGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Quick Command Input + Hints
 
-                // Row 0: Header + View Controls
+                // Row 0: Header Mode Switcher (Logs & Cmd | Live PTY) + View Controls
                 Grid ch = new Grid { Margin = new Thickness(0, 0, 0, 6) };
                 ch.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 ch.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-                ch.Children.Add(new TextBlock
-                {
-                    Text = _cmdRunning ? "● RUNNING COMMAND..." : "EXECUTION CONSOLE & CMD",
-                    FontSize = 10.2,
-                    FontWeight = FontWeights.Bold,
-                    Foreground = _cmdRunning ? Theme.Warn : Theme.Green,
-                    VerticalAlignment = VerticalAlignment.Center
-                });
-                WrapPanel cBtns = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
 
-                Button wrapBtn = Theme.ActionButton(_consoleWrap ? "Wrap: ON" : "Wrap: OFF", _consoleWrap ? Theme.BlueBg : Theme.Card, _consoleWrap ? Theme.Sky : Theme.Border, _consoleWrap ? Theme.Sky : Theme.Muted, 6, 2, 9.2);
-                wrapBtn.Margin = new Thickness(0, 0, 3, 0);
-                wrapBtn.ToolTip = "Keep OFF for crisp unbroken Docker/kubectl tables (horizontal scroll); turn ON to wrap long lines";
-                wrapBtn.Click += delegate { _consoleWrap = !_consoleWrap; refreshUi(); };
-                cBtns.Children.Add(wrapBtn);
+                WrapPanel modeTabs = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+                bool isPtyMode = (_rightPaneMode == "pty");
+                Button tabLogs = Theme.ActionButton(_cmdRunning ? "● Running..." : "Logs & Cmd", !isPtyMode ? Theme.BlueBg : Theme.Card, !isPtyMode ? Theme.Sky : Theme.Border, !isPtyMode ? Theme.Sky : Theme.Muted, 8, 3, 9.6);
+                tabLogs.Margin = new Thickness(0, 0, 4, 0);
+                tabLogs.Click += delegate { _rightPaneMode = "logs"; refreshUi(); };
+                modeTabs.Children.Add(tabLogs);
+
+                Button tabPty = Theme.ActionButton("Live PTY (xterm)", isPtyMode ? Theme.GreenBg : Theme.Card, isPtyMode ? Theme.GreenBorder : Theme.Border, isPtyMode ? Theme.GreenText : Theme.Muted, 8, 3, 9.6);
+                tabPty.ToolTip = "VS Code-grade interactive WSL2 terminal (ConPTY + xterm.js) right inside Sandbox Lab — Tab, Ctrl+C, vim, tcpdump & docker exec -it work natively!";
+                tabPty.Click += delegate { _rightPaneMode = "pty"; refreshUi(); };
+                modeTabs.Children.Add(tabPty);
+                ch.Children.Add(modeTabs);
+
+                WrapPanel cBtns = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+                if (!isPtyMode)
+                {
+                    Button wrapBtn = Theme.ActionButton(_consoleWrap ? "Wrap: ON" : "Wrap: OFF", _consoleWrap ? Theme.BlueBg : Theme.Card, _consoleWrap ? Theme.Sky : Theme.Border, _consoleWrap ? Theme.Sky : Theme.Muted, 6, 2, 9.2);
+                    wrapBtn.Margin = new Thickness(0, 0, 3, 0);
+                    wrapBtn.ToolTip = "Keep OFF for crisp unbroken Docker/kubectl tables (horizontal scroll); turn ON to wrap long lines";
+                    wrapBtn.Click += delegate { _consoleWrap = !_consoleWrap; refreshUi(); };
+                    cBtns.Children.Add(wrapBtn);
+
+                    Button fMinus = Theme.ActionButton("A−", Theme.Card, Theme.Border, Theme.Muted, 5, 2, 9.2);
+                    fMinus.Margin = new Thickness(0, 0, 2, 0);
+                    fMinus.ToolTip = "Decrease console font size";
+                    fMinus.Click += delegate { _consoleFontSize = Math.Max(8.8, _consoleFontSize - 0.8); refreshUi(); };
+                    cBtns.Children.Add(fMinus);
+
+                    Button fPlus = Theme.ActionButton("A+", Theme.Card, Theme.Border, Theme.Muted, 5, 2, 9.2);
+                    fPlus.Margin = new Thickness(0, 0, 3, 0);
+                    fPlus.ToolTip = "Increase console font size";
+                    fPlus.Click += delegate { _consoleFontSize = Math.Min(15.0, _consoleFontSize + 0.8); refreshUi(); };
+                    cBtns.Children.Add(fPlus);
+
+                    Button cpLog = LabPlaygroundUI.MakeCopyButton(_console.ToString(), "Copy");
+                    cpLog.Margin = new Thickness(0, 0, 3, 0);
+                    cBtns.Children.Add(cpLog);
+
+                    Button clr = Theme.ActionButton("Clear", Theme.Card, Theme.Border, Theme.Muted, 6, 2, 9.2);
+                    clr.Margin = new Thickness(0, 0, 3, 0);
+                    clr.Click += delegate { lock (_logLock) { _console.Clear(); } refreshUi(); };
+                    cBtns.Children.Add(clr);
+                }
 
                 Button wideBtn = Theme.ActionButton(_consoleWide ? "Normal" : "Wide", _consoleWide ? Theme.BlueBg : Theme.Card, _consoleWide ? Theme.Sky : Theme.Border, _consoleWide ? Theme.Sky : Theme.Muted, 6, 2, 9.2);
                 wideBtn.Margin = new Thickness(0, 0, 3, 0);
-                wideBtn.ToolTip = "Toggle wider console pane (470px ↔ 650px) — you can also drag the splitter";
+                wideBtn.ToolTip = "Toggle wider right pane (470px ↔ 650px) — you can also drag the splitter";
                 wideBtn.Click += delegate { _consoleWide = !_consoleWide; refreshUi(); };
                 cBtns.Children.Add(wideBtn);
 
-                Button fMinus = Theme.ActionButton("A−", Theme.Card, Theme.Border, Theme.Muted, 5, 2, 9.2);
-                fMinus.Margin = new Thickness(0, 0, 2, 0);
-                fMinus.ToolTip = "Decrease console font size";
-                fMinus.Click += delegate { _consoleFontSize = Math.Max(8.8, _consoleFontSize - 0.8); refreshUi(); };
-                cBtns.Children.Add(fMinus);
-
-                Button fPlus = Theme.ActionButton("A+", Theme.Card, Theme.Border, Theme.Muted, 5, 2, 9.2);
-                fPlus.Margin = new Thickness(0, 0, 4, 0);
-                fPlus.ToolTip = "Increase console font size";
-                fPlus.Click += delegate { _consoleFontSize = Math.Min(15.0, _consoleFontSize + 0.8); refreshUi(); };
-                cBtns.Children.Add(fPlus);
-
                 Button wslBtn = Theme.ActionButton("WSL ↗", Theme.BrushHex("#132A4A"), Theme.Sky, Theme.Sky, 6, 2, 9.2);
-                wslBtn.Margin = new Thickness(0, 0, 4, 0);
-                wslBtn.ToolTip = "Open a full interactive WSL2 Ubuntu-24.04 shell window (for docker exec -it, vim, htop)";
+                wslBtn.Margin = new Thickness(0, 0, 3, 0);
+                wslBtn.ToolTip = "Pop out an external WSL2 Ubuntu-24.04 shell window";
                 wslBtn.Click += delegate { OpenWslHostShell(); };
                 cBtns.Children.Add(wslBtn);
 
-                Button cpLog = LabPlaygroundUI.MakeCopyButton(_console.ToString(), "Copy");
-                cpLog.Margin = new Thickness(0, 0, 3, 0);
-                cBtns.Children.Add(cpLog);
-
-                Button clr = Theme.ActionButton("Clear", Theme.Card, Theme.Border, Theme.Muted, 6, 2, 9.2);
-                clr.Margin = new Thickness(0, 0, 3, 0);
-                clr.Click += delegate { lock (_logLock) { _console.Clear(); } refreshUi(); };
-                cBtns.Children.Add(clr);
-
                 Button hideBtn = Theme.ActionButton("✕", Theme.Card, Theme.Border, Theme.Muted, 6, 2, 9.2);
-                hideBtn.ToolTip = "Collapse right-side console pane (re-open via 'Show Logs Pane' button)";
+                hideBtn.ToolTip = "Collapse right-side pane (re-open via 'Show Logs Pane' button)";
                 hideBtn.Click += delegate { _showConsolePane = false; refreshUi(); };
                 cBtns.Children.Add(hideBtn);
 
                 Grid.SetColumn(cBtns, 1); ch.Children.Add(cBtns);
                 Grid.SetRow(ch, 0); cGrid.Children.Add(ch);
 
+                if (isPtyMode)
+                {
+                    // Row 1: Live PTY Quick Controls + 1-Click Attach Chips for Running Sandboxes
+                    WrapPanel ptyBar = new WrapPanel { Margin = new Thickness(0, 0, 0, 6) };
+                    Button pPaste = Theme.ActionButton("Paste", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 7, 2, 9.4);
+                    pPaste.Margin = new Thickness(0, 0, 4, 4);
+                    pPaste.Click += delegate { XtermTerminalHost.PasteClipboard(); };
+                    ptyBar.Children.Add(pPaste);
+
+                    Button pCtrlC = Theme.ActionButton("Ctrl+C", Theme.Card, Theme.Warn, Theme.Warn, 7, 2, 9.4);
+                    pCtrlC.Margin = new Thickness(0, 0, 4, 4);
+                    pCtrlC.Click += delegate { XtermTerminalHost.SendCtrlC(); };
+                    ptyBar.Children.Add(pCtrlC);
+
+                    Button pClear = Theme.ActionButton("Clear", Theme.Card, Theme.Border, Theme.Muted, 7, 2, 9.4);
+                    pClear.Margin = new Thickness(0, 0, 4, 4);
+                    pClear.Click += delegate { XtermTerminalHost.SendCtrlL(); };
+                    ptyBar.Children.Add(pClear);
+
+                    Button pRestart = Theme.ActionButton("Restart PTY", Theme.Card, Theme.Border, Theme.Muted, 7, 2, 9.4);
+                    pRestart.Margin = new Thickness(0, 0, 6, 4);
+                    pRestart.Click += delegate { XtermTerminalHost.Restart(); };
+                    ptyBar.Children.Add(pRestart);
+
+                    for (int ri = 0; ri < runningCards.Count; ri++)
+                    {
+                        SandboxCardSpec capR = runningCards[ri];
+                        Button attB = Theme.ActionButton("Attach: " + capR.Badge, Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 7, 2, 9.2);
+                        attB.Margin = new Thickness(0, 0, 4, 4);
+                        attB.ToolTip = "Run docker exec -it into " + capR.Title + " inside this PTY";
+                        attB.Click += delegate { AttachToEmbeddedPty(capR, disp, null); };
+                        ptyBar.Children.Add(attB);
+                    }
+                    Grid.SetRow(ptyBar, 1); cGrid.Children.Add(ptyBar);
+
+                    // Row 2: Full-Height Embedded xterm.js ConPTY Terminal
+                    Border ptyWrap = new Border
+                    {
+                        Background = Theme.BrushHex("#04070F"),
+                        BorderBrush = Theme.GreenBorder,
+                        BorderThickness = new Thickness(1),
+                        CornerRadius = new CornerRadius(6),
+                        VerticalAlignment = VerticalAlignment.Stretch
+                    };
+                    ptyWrap.Child = XtermTerminalHost.GetOrCreateElement(eng.RepoRoot, disp, double.NaN);
+                    Grid.SetRow(ptyWrap, 2); cGrid.Children.Add(ptyWrap);
+
+                    // Row 3: PTY Hint Bar
+                    TextBlock ptyHint = new TextBlock
+                    {
+                        Text = "Full interactive WSL2 PTY (xterm.js + ConPTY)  ·  Tab, Ctrl+C, vim, htop, tcpdump & docker exec -it work natively!",
+                        FontSize = 9.2,
+                        Foreground = Theme.Subtle,
+                        Margin = new Thickness(2, 6, 0, 0),
+                        TextTrimming = TextTrimming.CharacterEllipsis
+                    };
+                    Grid.SetRow(ptyHint, 3); cGrid.Children.Add(ptyHint);
+                }
+                else
+                {
                 // Row 1: 1-Click Inspect + Docker Cache Cleanup Chips
                 StackPanel chipStack = new StackPanel { Margin = new Thickness(0, 0, 0, 6) };
                 WrapPanel qChips = new WrapPanel();
@@ -2084,7 +2338,7 @@ namespace DevOps2027Tracker
 
                 cmdWrap.Children.Add(new TextBlock
                 {
-                    Text = "Enter: Run  ·  ↑/↓: History (" + _cmdHistory.Count + ")  ·  Type 'clear' to wipe  ·  Use 'WSL ↗' for interactive -it shells",
+                    Text = "Enter: Run  ·  ↑/↓: History (" + _cmdHistory.Count + ")  ·  Type 'clear' to wipe  ·  Switch to 'Live PTY' for interactive -it shells",
                     FontSize = 9.2,
                     Foreground = Theme.Subtle,
                     Margin = new Thickness(16, 4, 0, 0),
@@ -2092,6 +2346,7 @@ namespace DevOps2027Tracker
                 });
 
                 Grid.SetRow(cmdWrap, 3); cGrid.Children.Add(cmdWrap);
+                }
                 conCard.Child = cGrid;
                 Grid.SetColumn(conCard, 2);
                 shellGrid.Children.Add(conCard);
@@ -2264,11 +2519,31 @@ namespace DevOps2027Tracker
                     gsp.Children.Add(dRow);
                 }
             }
-            WrapPanel gBtns = new WrapPanel { Margin = new Thickness(0, 5, 0, 0) };
+            WrapPanel gBtns = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };
             string fullGuide = c.Guide + (!string.IsNullOrEmpty(c.LoginNote) ? "\nAuth/Note: " + c.LoginNote : "");
             Button cpGuide = LabPlaygroundUI.MakeCopyButton(fullGuide, "Copy Guide");
-            cpGuide.Margin = new Thickness(0, 0, 5, 0);
+            cpGuide.Margin = new Thickness(0, 0, 4, 0);
             gBtns.Children.Add(cpGuide);
+
+            Button ptyAttB = Theme.ActionButton("Attach PTY", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 7, 2, 9.2);
+            ptyAttB.Margin = new Thickness(0, 0, 4, 0);
+            ptyAttB.ToolTip = "Attach inside this sandbox in the right-side embedded xterm.js terminal";
+            ptyAttB.Click += delegate { AttachToEmbeddedPty(c, disp, refreshUi); };
+            gBtns.Children.Add(ptyAttB);
+
+            Button fldB = Theme.ActionButton("Open Folder", Theme.Card, Theme.Border, Theme.Sky, 7, 2, 9.2);
+            fldB.Margin = new Thickness(0, 0, 4, 0);
+            fldB.ToolTip = "Open ~/devops-sandboxes/" + c.Id + " in Windows File Explorer";
+            fldB.Click += delegate { OpenSandboxFolder(c, disp, refreshUi); };
+            gBtns.Children.Add(fldB);
+
+            if (!string.IsNullOrEmpty(c.ComposeYaml))
+            {
+                Button ymlB = Theme.ActionButton("View YAML", Theme.Card, Theme.Border, Theme.Muted, 7, 2, 9.2);
+                ymlB.ToolTip = "Print hardened compose.yaml (with mem_limit, pids_limit, labels & restart:no) into the right console";
+                ymlB.Click += delegate { InspectComposeYaml(c, refreshUi); };
+                gBtns.Children.Add(ymlB);
+            }
             gsp.Children.Add(gBtns);
             gb.Child = gsp;
             exp.Content = gb;

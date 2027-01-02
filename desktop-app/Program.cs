@@ -3574,6 +3574,7 @@ namespace DevOps2027Tracker
 
         private void RenderActiveTab(WeekDef curWk)
         {
+            SandboxLabUI.IsSandboxTabActive = (_activeTab == "sandbox");
             UpdateTopBar();
             bool maxDoc = (_activeTab == "docs" && _docMaximized);
             bool maxLab = (_activeTab == "labs" && _labMaximized && _labsPlaygroundMode);
@@ -4013,10 +4014,13 @@ namespace DevOps2027Tracker
             DayExtras ex = _eng.GetDayExtras(wk, _viewDayIdx);
             int engStreak = _eng.EnglishStreak();
 
+            string todaySbLabel;
+            string todaySbId = SuggestSandboxForWeek(wk, _viewDayIdx, out todaySbLabel);
             Border labCard = BuildPillarCard(
                 "HANDS-ON LAB  ·  " + ex.LabSlot, ex.LabTitle, ex.LabTask, viewLog.LabDone, Theme.Sky,
                 delegate(bool v) { viewLog.LabDone = v; _eng.SaveState(); },
-                ex.LabUrl.StartsWith("app:lab:") ? "Open Playground →" : (ex.LabUrl.StartsWith("app:") ? "Open Lab" : "Open Lab ↗"), ex.LabUrl, null, null);
+                ex.LabUrl.StartsWith("app:lab:") ? "Open Playground →" : (ex.LabUrl.StartsWith("app:") ? "Open Lab" : "Open Lab ↗"), ex.LabUrl,
+                "Sandbox: " + todaySbLabel + " ↗", "app:sandbox:" + todaySbId);
             labCard.Margin = new Thickness(0, 0, 0, 10);
             rightCol.Children.Add(labCard);
 
@@ -4401,9 +4405,48 @@ namespace DevOps2027Tracker
             return sp;
         }
 
+        private string SuggestSandboxForWeek(WeekDef wk, int dayIdx, out string label)
+        {
+            string id = (wk != null && !string.IsNullOrEmpty(wk.Id)) ? wk.Id.ToUpperInvariant() : "W01";
+            int wn = 1;
+            if (id.StartsWith("W")) int.TryParse(id.Substring(1), out wn);
+            if (wn == 1)
+            {
+                if (dayIdx <= 1) { label = "HW Lab"; return "hardware"; }
+                label = "NET 3-Node"; return "networking";
+            }
+            if (wn == 2) { label = "Ubuntu Linux"; return "linux"; }
+            if (wn == 3) { label = "Git / Bash"; return "git"; }
+            if (wn >= 4 && wn <= 6) { label = "Azure Azurite"; return "azure"; }
+            if (wn >= 7 && wn <= 9) { label = "Docker Engine"; return "docker"; }
+            if (wn >= 10 && wn <= 15) { label = "K8s k3d"; return "kubernetes"; }
+            if (wn >= 16 && wn <= 19) { label = "AWS LocalStack"; return "aws"; }
+            if (wn == 20) { label = "Postgres DB"; return "db-ops"; }
+            if (wn >= 21 && wn <= 22) { label = "Nginx Proxy"; return "nginx"; }
+            if (wn >= 23 && wn <= 24) { label = "Maven / CI"; return "maven"; }
+            if (wn >= 25 && wn <= 26) { label = "Terraform 1.9"; return "terraform"; }
+            if (wn >= 27 && wn <= 28) { label = "Combo CI/CD"; return "combo-cicd"; }
+            if (wn >= 29 && wn <= 30) { label = "Ansible Pair"; return "ansible"; }
+            if (wn >= 31 && wn <= 32) { label = "Vault Secrets"; return "vault"; }
+            if (wn == 33) { label = "Combo GitOps"; return "combo-gitops"; }
+            if (wn >= 34 && wn <= 35) { label = "Python SRE"; return "python"; }
+            if (wn >= 36 && wn <= 38) { label = "Obs Stack"; return "combo-obs"; }
+            if (wn >= 39 && wn <= 40) { label = "ChromaDB RAG"; return "rag"; }
+            label = "OpenShift 4"; return "openshift";
+        }
+
         private void HandleNavTarget(string target)
         {
             if (string.IsNullOrEmpty(target)) return;
+            if (target.StartsWith("app:sandbox:"))
+            {
+                string sbId = target.Substring(12);
+                SandboxLabUI.FocusSandbox(sbId);
+                _activeTab = "sandbox";
+                RenderTabs();
+                RenderActiveTab(_eng.CurrentWeek());
+                return;
+            }
             if (target.StartsWith("app:lab:"))
             {
                 string labId = target.Substring(8);
@@ -4795,7 +4838,11 @@ namespace DevOps2027Tracker
                 Grid urlRow = new Grid();
                 urlRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 urlRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-                if (hasLocalFolder) urlRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                if (hasLocalFolder)
+                {
+                    urlRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                    urlRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                }
 
                 TextBox urlTb = new TextBox
                 {
@@ -4871,6 +4918,19 @@ namespace DevOps2027Tracker
                         if (Directory.Exists(capLocalFolder)) TrackerEngine.OpenUrl(capLocalFolder);
                     };
                     Grid.SetColumn(dirBtn, 2); urlRow.Children.Add(dirBtn);
+
+                    string capRelFolder = relFolder;
+                    Button valBtn = Theme.ActionButton("Validate", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 6, 2, 9.5);
+                    valBtn.Margin = new Thickness(4, 0, 0, 0);
+                    valBtn.ToolTip = "Run $0 CI gate in WSL2 (terraform fmt/validate/mock tests + trivy + gitleaks + yamllint) & stream results in Sandbox Console";
+                    valBtn.Click += delegate
+                    {
+                        _activeTab = "sandbox";
+                        SandboxLabUI.RunPortfolioValidation(cap.Id, capRelFolder, _eng.RepoRoot, Dispatcher, delegate { RenderTabs(); RenderActiveTab(_eng.CurrentWeek()); });
+                        RenderTabs();
+                        RenderActiveTab(_eng.CurrentWeek());
+                    };
+                    Grid.SetColumn(valBtn, 3); urlRow.Children.Add(valBtn);
                 }
 
                 info.Children.Add(urlRow);

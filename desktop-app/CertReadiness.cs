@@ -202,10 +202,17 @@ namespace DevOps2027Tracker
             tl.Children.Add(new TextBlock { Text = "Official exam domain weights computed live from your 50% Playground Labs + 50% Q&A Bank mastery (target >= 75% before booking).", FontSize = 11, Foreground = Theme.Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
             top.Children.Add(tl);
 
+            WrapPanel topBtns = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+            Button drillBtn = Theme.ActionButton("15m Incident Drill →", Theme.BrushHex("#1A1838"), Theme.Indigo, Theme.Indigo, 10, 5, 10.6);
+            drillBtn.Margin = new Thickness(0, 0, 6, 0);
+            drillBtn.ToolTip = "Launch a 15-minute 3-incident timed live WSL2 drill (auto-updates this readiness matrix!)";
+            drillBtn.Click += delegate { if (onOpenLab != null) onOpenLab("__DRILL__"); };
+            topBtns.Children.Add(drillBtn);
+
             Button simBtn = Theme.ActionButton("Run Timed Mock Exam →", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 10, 5, 10.8);
-            simBtn.VerticalAlignment = VerticalAlignment.Center;
             simBtn.Click += delegate { if (onOpenExam != null) onOpenExam(); };
-            Grid.SetColumn(simBtn, 1); top.Children.Add(simBtn);
+            topBtns.Children.Add(simBtn);
+            Grid.SetColumn(topBtns, 1); top.Children.Add(topBtns);
             sp.Children.Add(top);
 
             Grid cols = new Grid();
