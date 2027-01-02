@@ -28,7 +28,8 @@ Every daily study session in this repository MUST follow these standards automat
   5. `desktop-app/progress.json` *(note: app auto-syncs Markdown tables & `week-notes.js` via `Sync Trackers Now` / `Commit & Push`)*
 
 ## 3. Desktop App & Repo Safety
-- **Data vs Code:** Editing `.md`, `data/*.js`, HTML pages, or `progress.json` requires **NO app rebuild**. Only rebuild `desktop-app/DevOps2027Tracker.exe` (via `desktop-app/build.ps1`, strict **C# 5** for .NET 4.x `csc.exe`) when editing `desktop-app/Program.cs` or `desktop-app/WebTabs.cs`.
+- **Data vs Code:** Editing `.md`, `data/*.js`, HTML pages, or `progress.json` requires **NO app rebuild**. Only rebuild `desktop-app/DevOps2027Tracker.exe` (via `desktop-app/build.ps1`, strict **C# 5** for .NET 4.x `csc.exe`) when editing `desktop-app/*.cs`.
+- **Versioned Windows Releases:** Whenever `desktop-app/*.cs` changes are committed and pushed, also create and push the next semantic version tag (`vX.Y.Z`, e.g. `v2.7.0` → `v2.7.1`) so `.github/workflows/release-desktop.yml` automatically builds and publishes the latest Windows `.exe`, portable `.zip`, and `SHA256SUMS.txt` on GitHub Releases (never commit `.exe` into Git history!).
 - **Keep `.gitignore` clean:** `desktop-app/*.exe` and `desktop-app/backups/` stay untracked.
 - **Public Repo Hygiene:** Never commit passwords, tokens, SSH keys, or sandbox secrets (this repo deploys publicly to GitHub Pages).
 - **Pre-existing dirty files:** Do not stage or revert unrelated user changes (e.g., `print/MultiCloud-DevOps-2027-Visual-Interview-Playbook.pdf`) unless explicitly asked.
