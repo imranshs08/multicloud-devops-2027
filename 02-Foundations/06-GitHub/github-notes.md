@@ -38,10 +38,33 @@
 
 ---
 
-## 2. Auth Hygiene: SSH, Fine-Grained PATs & OIDC
+## 2. Auth Hygiene: SSH, Fine-Grained PATs & Keyless OIDC
 - **Local Developer CLI:** **`ed25519` SSH key** (passphrase-protected) — fast, modern cryptography, zero plaintext tokens in Git config!
 - **Automation / API Scripts:** **Fine-grained PAT** (scoped to **1 repo**, read-only where possible, **30–90 day expiry**) — never classic `repo`-wide immortal tokens!
 - **CI/CD → AWS / Azure:** **OIDC (*OpenID Connect*)** federated short-lived tokens — **zero stored `AWS_ACCESS_KEY_ID` or Azure client secrets!**
+
+![GitHub Keyless OIDC Federation & Supply-Chain Hardening](images/github-oidc-jwt-supply-chain.svg)
+
+### Exact OIDC `sub` Claim Scoping Example (AWS IAM Trust Policy)
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": { "Federated": "arn:aws:iam::<ACCOUNT_ID>:oidc-provider/token.actions.githubusercontent.com" },
+      "Action": "sts:AssumeRoleWithWebIdentity",
+      "Condition": {
+        "StringEquals": {
+          "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+          "token.actions.githubusercontent.com:sub": "repo:imranshs08/multicloud-devops-2027:environment:prod"
+        }
+      }
+    }
+  ]
+}
+```
+*(Never use `"sub": "repo:org/*:*"` with wildcard branches — an untrusted feature branch or fork could assume your production role!)*
 
 ---
 
@@ -50,6 +73,10 @@
 - **Dependabot:** Opens automated weekly PRs bumping vulnerable packages (`npm`, `pip`, `go`, `docker`, `github-actions`).
 - **CodeQL / SAST + SBOM:** Static analysis catching SQLi, SSRF, hardcoded creds; generates CycloneDX/SPDX SBOMs for compliance.
 - **GitHub Pages Hygiene:** Remember public repos & Pages sites expose every file in Git history — **never commit passwords, `.env`, or `.tfstate`!**
+
+### FinOps & CI Runner Cost Math (GitHub Actions Billing Multipliers)
+- Private-repo runner minute multipliers: **Linux = `1×`** (`$0.008/min`), **Windows = `2×`** (`$0.016/min`), **macOS = `10×`** (`$0.08/min`).
+- **Worked Math:** A hung `6h` (`360 min`) Windows job with no `timeout-minutes` burns `360 × 2 = 720` billed minutes (`~$5.76` per accidental hang!). Adding `timeout-minutes: 15`, `concurrency: { cancel-in-progress: true }`, and strict `paths:` filters cuts CI spend by **60–85%**.
 
 ---
 
@@ -98,3 +125,9 @@ gh release create v1.4.0 --generate-notes
 
 5. **Q: Why pin third-party GitHub Actions to a full 40-char commit SHA instead of `@v4`?**  
    - **A:** Tags like `@v4` are **mutable** — if an action maintainer's account is hijacked, the attacker can repoint `@v4` to malicious code that steals your CI secrets on the very next run. Pinning the immutable **40-character SHA** (with Dependabot keeping SHAs updated!) neutralizes tag-hijack supply-chain attacks.
+
+6. **Q: Why is scoping a GitHub OIDC trust policy to `environment:prod` safer than `repo:org/repo:*`?**  
+   - **A:** A wildcard `repo:org/repo:*` allows **any** feature branch or PR workflow in the repository to assume the production IAM role or Azure Managed Identity. Pinning the `sub` claim to `repo:org/repo:environment:prod` forces GitHub's Environment protection rules (manual reviewer approval + branch restriction) to pass before GitHub even mints a matching OIDC JWT.
+
+7. **Q: How do you cut runaway GitHub Actions CI costs in an active monorepo without slowing down developers?**  
+   - **A:** Combine four controls: (1) `paths:` triggers so docs/frontend changes never trigger Terraform/Android builds, (2) `concurrency: { group: ..., cancel-in-progress: true }` to cancel superseded PR runs automatically, (3) explicit `timeout-minutes: 15` on every job to stop hung runners from burning 6 hours of minutes, and (4) running standard builds on Linux (`1×` cost) rather than Windows (`2×`) or macOS (`10×`) unless OS-specific compilation is required.

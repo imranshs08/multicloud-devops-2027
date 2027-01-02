@@ -59,6 +59,17 @@ git push --force-with-lease
 
 ## 4. Rescue Tools: `cherry-pick`, `stash`, `reflog` & `bisect`
 
+![Git Internals (Blob/Tree/Commit DAG), Binary Bisect & Reflog Rescue](images/git-dag-bisect-reflog-recovery.svg)
+
+### Worked Math & Branching Model Comparison
+1. **`git bisect` Binary Search Complexity:** Finding 1 broken commit across `1,024` commits takes at most $\lceil \log_2(1024) \rceil = \mathbf{10}$ automated test runs (vs `~512` average linear checks). Across `65,536` commits, it takes only **`16`** runs!
+2. **Object Deduplication:** Because Git hashes blobs by content (`SHA-1/SHA-256`), committing a 1-line edit in a 5,000-file repo creates **1 new blob + a few updated tree objects**, reusing `4,999` existing blob pointers at zero extra storage cost.
+
+| Model | Branch Lifespan | Release Cadence | Merge Conflict Risk | Best Fit |
+|-------|-----------------|-----------------|---------------------|----------|
+| **Trunk-Based Development** | `< 1–2 days` | Continuous (`main` always deployable) | **Very Low** | Modern SaaS, Kubernetes/GitOps, high-DORA teams |
+| **Git Flow** | Days to weeks (`develop`, `release/*`) | Scheduled versioned releases | Medium–High | Packaged binaries / multi-version enterprise software |
+
 ```bash
 # Hotfix 1 single commit onto release branch
 git switch release/v2.1 && git cherry-pick <commit-sha>
@@ -84,6 +95,16 @@ git bisect reset
 - **Annotated Tags (`git tag -a v1.2.0 -m "msg"`):** Stored as real immutable objects (with tagger + date + optional GPG/SSH sig) — **use for releases!**
 - **Tracked file added to `.gitignore` still tracks!** Remove from index only: **`git rm --cached .env`**.
 - **Leaked Secret Rule:** **Rotate the secret FIRST** (assume compromised within seconds!), *then* scrub history with **`git-filter-repo`** (never just `git rm` in a new commit!).
+- **SSH Commit Signing & Pre-Commit Security Guardrails:**
+  ```bash
+  # Sign every commit with your existing ed25519 SSH key (zero GPG setup pain!)
+  git config --global gpg.format ssh
+  git config --global user.signingkey ~/.ssh/id_ed25519.pub
+  git config --global commit.gpgsign true
+
+  # Block accidental secret commits locally with gitleaks before git push
+  gitleaks protect --staged --redact
+  ```
 
 ---
 
@@ -115,3 +136,9 @@ git bisect reset
 
 5. **Q: You added `.env` to `.gitignore`, yet `git status` still shows changes in `.env`. Why?**  
    - **A:** `.gitignore` only ignores **untracked** files. Because `.env` was already committed earlier, Git continues tracking it. Fix by running **`git rm --cached .env`** (removes from Git index while keeping the file on disk), commit, and **rotate any exposed secrets immediately**.
+
+6. **Q: Compare Trunk-Based Development vs. Git Flow — why do high-performing DevOps/DORA teams prefer Trunk-Based?**  
+   - **A:** Git Flow maintains long-lived `develop` and `release/*` branches that accumulate painful merge conflicts and slow down lead time for changes. Trunk-Based Development merges small, tested PRs (`<1–2` days old) continuously into `main` behind feature flags, maximizing DORA Deployment Frequency while shrinking blast radius and MTTR.
+
+7. **Q: How does Git store snapshots internally (Blob / Tree / Commit), and why is creating a branch instantaneous?**  
+   - **A:** Git stores file contents as compressed **blob** objects, directories as **tree** objects mapping filenames to blob/tree SHAs, and **commit** objects pointing to a root tree + parent SHA(s) + metadata. A branch is literally a **41-byte file** under `.git/refs/heads/` storing a single commit SHA, so branching is $O(1)$ regardless of repository size.

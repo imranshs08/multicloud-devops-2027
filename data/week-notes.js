@@ -78,17 +78,17 @@ window.WEEK_NOTES = {
                 },
                 {
                     "type":  "📝 Deep SRE Notes",
-                    "title":  "Bash Scripting Field Manual (10/10 Gates)",
+                    "title":  "Bash Scripting Field Manual (10/10 Gates · 2 Diagrams)",
                     "file":  "02-Foundations/04-Bash-Scripting/bash-notes.md"
                 },
                 {
                     "type":  "📝 Deep SRE Notes",
-                    "title":  "Git Field Manual (10/10 Gates)",
+                    "title":  "Git Field Manual (10/10 Gates · 2 Diagrams)",
                     "file":  "02-Foundations/05-Git/git-notes.md"
                 },
                 {
                     "type":  "📝 Deep SRE Notes",
-                    "title":  "GitHub Field Manual (10/10 Gates)",
+                    "title":  "GitHub Field Manual (10/10 Gates · 2 Diagrams)",
                     "file":  "02-Foundations/06-GitHub/github-notes.md"
                 }
             ],
@@ -399,7 +399,7 @@ window.WEEK_NOTES = {
                 },
                 {
                     "type":  "📝 Deep SRE Notes",
-                    "title":  "Bash Scripting Field Manual (10/10 Gates)",
+                    "title":  "Bash Scripting Field Manual (10/10 Gates · 2 Diagrams)",
                     "file":  "02-Foundations/04-Bash-Scripting/bash-notes.md"
                 },
                 {

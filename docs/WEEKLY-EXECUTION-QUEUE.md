@@ -1,7 +1,7 @@
 # 66-Item Weekly & Portfolio Execution Queue (`W01–W48` + `18 Projects`)
 
-> **Completed:** `4 / 66` (`Weeks: 1 / 48` · `Projects: 3 / 18` — `W01` + `AZ-4`, `AZ-1`, `AZ-2`)
-> **Next Item (`RUN: NEXT`):** `#2 — WEEK W02`
+> **Completed:** `6 / 66` (`Weeks: 3 / 48` · `Projects: 3 / 18` — `W01–W03` + `AZ-4`, `AZ-1`, `AZ-2`)
+> **Next Item (`RUN: NEXT`):** `#4 — WEEK W04`
 > **Execution Contract:** [docs/MASTER-AGENT-PROMPT.md](MASTER-AGENT-PROMPT.md)
 
 ## Quick Commands
@@ -20,8 +20,8 @@ Follow docs/MASTER-AGENT-PROMPT.md -> RUN: AUDIT
 | # | Done | Type | Target | Focus / Deliverable | Current State |
 |---|:---:|---|---|---|---|
 | 1 | [x] | WEEK | `W01` | Hardware & Deep Networking / CIDR Mastery | ✅ Audited & gap-filled: `hardware-notes.md` (527L, 4 PNGs) + `networking-notes.md` (5 PNGs, IPv6 dual-stack, `/16–/32` table, Bash drill, 10 Q&As) |
-| 2 | [ ] | WEEK | `W02` | Linux Core, FHS, systemd, Boot & Storage/LVM | `linux-notes.md` (167L, 3 PNGs); audit LVM/boot/systemd drills & gaps |
-| 3 | [ ] | WEEK | `W03` | Linux Debug (`lsof`/inodes/`strace`), Bash & Git/GitHub | `bash` (121L, 1 PNG), `git` (83L, 1 PNG), `github` (72L, 1 PNG); needs deeper drills + extra PNGs |
+| 2 | [x] | WEEK | `W02` | Linux Core, FHS, systemd, Boot & Storage/LVM | ✅ Audited & gap-filled: `linux-notes.md` (4 PNGs, cloud LVM resize + safe loop script, ext4 vs XFS, env/sudo/`dnf`↔`apt`, 10 Q&As) |
+| 3 | [x] | WEEK | `W03` | Linux Debug (`lsof`/inodes/`strace`), Bash & Git/GitHub | ✅ Audited & gap-filled: `bash`/`git`/`github` upgraded to 2 PNGs each (`flock`/`jq`, `DAG`/`bisect`, OIDC/SHA pin) + 7 Q&As each |
 | 4 | [ ] | WEEK | `W04` | Azure M01–M08: MG/Sub/RG, Entra ID, RBAC, MFA & KV | `azure-notes.md` (67L, 1 PNG); needs deep M01–M08 internals, KQL/CLI drills & diagrams |
 | 5 | [x] | PROJECT | `AZ-4` | Entra IAM, RBAC, MFA & Key Vault | ✅ Shipped (`8d79848`): 6 pillars, `diagram.png`, 6 `$0` mock tests, `0` Trivy/Gitleaks, `index.html` live |
 | 6 | [ ] | WEEK | `W05` | Azure M09–M16: VMs, Storage, Disks, DNS, VMSS & AppSvc | `azure-notes.md` (67L, 1 PNG); needs M09–M16 depth, storage redundancy & VMSS/AppSvc diagrams |
