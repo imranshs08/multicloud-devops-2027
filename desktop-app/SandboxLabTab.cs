@@ -130,8 +130,13 @@ namespace DevOps2027Tracker
         private static string _opShortTag = "";   // Shown in global top header blade while an action is in-flight
         private static SandboxCardSpec _opCard = null;
         private static bool _showConsolePane = true;
+        private static bool _consoleWrap = false;
+        private static bool _consoleWide = false;
+        private static double _consoleFontSize = 10.6;
         private static string _quickCmdInput = "";
         private static bool _cmdRunning = false;
+        private static readonly List<string> _cmdHistory = new List<string>();
+        private static int _cmdHistIdx = -1;
 
         public static void FocusSandbox(string idOrQuery)
         {
@@ -331,17 +336,45 @@ namespace DevOps2027Tracker
             }
         }
 
+        private static void OpenWslHostShell()
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo("wsl.exe", "-d Ubuntu-24.04 -- bash -lc \"echo '=== WSL2 Ubuntu-24.04 Interactive DevOps Shell ==='; docker ps --format 'table {{.Names}}\\t{{.Image}}\\t{{.Status}}' 2>/dev/null || true; exec bash\"") { UseShellExecute = true });
+            }
+            catch { }
+        }
+
         private static void RunQuickCmdAsync(string rawCmd, Dispatcher disp, Action refreshUi)
         {
             string cmd = (rawCmd ?? "").Trim();
             if (cmd.Length == 0 || _cmdRunning) return;
+            string low = cmd.ToLowerInvariant();
+            if (low == "clear" || low == "cls")
+            {
+                lock (_logLock) { _console.Clear(); }
+                _quickCmdInput = "";
+                refreshUi();
+                return;
+            }
+            if (_cmdHistory.Count == 0 || _cmdHistory[_cmdHistory.Count - 1] != cmd)
+            {
+                _cmdHistory.Add(cmd);
+                if (_cmdHistory.Count > 50) _cmdHistory.RemoveAt(0);
+            }
+            _cmdHistIdx = _cmdHistory.Count;
+            _quickCmdInput = "";
             _cmdRunning = true;
             _showConsolePane = true;
             AppendLineRaw("\n[" + DateTime.Now.ToString("HH:mm:ss") + "] $ " + cmd);
+            if (cmd.Contains(" -it ") || cmd.Contains(" -ti "))
+            {
+                AppendLineRaw("[TIP] Interactive '-it' requires a real PTY — click 'WSL ↗' above or a card's 'Open Shell' button, or drop '-it' (e.g. docker exec sb-networking ip -br a).");
+            }
             refreshUi();
             Task.Run(delegate
             {
-                WslExecResult r = LabPlaygroundUI.RunWslCommand(cmd, 60000);
+                WslExecResult r = LabPlaygroundUI.RunWslCommand(cmd, 90000);
                 disp.BeginInvoke(new Action(delegate
                 {
                     AppendOut("$ " + cmd, r);
@@ -1260,7 +1293,7 @@ namespace DevOps2027Tracker
             if (_showConsolePane)
             {
                 shellGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(6) });
-                shellGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(440), MinWidth = 310 });
+                shellGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(_consoleWide ? 650 : 470), MinWidth = 320 });
 
                 GridSplitter splitter = new GridSplitter
                 {
@@ -1281,17 +1314,17 @@ namespace DevOps2027Tracker
                     BorderBrush = Theme.BorderStrong,
                     BorderThickness = new Thickness(1),
                     CornerRadius = new CornerRadius(12),
-                    Padding = new Thickness(11, 10, 11, 10),
+                    Padding = new Thickness(11, 9, 11, 9),
                     Margin = new Thickness(4, 0, 0, 0),
                     VerticalAlignment = VerticalAlignment.Stretch
                 };
                 Grid cGrid = new Grid();
                 cGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Header
-                cGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Quick Diag Chips
+                cGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Quick Inspect + Cleanup Chips
                 cGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); // Full-Height Live Logs
-                cGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Quick Command Input
+                cGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Quick Command Input + Hints
 
-                // Row 0: Header
+                // Row 0: Header + View Controls
                 Grid ch = new Grid { Margin = new Thickness(0, 0, 0, 6) };
                 ch.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 ch.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -1304,59 +1337,125 @@ namespace DevOps2027Tracker
                     VerticalAlignment = VerticalAlignment.Center
                 });
                 WrapPanel cBtns = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+
+                Button wrapBtn = Theme.ActionButton(_consoleWrap ? "Wrap: ON" : "Wrap: OFF", _consoleWrap ? Theme.BlueBg : Theme.Card, _consoleWrap ? Theme.Sky : Theme.Border, _consoleWrap ? Theme.Sky : Theme.Muted, 6, 2, 9.2);
+                wrapBtn.Margin = new Thickness(0, 0, 3, 0);
+                wrapBtn.ToolTip = "Keep OFF for crisp unbroken Docker/kubectl tables (horizontal scroll); turn ON to wrap long lines";
+                wrapBtn.Click += delegate { _consoleWrap = !_consoleWrap; refreshUi(); };
+                cBtns.Children.Add(wrapBtn);
+
+                Button wideBtn = Theme.ActionButton(_consoleWide ? "Normal" : "Wide", _consoleWide ? Theme.BlueBg : Theme.Card, _consoleWide ? Theme.Sky : Theme.Border, _consoleWide ? Theme.Sky : Theme.Muted, 6, 2, 9.2);
+                wideBtn.Margin = new Thickness(0, 0, 3, 0);
+                wideBtn.ToolTip = "Toggle wider console pane (470px ↔ 650px) — you can also drag the splitter";
+                wideBtn.Click += delegate { _consoleWide = !_consoleWide; refreshUi(); };
+                cBtns.Children.Add(wideBtn);
+
+                Button fMinus = Theme.ActionButton("A−", Theme.Card, Theme.Border, Theme.Muted, 5, 2, 9.2);
+                fMinus.Margin = new Thickness(0, 0, 2, 0);
+                fMinus.ToolTip = "Decrease console font size";
+                fMinus.Click += delegate { _consoleFontSize = Math.Max(8.8, _consoleFontSize - 0.8); refreshUi(); };
+                cBtns.Children.Add(fMinus);
+
+                Button fPlus = Theme.ActionButton("A+", Theme.Card, Theme.Border, Theme.Muted, 5, 2, 9.2);
+                fPlus.Margin = new Thickness(0, 0, 4, 0);
+                fPlus.ToolTip = "Increase console font size";
+                fPlus.Click += delegate { _consoleFontSize = Math.Min(15.0, _consoleFontSize + 0.8); refreshUi(); };
+                cBtns.Children.Add(fPlus);
+
+                Button wslBtn = Theme.ActionButton("WSL ↗", Theme.BrushHex("#132A4A"), Theme.Sky, Theme.Sky, 6, 2, 9.2);
+                wslBtn.Margin = new Thickness(0, 0, 4, 0);
+                wslBtn.ToolTip = "Open a full interactive WSL2 Ubuntu-24.04 shell window (for docker exec -it, vim, htop)";
+                wslBtn.Click += delegate { OpenWslHostShell(); };
+                cBtns.Children.Add(wslBtn);
+
                 Button cpLog = LabPlaygroundUI.MakeCopyButton(_console.ToString(), "Copy");
-                cpLog.Margin = new Thickness(0, 0, 4, 0);
+                cpLog.Margin = new Thickness(0, 0, 3, 0);
                 cBtns.Children.Add(cpLog);
-                Button clr = Theme.ActionButton("Clear", Theme.Card, Theme.Border, Theme.Muted, 7, 2, 9.6);
-                clr.Margin = new Thickness(0, 0, 4, 0);
-                clr.Click += delegate { _console.Clear(); refreshUi(); };
+
+                Button clr = Theme.ActionButton("Clear", Theme.Card, Theme.Border, Theme.Muted, 6, 2, 9.2);
+                clr.Margin = new Thickness(0, 0, 3, 0);
+                clr.Click += delegate { lock (_logLock) { _console.Clear(); } refreshUi(); };
                 cBtns.Children.Add(clr);
-                Button hideBtn = Theme.ActionButton("✕", Theme.Card, Theme.Border, Theme.Muted, 7, 2, 9.6);
+
+                Button hideBtn = Theme.ActionButton("✕", Theme.Card, Theme.Border, Theme.Muted, 6, 2, 9.2);
                 hideBtn.ToolTip = "Collapse right-side console pane (re-open via 'Show Logs Pane' button)";
                 hideBtn.Click += delegate { _showConsolePane = false; refreshUi(); };
                 cBtns.Children.Add(hideBtn);
+
                 Grid.SetColumn(cBtns, 1); ch.Children.Add(cBtns);
                 Grid.SetRow(ch, 0); cGrid.Children.Add(ch);
 
-                // Row 1: 1-Click Diagnostic Command Chips
-                WrapPanel qChips = new WrapPanel { Margin = new Thickness(0, 0, 0, 6) };
+                // Row 1: 1-Click Inspect + Docker Cache Cleanup Chips
+                StackPanel chipStack = new StackPanel { Margin = new Thickness(0, 0, 0, 6) };
+                WrapPanel qChips = new WrapPanel();
                 string[,] diagCmds = new string[,]
                 {
-                    { "docker ps", "docker ps --format 'table {{.Names}}\\t{{.Image}}\\t{{.Status}}\\t{{.Ports}}'" },
+                    { "docker ps -a", "docker ps -a --format 'table {{.Names}}\\t{{.Image}}\\t{{.Status}}\\t{{.Ports}}'" },
+                    { "docker images", "docker images --format 'table {{.Repository}}:{{.Tag}}\\t{{.Size}}\\t{{.CreatedSince}}'" },
+                    { "docker df", "docker system df" },
                     { "docker stats", "docker stats --no-stream --format 'table {{.Name}}\\t{{.CPUPerc}}\\t{{.MemUsage}}'" },
+                    { "docker net", "docker network ls --format 'table {{.Name}}\\t{{.Driver}}\\t{{.Scope}}'" },
                     { "k3d list", "k3d cluster list" },
-                    { "kubectl nodes", "kubectl get nodes -o wide" },
-                    { "free -h", "free -h && df -h /" }
+                    { "kubectl", "kubectl get nodes -o wide" },
+                    { "free -h", "free -h && echo && df -h /" }
                 };
                 for (int di = 0; di < diagCmds.GetLength(0); di++)
                 {
                     string dLbl = diagCmds[di, 0];
                     string dCmd = diagCmds[di, 1];
-                    Button db = Theme.ActionButton(dLbl, Theme.Card, Theme.Border, Theme.Sky, 7, 2, 9.4);
+                    Button db = Theme.ActionButton(dLbl, Theme.Card, Theme.Border, Theme.Sky, 6, 2, 9.2);
                     db.IsEnabled = !_cmdRunning;
                     db.Margin = new Thickness(0, 0, 4, 4);
                     db.ToolTip = "Run: " + dCmd;
                     db.Click += delegate { RunQuickCmdAsync(dCmd, disp, refreshUi); };
                     qChips.Children.Add(db);
                 }
-                Grid.SetRow(qChips, 1); cGrid.Children.Add(qChips);
 
-                // Row 2: Full-Height Live Output Console
+                Button pruneImgBtn = Theme.ActionButton("Prune Unused Images", Theme.BrushHex("#241B0E"), Theme.Warn, Theme.Warn, 7, 2, 9.2);
+                pruneImgBtn.IsEnabled = !_cmdRunning;
+                pruneImgBtn.Margin = new Thickness(0, 0, 4, 4);
+                pruneImgBtn.ToolTip = "Remove all cached Docker images not used by any running container (frees GBs of disk; images will re-pull on next Start)";
+                pruneImgBtn.Click += delegate
+                {
+                    if (!Theme.ConfirmToggle("Prune ALL unused cached Docker images (reclaims disk space; future sandbox starts will re-pull images)", false)) return;
+                    RunQuickCmdAsync("docker image prune -a -f && echo && docker system df", disp, refreshUi);
+                };
+                qChips.Children.Add(pruneImgBtn);
+
+                Button pruneAllBtn = Theme.ActionButton("Prune System + Vols", Theme.BrushHex("#261216"), Theme.Danger, Theme.Danger, 7, 2, 9.2);
+                pruneAllBtn.IsEnabled = !_cmdRunning;
+                pruneAllBtn.Margin = new Thickness(0, 0, 4, 4);
+                pruneAllBtn.ToolTip = "Full Docker cleanup: remove stopped containers, unused networks, unused images, build cache & dangling volumes";
+                pruneAllBtn.Click += delegate
+                {
+                    if (!Theme.ConfirmToggle("Run full 'docker system prune -af --volumes' (removes all stopped containers, unused images, build cache & dangling volumes)", false)) return;
+                    RunQuickCmdAsync("docker system prune -af --volumes && echo && docker system df", disp, refreshUi);
+                };
+                qChips.Children.Add(pruneAllBtn);
+
+                chipStack.Children.Add(qChips);
+                Grid.SetRow(chipStack, 1); cGrid.Children.Add(chipStack);
+
+                // Row 2: Full-Height Live Output Console (Unbroken aligned tables by default!)
                 TextBox outTb = new TextBox
                 {
-                    Text = _console.Length > 0 ? _console.ToString() : "Click 'Start', 'Stop', 'Destroy', or any Quick Command on the left — live lifecycle reports, detected versions & command output stream right here!",
+                    Text = _console.Length > 0 ? _console.ToString() : "Click 'Start', 'Stop', 'Destroy', or any Quick Chip above — live lifecycle reports, detected versions & crisp command tables stream right here!",
                     IsReadOnly = true,
                     Background = Theme.BrushHex("#04070F"), Foreground = Theme.BrushHex("#CBD5E1"),
                     BorderBrush = Theme.Border, BorderThickness = new Thickness(1),
-                    FontFamily = new MediaFontFamily("Consolas"), FontSize = 10.6,
-                    TextWrapping = TextWrapping.Wrap, VerticalContentAlignment = VerticalAlignment.Top,
-                    VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Padding = new Thickness(8, 7, 8, 7)
+                    FontFamily = new MediaFontFamily("Consolas"), FontSize = _consoleFontSize,
+                    TextWrapping = _consoleWrap ? TextWrapping.Wrap : TextWrapping.NoWrap,
+                    VerticalContentAlignment = VerticalAlignment.Top,
+                    VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                    HorizontalScrollBarVisibility = _consoleWrap ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto,
+                    Padding = new Thickness(8, 7, 8, 7)
                 };
                 outTb.Loaded += delegate { outTb.ScrollToEnd(); };
                 Grid.SetRow(outTb, 2); cGrid.Children.Add(outTb);
 
-                // Row 3: Interactive Quick WSL2 Command Runner
-                Grid cmdRow = new Grid { Margin = new Thickness(0, 7, 0, 0) };
+                // Row 3: Interactive Quick WSL2 Command Runner + Keyboard Hints
+                StackPanel cmdWrap = new StackPanel { Margin = new Thickness(0, 7, 0, 0) };
+                Grid cmdRow = new Grid();
                 cmdRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 cmdRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 cmdRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -1365,7 +1464,7 @@ namespace DevOps2027Tracker
                 TextBox cmdTb = new TextBox
                 {
                     Text = _quickCmdInput,
-                    Height = 28,
+                    Height = 29,
                     Background = Theme.BrushHex("#060B16"),
                     Foreground = Theme.Text,
                     CaretBrush = Theme.Sky,
@@ -1375,10 +1474,10 @@ namespace DevOps2027Tracker
                     FontSize = 10.8,
                     Padding = new Thickness(7, 4, 7, 4),
                     VerticalContentAlignment = VerticalAlignment.Center,
-                    ToolTip = "Type any WSL2 command (e.g. docker logs sb-jenkins, kubectl get pods -A) and press Enter"
+                    ToolTip = "Type any WSL2 command (Enter=Run · ↑/↓=History · Esc=Clear input · 'clear'=Wipe logs)"
                 };
                 cmdTb.TextChanged += delegate { _quickCmdInput = cmdTb.Text; };
-                cmdTb.KeyDown += delegate(object ks, KeyEventArgs ke)
+                cmdTb.PreviewKeyDown += delegate(object ks, KeyEventArgs ke)
                 {
                     if (ke.Key == Key.Enter && !_cmdRunning)
                     {
@@ -1386,16 +1485,54 @@ namespace DevOps2027Tracker
                         ke.Handled = true;
                         RunQuickCmdAsync(toRun, disp, refreshUi);
                     }
+                    else if (ke.Key == Key.Up && _cmdHistory.Count > 0)
+                    {
+                        if (_cmdHistIdx <= 0) _cmdHistIdx = 0;
+                        else _cmdHistIdx--;
+                        cmdTb.Text = _cmdHistory[_cmdHistIdx];
+                        cmdTb.CaretIndex = cmdTb.Text.Length;
+                        ke.Handled = true;
+                    }
+                    else if (ke.Key == Key.Down && _cmdHistory.Count > 0)
+                    {
+                        if (_cmdHistIdx < _cmdHistory.Count - 1)
+                        {
+                            _cmdHistIdx++;
+                            cmdTb.Text = _cmdHistory[_cmdHistIdx];
+                            cmdTb.CaretIndex = cmdTb.Text.Length;
+                        }
+                        else
+                        {
+                            _cmdHistIdx = _cmdHistory.Count;
+                            cmdTb.Text = "";
+                        }
+                        ke.Handled = true;
+                    }
+                    else if (ke.Key == Key.Escape)
+                    {
+                        cmdTb.Text = "";
+                        ke.Handled = true;
+                    }
                 };
                 Grid.SetColumn(cmdTb, 1); cmdRow.Children.Add(cmdTb);
 
-                Button runBtn = Theme.ActionButton(_cmdRunning ? "..." : "Run", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 10, 4, 10.2);
+                Button runBtn = Theme.ActionButton(_cmdRunning ? "..." : "Run", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 11, 4, 10.2);
                 runBtn.IsEnabled = !_cmdRunning;
                 runBtn.Margin = new Thickness(5, 0, 0, 0);
                 runBtn.Click += delegate { RunQuickCmdAsync(cmdTb.Text, disp, refreshUi); };
                 Grid.SetColumn(runBtn, 2); cmdRow.Children.Add(runBtn);
+                cmdWrap.Children.Add(cmdRow);
 
-                Grid.SetRow(cmdRow, 3); cGrid.Children.Add(cmdRow);
+                cmdWrap.Children.Add(new TextBlock
+                {
+                    Text = "Enter: Run  ·  ↑/↓: History (" + _cmdHistory.Count + ")  ·  Type 'clear' to wipe  ·  Use 'WSL ↗' for interactive -it shells",
+                    FontSize = 9.2,
+                    Foreground = Theme.Subtle,
+                    Margin = new Thickness(16, 4, 0, 0),
+                    TextTrimming = TextTrimming.CharacterEllipsis
+                });
+
+                Grid.SetRow(cmdWrap, 3); cGrid.Children.Add(cmdWrap);
                 conCard.Child = cGrid;
                 Grid.SetColumn(conCard, 2);
                 shellGrid.Children.Add(conCard);
