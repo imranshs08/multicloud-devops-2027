@@ -143,7 +143,24 @@
     .item.done { border-color: rgba(52,211,153,0.45); opacity: 0.82; }
     .item-body { flex: 1; text-decoration: none; color: inherit; display: block; }
     .item-body:hover .title { color: var(--accent); }
-    .open-hint { color: var(--accent); font-size: 0.74rem; margin-top: 4px; display: inline-block; }
+    .open-hint { color: var(--accent); font-size: 0.74rem; margin-top: 4px; display: inline-block; text-decoration: none; }
+    .open-hint:hover { text-decoration: underline; }
+    .proj-main { text-decoration: none; color: inherit; display: block; }
+    .proj-main:hover .title { color: var(--accent); }
+    .proj-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+    .proj-links .open-hint { margin-top: 0; }
+    .proj-pill {
+      display: inline-block; font-size: 0.72rem; padding: 2px 8px; border-radius: 999px;
+      text-decoration: none; border: 1px solid var(--border); transition: 0.15s ease;
+    }
+    .proj-pill.ready {
+      background: rgba(52,211,153,0.14); border-color: rgba(52,211,153,0.45); color: var(--ok); font-weight: 600;
+    }
+    .proj-pill.ready:hover { background: rgba(52,211,153,0.24); border-color: var(--ok); }
+    .proj-pill.planned {
+      background: rgba(148,163,184,0.08); border-color: rgba(148,163,184,0.25); color: var(--muted);
+    }
+    .proj-pill.planned:hover { border-color: rgba(56,189,248,0.45); color: var(--text); }
     .item input { margin-top: 4px; accent-color: var(--ok); width: 16px; height: 16px; cursor: pointer; }
     .tag { display: inline-block; font-size: 0.7rem; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,0.14); color: var(--accent); margin-right: 6px; }
     .tag.p5, .tag.p6, .tag.m2 { background: rgba(251,191,36,0.14); color: var(--warn); }
@@ -500,24 +517,24 @@
     ];
 
     const PROJECTS = [
-      ["AZ-4","p2","Entra IAM, RBAC, MFA & KV","W04"],
-      ["AZ-1","p2","Azure VMs + AvSet + Advisor","W05"],
-      ["AZ-2","p2","HA Web App (VMSS + LB)","W05"],
-      ["AZ-3","p2","Secure VNet + Global Peering","W06"],
-      ["AWS-1","p5","Static Site (S3+CF+R53+ACM)","W16"],
-      ["AWS-2","p5","Secure Multi-AZ VPC","W17"],
-      ["AWS-3","p5","Scalable EC2+ELB+ASG","W18"],
-      ["AWS-4","p5","3-Tier Multi-AZ + RDS + WAF","W19"],
-      ["AWS-8","p8","Reusable AWS TF Modules","W26"],
-      ["AZ-8","p8","Reusable Azure TF Modules","W26"],
-      ["AWS-5","p8","AWS Infra w/ Jenkins + GH Actions","W28"],
-      ["AZ-6","p8","Azure Infra w/ Jenkins + GH Actions","W28"],
-      ["AWS-6","p8","Python Docker + SBOM/cosign (ECR)","W28"],
-      ["AZ-5","p8","Python Docker + SBOM/cosign (ACR)","W28"],
-      ["AWS-7","p9","EKS + Terraform + Argo CD","W33"],
-      ["AZ-7","p9","AKS + Terraform + Argo CD","W33"],
-      ["CAP-1","p11","Multi-Cloud + AI Runbook RAG","W40"],
-      ["OCP-1","p12","Enterprise OCP 4 (SCC + GitOps + Route)","W48"]
+      ["AZ-4","p2","Entra IAM, RBAC, MFA & KV","W04","07-Projects-Portfolio/azure/az-04-entra-iam-rbac-mfa-keyvault",true],
+      ["AZ-1","p2","Azure VMs + AvSet + Advisor","W05","07-Projects-Portfolio/azure/az-01-vms-avset-advisor",false],
+      ["AZ-2","p2","HA Web App (VMSS + LB)","W05","07-Projects-Portfolio/azure/az-02-ha-vmss-load-balancer",false],
+      ["AZ-3","p2","Secure VNet + Global Peering","W06","07-Projects-Portfolio/azure/az-03-secure-vnet-global-peering-nsg",false],
+      ["AWS-1","p5","Static Site (S3+CF+R53+ACM)","W16","07-Projects-Portfolio/aws/aws-01-static-site-s3-cloudfront-r53",false],
+      ["AWS-2","p5","Secure Multi-AZ VPC","W17","07-Projects-Portfolio/aws/aws-02-secure-multi-az-vpc-nat-nacl-sg",false],
+      ["AWS-3","p5","Scalable EC2+ELB+ASG","W18","07-Projects-Portfolio/aws/aws-03-ec2-alb-asg",false],
+      ["AWS-4","p5","3-Tier Multi-AZ + RDS + WAF","W19","07-Projects-Portfolio/aws/aws-04-3tier-multi-az-app-rds",false],
+      ["AWS-8","p8","Reusable AWS TF Modules","W26","07-Projects-Portfolio/aws/aws-08-reusable-terraform-modules",false],
+      ["AZ-8","p8","Reusable Azure TF Modules","W26","07-Projects-Portfolio/azure/az-08-reusable-terraform-modules",false],
+      ["AWS-5","p8","AWS Infra w/ Jenkins + GH Actions","W28","07-Projects-Portfolio/aws/aws-05-infra-provisioning-jenkins",false],
+      ["AZ-6","p8","Azure Infra w/ Jenkins + GH Actions","W28","07-Projects-Portfolio/azure/az-06-infra-jenkins-github-actions",false],
+      ["AWS-6","p8","Python Docker + SBOM/cosign (ECR)","W28","07-Projects-Portfolio/aws/aws-06-python-docker-cicd-sbom-cosign",false],
+      ["AZ-5","p8","Python Docker + SBOM/cosign (ACR)","W28","07-Projects-Portfolio/azure/az-05-python-docker-cicd-sbom-cosign",false],
+      ["AWS-7","p9","EKS + Terraform + Argo CD","W33","07-Projects-Portfolio/aws/aws-07-eks-terraform-argocd-gitops",false],
+      ["AZ-7","p9","AKS + Terraform + Argo CD","W33","07-Projects-Portfolio/azure/az-07-aks-terraform-argocd-gitops",false],
+      ["CAP-1","p11","Multi-Cloud + AI Runbook RAG","W40","07-Projects-Portfolio/capstone/cap-01-genai-rag-sre-runbook-chatbot",false],
+      ["OCP-1","p12","Enterprise OCP 4 (SCC + GitOps + Route)","W48","07-Projects-Portfolio/openshift/ocp-01-enterprise-3tier-scc-gitops",false]
     ];
 
     const KEY = "multicloud_devops_2027_state_v1";
@@ -581,17 +598,28 @@
     function renderProjects() {
       const grid = document.getElementById("projGrid");
       grid.innerHTML = "";
-      PROJECTS.forEach(([id, m, title, wk]) => {
+      PROJECTS.forEach(([id, m, title, wk, folder, built]) => {
         const done = !!state["p_" + id];
+        const portfolioHref = built
+          ? `viewer.html?file=${folder}/README.md`
+          : "viewer.html?file=07-Projects-Portfolio/README.md";
+        const portfolioTitle = built
+          ? `Open ${id} portfolio README (${folder}/README.md)`
+          : "Planned — opens Portfolio Hub";
         const el = document.createElement("div");
         el.className = "item" + (done ? " done" : "");
         el.innerHTML = `
           <input type="checkbox" ${done ? "checked" : ""} data-k="p_${id}" aria-label="Mark ${id} done" />
-          <a class="item-body" href="detail.html?week=${wk}">
-            <div><span class="tag ${m}">${id}</span><span class="meta">${wk}</span></div>
-            <div class="title">${title}</div>
-            <span class="open-hint">Open ${wk} build details →</span>
-          </a>`;
+          <div class="item-body">
+            <a class="proj-main" href="detail.html?week=${wk}">
+              <div><span class="tag ${m}">${id}</span><span class="meta">${wk}</span></div>
+              <div class="title">${title}</div>
+            </a>
+            <div class="proj-links">
+              <a class="open-hint" href="detail.html?week=${wk}">Open ${wk} details →</a>
+              <a class="proj-pill ${built ? "ready" : "planned"}" href="${portfolioHref}" title="${portfolioTitle}">Portfolio ↗</a>
+            </div>
+          </div>`;
         el.querySelector("input").addEventListener("change", e => {
           state["p_" + id] = e.target.checked;
           el.classList.toggle("done", e.target.checked);

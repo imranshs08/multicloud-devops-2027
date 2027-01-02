@@ -174,6 +174,7 @@ namespace DevOps2027Tracker
         public string Group { get; set; }
         public string Title { get; set; }
         public string Week { get; set; }
+        public string Folder { get; set; }
     }
 
     public class NoteEntry
@@ -832,32 +833,32 @@ namespace DevOps2027Tracker
             };
         }
 
-        private static ProjectDef P(string id, string grp, string title, string wk)
+        private static ProjectDef P(string id, string grp, string title, string wk, string folder)
         {
-            return new ProjectDef { Id = id, Group = grp, Title = title, Week = wk };
+            return new ProjectDef { Id = id, Group = grp, Title = title, Week = wk, Folder = folder };
         }
 
         private static List<ProjectDef> BuildProjects()
         {
             return new List<ProjectDef> {
-                P("AWS-1","AWS","Static Site (S3 + CloudFront + Route 53)","W16"),
-                P("AWS-2","AWS","Secure Multi-AZ VPC + NAT + NACL/SG","W17"),
-                P("AWS-3","AWS","EC2 + ALB + Auto Scaling Group","W18"),
-                P("AWS-4","AWS","3-Tier Multi-AZ App + RDS","W19"),
-                P("AWS-5","AWS","Infra Provisioning w/ Jenkins","W28"),
-                P("AWS-6","AWS","Python Docker CI/CD + SBOM/cosign","W28"),
-                P("AWS-7","AWS","EKS + Terraform + Argo CD GitOps","W33"),
-                P("AWS-8","AWS","Reusable Terraform Modules","W26"),
-                P("AZ-1","Azure","VMs + AvSet + Advisor","W05"),
-                P("AZ-2","Azure","HA VMSS + Load Balancer","W05"),
-                P("AZ-3","Azure","Secure VNet + Global Peering + NSG","W06"),
-                P("AZ-4","Azure","Entra IAM, RBAC, MFA & Key Vault","W04"),
-                P("AZ-5","Azure","Python Docker CI/CD + SBOM/cosign","W28"),
-                P("AZ-6","Azure","Infra w/ Jenkins + GitHub Actions","W28"),
-                P("AZ-7","Azure","AKS + Terraform + Argo CD GitOps","W33"),
-                P("AZ-8","Azure","Reusable Terraform Modules","W26"),
-                P("CAP-1","AI","GenAI / RAG SRE Runbook Chatbot (Streamlit)","W40"),
-                P("OCP-1","OpenShift","Enterprise 3-Tier OpenShift App (SCC + GitOps)","W48")
+                P("AWS-1","AWS","Static Site (S3 + CloudFront + Route 53)","W16","07-Projects-Portfolio/aws/aws-01-static-site-s3-cloudfront-r53"),
+                P("AWS-2","AWS","Secure Multi-AZ VPC + NAT + NACL/SG","W17","07-Projects-Portfolio/aws/aws-02-secure-multi-az-vpc-nat-nacl-sg"),
+                P("AWS-3","AWS","EC2 + ALB + Auto Scaling Group","W18","07-Projects-Portfolio/aws/aws-03-ec2-alb-asg"),
+                P("AWS-4","AWS","3-Tier Multi-AZ App + RDS","W19","07-Projects-Portfolio/aws/aws-04-3tier-multi-az-app-rds"),
+                P("AWS-5","AWS","Infra Provisioning w/ Jenkins","W28","07-Projects-Portfolio/aws/aws-05-infra-provisioning-jenkins"),
+                P("AWS-6","AWS","Python Docker CI/CD + SBOM/cosign","W28","07-Projects-Portfolio/aws/aws-06-python-docker-cicd-sbom-cosign"),
+                P("AWS-7","AWS","EKS + Terraform + Argo CD GitOps","W33","07-Projects-Portfolio/aws/aws-07-eks-terraform-argocd-gitops"),
+                P("AWS-8","AWS","Reusable Terraform Modules","W26","07-Projects-Portfolio/aws/aws-08-reusable-terraform-modules"),
+                P("AZ-1","Azure","VMs + AvSet + Advisor","W05","07-Projects-Portfolio/azure/az-01-vms-avset-advisor"),
+                P("AZ-2","Azure","HA VMSS + Load Balancer","W05","07-Projects-Portfolio/azure/az-02-ha-vmss-load-balancer"),
+                P("AZ-3","Azure","Secure VNet + Global Peering + NSG","W06","07-Projects-Portfolio/azure/az-03-secure-vnet-global-peering-nsg"),
+                P("AZ-4","Azure","Entra IAM, RBAC, MFA & Key Vault","W04","07-Projects-Portfolio/azure/az-04-entra-iam-rbac-mfa-keyvault"),
+                P("AZ-5","Azure","Python Docker CI/CD + SBOM/cosign","W28","07-Projects-Portfolio/azure/az-05-python-docker-cicd-sbom-cosign"),
+                P("AZ-6","Azure","Infra w/ Jenkins + GitHub Actions","W28","07-Projects-Portfolio/azure/az-06-infra-jenkins-github-actions"),
+                P("AZ-7","Azure","AKS + Terraform + Argo CD GitOps","W33","07-Projects-Portfolio/azure/az-07-aks-terraform-argocd-gitops"),
+                P("AZ-8","Azure","Reusable Terraform Modules","W26","07-Projects-Portfolio/azure/az-08-reusable-terraform-modules"),
+                P("CAP-1","AI","GenAI / RAG SRE Runbook Chatbot (Streamlit)","W40","07-Projects-Portfolio/capstone/cap-01-genai-rag-sre-runbook-chatbot"),
+                P("OCP-1","OpenShift","Enterprise 3-Tier OpenShift App (SCC + GitOps)","W48","07-Projects-Portfolio/openshift/ocp-01-enterprise-3tier-scc-gitops")
             };
         }
     }
@@ -4735,12 +4736,21 @@ namespace DevOps2027Tracker
                 }
                 info.Children.Add(mRow);
 
-                // GitHub / Live Demo Proof URL Row
+                // GitHub / Live Demo Proof URL Row + Local Portfolio Fallback
                 string savedUrl = "";
                 _eng.State.ProjectUrls.TryGetValue(pr.Id, out savedUrl);
+                string relFolder = (pr.Folder ?? "").Trim('/');
+                string localFolder = string.IsNullOrEmpty(relFolder) ? "" : System.IO.Path.Combine(_eng.RepoRoot, relFolder.Replace('/', System.IO.Path.DirectorySeparatorChar));
+                string localReadme = string.IsNullOrEmpty(localFolder) ? "" : System.IO.Path.Combine(localFolder, "README.md");
+                bool hasLocalReadme = !string.IsNullOrEmpty(localReadme) && File.Exists(localReadme);
+                bool hasLocalFolder = !string.IsNullOrEmpty(localFolder) && Directory.Exists(localFolder);
+                string capLocalFolder = localFolder;
+
                 Grid urlRow = new Grid();
                 urlRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 urlRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                if (hasLocalFolder) urlRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
                 TextBox urlTb = new TextBox
                 {
                     Text = savedUrl ?? "",
@@ -4751,7 +4761,9 @@ namespace DevOps2027Tracker
                     Foreground = Theme.Sky,
                     BorderBrush = Theme.Border,
                     BorderThickness = new Thickness(1),
-                    ToolTip = "Paste GitHub repo or live demo URL (auto-saves on blur/Enter)"
+                    ToolTip = hasLocalReadme
+                        ? "Optional custom demo/repo URL (leave blank to open " + relFolder + "/README.md in-app)"
+                        : "Optional custom demo/repo URL (leave blank to open Portfolio Hub; scaffold via: make -C 07-Projects-Portfolio scaffold ID=" + pr.Id + ")"
                 };
                 Action saveUrl = delegate
                 {
@@ -4768,15 +4780,53 @@ namespace DevOps2027Tracker
                 urlTb.KeyDown += delegate(object s, KeyEventArgs e) { if (e.Key == Key.Enter) saveUrl(); };
                 urlRow.Children.Add(urlTb);
 
-                Button openUrlBtn = Theme.ActionButton("Open ↗", Theme.Card, Theme.BorderStrong, Theme.BlueText, 7, 2, 9.8);
+                Button openUrlBtn = Theme.ActionButton(
+                    "Open ↗",
+                    hasLocalReadme ? Theme.GreenBg : Theme.Card,
+                    hasLocalReadme ? Theme.GreenBorder : Theme.BorderStrong,
+                    hasLocalReadme ? Theme.GreenText : Theme.BlueText,
+                    7, 2, 9.8);
                 openUrlBtn.Margin = new Thickness(5, 0, 0, 0);
+                openUrlBtn.ToolTip = hasLocalReadme
+                    ? "Open custom URL if set, otherwise open " + relFolder + "/README.md in-app (right-click for Explorer)"
+                    : "Planned — opens 07-Projects-Portfolio/README.md in-app (scaffold via: make -C 07-Projects-Portfolio scaffold ID=" + pr.Id + ")";
                 openUrlBtn.Click += delegate
                 {
                     saveUrl();
                     string u = (urlTb.Text ?? "").Trim();
-                    if (!string.IsNullOrEmpty(u)) TrackerEngine.OpenUrl(u);
+                    if (!string.IsNullOrEmpty(u))
+                    {
+                        TrackerEngine.OpenUrl(u);
+                        return;
+                    }
+                    string rFolder = (cap.Folder ?? "").Trim('/');
+                    string lReadme = string.IsNullOrEmpty(rFolder) ? "" : System.IO.Path.Combine(_eng.RepoRoot, rFolder.Replace('/', System.IO.Path.DirectorySeparatorChar), "README.md");
+                    if (!string.IsNullOrEmpty(lReadme) && File.Exists(lReadme))
+                        OpenDocInApp(rFolder + "/README.md");
+                    else
+                        OpenDocInApp("07-Projects-Portfolio/README.md");
                 };
+                if (hasLocalFolder)
+                {
+                    openUrlBtn.MouseRightButtonUp += delegate
+                    {
+                        if (Directory.Exists(capLocalFolder)) TrackerEngine.OpenUrl(capLocalFolder);
+                    };
+                }
                 Grid.SetColumn(openUrlBtn, 1); urlRow.Children.Add(openUrlBtn);
+
+                if (hasLocalFolder)
+                {
+                    Button dirBtn = Theme.ActionButton("Dir", Theme.Card, Theme.Border, Theme.Muted, 6, 2, 9.5);
+                    dirBtn.Margin = new Thickness(4, 0, 0, 0);
+                    dirBtn.ToolTip = "Open local folder in File Explorer: " + relFolder;
+                    dirBtn.Click += delegate
+                    {
+                        if (Directory.Exists(capLocalFolder)) TrackerEngine.OpenUrl(capLocalFolder);
+                    };
+                    Grid.SetColumn(dirBtn, 2); urlRow.Children.Add(dirBtn);
+                }
+
                 info.Children.Add(urlRow);
 
                 card.Child = info;
