@@ -64,6 +64,14 @@ namespace DevOps2027Tracker
         public string EngPrompt { get; set; }
     }
 
+    public class QaReviewMeta
+    {
+        public string Rating { get; set; }  // "again", "good", "easy"
+        public string NextDue { get; set; } // yyyy-MM-dd
+        public int MissCount { get; set; }
+        public int Reps { get; set; }
+    }
+
     public class ProgressState
     {
         public Dictionary<string, bool> Weeks { get; set; }
@@ -71,6 +79,7 @@ namespace DevOps2027Tracker
         public Dictionary<string, bool> Projects { get; set; }
         public Dictionary<string, bool> WatchedVideos { get; set; }
         public Dictionary<string, bool> MasteredQAs { get; set; }
+        public Dictionary<string, QaReviewMeta> QaReviews { get; set; }
         public Dictionary<string, bool> RecapDone { get; set; }
         public Dictionary<string, bool> LabsDone { get; set; }
         public Dictionary<string, string> LabsMastery { get; set; }
@@ -94,6 +103,7 @@ namespace DevOps2027Tracker
             Projects = new Dictionary<string, bool>();
             WatchedVideos = new Dictionary<string, bool>();
             MasteredQAs = new Dictionary<string, bool>();
+            QaReviews = new Dictionary<string, QaReviewMeta>();
             RecapDone = new Dictionary<string, bool>();
             LabsDone = new Dictionary<string, bool>();
             LabsMastery = new Dictionary<string, string>();
@@ -897,6 +907,7 @@ namespace DevOps2027Tracker
                 if (st.Projects == null) st.Projects = new Dictionary<string, bool>();
                 if (st.WatchedVideos == null) st.WatchedVideos = new Dictionary<string, bool>();
                 if (st.MasteredQAs == null) st.MasteredQAs = new Dictionary<string, bool>();
+                if (st.QaReviews == null) st.QaReviews = new Dictionary<string, QaReviewMeta>();
                 if (st.RecapDone == null) st.RecapDone = new Dictionary<string, bool>();
                 if (st.LabsDone == null) st.LabsDone = new Dictionary<string, bool>();
                 if (st.LabsMastery == null) st.LabsMastery = new Dictionary<string, string>();
@@ -2225,6 +2236,70 @@ namespace DevOps2027Tracker
             SaveState();
         }
 
+        public QaReviewMeta GetQaReview(QaItem q)
+        {
+            if (q == null || State.QaReviews == null) return null;
+            QaReviewMeta m;
+            return State.QaReviews.TryGetValue(q.Key, out m) ? m : null;
+        }
+
+        public bool IsQaDue(QaItem q)
+        {
+            QaReviewMeta m = GetQaReview(q);
+            if (m == null) return false;
+            if (m.Rating == "again") return true;
+            if (string.IsNullOrEmpty(m.NextDue)) return false;
+            string todayIso = DateTime.Today.ToString("yyyy-MM-dd");
+            return string.Compare(m.NextDue, todayIso, StringComparison.Ordinal) <= 0;
+        }
+
+        public void RateQa(QaItem q, string rating)
+        {
+            if (q == null) return;
+            if (State.QaReviews == null) State.QaReviews = new Dictionary<string, QaReviewMeta>();
+            QaReviewMeta m = GetQaReview(q) ?? new QaReviewMeta();
+            string r = (rating ?? "good").ToLowerInvariant();
+            int days;
+            if (r == "again")
+            {
+                m.Rating = "again";
+                m.MissCount++;
+                m.Reps = 0;
+                days = 1;
+                State.MasteredQAs[q.Key] = false;
+            }
+            else if (r == "easy")
+            {
+                m.Rating = "easy";
+                m.Reps += 2;
+                days = m.Reps <= 2 ? 14 : 30;
+                State.MasteredQAs[q.Key] = true;
+            }
+            else
+            {
+                m.Rating = "good";
+                m.Reps += 1;
+                days = m.Reps == 1 ? 3 : (m.Reps == 2 ? 7 : 14);
+                State.MasteredQAs[q.Key] = true;
+            }
+            m.NextDue = DateTime.Today.AddDays(days).ToString("yyyy-MM-dd");
+            State.QaReviews[q.Key] = m;
+            SaveState();
+        }
+
+        public int DueQaCount(bool unlockedOnly)
+        {
+            int cnt = 0;
+            List<string> unlocked = unlockedOnly ? GetUnlockedQaTopics() : null;
+            foreach (KeyValuePair<string, List<QaItem>> kv in Repo.QaByTopic)
+            {
+                if (unlockedOnly && !unlocked.Contains(kv.Key)) continue;
+                List<QaItem> list = kv.Value;
+                for (int i = 0; i < list.Count; i++) if (IsQaDue(list[i])) cnt++;
+            }
+            return cnt;
+        }
+
         public bool IsTopicUnlocked(string slug)
         {
             for (int i = 0; i < Catalog.Skills.Count; i++)
@@ -2261,7 +2336,7 @@ namespace DevOps2027Tracker
 
         public List<QaItem> GetTodaySnapQuestions(WeekDef wk, int dayIdx, int count)
         {
-            // Only show questions from topics already completed or actively started so far!
+            // Smart SM-2 priority: (1) Due / Weak ('Again') highest-miss first -> (2) Unmastered -> (3) Rotational fallback!
             List<string> unlocked = GetUnlockedQaTopics();
             List<QaItem> pool = new List<QaItem>();
             for (int i = 0; i < unlocked.Count; i++)
@@ -2271,10 +2346,38 @@ namespace DevOps2027Tracker
             }
             List<QaItem> res = new List<QaItem>();
             if (pool.Count == 0) return res;
-            int start = (dayIdx * count) % pool.Count;
-            for (int i = 0; i < Math.Min(count, pool.Count); i++)
+
+            List<QaItem> due = new List<QaItem>();
+            List<QaItem> unmastered = new List<QaItem>();
+            List<QaItem> mastered = new List<QaItem>();
+            for (int i = 0; i < pool.Count; i++)
             {
-                res.Add(pool[(start + i) % pool.Count]);
+                QaItem q = pool[i];
+                if (IsQaDue(q)) due.Add(q);
+                else if (!IsQaMastered(q)) unmastered.Add(q);
+                else mastered.Add(q);
+            }
+            due.Sort(delegate(QaItem a, QaItem b)
+            {
+                QaReviewMeta ma = GetQaReview(a);
+                QaReviewMeta mb = GetQaReview(b);
+                int missCmp = (mb != null ? mb.MissCount : 0).CompareTo(ma != null ? ma.MissCount : 0);
+                if (missCmp != 0) return missCmp;
+                return string.Compare(ma != null ? ma.NextDue : "", mb != null ? mb.NextDue : "", StringComparison.Ordinal);
+            });
+
+            for (int i = 0; i < due.Count && res.Count < count; i++) res.Add(due[i]);
+            if (res.Count < count && unmastered.Count > 0)
+            {
+                int start = (dayIdx * count) % unmastered.Count;
+                for (int i = 0; i < unmastered.Count && res.Count < count; i++)
+                    res.Add(unmastered[(start + i) % unmastered.Count]);
+            }
+            if (res.Count < count && mastered.Count > 0)
+            {
+                int start = (dayIdx * count) % mastered.Count;
+                for (int i = 0; i < mastered.Count && res.Count < count; i++)
+                    res.Add(mastered[(start + i) % mastered.Count]);
             }
             return res;
         }
@@ -2749,6 +2852,7 @@ namespace DevOps2027Tracker
         private string _qaQuery = "";
         private bool _qaExpandAll = false;
         private bool _qaCompletedOnly = true;
+        private bool _qaDueOnly = false;
         private List<QaItem> _qaOrder = null;
         private string _weekQuery = "";
         private string _weekPhaseFilter = "all";
@@ -4487,8 +4591,27 @@ namespace DevOps2027Tracker
             };
             top.Children.Add(cb);
 
+            QaReviewMeta rev = _eng.GetQaReview(q);
+            bool isDue = _eng.IsQaDue(q);
+            string smBadge = "";
+            MediaBrush eyebrowFg = mastered ? Theme.GreenText : Theme.Muted;
+            if (isDue)
+            {
+                smBadge = "  ·  DUE / WEAK" + (rev != null && rev.MissCount > 0 ? (" (" + rev.MissCount + "x miss)") : "");
+                eyebrowFg = Theme.Warn;
+            }
+            else if (rev != null && !string.IsNullOrEmpty(rev.NextDue))
+            {
+                smBadge = "  ·  " + (rev.Rating ?? "good").ToUpperInvariant() + " (NEXT " + rev.NextDue + ")";
+                eyebrowFg = rev.Rating == "easy" ? Theme.Sky : Theme.GreenText;
+            }
+            else if (mastered)
+            {
+                smBadge = "  ·  MASTERED";
+            }
+
             StackPanel ql = new StackPanel();
-            ql.Children.Add(new TextBlock { Text = q.Topic.ToUpperInvariant() + "  ·  Q#" + (q.Index + 1) + (mastered ? "  ·  MASTERED" : ""), FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = mastered ? Theme.GreenText : Theme.Muted });
+            ql.Children.Add(new TextBlock { Text = q.Topic.ToUpperInvariant() + "  ·  Q#" + (q.Index + 1) + smBadge, FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = eyebrowFg });
             TextBox qTxt = LabPlaygroundUI.MakeSelectableText(q.Question, mastered ? Theme.GreenText : Theme.Text, 12.5, "Segoe UI", true);
             qTxt.Margin = new Thickness(0, 1, 0, 0);
             ql.Children.Add(qTxt);
@@ -4505,7 +4628,31 @@ namespace DevOps2027Tracker
                 Padding = new Thickness(10, 7, 10, 7),
                 Margin = new Thickness(26, 7, 0, 2)
             };
-            ansBox.Child = LabPlaygroundUI.MakeSelectableText(q.Answer, Theme.Text, 12, "Segoe UI", false);
+            StackPanel ansSp = new StackPanel();
+            ansSp.Children.Add(LabPlaygroundUI.MakeSelectableText(q.Answer, Theme.Text, 12, "Segoe UI", false));
+
+            WrapPanel rateRow = new WrapPanel { Margin = new Thickness(0, 8, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            rateRow.Children.Add(new TextBlock { Text = "SPACED RECALL: ", FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) });
+
+            Button bAgain = Theme.ActionButton("Again (D+1)", Theme.Card, Theme.Danger, Theme.Danger, 8, 3, 10);
+            bAgain.Margin = new Thickness(0, 0, 5, 0);
+            bAgain.ToolTip = "Missed it — schedule for tomorrow & prioritize in Daily Snap Check";
+            bAgain.Click += delegate { _eng.RateQa(capQ, "again"); };
+            rateRow.Children.Add(bAgain);
+
+            Button bGood = Theme.ActionButton("Good (D+3/7)", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 8, 3, 10);
+            bGood.Margin = new Thickness(0, 0, 5, 0);
+            bGood.ToolTip = "Solid recall — schedules D+3 -> D+7 -> D+14 & marks Mastered";
+            bGood.Click += delegate { _eng.RateQa(capQ, "good"); };
+            rateRow.Children.Add(bGood);
+
+            Button bEasy = Theme.ActionButton("Easy (D+14/30)", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 8, 3, 10);
+            bEasy.ToolTip = "Instant mastery — schedules D+14 -> D+30 & marks Mastered";
+            bEasy.Click += delegate { _eng.RateQa(capQ, "easy"); };
+            rateRow.Children.Add(bEasy);
+
+            ansSp.Children.Add(rateRow);
+            ansBox.Child = ansSp;
 
             StackPanel btnRow = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(8, 0, 0, 0) };
             Button aiBtn = Theme.ActionButton("AI Prompt", Theme.Card, Theme.Indigo, Theme.Indigo, 8, 4, 10.2);
@@ -4604,6 +4751,16 @@ namespace DevOps2027Tracker
             };
             wp.Children.Add(onlyDoneCb);
 
+            int dueCnt = _eng.DueQaCount(_qaCompletedOnly);
+            CheckBox dueCb = new CheckBox { Content = "Due / Weak only (" + dueCnt + ")", IsChecked = _qaDueOnly, Foreground = dueCnt > 0 ? Theme.Warn : Theme.Muted, FontSize = 11.5, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 4), Cursor = Cursors.Hand };
+            dueCb.Click += delegate
+            {
+                _qaDueOnly = (dueCb.IsChecked == true);
+                _qaOrder = null;
+                PopulateQaList();
+            };
+            wp.Children.Add(dueCb);
+
             ComboBox topicBox = new ComboBox { Width = 165, Margin = new Thickness(0, 0, 8, 4), FontSize = 12 };
             topicBox.Items.Add("all");
             IEnumerable<string> topicKeys = _qaCompletedOnly ? unlockedTopics.OrderBy(k => k) : _eng.Repo.QaByTopic.Keys.OrderBy(k => k);
@@ -4681,6 +4838,10 @@ namespace DevOps2027Tracker
             {
                 if (!_qaCompletedOnly || unlocked.Contains(_qaTopic))
                     pool.AddRange(_eng.Repo.QaByTopic[_qaTopic]);
+            }
+            if (_qaDueOnly)
+            {
+                pool = pool.Where(q => _eng.IsQaDue(q)).ToList();
             }
             return pool;
         }
