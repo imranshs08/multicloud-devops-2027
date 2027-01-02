@@ -14,7 +14,7 @@
 - **Watch:** Verified watch time: 3h 40m for the 16 direct cards alone, 6h 09m for Messer 24 + 5 unique cards (recommended zero-overlap, 4h 06m at 1.5x), or 8h 12m if adding NetworkChuck's 9 subnetting vids (2h 03m). In Professor Messer N10-009 (87 vids, 12h 55m total), watch ONLY 24 videos (4h 52m): #2–4 (1.1–1.2 OSI/Devices), #7–8 (1.4 IP/Ports), #20–26 (1.7 Binary/Subnetting/CIDR), #32–36 (2.1–2.2 Routing/NAT/VLANs), #54–55, #57–60 (3.4–3.5 DHCP/DNS/NTP/VPN), #85 (5.5 CLI Tools). Don't re-watch the 11 Messer cards listed below!
 - **Skip:** SKIP 63 N10-009 videos (saves 8h 03m): Fiber/Copper cabling & connectors (#12–17), Wireless/RF (#11, #39–42, #83), Power/HVAC (#44–45), Physical tools (#86), Social Engineering/Malware/Compliance (#65, #72–73). Optional bonus if curious: #31 IPv6 (13:50), #81 Routing/IP Issues (9:37).
 
-## Resource Tracker (15 / 18 Completed)
+## Resource Tracker (16 / 18 Completed)
 
 | # | Status | Category | Duration | Resource | Date Logged |
 |---|--------|----------|----------|----------|-------------|
@@ -35,7 +35,7 @@
 | 15 | ✅ Done | Prod Debug · 502 vs 504 (Unique) | `5:31` | [Systems & DevOps Guru — Nginx 502 vs 504 Troubleshooting](https://www.youtube.com/watch?v=5XDMErJpalg) | 2027-01-02 |
 | 16 | ✅ Done | Security · TLS 1.3 Handshake (Unique) | `17:38` | [Practical Networking — TLS 1.3 Handshake Deep Dive (17m)](https://www.youtube.com/watch?v=JA0vaIb4158) | 2027-01-02 |
 | 17 | ✅ Done | Security · mTLS (Mutual TLS) (Unique) | `5:49` | [ByteMonk — What is mTLS? Microservices Security (5m)](https://www.youtube.com/watch?v=uWmZZyaHFEY) | 2027-01-02 |
-| 18 | ⬜ Pending | CLI · Troubleshooting Tools (Messer #85) | `17:59` | [Professor Messer — Network Command Line Tools (5.5)](https://www.youtube.com/watch?v=iYojIK1173k) | — |
+| 18 | ✅ Done | CLI · Troubleshooting Tools (Messer #85) | `17:59` | [Professor Messer — Network Command Line Tools (5.5)](https://www.youtube.com/watch?v=iYojIK1173k) | 2027-01-02 |
 
 ## Deep Study Notes (10-Point Gold-Standard Gate — Complete ✅)
 - **[networking-notes.md](networking-notes.md)** — Full 10-Point SRE Field Manual & Visual Guide (OSI/TCP-IP, CIDR `-5` math + Python verifier, VLAN/MTU black holes, LPM/SNAT/DNAT/PAT, TCP `TIME_WAIT`, DHCP DORA, DNS, NTP, HTTP/1/2/3, TLS 1.3 & mTLS, multi-cloud bridge, 2 incident playbooks & 7 model 5-YOE answers)
