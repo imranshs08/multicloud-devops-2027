@@ -2951,6 +2951,7 @@ namespace DevOps2027Tracker
         private TextBlock _pageSubTxt;
         private TextBlock _slotBadge;
         private Border _slotPill;
+        private Button _topSandboxBtn;
         private Button _topPaceBtn;
         private Button _topTimerBtn;
         private TextBlock _gitStatusTxt;
@@ -3159,6 +3160,12 @@ namespace DevOps2027Tracker
             tbGrid.Children.Add(tbLeft);
 
             StackPanel tbRight = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            _topSandboxBtn = Theme.ActionButton("● 0 UP", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 10, 4, 10.5);
+            _topSandboxBtn.Margin = new Thickness(0, 0, 8, 0);
+            _topSandboxBtn.Visibility = Visibility.Collapsed;
+            _topSandboxBtn.Click += delegate { SwitchToTab("sandbox"); };
+            tbRight.Children.Add(_topSandboxBtn);
+
             _topPaceBtn = Theme.ActionButton("● ON TRACK", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 10, 4, 10.5);
             _topPaceBtn.Margin = new Thickness(0, 0, 8, 0);
             _topPaceBtn.ToolTip = "Click to inspect Repo-Wide Pace & Drift Monitor";
@@ -3230,6 +3237,16 @@ namespace DevOps2027Tracker
 
             Content = root;
             ApplyUiScale();
+
+            Loaded += delegate
+            {
+                SandboxLabUI.ProbeOnStartupAsync(Dispatcher, delegate
+                {
+                    RenderTabs();
+                    UpdateTopBar();
+                    if (_activeTab == "sandbox") RenderActiveTab(_eng.CurrentWeek());
+                });
+            };
 
             PreviewKeyDown += delegate(object s, KeyEventArgs ke)
             {
@@ -3308,6 +3325,23 @@ namespace DevOps2027Tracker
             if (_host != null) _host.ApplyWidgetScale();
         }
 
+        private void UpdateTopSandboxPill()
+        {
+            if (_topSandboxBtn == null) return;
+            string tip;
+            string summary = SandboxLabUI.TopBladeSummary(out tip);
+            if (string.IsNullOrEmpty(summary))
+            {
+                _topSandboxBtn.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                _topSandboxBtn.Content = summary;
+                _topSandboxBtn.ToolTip = tip;
+                _topSandboxBtn.Visibility = Visibility.Visible;
+            }
+        }
+
         public void UpdateTopBar()
         {
             bool inSlot;
@@ -3352,6 +3386,7 @@ namespace DevOps2027Tracker
                 _topPaceBtn.Foreground = PaceEngine.LevelFg(pr.Overall);
                 _topPaceBtn.ToolTip = pr.Headline + " — click for full breakdown";
             }
+            UpdateTopSandboxPill();
             if (_topTimerBtn != null)
             {
                 _topTimerBtn.Content = (_host.TimerRunning ? "⏸ " : "▶ ") + _host.TimerText + " · " + _host.TimerLabel;
@@ -3376,6 +3411,7 @@ namespace DevOps2027Tracker
                 _topPaceBtn.Foreground = PaceEngine.LevelFg(pr.Overall);
                 _topPaceBtn.ToolTip = pr.Headline + " — click for full breakdown";
             }
+            UpdateTopSandboxPill();
             if (_topTimerBtn != null)
             {
                 _topTimerBtn.Content = (_host.TimerRunning ? "⏸ " : "▶ ") + _host.TimerText + " · " + _host.TimerLabel;

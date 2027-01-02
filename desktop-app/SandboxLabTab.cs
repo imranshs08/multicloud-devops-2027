@@ -216,16 +216,85 @@ namespace DevOps2027Tracker
             catch { }
         }
 
-        public static int RunningCount()
+        private static bool IsCardRunning(SandboxCardSpec c)
+        {
+            if (c == null) return false;
+            string st;
+            return _status.TryGetValue(c.Id, out st) && st == "UP" && (c.Mode == "compose" || c.Mode == "k3d");
+        }
+
+        public static List<SandboxCardSpec> RunningCards()
         {
             List<SandboxCardSpec> all = SandboxCatalog35.BuildAll39();
-            int n = 0;
+            List<SandboxCardSpec> up = new List<SandboxCardSpec>();
             for (int i = 0; i < all.Count; i++)
             {
-                string st;
-                if (_status.TryGetValue(all[i].Id, out st) && st == "UP" && (all[i].Mode == "compose" || all[i].Mode == "k3d")) n++;
+                if (IsCardRunning(all[i])) up.Add(all[i]);
             }
-            return n;
+            return up;
+        }
+
+        public static int RunningCount()
+        {
+            return RunningCards().Count;
+        }
+
+        public static string GetLiveMem(SandboxCardSpec c)
+        {
+            if (c == null) return "";
+            string statCtr = c.Mode == "k3d" ? "k3d-devops-lab-server-0" : ContainerForCard(c);
+            string m = "";
+            if (!string.IsNullOrEmpty(statCtr)) _ctrMem.TryGetValue(statCtr, out m);
+            return m ?? "";
+        }
+
+        public static string GetLiveStatsTip(SandboxCardSpec c)
+        {
+            if (c == null) return "";
+            string statCtr = c.Mode == "k3d" ? "k3d-devops-lab-server-0" : ContainerForCard(c);
+            string t = "";
+            if (!string.IsNullOrEmpty(statCtr)) _ctrFull.TryGetValue(statCtr, out t);
+            return t ?? "";
+        }
+
+        public static string TopBladeSummary(out string tooltip)
+        {
+            List<SandboxCardSpec> up = RunningCards();
+            if (up.Count == 0)
+            {
+                tooltip = "";
+                return "";
+            }
+            StringBuilder tip = new StringBuilder();
+            tip.AppendLine("Active Running Sandboxes (" + up.Count + " UP):");
+            for (int i = 0; i < up.Count; i++)
+            {
+                SandboxCardSpec c = up[i];
+                string mem = GetLiveMem(c);
+                tip.Append("• " + c.Badge + " — " + c.Title);
+                if (!string.IsNullOrEmpty(mem)) tip.Append("  [" + mem + "]");
+                if (!string.IsNullOrEmpty(c.PortUrl)) tip.Append("  (" + c.PortUrl + ")");
+                tip.AppendLine();
+            }
+            tip.Append("Click to jump to Sandbox Lab & manage live containers.");
+            tooltip = tip.ToString();
+
+            if (up.Count == 1)
+            {
+                string m0 = GetLiveMem(up[0]);
+                return "● 1 LAB UP · " + up[0].Badge + (!string.IsNullOrEmpty(m0) ? (" (" + m0 + ")") : "");
+            }
+            if (up.Count == 2)
+                return "● 2 LABS UP · " + up[0].Badge + ", " + up[1].Badge;
+            return "● " + up.Count + " LABS UP · " + up[0].Badge + ", " + up[1].Badge + " +" + (up.Count - 2);
+        }
+
+        public static void ProbeOnStartupAsync(Dispatcher disp, Action onDone)
+        {
+            if (_autoProbedOnce || _busy || disp == null) return;
+            _autoProbedOnce = true;
+            _hostSummary = "Probing WSL2, Docker & all 39 sandboxes...";
+            RefreshAllAsync(SandboxCatalog.BuildPrereqs(), SandboxCatalog35.BuildAll39(), disp, onDone ?? delegate { });
         }
 
         private static void AppendOut(string header, WslExecResult res)
@@ -361,10 +430,38 @@ namespace DevOps2027Tracker
                 WslExecResult r = LabPlaygroundUI.RunWslCommand(cmd, 180000);
                 WslExecResult st = LabPlaygroundUI.RunWslCommand(c.CheckCmd, 10000);
                 string sv = (st.Stdout ?? "").Trim().Split('\n').LastOrDefault() ?? "OFF";
+                string statCtr = c.Mode == "k3d" ? "k3d-devops-lab-server-0" : ContainerForCard(c);
+                string liveMemVal = "";
+                string liveFullVal = "";
+                if (sv == "UP" && !string.IsNullOrEmpty(statCtr) && (c.Mode == "compose" || c.Mode == "k3d"))
+                {
+                    WslExecResult stRes = LabPlaygroundUI.RunWslCommand("docker stats --no-stream --format '{{.MemUsage}}|{{.CPUPerc}}' " + statCtr + " 2>/dev/null || true", 8000);
+                    string sLine = (stRes.Stdout ?? "").Trim().Split('\n').FirstOrDefault() ?? "";
+                    if (sLine.Contains("|"))
+                    {
+                        string[] sp2 = sLine.Split('|');
+                        liveMemVal = sp2.Length > 0 ? sp2[0].Split('/')[0].Trim() : "";
+                        string cpuPart = sp2.Length > 1 ? sp2[1].Trim() : "";
+                        liveFullVal = "Live Docker Stats: RAM " + (sp2.Length > 0 ? sp2[0].Trim() : "") + (cpuPart.Length > 0 ? (" · CPU " + cpuPart) : "");
+                    }
+                }
                 disp.BeginInvoke(new Action(delegate
                 {
                     AppendOut(c.Badge + " · " + c.Title + " · " + label, r);
                     _status[c.Id] = sv.Length > 22 ? sv.Substring(0, 22) : sv;
+                    if (!string.IsNullOrEmpty(statCtr))
+                    {
+                        if (sv == "UP" && liveMemVal.Length > 0)
+                        {
+                            _ctrMem[statCtr] = liveMemVal;
+                            _ctrFull[statCtr] = liveFullVal;
+                        }
+                        else if (sv != "UP")
+                        {
+                            _ctrMem.Remove(statCtr);
+                            _ctrFull.Remove(statCtr);
+                        }
+                    }
                     lock (_busyIds) { _busyIds.Remove(c.Id); }
                     refreshUi();
                 }));
@@ -385,7 +482,8 @@ namespace DevOps2027Tracker
                 disp.BeginInvoke(new Action(delegate { RefreshAllAsync(prereqs, allCards, disp, refreshUi); }));
             }
 
-            int upCnt = RunningCount();
+            List<SandboxCardSpec> runningCards = RunningCards();
+            int upCnt = runningCards.Count;
             int preOk = prereqs.Count(p => _status.ContainsKey(p.Id) && _status[p.Id] == "UP");
 
             // Top Hero Banner (KodeKloud Playgrounds Vibe!)
@@ -459,6 +557,125 @@ namespace DevOps2027Tracker
             Grid.SetColumn(br, 1); bg.Children.Add(br);
             banner.Child = bg;
             root.Children.Add(banner);
+
+            // ACTIVE RUNNING SANDBOXES TOP BLADE — Instant visibility & 1-click controls without scrolling!
+            if (runningCards.Count > 0)
+            {
+                Border activeBlade = new Border
+                {
+                    Background = Theme.BrushHex("#091C16"),
+                    BorderBrush = Theme.GreenBorder,
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(11),
+                    Padding = new Thickness(13, 9, 13, 9),
+                    Margin = new Thickness(0, 0, 0, 9)
+                };
+                StackPanel abSp = new StackPanel();
+                Grid abHdr = new Grid { Margin = new Thickness(0, 0, 0, 6) };
+                abHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                abHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                abHdr.Children.Add(new TextBlock
+                {
+                    Text = "● ACTIVE RUNNING SANDBOXES (" + runningCards.Count + " UP)  ·  Live controls pinned at top (no scrolling needed)",
+                    FontSize = 10.8,
+                    FontWeight = FontWeights.Bold,
+                    Foreground = Theme.GreenText,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    TextWrapping = TextWrapping.Wrap
+                });
+                bool showingOnlyRun = (_catFilter == "Running");
+                Button onlyRunBtn = Theme.ActionButton(showingOnlyRun ? "Show All 39 Cards" : "Filter: Running Only", showingOnlyRun ? Theme.BlueBg : Theme.Card, showingOnlyRun ? Theme.Sky : Theme.GreenBorder, showingOnlyRun ? Theme.Sky : Theme.GreenText, 9, 3, 9.8);
+                onlyRunBtn.Click += delegate { _catFilter = showingOnlyRun ? "All" : "Running"; refreshUi(); };
+                Grid.SetColumn(onlyRunBtn, 1);
+                abHdr.Children.Add(onlyRunBtn);
+                abSp.Children.Add(abHdr);
+
+                for (int ri = 0; ri < runningCards.Count; ri++)
+                {
+                    SandboxCardSpec rc = runningCards[ri];
+                    bool rcBusy;
+                    lock (_busyIds) { rcBusy = _busyIds.Contains(rc.Id); }
+                    MediaBrush rcAccent = Theme.BrushHex(rc.ColorHex);
+                    string rcMem = GetLiveMem(rc);
+                    string rcTip = GetLiveStatsTip(rc);
+
+                    Border rowCard = new Border
+                    {
+                        Background = Theme.BrushHex("#0E251E"),
+                        BorderBrush = Theme.BrushHex("#1F5442"),
+                        BorderThickness = new Thickness(1),
+                        CornerRadius = new CornerRadius(8),
+                        Padding = new Thickness(10, 6, 10, 6),
+                        Margin = new Thickness(0, 0, 0, ri == runningCards.Count - 1 ? 0 : 5)
+                    };
+                    Grid rg = new Grid();
+                    rg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                    rg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                    WrapPanel rLeft = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+                    Border rBadge = Theme.Pill(rc.Badge, Theme.PanelSoft, rcAccent, rcAccent, 8.6);
+                    rBadge.Margin = new Thickness(0, 0, 7, 0);
+                    rLeft.Children.Add(rBadge);
+                    rLeft.Children.Add(new TextBlock { Text = rc.Title, FontSize = 11.4, FontWeight = FontWeights.Bold, Foreground = Theme.GreenText, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
+
+                    Border rMemPill = Theme.Pill(rcBusy ? "BUSY..." : (string.IsNullOrEmpty(rcMem) ? "RUNNING" : ("UP · " + rcMem)), Theme.PanelSoft, rcBusy ? Theme.Warn : Theme.GreenText, rcBusy ? Theme.Warn : Theme.GreenText, 8.5);
+                    if (!string.IsNullOrEmpty(rcTip)) rMemPill.ToolTip = rcTip;
+                    rMemPill.Margin = new Thickness(0, 0, 8, 0);
+                    rLeft.Children.Add(rMemPill);
+
+                    if (!string.IsNullOrEmpty(rc.PortUrl))
+                        rLeft.Children.Add(new TextBlock { Text = rc.PortUrl, FontSize = 10, Foreground = Theme.Sky, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
+                    rg.Children.Add(rLeft);
+
+                    WrapPanel rBtns = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+                    SandboxCardSpec capRc = rc;
+                    Button rSh = Theme.ActionButton("Open Shell", Theme.BrushHex("#132A4A"), Theme.Sky, Theme.Sky, 8, 3, 9.8);
+                    rSh.Margin = new Thickness(0, 0, 4, 0);
+                    rSh.Click += delegate { OpenInteractiveShell(capRc); };
+                    rBtns.Children.Add(rSh);
+
+                    if (!string.IsNullOrEmpty(rc.PortUrl))
+                    {
+                        Button rUi = Theme.ActionButton("Open UI", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 8, 3, 9.8);
+                        rUi.Margin = new Thickness(0, 0, 4, 0);
+                        rUi.Click += delegate { TrackerEngine.OpenUrl(capRc.PortUrl); };
+                        rBtns.Children.Add(rUi);
+                    }
+                    if (!string.IsNullOrEmpty(rc.HelperLabel))
+                    {
+                        Button rHl = Theme.ActionButton(rc.HelperLabel, Theme.Card, Theme.Warn, Theme.Warn, 8, 3, 9.6);
+                        rHl.IsEnabled = !rcBusy; rHl.Margin = new Thickness(0, 0, 4, 0);
+                        rHl.Click += delegate { RunCardCmdAsync(capRc, capRc.HelperLabel.ToUpperInvariant(), capRc.HelperCmd, false, disp, refreshUi); };
+                        rBtns.Children.Add(rHl);
+                    }
+                    Button rLog = Theme.ActionButton("Logs", Theme.Card, Theme.Border, Theme.Sky, 7, 3, 9.6);
+                    rLog.IsEnabled = !rcBusy; rLog.Margin = new Thickness(0, 0, 4, 0);
+                    rLog.Click += delegate { RunCardCmdAsync(capRc, "LOGS", capRc.LogsCmd, false, disp, refreshUi); };
+                    rBtns.Children.Add(rLog);
+
+                    Button rStop = Theme.ActionButton("Stop", Theme.Card, Theme.Border, Theme.Muted, 7, 3, 9.6);
+                    rStop.IsEnabled = !rcBusy; rStop.Margin = new Thickness(0, 0, 4, 0);
+                    rStop.Click += delegate { RunCardCmdAsync(capRc, "STOP", capRc.StopCmd, false, disp, refreshUi); };
+                    rBtns.Children.Add(rStop);
+
+                    Button rDel = Theme.ActionButton("Destroy", Theme.Card, Theme.Danger, Theme.Danger, 7, 3, 9.6);
+                    rDel.IsEnabled = !rcBusy;
+                    rDel.Click += delegate
+                    {
+                        if (!Theme.ConfirmToggle("Destroy '" + capRc.Title + "' & delete its lab volumes", false)) return;
+                        RunCardCmdAsync(capRc, "DESTROY", capRc.DestroyCmd, false, disp, refreshUi);
+                    };
+                    rBtns.Children.Add(rDel);
+
+                    Grid.SetColumn(rBtns, 1);
+                    rg.Children.Add(rBtns);
+                    rowCard.Child = rg;
+                    abSp.Children.Add(rowCard);
+                }
+
+                activeBlade.Child = abSp;
+                root.Children.Add(activeBlade);
+            }
 
             if (_availRamMb > 0 && _availRamMb < 2048)
             {
@@ -544,7 +761,7 @@ namespace DevOps2027Tracker
             fBar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             fBar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(200) });
             WrapPanel pills = new WrapPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
-            string[] cats = new string[] { "All", "Combos", "Cloud", "Foundations", "SCM & CI/CD", "IaC & Python", "Containers & K8s", "Obs & GenAI" };
+            string[] cats = new string[] { "All", "Running", "Combos", "Cloud", "Foundations", "SCM & CI/CD", "IaC & Python", "Containers & K8s", "Obs & GenAI" };
             Panel gridHost = new WrapPanel(); // replaced inside filterCards
 
             Action renderCards = delegate
@@ -552,21 +769,26 @@ namespace DevOps2027Tracker
                 gridHost.Children.Clear();
                 string q = (_searchText ?? "").Trim().ToLowerInvariant();
                 List<SandboxCardSpec> filtered = allCards.Where(c =>
-                    (_catFilter == "All" || c.Category == _catFilter) &&
+                    (_catFilter == "All" || (_catFilter == "Running" ? IsCardRunning(c) : c.Category == _catFilter)) &&
                     (q.Length == 0 || c.Title.ToLowerInvariant().Contains(q) || c.Subtitle.ToLowerInvariant().Contains(q) || c.Badge.ToLowerInvariant().Contains(q) || c.Id.ToLowerInvariant().Contains(q))
-                ).ToList();
+                ).OrderByDescending(c => IsCardRunning(c) ? 1 : 0).ToList();
                 for (int i = 0; i < filtered.Count; i++)
                     gridHost.Children.Add(BuildPlaygroundCard(filtered[i], disp, refreshUi));
                 if (filtered.Count == 0)
-                    gridHost.Children.Add(new TextBlock { Text = "No matching sandbox cards.", Foreground = Theme.Muted, FontSize = 12, Margin = new Thickness(6, 12, 0, 12) });
+                    gridHost.Children.Add(new TextBlock { Text = _catFilter == "Running" ? "No sandboxes are currently running. Start any sandbox below!" : "No matching sandbox cards.", Foreground = Theme.Muted, FontSize = 12, Margin = new Thickness(6, 12, 0, 12) });
             };
 
             for (int ci = 0; ci < cats.Length; ci++)
             {
                 string ck = cats[ci];
-                int cnt = ck == "All" ? allCards.Count : allCards.Count(x => x.Category == ck);
+                int cnt = ck == "All" ? allCards.Count : (ck == "Running" ? upCnt : allCards.Count(x => x.Category == ck));
                 bool act = (_catFilter == ck);
-                Button cb = Theme.ActionButton(ck + " (" + cnt + ")", act ? Theme.BlueBg : Theme.Card, act ? Theme.Sky : Theme.Border, act ? Theme.Sky : Theme.Muted, 9, 4, 10.2);
+                bool runHi = (ck == "Running" && upCnt > 0);
+                MediaBrush cBg = act ? (runHi ? Theme.GreenBg : Theme.BlueBg) : (runHi ? Theme.BrushHex("#0C241C") : Theme.Card);
+                MediaBrush cBd = act ? (runHi ? Theme.GreenBorder : Theme.Sky) : (runHi ? Theme.GreenBorder : Theme.Border);
+                MediaBrush cFg = act ? (runHi ? Theme.GreenText : Theme.Sky) : (runHi ? Theme.GreenText : Theme.Muted);
+                string cLbl = (runHi ? "● " : "") + ck + " (" + cnt + ")";
+                Button cb = Theme.ActionButton(cLbl, cBg, cBd, cFg, 9, 4, 10.2);
                 cb.Margin = new Thickness(0, 0, 5, 4);
                 cb.Click += delegate { _catFilter = ck; refreshUi(); };
                 pills.Children.Add(cb);
