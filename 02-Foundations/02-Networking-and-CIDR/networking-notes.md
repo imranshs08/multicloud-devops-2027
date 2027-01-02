@@ -1,7 +1,7 @@
 # Networking & CIDR — Deep SRE Field Manual & Visual Guide
 
 > **Week:** W01 (`Dec 28, 2026 – Jan 03, 2027`) · **Domain:** Foundations / Cloud Networking, IPv4/IPv6, TCP/IP, DNS, TLS & HTTP  
-> **Progress:** **16 / 18 direct resources watched** *(2 optional full playlists remaining · 10/10 Gold-Standard Quality Gates verified!)*  
+> **Progress:** **16 / 17 resources watched** *(only NetworkChuck Subnetting Playlist remaining; full N10-009 playlist skipped · 10/10 Gold-Standard Quality Gates verified!)*  
 > **Purpose:** Complete, interview-ready deep reference covering **Definitions, Real-World Analogies, 5 Dark-Mode Diagrams, Binary/CIDR/IPv6/MTU Math, Runnable Python & Bash CLI Drills, AWS/Azure/K8s/OpenShift Bridges, 2 Incident Playbooks & 10 Senior 5-YOE Model Answers**.
 
 ---

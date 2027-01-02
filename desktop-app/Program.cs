@@ -2222,12 +2222,12 @@ namespace DevOps2027Tracker
                 List<VideoItem> net = Repo.VideosByTopic.ContainsKey("networking") ? Repo.VideosByTopic["networking"] : new List<VideoItem>();
                 if (dayIdx == 0) { dayFocus = "Hardware #1–#5 · A+ 220-1201, Hyper-Threading, vCPU, Cache & ECC"; AddRange(outList, hw, 1, 5); return outList; }
                 if (dayIdx == 1) { dayFocus = "Hardware #6–#9 · Swap/OOM, NUMA, UEFI/GPT & NVMe vs SATA vs HDD"; AddRange(outList, hw, 6, 9); return outList; }
-                if (dayIdx == 2) { dayFocus = "Finish Hardware (17m 26s) + Start Networking (OSI, Devices, Ports)"; AddRange(outList, hw, 10, 11); AddRange(outList, net, 3, 5); return outList; }
-                if (dayIdx == 3) { dayFocus = "Subnetting & TCP/UDP Deep Dive + Python CIDR Verifier Lab"; AddRange(outList, net, 6, 7); return outList; }
-                if (dayIdx == 4) { dayFocus = "Core Cloud Services: NAT, VLANs, DHCP, DNS & Time Sync"; AddRange(outList, net, 8, 13); return outList; }
-                if (dayIdx == 5) { dayFocus = "HTTP/1/2/3, 502/504, TLS 1.3, mTLS, CLI Tools + Full W01 Cleanup"; AddRange(outList, net, 14, 18); return outList; }
-                dayFocus = "Optional Visual Subnetting Recap + D+7 Recall + Paper CIDR Drill";
-                AddRange(outList, net, 1, 2);
+                if (dayIdx == 2) { dayFocus = "Finish Hardware (17m 26s) + Start Networking (OSI, Devices, Ports)"; AddRange(outList, hw, 10, 11); AddRange(outList, net, 2, 4); return outList; }
+                if (dayIdx == 3) { dayFocus = "Subnetting & TCP/UDP Deep Dive + Python CIDR Verifier Lab"; AddRange(outList, net, 5, 6); return outList; }
+                if (dayIdx == 4) { dayFocus = "Core Cloud Services: NAT, VLANs, DHCP, DNS & Time Sync"; AddRange(outList, net, 7, 12); return outList; }
+                if (dayIdx == 5) { dayFocus = "HTTP/1/2/3, 502/504, TLS 1.3, mTLS, CLI Tools + Full W01 Cleanup"; AddRange(outList, net, 13, 17); return outList; }
+                dayFocus = "NetworkChuck Visual Subnetting Recap + D+7 Recall + Paper CIDR Drill";
+                AddRange(outList, net, 1, 1);
                 return outList;
             }
 

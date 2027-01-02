@@ -92,11 +92,6 @@ window.YT_PICKS = {
                  ],
     "networking":  [
                        [
-                           "Full Course · Watch 24 of 87 (4h 52m)",
-                           "Professor Messer — CompTIA Network+ N10-009 Playlist",
-                           "https://www.youtube.com/playlist?list=PLG49S3nxzAnl_tQe3kvnmeMid0mjF8Le8"
-                       ],
-                       [
                            "CIDR · Subnetting (9 Lessons · 2h 03m)",
                            "NetworkChuck — You Suck at Subnetting Playlist",
                            "https://www.youtube.com/playlist?list=PLIhvC56v63IKrRHh3gvZZBAGvsvOhwrRF"
@@ -712,8 +707,8 @@ window.YT_GUIDE = {
                      "skip":  "SKIP 52 A+ videos (saves 8h 19m): Laptops (#2), Mobile (#3–6, #61), Displays (#20–21, #60), Cables/Connectors (#22–30), Printers (#46–53, #63), Power/Cooling/Mobo form factors (#35–38, #43–45)."
                  },
     "networking":  {
-                       "watch":  "Verified watch time: 3h 40m for the 16 direct cards alone, 6h 09m for Messer 24 + 5 unique cards (recommended zero-overlap, 4h 06m at 1.5x), or 8h 12m if adding NetworkChuck\u0027s 9 subnetting vids (2h 03m). In Professor Messer N10-009 (87 vids, 12h 55m total), watch ONLY 24 videos (4h 52m): #2–4 (1.1–1.2 OSI/Devices), #7–8 (1.4 IP/Ports), #20–26 (1.7 Binary/Subnetting/CIDR), #32–36 (2.1–2.2 Routing/NAT/VLANs), #54–55, #57–60 (3.4–3.5 DHCP/DNS/NTP/VPN), #85 (5.5 CLI Tools). Don\u0027t re-watch the 11 Messer cards listed below!",
-                       "skip":  "SKIP 63 N10-009 videos (saves 8h 03m): Fiber/Copper cabling \u0026 connectors (#12–17), Wireless/RF (#11, #39–42, #83), Power/HVAC (#44–45), Physical tools (#86), Social Engineering/Malware/Compliance (#65, #72–73). Optional bonus if curious: #31 IPv6 (13:50), #81 Routing/IP Issues (9:37)."
+                       "watch":  "Verified watch time: 5h 43m total (3h 49m at 1.5x) = 16 direct cards (3h 40m) + NetworkChuck You Suck at Subnetting Playlist (9 lessons, 2h 03m). Covers OSI, Devices, Ports, Subnetting/CIDR, TCP/UDP, NAT, VLANs, DHCP, DNS, NTP, HTTP/1-3, 502/504, TLS 1.3, mTLS & CLI Tools with zero overlap.",
+                       "skip":  "SKIP the full 87-video Professor Messer N10-009 playlist (already covered by the 11 curated direct Messer cards below; saves ~10h of cabling, RF/wireless, HVAC, and exam fluff)."
                    },
     "linux":  {
                   "watch":  "Verified watch time: 21 direct cards = 12h 45m (8h 30m at 1.5x). Note: 12 of those cards (4h 38m, marked \u0027In Playlist\u0027) are ALREADY inside Learn Linux TV\u0027s 87-vid Crash Course (26h 37m total) — don\u0027t double-watch! Follow the 22 direct cards below (mapped cleanly across W01, W02, and W03 — covering all 21 syllabus modules, LVM, inodes, lsof +L1, logrotate, zombies, strace \u0026 vmstat/iostat!). Use the full Learn Linux TV Crash Course playlist only to fill any missing CLI command (ss, ip, dig, find, sed, tar, cron, usermod, sar).",
