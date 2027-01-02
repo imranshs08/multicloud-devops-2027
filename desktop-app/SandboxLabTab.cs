@@ -371,6 +371,10 @@ namespace DevOps2027Tracker
             {
                 AppendLineRaw("[TIP] Interactive '-it' requires a real PTY — click 'WSL ↗' above or a card's 'Open Shell' button, or drop '-it' (e.g. docker exec sb-networking ip -br a).");
             }
+            if (cmd.Contains("logs -f") || cmd.Contains("port-forward") || cmd.StartsWith("watch ") || cmd.Contains("tail -f"))
+            {
+                AppendLineRaw("[TIP] Streaming commands (logs -f / port-forward / tail -f / watch) run indefinitely — use 'WSL ↗' for live streams, or '--tail 40' here.");
+            }
             refreshUi();
             Task.Run(delegate
             {

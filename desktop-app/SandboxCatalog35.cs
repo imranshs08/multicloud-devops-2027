@@ -116,7 +116,7 @@ namespace DevOps2027Tracker
                 HelperLabel = "Install ArgoCD", HelperCmd = "kubectl create namespace argocd 2>/dev/null || true; kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml",
                 Guide = "Starts Vault dev server (8200) + k3d cluster. Click 'Install ArgoCD' to deploy Argo CD straight into the argocd namespace!",
                 LoginNote = "Vault dev token is local-only (local-dev-root) on 127.0.0.1:8200 — never use dev mode in prod!",
-                QuickCmd = "kubectl -n argocd get pods | VAULT_ADDR=http://127.0.0.1:8200 vault status"
+                QuickCmd = "kubectl -n argocd get pods 2>/dev/null || true; VAULT_ADDR=http://127.0.0.1:8200 vault status"
             });
 
             list.Add(SimpleCompose(
@@ -138,7 +138,7 @@ namespace DevOps2027Tracker
                 "sb-grafana", "Ports Health", "curl -sS -o /dev/null -w 'prom=%{http_code} ' http://localhost:9090/-/healthy; curl -sS -o /dev/null -w 'graf=%{http_code} ' http://localhost:3000/api/health; curl -sS -o /dev/null -w 'loki=%{http_code} ' http://localhost:3100/ready; curl -sS -o /dev/null -w 'jaeger=%{http_code}\\n' http://localhost:16686",
                 "One-click 3-pillar stack: Grafana (3000), Prometheus (9090), Loki (3100), Jaeger UI (16686) with OTLP gRPC/HTTP (4317/4318)!",
                 "Grafana default login: admin / admin (prompts to update locally).",
-                "Open Grafana -> Data Sources -> add http://prometheus:9090, http://loki:3100, http://jaeger:16686"
+                "curl -sS -o /dev/null -w 'prom=%{http_code} ' http://localhost:9090/-/healthy; curl -sS -o /dev/null -w 'graf=%{http_code} ' http://localhost:3000/api/health; curl -sS -o /dev/null -w 'loki=%{http_code} ' http://localhost:3100/ready; curl -sS -o /dev/null -w 'jaeger=%{http_code}\\n' http://localhost:16686"
             ));
 
             // ===========================
@@ -152,7 +152,7 @@ namespace DevOps2027Tracker
                 "sb-aws", "Test S3", "AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=us-east-1 aws --endpoint-url=http://localhost:4566 s3 mb s3://demo && AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=us-east-1 aws --endpoint-url=http://localhost:4566 s3 ls",
                 "Real AWS emulator at localhost:4566! For a real AWS account: run 'aws configure sso' in WSL2 and set a $10 AWS Budget alert first.",
                 "LocalStack uses dummy creds test/test strictly on 127.0.0.1:4566.",
-                "aws --endpoint-url=http://localhost:4566 sqs create-queue --queue-name lab-q"
+                "AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=us-east-1 aws --endpoint-url=http://localhost:4566 sqs create-queue --queue-name lab-q && AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=us-east-1 aws --endpoint-url=http://localhost:4566 sqs list-queues"
             ));
 
             list.Add(SimpleCompose(
@@ -163,7 +163,7 @@ namespace DevOps2027Tracker
                 "sb-azure", "az Login Info", "echo 'Real Azure: run az login --use-device-code in WSL2 terminal & set $10 Budget!' && az version 2>/dev/null || echo 'Install CLI Pack C first'",
                 "Azurite emulates Azure Blob (10000), Queue (10001) & Table (10002) locally at $0! For real Azure VNets/RBAC/KV, run 'az login --use-device-code'.",
                 "Zero cloud charges with Azurite. Always run 'az group delete' after real Azure labs.",
-                "az account show --output table"
+                "curl -sSI http://127.0.0.1:10000 | head -n 3; az account show --output table 2>/dev/null || echo 'Azurite ready on 127.0.0.1:10000 (run az login for real Azure)'"
             ));
 
             // ===========================
@@ -177,7 +177,7 @@ namespace DevOps2027Tracker
                 "sb-hardware", "CPU & RAM", "docker exec sb-hardware sh -c 'nproc; free -h 2>/dev/null || cat /proc/meminfo | head -n 3'",
                 "Safe sandbox container for CPU/memory/IOPS experiments (zero risk to host!). Pair with Labs Playground INC-101..103.",
                 "No auth required.",
-                "docker exec -it sb-hardware bash"
+                "docker exec sb-hardware sh -c 'lscpu 2>/dev/null | head -n 12 || nproc; free -h'"
             ));
 
             list.Add(SimpleCompose(
@@ -223,7 +223,7 @@ namespace DevOps2027Tracker
                 "docker exec sb-networking sh -c 'echo \"=== TOOLS ===\"; for t in ip ss dig curl openssl tcpdump tshark nmap mtr iperf3 nc traceroute iptables; do command -v $t >/dev/null && printf \"OK:%s \" $t || printf \"MISS:%s \" $t; done; echo; echo \"=== SUBNETS ===\"; ip -br a; echo \"=== DNS & HTTP TARGETS ===\"; echo \"web=$(dig +short web) http=$(curl -s -o /dev/null -w %{http_code} http://web)\"; echo \"api=$(dig +short api) http=$(curl -s -o /dev/null -w %{http_code} http://api)\"'",
                 "Full 3-node, 2-subnet SRE networking lab! sb-networking (172.28.10.10 & 172.28.20.10) has dig, tcpdump, tshark, nmap, mtr, iperf3, curl, openssl, ss, nc, iptables & traceroute preinstalled. Practice real DNS, HTTP, TLS, port scans & packet captures against live web (172.28.10.20) & api (172.28.20.30) targets!",
                 "Zero risk to host! NET_ADMIN + NET_RAW scoped strictly inside container.",
-                "docker exec -it sb-networking bash"
+                "docker exec sb-networking sh -c 'ip -br a && echo && dig +short web api && curl -sI http://web | head -n 2'"
             ));
 
             list.Add(SimpleCompose(
@@ -234,7 +234,7 @@ namespace DevOps2027Tracker
                 "sb-linux", "OS Info", "docker exec sb-linux cat /etc/os-release | head -n 4",
                 "Disposable Ubuntu 24.04 playground — test chmod, awk, sed, cron, users, pipes & rm -rf drills safely!",
                 "Destroy anytime to reset to factory-fresh state in 2 seconds.",
-                "docker exec -it sb-linux bash"
+                "docker exec sb-linux sh -c 'uname -a && cat /etc/os-release | head -n 4 && df -h /'"
             ));
 
             list.Add(SimpleCompose(
@@ -256,7 +256,7 @@ namespace DevOps2027Tracker
                 "Test Script", "mkdir -p ~/devops-sandboxes/bash && printf '#!/usr/bin/env bash\\nset -euo pipefail\\necho BASH_LAB_OK\\n' > ~/devops-sandboxes/bash/demo.sh && chmod +x ~/devops-sandboxes/bash/demo.sh && shellcheck ~/devops-sandboxes/bash/demo.sh && ~/devops-sandboxes/bash/demo.sh",
                 "Uses your live WSL2 Bash + shellcheck! Write defensive scripts in ~/devops-sandboxes/bash/.",
                 "100% local, zero overhead.",
-                "shellcheck ~/devops-sandboxes/bash/demo.sh"
+                "mkdir -p ~/devops-sandboxes/bash && ([ -f ~/devops-sandboxes/bash/demo.sh ] && shellcheck ~/devops-sandboxes/bash/demo.sh || shellcheck --version)"
             ));
 
             list.Add(SimpleCompose(
@@ -267,7 +267,7 @@ namespace DevOps2027Tracker
                 "sb-postgres", "DB Ready", "docker exec sb-postgres pg_isready -U sre -d appdb",
                 "Postgres 16 (5432) + Adminer Web UI (8082). Login: System=PostgreSQL, Server=postgres, User=sre, DB=appdb.",
                 "Local sandbox only — never reuse default password in prod.",
-                "docker exec -it sb-postgres psql -U sre -d appdb"
+                "docker exec sb-postgres psql -U sre -d appdb -c 'SELECT version(), current_database(), now();'"
             ));
 
             // ===========================
@@ -292,7 +292,7 @@ namespace DevOps2027Tracker
                 "Auth Status", "gh auth status 2>&1 || true",
                 "Manage PRs, Actions runs, Releases & repo settings straight from WSL2 using the official gh CLI.",
                 "Login via 'gh auth login' locally — never commit tokens!",
-                "gh repo view && gh run list --limit 5"
+                "gh --version && (gh auth status 2>&1 || true)"
             ));
 
             list.Add(CliOrHosted(
@@ -303,7 +303,7 @@ namespace DevOps2027Tracker
                 "Validate YAML", "mkdir -p ~/devops-sandboxes/gitlab && echo 'Ready for .gitlab-ci.yml labs!'",
                 "Best lightweight setup: create a free private project on gitlab.com, and practice pipelines/MR gates with zero 8 GB RAM overhead!",
                 "Free GitLab.com account (no card required for basic CI minutes).",
-                "gitlab-ci-lint .gitlab-ci.yml"
+                "mkdir -p ~/devops-sandboxes/gitlab && ls -la ~/devops-sandboxes/gitlab && echo 'Ready for .gitlab-ci.yml validation (use yamllint or gitlab.com CI Lint)'"
             ));
 
             list.Add(SimpleCompose(
@@ -314,7 +314,7 @@ namespace DevOps2027Tracker
                 "sb-maven", "mvn -v", "docker exec sb-maven mvn -version",
                 "Isolated JDK 17 + Maven 3.9 build container mounting ~/devops-sandboxes/maven/app!",
                 "No auth needed.",
-                "docker exec sb-maven mvn -B dependency:tree"
+                "docker exec sb-maven sh -c '[ -f pom.xml ] && mvn -B dependency:tree || mvn -version'"
             ));
 
             list.Add(SimpleCompose(
@@ -325,7 +325,7 @@ namespace DevOps2027Tracker
                 "sb-jenkins", "Admin Pass", "docker exec sb-jenkins cat /var/jenkins_home/secrets/initialAdminPassword",
                 "Click Start -> wait ~20s -> click 'Admin Pass' -> open http://localhost:8080 -> Install suggested plugins!",
                 "Bound to 127.0.0.1:8080.",
-                "docker logs -f sb-jenkins"
+                "docker logs --tail 40 sb-jenkins"
             ));
 
             list.Add(CliOrHosted(
@@ -336,7 +336,7 @@ namespace DevOps2027Tracker
                 "Dry-Run", "act -l 2>&1 || echo 'Run inside any repo with .github/workflows!'",
                 "Run real GitHub Actions workflows inside local Docker containers before pushing a single commit!",
                 "Zero GitHub minutes consumed!",
-                "act push --dryrun"
+                "act --version && (act -l 2>&1 || echo 'Run inside a repo containing .github/workflows/')"
             ));
 
             list.Add(CliOrHosted(
@@ -347,7 +347,7 @@ namespace DevOps2027Tracker
                 "Admin Pass", "kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d; echo",
                 "Installs real Argo CD right onto your local k3d cluster! Port-forward with: kubectl port-forward svc/argocd-server -n argocd 8443:443",
                 "Username: admin | Password via 'Admin Pass' button above.",
-                "kubectl port-forward svc/argocd-server -n argocd 8443:443"
+                "kubectl get pods,svc -n argocd -o wide"
             ));
 
             // ===========================
@@ -372,7 +372,7 @@ namespace DevOps2027Tracker
                 "sb-ansible", "Ping Test", "docker exec sb-ansible ansible --version | head -n 3",
                 "Runs Ansible controller + disposable Ubuntu target inside Docker! Test idempotency (changed=0) and --check --diff safely.",
                 "No real servers touched.",
-                "docker exec -it sb-ansible sh"
+                "docker exec sb-ansible sh -c 'ansible --version | head -n 3 && ansible localhost -m ping'"
             ));
 
             list.Add(SimpleCompose(
@@ -383,7 +383,7 @@ namespace DevOps2027Tracker
                 "sb-python", "Py Version", "docker exec sb-python python3 --version",
                 "Clean Python 3.12 container mounting ~/devops-sandboxes/python/code. Pair with LocalStack to test boto3 paginators!",
                 "Zero auth needed.",
-                "docker exec -it sb-python bash"
+                "docker exec sb-python python3 -c 'import sys, platform; print(sys.version, platform.platform())'"
             ));
 
             list.Add(SimpleCompose(
@@ -408,7 +408,7 @@ namespace DevOps2027Tracker
                 "Disk Usage", "docker system df && docker ps --format 'table {{.Names}}\\t{{.Status}}'",
                 "Native Docker Engine running inside WSL2 (zero Docker Desktop license!).",
                 "Runs cleanly inside Ubuntu-24.04.",
-                "docker build -t demo:v1 . && docker images"
+                "docker version --format 'Client={{.Client.Version}} Server={{.Server.Version}}' && docker system df"
             ));
 
             list.Add(CliOrHosted(
@@ -419,7 +419,7 @@ namespace DevOps2027Tracker
                 "Scan Alpine", "trivy image --severity CRITICAL alpine:3.20",
                 "Scans container images, IaC configs, filesystems & generates CycloneDX SBOMs!",
                 "100% free & open source.",
-                "trivy image --format cyclonedx --output sbom.json nginx:1.27-alpine"
+                "trivy image --format cyclonedx --output /tmp/sbom.json nginx:1.27-alpine && ls -lh /tmp/sbom.json"
             ));
 
             list.Add(SimpleCompose(
@@ -430,7 +430,7 @@ namespace DevOps2027Tracker
                 "sb-sonar", "Health", "curl -sS http://localhost:9000/api/system/status",
                 "Full SonarQube Community Server on http://localhost:9000 (takes ~45s to finish initial boot).",
                 "First login: admin / admin (change on login).",
-                "sonar-scanner -Dsonar.host.url=http://localhost:9000"
+                "curl -sS http://localhost:9000/api/system/status && echo"
             ));
 
             list.Add(SimpleCompose(
@@ -458,7 +458,7 @@ namespace DevOps2027Tracker
                 HelperLabel = "Pods -A", HelperCmd = "kubectl get pods -A -o wide",
                 Guide = "Creates a real 2-node Kubernetes cluster (k3d-devops-lab) & configures ~/.kube/config automatically!",
                 LoginNote = "Ingress port 80 maps to http://localhost:8081.",
-                QuickCmd = "kubectl get nodes && kubectl create deploy web --image=nginx:1.27-alpine"
+                QuickCmd = "kubectl get nodes -o wide && (kubectl get deploy web >/dev/null 2>&1 || kubectl create deploy web --image=nginx:1.27-alpine) && kubectl get pods -l app=web"
             });
 
             list.Add(CliOrHosted(
@@ -469,7 +469,7 @@ namespace DevOps2027Tracker
                 "oc Whoami", "oc whoami 2>&1 || true",
                 "CRC local needs 10–14 GB RAM alone. Red Hat Developer Sandbox gives you a REAL OpenShift 4 cluster free in 2 minutes!",
                 "Zero credit card required. Free 30-day renewable sandbox.",
-                "oc get co; oc new-project demo; oc status"
+                "oc version --client && (oc whoami 2>&1 || echo 'Log in at Red Hat Developer Sandbox first')"
             ));
 
             list.Add(CliOrHosted(
@@ -480,7 +480,7 @@ namespace DevOps2027Tracker
                 "Create Chart", "mkdir -p ~/devops-sandboxes/helm && helm create ~/devops-sandboxes/helm/demo-chart 2>/dev/null || true && helm template demo ~/devops-sandboxes/helm/demo-chart | head -n 30",
                 "Scaffold, lint, template & deploy real Helm charts straight onto your local k3d cluster!",
                 "100% local.",
-                "helm lint ~/devops-sandboxes/helm/demo-chart"
+                "mkdir -p ~/devops-sandboxes/helm && ([ -d ~/devops-sandboxes/helm/demo-chart ] || helm create ~/devops-sandboxes/helm/demo-chart >/dev/null) && helm lint ~/devops-sandboxes/helm/demo-chart"
             ));
 
             // ===========================
@@ -494,7 +494,7 @@ namespace DevOps2027Tracker
                 "sb-prom", "Healthy", "curl -sS http://localhost:9090/-/healthy",
                 "Live Prometheus UI at http://localhost:9090 — self-scrapes localhost:9090/metrics immediately!",
                 "No login required (127.0.0.1 only).",
-                "Try PromQL: rate(prometheus_http_requests_total[5m])"
+                "curl -sSG http://localhost:9090/api/v1/query --data-urlencode 'query=up' | head -c 500; echo"
             ));
 
             list.Add(SimpleCompose(
@@ -505,7 +505,7 @@ namespace DevOps2027Tracker
                 "sb-grafana", "Ready", "curl -sS http://localhost:3000/api/health; echo; curl -sS http://localhost:3100/ready",
                 "Grafana UI at http://localhost:3000 + Loki API at http://localhost:3100!",
                 "Default login: admin / admin.",
-                "Add Loki datasource: http://loki:3100"
+                "curl -sS http://localhost:3000/api/health; echo; curl -sS http://localhost:3100/ready; echo"
             ));
 
             list.Add(SimpleCompose(
@@ -516,7 +516,7 @@ namespace DevOps2027Tracker
                 "sb-otel", "Ports", "docker ps --filter name=sb-otel --format '{{.Ports}}'",
                 "Real OTel Collector Contrib listening on 4317 (gRPC), 4318 (HTTP) & 13133 (health).",
                 "No login required.",
-                "Send OTLP traces to http://localhost:4318/v1/traces"
+                "curl -sS http://localhost:13133/ && echo && docker ps --filter name=sb-otel --format 'table {{.Names}}\\t{{.Status}}\\t{{.Ports}}'"
             ));
 
             list.Add(SimpleCompose(
@@ -527,7 +527,7 @@ namespace DevOps2027Tracker
                 "sb-jaeger", "Check UI", "curl -sS -o /dev/null -w 'HTTP=%{http_code}\\n' http://localhost:16686",
                 "Jaeger All-in-One UI at http://localhost:16686 with native OTLP trace receiver enabled!",
                 "No login required.",
-                "Open http://localhost:16686 and inspect distributed span waterfalls"
+                "curl -sS -o /dev/null -w 'Jaeger UI HTTP=%{http_code}\\n' http://localhost:16686 && curl -sS http://localhost:16686/api/services; echo"
             ));
 
             list.Add(SimpleCompose(
@@ -538,7 +538,7 @@ namespace DevOps2027Tracker
                 "sb-chroma", "Heartbeat", "curl -sS http://localhost:8000/api/v1/heartbeat",
                 "Local vector database at http://localhost:8000 powering your CAP-1 SRE Runbook RAG pipeline!",
                 "Zero API keys required for local vector storage.",
-                "pip install chromadb && curl http://localhost:8000/api/v1/heartbeat"
+                "curl -sS http://localhost:8000/api/v1/heartbeat && echo && \"$HOME/devops-sandboxes/pyvenv/bin/python\" -c 'import sys; print(\"venv ready:\", sys.executable)' 2>/dev/null || true"
             ));
 
             list.Add(CliOrHosted(
@@ -549,7 +549,7 @@ namespace DevOps2027Tracker
                 "Install Hub", "\"$HOME/devops-sandboxes/pyvenv/bin/pip\" install -q huggingface_hub",
                 "Uses your isolated ~/devops-sandboxes/pyvenv for local embeddings & model downloads.",
                 "Optional free HF read token kept strictly in ~/.cache/huggingface.",
-                "python3 -c 'import huggingface_hub; print(huggingface_hub.__version__)'"
+                "\"$HOME/devops-sandboxes/pyvenv/bin/python\" -c 'import huggingface_hub; print(\"huggingface_hub:\", huggingface_hub.__version__)' 2>&1 || echo 'Click Install Hub first!'"
             ));
 
             list.Add(CliOrHosted(
@@ -560,7 +560,7 @@ namespace DevOps2027Tracker
                 "Install SDK", "\"$HOME/devops-sandboxes/pyvenv/bin/pip\" install -q anthropic mcp",
                 "Sets up Anthropic Python SDK + MCP SDK inside your isolated venv cleanly.",
                 "Keep ANTHROPIC_API_KEY in local shell env only — NEVER commit keys!",
-                "export ANTHROPIC_API_KEY='<local-only>'"
+                "\"$HOME/devops-sandboxes/pyvenv/bin/python\" -c 'import anthropic, mcp; print(\"anthropic:\", anthropic.__version__)' 2>&1 || echo 'Click Install SDK first!'"
             ));
 
             list.Add(CliOrHosted(
@@ -571,7 +571,7 @@ namespace DevOps2027Tracker
                 "Install SDK", "\"$HOME/devops-sandboxes/pyvenv/bin/pip\" install -q google-genai",
                 "Installs official google-genai SDK inside your isolated venv cleanly.",
                 "Keep GEMINI_API_KEY in local shell env only — NEVER commit keys!",
-                "export GEMINI_API_KEY='<local-only>'"
+                "\"$HOME/devops-sandboxes/pyvenv/bin/python\" -c 'import google.genai; print(\"google-genai SDK ready\")' 2>&1 || echo 'Click Install SDK first!'"
             ));
 
             list.Add(SimpleCompose(
@@ -582,7 +582,7 @@ namespace DevOps2027Tracker
                 "sb-streamlit", "Check UI", "curl -sS -o /dev/null -w 'HTTP=%{http_code}\\n' http://localhost:8501",
                 "Live Streamlit dashboard running at http://localhost:8501 — ready for your CAP-1 RAG chatbot demo!",
                 "Bound strictly to 127.0.0.1:8501.",
-                "Open http://localhost:8501"
+                "curl -sS -o /dev/null -w 'Streamlit HTTP=%{http_code}\\n' http://localhost:8501 && curl -sS http://localhost:8501/_stcore/health; echo"
             ));
 
             return list;
