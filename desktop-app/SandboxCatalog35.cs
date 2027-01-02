@@ -182,12 +182,47 @@ namespace DevOps2027Tracker
 
             list.Add(SimpleCompose(
                 "networking", "Foundations", "NET", "#38BDF8",
-                "Networking & CIDR Lab Sandbox", "Isolated DNS, curl, ipcalc & subnet container",
-                "~50 MB", "",
-                "services:\n  net:\n    image: nicolaka/netshoot:latest\n    container_name: sb-networking\n    command: sleep infinity\n    restart: unless-stopped\n",
-                "sb-networking", "Net Info", "docker exec sb-networking sh -c 'ip -br a && ip route && dig +short github.com'",
-                "netshoot ships preloaded with dig, tcpdump, curl, iperf3, nmap, mtr, tshark & ss — the ultimate SRE network debugging Swiss Army knife!",
-                "No auth required.",
+                "Networking & CIDR Multi-Subnet Lab (3 Nodes)", "Dual-subnet netshoot + live web & api targets (all 20+ tools)",
+                "~120 MB", "",
+                "services:\n" +
+                "  net:\n" +
+                "    image: nicolaka/netshoot:latest\n" +
+                "    container_name: sb-networking\n" +
+                "    command: sleep infinity\n" +
+                "    cap_add: [NET_ADMIN, NET_RAW]\n" +
+                "    networks:\n" +
+                "      frontend:\n" +
+                "        ipv4_address: 172.28.10.10\n" +
+                "      backend:\n" +
+                "        ipv4_address: 172.28.20.10\n" +
+                "    restart: unless-stopped\n" +
+                "  web:\n" +
+                "    image: nginx:1.27-alpine\n" +
+                "    container_name: sb-net-web\n" +
+                "    networks:\n" +
+                "      frontend:\n" +
+                "        ipv4_address: 172.28.10.20\n" +
+                "    restart: unless-stopped\n" +
+                "  api:\n" +
+                "    image: nginx:1.27-alpine\n" +
+                "    container_name: sb-net-api\n" +
+                "    networks:\n" +
+                "      backend:\n" +
+                "        ipv4_address: 172.28.20.30\n" +
+                "    restart: unless-stopped\n" +
+                "networks:\n" +
+                "  frontend:\n" +
+                "    driver: bridge\n" +
+                "    ipam:\n" +
+                "      config: [{ subnet: 172.28.10.0/24 }]\n" +
+                "  backend:\n" +
+                "    driver: bridge\n" +
+                "    ipam:\n" +
+                "      config: [{ subnet: 172.28.20.0/24 }]\n",
+                "sb-networking", "Verify Lab",
+                "docker exec sb-networking sh -c 'echo \"=== TOOLS ===\"; for t in ip ss dig curl openssl tcpdump tshark nmap mtr iperf3 nc traceroute iptables; do command -v $t >/dev/null && printf \"OK:%s \" $t || printf \"MISS:%s \" $t; done; echo; echo \"=== SUBNETS ===\"; ip -br a; echo \"=== DNS & HTTP TARGETS ===\"; echo \"web=$(dig +short web) http=$(curl -s -o /dev/null -w %{http_code} http://web)\"; echo \"api=$(dig +short api) http=$(curl -s -o /dev/null -w %{http_code} http://api)\"'",
+                "Full 3-node, 2-subnet SRE networking lab! sb-networking (172.28.10.10 & 172.28.20.10) has dig, tcpdump, tshark, nmap, mtr, iperf3, curl, openssl, ss, nc, iptables & traceroute preinstalled. Practice real DNS, HTTP, TLS, port scans & packet captures against live web (172.28.10.20) & api (172.28.20.30) targets!",
+                "Zero risk to host! NET_ADMIN + NET_RAW scoped strictly inside container.",
                 "docker exec -it sb-networking bash"
             ));
 
