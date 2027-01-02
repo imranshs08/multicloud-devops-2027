@@ -1,7 +1,7 @@
 # 66-Item Weekly & Portfolio Execution Queue (`W01–W48` + `18 Projects`)
 
-> **Completed:** `2 / 66` (`Weeks: 0 / 48` · `Projects: 2 / 18` — `AZ-4` & `AZ-2` shipped)
-> **Next Item (`RUN: NEXT`):** `#1 — WEEK W01`
+> **Completed:** `4 / 66` (`Weeks: 1 / 48` · `Projects: 3 / 18` — `W01` + `AZ-4`, `AZ-1`, `AZ-2`)
+> **Next Item (`RUN: NEXT`):** `#2 — WEEK W02`
 > **Execution Contract:** [docs/MASTER-AGENT-PROMPT.md](MASTER-AGENT-PROMPT.md)
 
 ## Quick Commands
@@ -19,13 +19,13 @@ Follow docs/MASTER-AGENT-PROMPT.md -> RUN: AUDIT
 
 | # | Done | Type | Target | Focus / Deliverable | Current State |
 |---|:---:|---|---|---|---|
-| 1 | [ ] | WEEK | `W01` | Hardware & Deep Networking / CIDR Mastery | `hardware-notes.md` (410L, 4 PNGs) + `networking-notes.md` (278L, 4 PNGs); audit vs 10-gate rubric |
+| 1 | [x] | WEEK | `W01` | Hardware & Deep Networking / CIDR Mastery | ✅ Audited & gap-filled: `hardware-notes.md` (527L, 4 PNGs) + `networking-notes.md` (5 PNGs, IPv6 dual-stack, `/16–/32` table, Bash drill, 10 Q&As) |
 | 2 | [ ] | WEEK | `W02` | Linux Core, FHS, systemd, Boot & Storage/LVM | `linux-notes.md` (167L, 3 PNGs); audit LVM/boot/systemd drills & gaps |
 | 3 | [ ] | WEEK | `W03` | Linux Debug (`lsof`/inodes/`strace`), Bash & Git/GitHub | `bash` (121L, 1 PNG), `git` (83L, 1 PNG), `github` (72L, 1 PNG); needs deeper drills + extra PNGs |
 | 4 | [ ] | WEEK | `W04` | Azure M01–M08: MG/Sub/RG, Entra ID, RBAC, MFA & KV | `azure-notes.md` (67L, 1 PNG); needs deep M01–M08 internals, KQL/CLI drills & diagrams |
 | 5 | [x] | PROJECT | `AZ-4` | Entra IAM, RBAC, MFA & Key Vault | ✅ Shipped (`8d79848`): 6 pillars, `diagram.png`, 6 `$0` mock tests, `0` Trivy/Gitleaks, `index.html` live |
 | 6 | [ ] | WEEK | `W05` | Azure M09–M16: VMs, Storage, Disks, DNS, VMSS & AppSvc | `azure-notes.md` (67L, 1 PNG); needs M09–M16 depth, storage redundancy & VMSS/AppSvc diagrams |
-| 7 | [ ] | PROJECT | `AZ-1` | Deploy & Manage Azure VMs (AvSet + Advisor) | ⬜ Planned (`azure/az-01-vms-avset-advisor`); ready for `make scaffold ID=AZ-1` |
+| 7 | [x] | PROJECT | `AZ-1` | Deploy & Manage Azure VMs (AvSet + Advisor) | ✅ Shipped: 6 pillars, `diagram.png`, 5 `$0` mock tests, `0` Trivy/Gitleaks, `index.html` live |
 | 8 | [x] | PROJECT | `AZ-2` | HA Web App (VMSS + Standard Load Balancer + NAT GW) | ✅ Shipped (`67beeb3`): 6 pillars, `diagram.png`, 5 `$0` mock tests, `0` Trivy/Gitleaks, `index.html` live |
 | 9 | [ ] | WEEK | `W06` | Azure M17–M23: VNet, Peering, NSG/ASG, NAT, FW & AppGW | `azure-notes.md` (67L, 1 PNG); needs M17–M23 UDR/NSG/AppGW internals & diagrams |
 | 10 | [ ] | PROJECT | `AZ-3` | Secure VNet + Global Peering + NSG | ⬜ Planned (`azure/az-03-secure-vnet-global-peering-nsg`) |

@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <style>
+      .bg { fill: #0b1120; }
+      .panel { fill: #11192a; stroke: #334155; stroke-width: 2; rx: 14; }
+      .box-sky { fill: #0f253c; stroke: #38bdf8; stroke-width: 2; rx: 10; }
+      .box-grn { fill: #072f29; stroke: #34d399; stroke-width: 2; rx: 10; }
+      .box-amb { fill: #2c200b; stroke: #fbbf24; stroke-width: 2; rx: 10; }
+      .box-pur { fill: #1e1b4b; stroke: #818cf8; stroke-width: 2; rx: 10; }
+      .box-red { fill: #2d121a; stroke: #f87171; stroke-width: 2; rx: 10; }
+      .chip { fill: #0f172a; stroke: #475569; stroke-width: 1.5; rx: 8; }
+      .t { font-family: 'Segoe UI', Arial, sans-serif; fill: #f8fafc; font-weight: 700; }
+      .m { font-family: 'Segoe UI', Arial, sans-serif; fill: #94a3b8; font-weight: 500; }
+      .sky { font-family: 'Segoe UI', Arial, sans-serif; fill: #7dd3fc; font-weight: 700; }
+      .grn { font-family: 'Segoe UI', Arial, sans-serif; fill: #6ee7b7; font-weight: 700; }
+      .amb { font-family: 'Segoe UI', Arial, sans-serif; fill: #fcd34d; font-weight: 700; }
+      .pur { font-family: 'Segoe UI', Arial, sans-serif; fill: #c7d2fe; font-weight: 700; }
+      .red { font-family: 'Segoe UI', Arial, sans-serif; fill: #fca5a5; font-weight: 700; }
+      .line-sky { stroke: #38bdf8; stroke-width: 2.4; fill: none; }
+      .line-grn { stroke: #34d399; stroke-width: 2.4; fill: none; }
+      .line-red { stroke: #f87171; stroke-width: 2.4; fill: none; stroke-dasharray: 6 5; }
+    </style>
+    <marker id="arrSky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrGrn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#f87171"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="720" class="bg"/>
+
+  <!-- Header -->
+  <text x="640" y="44" text-anchor="middle" class="t" font-size="27">IPv6 Dual-Stack, Longest-Prefix Match &amp; Asymmetric Routing Drops</text>
+  <text x="640" y="70" text-anchor="middle" class="m" font-size="14.5">Cloud /64 IPv6 Architecture · L3 Route Selection Winner · Why Stateful Firewalls Drop Asymmetric Flows</text>
+
+  <!-- Panel 1: IPv6 Dual-Stack Cloud Architecture -->
+  <rect x="28" y="94" width="390" height="474" class="panel"/>
+  <text x="223" y="124" text-anchor="middle" class="sky" font-size="16">1. IPv6 Dual-Stack (128-Bit Cloud)</text>
+  <text x="223" y="144" text-anchor="middle" class="m" font-size="11.5">Solves IPv4 exhaustion &amp; NATv4 costs</text>
+
+  <rect x="48" y="164" width="350" height="106" class="box-sky"/>
+  <text x="223" y="190" text-anchor="middle" class="t" font-size="14.5">IPv6 Key Prefixes &amp; Rules</text>
+  <text x="223" y="212" text-anchor="middle" class="sky" font-size="12">2000::/3 Global · fe80::/10 Link-Local</text>
+  <text x="223" y="232" text-anchor="middle" class="m" font-size="12">fc00::/7 Unique Local · ::1 Loopback</text>
+  <text x="223" y="252" text-anchor="middle" class="grn" font-size="11.5">Subnet = /64 (18.4 Quintillion IPs · No ARP)</text>
+
+  <rect x="48" y="288" width="350" height="122" class="box-grn"/>
+  <text x="223" y="314" text-anchor="middle" class="t" font-size="14.5">AWS VPC / Azure VNet Dual-Stack</text>
+  <text x="223" y="336" text-anchor="middle" class="m" font-size="12">VPC Block: /56 → Subnets: /64 each</text>
+  <text x="223" y="356" text-anchor="middle" class="grn" font-size="12">Egress-Only IGW ($0/hr vs NAT GW!)</text>
+  <text x="223" y="376" text-anchor="middle" class="m" font-size="11.5">Allows outbound ::/0 · Blocks unsolicited in</text>
+  <text x="223" y="396" text-anchor="middle" class="sky" font-size="11.5">EKS/AKS Dual-Stack = Zero Pod IP Exhaustion</text>
+
+  <rect x="48" y="428" width="350" height="120" class="chip"/>
+  <text x="223" y="454" text-anchor="middle" class="amb" font-size="13.5">IPv6 vs IPv4 Operational Differences</text>
+  <text x="223" y="476" text-anchor="middle" class="m" font-size="12">• ICMPv6 NDP replaces L2 ARP broadcasts</text>
+  <text x="223" y="496" text-anchor="middle" class="m" font-size="12">• Never block ICMPv6 (breaks Path MTU!)</text>
+  <text x="223" y="516" text-anchor="middle" class="m" font-size="12">• DNS uses AAAA records (dig +short AAAA)</text>
+  <text x="223" y="536" text-anchor="middle" class="m" font-size="12">• Compression: 2001:0db8:0000::1 → :: once</text>
+
+  <!-- Panel 2: Longest-Prefix Match (LPM) -->
+  <rect x="444" y="94" width="392" height="474" class="panel"/>
+  <text x="640" y="124" text-anchor="middle" class="grn" font-size="16">2. L3 Longest-Prefix Match (LPM)</text>
+  <text x="640" y="144" text-anchor="middle" class="m" font-size="11.5">Most specific /prefix ALWAYS wins (not row order!)</text>
+
+  <rect x="466" y="164" width="348" height="62" class="box-pur"/>
+  <text x="640" y="190" text-anchor="middle" class="t" font-size="14.5">Packet Destination: 10.10.4.25</text>
+  <text x="640" y="212" text-anchor="middle" class="pur" font-size="12">Evaluate ALL matching routes simultaneously</text>
+
+  <rect x="466" y="246" width="348" height="58" class="chip"/>
+  <text x="640" y="270" text-anchor="middle" class="m" font-size="13">0.0.0.0/0 → NAT Gateway (0 bits match)</text>
+  <text x="640" y="292" text-anchor="middle" class="m" font-size="11.5">Matches — Fallback default route</text>
+
+  <rect x="466" y="318" width="348" height="58" class="chip"/>
+  <text x="640" y="342" text-anchor="middle" class="m" font-size="13">10.10.0.0/16 → Local VNet/VPC (16 bits)</text>
+  <text x="640" y="364" text-anchor="middle" class="m" font-size="11.5">Matches — More specific than /0</text>
+
+  <rect x="466" y="390" width="348" height="72" class="box-grn"/>
+  <text x="640" y="416" text-anchor="middle" class="grn" font-size="14.5">WINNER: 10.10.4.0/22 → Firewall NVA</text>
+  <text x="640" y="438" text-anchor="middle" class="t" font-size="12.5">22-bit prefix beats /16 and /0!</text>
+  <text x="640" y="454" text-anchor="middle" class="m" font-size="11">Azure UDR / AWS Route Table exact rule</text>
+
+  <rect x="466" y="480" width="348" height="68" class="box-amb"/>
+  <text x="640" y="505" text-anchor="middle" class="amb" font-size="13">Verify Instantly on Linux:</text>
+  <text x="640" y="528" text-anchor="middle" class="t" font-size="13">$ ip route get 10.10.4.25</text>
+
+  <line x1="640" y1="226" x2="640" y2="244" class="line-sky" marker-end="url(#arrSky)"/>
+  <line x1="640" y1="376" x2="640" y2="388" class="line-grn" marker-end="url(#arrGrn)"/>
+
+  <!-- Panel 3: Asymmetric Routing Drop -->
+  <rect x="862" y="94" width="390" height="474" class="panel"/>
+  <text x="1057" y="124" text-anchor="middle" class="red" font-size="16">3. Asymmetric Routing Firewall Drop</text>
+  <text x="1057" y="144" text-anchor="middle" class="m" font-size="11.5">Why TCP SYN works on FW-A &amp; SYN-ACK dies on FW-B</text>
+
+  <rect x="884" y="164" width="346" height="58" class="box-sky"/>
+  <text x="1057" y="189" text-anchor="middle" class="t" font-size="14">Spoke-A Pod (10.10.4.25)</text>
+  <text x="1057" y="210" text-anchor="middle" class="m" font-size="11.5">Sends TCP SYN → Spoke-B API (10.20.1.8)</text>
+
+  <rect x="884" y="252" width="160" height="96" class="box-grn"/>
+  <text x="964" y="280" text-anchor="middle" class="grn" font-size="14">Firewall A</text>
+  <text x="964" y="302" text-anchor="middle" class="t" font-size="12">Sees TCP SYN</text>
+  <text x="964" y="322" text-anchor="middle" class="m" font-size="11">Creates state entry</text>
+  <text x="964" y="338" text-anchor="middle" class="grn" font-size="11">Forwards OK</text>
+
+  <rect x="1070" y="252" width="160" height="96" class="box-red"/>
+  <text x="1150" y="280" text-anchor="middle" class="red" font-size="14">Firewall B</text>
+  <text x="1150" y="302" text-anchor="middle" class="t" font-size="12">Sees SYN-ACK</text>
+  <text x="1150" y="322" text-anchor="middle" class="red" font-size="11">No SYN state!</text>
+  <text x="1150" y="338" text-anchor="middle" class="red" font-size="11">DROPPED (Timeout)</text>
+
+  <rect x="884" y="378" width="346" height="58" class="box-pur"/>
+  <text x="1057" y="403" text-anchor="middle" class="t" font-size="14">Spoke-B API (10.20.1.8)</text>
+  <text x="1057" y="424" text-anchor="middle" class="m" font-size="11.5">Return route sends SYN-ACK via Firewall B!</text>
+
+  <rect x="884" y="456" width="346" height="92" class="chip"/>
+  <text x="1057" y="480" text-anchor="middle" class="grn" font-size="13.5">Production Fixes (AWS TGW &amp; Azure Hub)</text>
+  <text x="1057" y="502" text-anchor="middle" class="m" font-size="12">• AWS TGW: Enable Appliance Mode (same AZ)</text>
+  <text x="1057" y="520" text-anchor="middle" class="m" font-size="12">• Azure: Symmetrical UDRs via single LB/AzFW</text>
+  <text x="1057" y="538" text-anchor="middle" class="m" font-size="12">• On-Prem: SNAT or state-synced HA firewall pair</text>
+
+  <!-- Asymmetric arrows -->
+  <line x1="964" y1="222" x2="964" y2="248" class="line-grn" marker-end="url(#arrGrn)"/>
+  <line x1="964" y1="348" x2="964" y2="374" class="line-grn" marker-end="url(#arrGrn)"/>
+  <line x1="1150" y1="378" x2="1150" y2="352" class="line-red" marker-end="url(#arrRed)"/>
+
+  <!-- Bottom Reference Strip -->
+  <rect x="28" y="588" width="1224" height="104" class="panel"/>
+  <text x="640" y="616" text-anchor="middle" class="t" font-size="15">W01 CIDR Quick-Recall Reference (Always Subtract 5 IPs in AWS VPC &amp; Azure VNet)</text>
+
+  <rect x="48" y="632" width="184" height="44" class="chip"/>
+  <text x="140" y="659" text-anchor="middle" class="sky" font-size="13">/16 → 65,531 usable</text>
+
+  <rect x="248" y="632" width="184" height="44" class="chip"/>
+  <text x="340" y="659" text-anchor="middle" class="sky" font-size="13">/20 → 4,091 usable</text>
+
+  <rect x="448" y="632" width="184" height="44" class="chip"/>
+  <text x="540" y="659" text-anchor="middle" class="grn" font-size="13">/22 → 1,019 usable</text>
+
+  <rect x="648" y="632" width="184" height="44" class="chip"/>
+  <text x="740" y="659" text-anchor="middle" class="grn" font-size="13">/24 → 251 usable</text>
+
+  <rect x="848" y="632" width="184" height="44" class="chip"/>
+  <text x="940" y="659" text-anchor="middle" class="amb" font-size="13">/26 → 59 usable</text>
+
+  <rect x="1048" y="632" width="184" height="44" class="chip"/>
+  <text x="1140" y="659" text-anchor="middle" class="red" font-size="13">/28 → 11 usable!</text>
+</svg>

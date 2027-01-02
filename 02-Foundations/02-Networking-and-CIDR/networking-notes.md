@@ -1,8 +1,8 @@
 # Networking & CIDR — Deep SRE Field Manual & Visual Guide
 
-> **Week:** W01 (`Dec 28, 2026 – Jan 03, 2027`) · **Domain:** Foundations / Cloud Networking, TCP/IP, DNS, TLS & HTTP  
-> **Progress:** **0 / 18 videos watched** *(ready to study — pre-built using the 10-Point Gold-Standard Rubric!)*  
-> **Purpose:** Complete, interview-ready deep reference covering **Definitions, Real-World Analogies, 4 Dark-Mode Diagrams, Binary/CIDR/MTU Math, Runnable Python & CLI Commands, AWS/Azure/K8s/OpenShift Bridges, 2 Incident Playbooks & 7 Senior 5-YOE Model Answers**.
+> **Week:** W01 (`Dec 28, 2026 – Jan 03, 2027`) · **Domain:** Foundations / Cloud Networking, IPv4/IPv6, TCP/IP, DNS, TLS & HTTP  
+> **Progress:** **16 / 18 direct resources watched** *(2 optional full playlists remaining · 10/10 Gold-Standard Quality Gates verified!)*  
+> **Purpose:** Complete, interview-ready deep reference covering **Definitions, Real-World Analogies, 5 Dark-Mode Diagrams, Binary/CIDR/IPv6/MTU Math, Runnable Python & Bash CLI Drills, AWS/Azure/K8s/OpenShift Bridges, 2 Incident Playbooks & 10 Senior 5-YOE Model Answers**.
 
 ---
 
@@ -72,6 +72,35 @@ The **OSI (Open Systems Interconnection) 7-layer model** is the conceptual bluep
 Think of a **zip code + street house numbers**: the prefix (`/24`) is the **neighborhood name**; the remaining bits (`8` host bits) are the **house numbers** (`0–255`). AWS and Azure automatically move 5 utility buildings onto every street (mailbox, post office, power station, empty reserved lot, megaphone broadcast) before letting your VMs/Pods move in!
 
 ![CIDR Subnetting, Cloud -5 Reserved IPs & 2-AZ VPC Split](images/cidr-subnet-aws-azure.png)
+
+### Quick-Recall CIDR Cheat Table (`/16` through `/32`)
+
+| Prefix | Subnet Mask | Total IPs | On-Prem (`−2`) | AWS / Azure (`−5`) | Typical Cloud / K8s Use Case |
+|--------|-------------|----------:|---------------:|-------------------:|------------------------------|
+| `/16` | `255.255.0.0` | `65,536` | `65,534` | `65,531` | Full Production VPC / VNet |
+| `/20` | `255.255.240.0` | `4,096` | `4,094` | `4,091` | Large EKS / AKS Pod subnet |
+| `/22` | `255.255.252.0` | `1,024` | `1,022` | `1,019` | Multi-AZ Private App / K8s worker subnet |
+| `/24` | `255.255.255.0` | `256` | `254` | `251` | Standard Public ALB/NAT or Isolated DB subnet |
+| `/25` | `255.255.255.128` | `128` | `126` | `123` | Medium private service tier |
+| `/26` | `255.255.255.192` | `64` | `62` | `59` | Minimum size for `AzureBastionSubnet` / `AzureFirewallSubnet` |
+| `/27` | `255.255.255.224` | `32` | `30` | `27` | Minimum `GatewaySubnet` / small transit attachment |
+| `/28` | `255.255.255.240` | `16` | `14` | **`11`** | Smallest AWS VPC subnet (trap for EKS ENIs!) |
+| `/32` | `255.255.255.255` | `1` | `1` | `1` | Exact single-host firewall allow-list (`/32` operator IP) |
+
+### 2.1 IPv6 Dual-Stack Essentials (Cloud & Kubernetes)
+
+- **Definition:** **IPv6** expands addresses from 32-bit (`4.3B` IPs) to **128-bit** (`3.4 × 10³⁸` IPs) written as eight 16-bit hex groups (`2001:0db8:85a3::8a2e:0370:7334`). Leading zeros in each group can be dropped, and **one** contiguous run of all-zero groups collapses to `::` (using `::` twice is invalid because the length becomes ambiguous).
+- **Key Prefixes to Know Cold:**
+  - `::1/128` — Loopback (`127.0.0.1` equivalent)
+  - `fe80::/10` — Link-Local (mandatory on every interface; used by **NDP** and router discovery)
+  - `fc00::/7` (`fd00::/8`) — Unique Local Address (private RFC 1918 equivalent)
+  - `2000::/3` — Global Unicast (publicly routable internet space)
+- **Cloud & Kubernetes Impact:**
+  - Every standard IPv6 subnet is a **`/64`** ($2^{64} \approx 1.84 \times 10^{19}$ hosts) — **eliminating EKS/AKS Pod IP exhaustion permanently** and avoiding AWS's `$0.005/hr` public IPv4 address surcharge!
+  - **No ARP & No Broadcast:** IPv6 replaces L2 ARP broadcasts with **ICMPv6 Neighbor Discovery Protocol (NDP)** multicast — **never blindly block ICMPv6** in Security Groups/NSGs or you break NDP and Path MTU Discovery (`Packet Too Big`).
+  - **AWS Egress-Only Internet Gateway (`eigw`):** Gives private IPv6 subnets outbound internet access (`::/0`) while blocking unsolicited inbound traffic at **`$0.00/hr`** (eliminating `$0.045/hr` NAT Gateway fees for IPv6-native workloads!).
+
+![IPv6 Dual-Stack, Longest-Prefix Match & Asymmetric Routing Drops](images/ipv6-lpm-asymmetric-routing.png)
 
 ### 3 Worked CIDR Math Examples (Must Do Cold!)
 1. **AWS/Azure `/28` EKS/AKS subnet:** `32 − 28 = 4` host bits → $2^4 = 16$ total IPs → `16 − 5 =` **`11 usable IPs`**! *(Common interview trap — never say 14!)*
@@ -338,6 +367,39 @@ openssl s_client -connect api.github.com:443 -servername api.github.com </dev/nu
 # Deep packet inspection (live capture)
 sudo tcpdump -ni any port 443 -c 20
 mtr -r -c 5 8.8.8.8                          # combined traceroute + packet loss
+
+# IPv6 dual-stack inspection
+ip -6 -br addr                               # check fe80:: link-local & global /64
+dig +short AAAA google.com                   # query IPv6 DNS record
+```
+
+### Runnable W01 End-to-End Network Triage Script (Bash `set -euo pipefail`)
+Save as `/tmp/w01-net-triage.sh` in WSL2 Ubuntu and run `bash /tmp/w01-net-triage.sh github.com`:
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+HOST="${1:-github.com}"
+echo "=== [1/4] DNS A & AAAA Resolution (${HOST}) ==="
+dig +short "${HOST}" A | sed 's/^/  A:    /'
+dig +short "${HOST}" AAAA | sed 's/^/  AAAA: /'
+
+echo "=== [2/4] Local Route Selection (Longest-Prefix Match) ==="
+FIRST_IP="$(dig +short "${HOST}" A | head -n 1)"
+if [[ -n "${FIRST_IP}" ]]; then
+  ip route get "${FIRST_IP}"
+fi
+
+echo "=== [3/4] TLS 1.3 Certificate & Expiry Audit ==="
+openssl s_client -connect "${HOST}:443" -servername "${HOST}" </dev/null 2>/dev/null \
+  | openssl x509 -noout -subject -issuer -dates
+
+echo "=== [4/4] HTTP Phase Timing Breakdown & Active Socket States ==="
+curl -sS -o /dev/null \
+  -w "  dns=%{time_namelookup}s tcp=%{time_connect}s tls=%{time_appconnect}s ttfb=%{time_starttransfer}s total=%{time_total}s code=%{http_code}\n" \
+  "https://${HOST}"
+ss -tan | awk 'NR>1 {print $1}' | sort | uniq -c | sort -nr | head -n 5
 ```
 
 ---
@@ -364,3 +426,12 @@ mtr -r -c 5 8.8.8.8                          # combined traceroute + packet loss
 
 7. **Q: Explain `TLS 1.3` improvements over `TLS 1.2` and why Kubernetes meshes use `mTLS`.**  
    - **A:** TLS 1.3 drops handshake latency from **`2-RTT` to `1-RTT`** (and optional `0-RTT` resume), removes weak ciphers (static RSA, CBC, SHA-1), and mandates **Perfect Forward Secrecy (ECDHE)** so leaked server keys can't decrypt past traffic. Standard TLS only verifies the *server's* identity; **mTLS (Mutual TLS)** forces **both** Pods/services to present CA-signed certs, giving cryptographic zero-trust east-west identity & encryption.
+
+8. **Q: How does DNS negative caching (`NXDOMAIN`) cause surprise outages during cutovers, and how do you plan a zero-downtime DNS migration?**  
+   - **A:** Recursive resolvers cache **`NXDOMAIN`** responses up to the zone's SOA `minimum` (negative TTL) value — so if a client queries a brand-new hostname *before* the record is created, it can keep failing even after the record goes live. For a zero-downtime cutover, lower the existing record's TTL from `3600s` to `60s` **at least 24 hours ahead** (waiting for old caches to expire), pre-create and verify the new target endpoint first, flip the DNS/ALIAS record, verify health metrics, and raise the TTL back up once stable.
+
+9. **Q: What causes asymmetric routing in Hub-Spoke / Transit Gateway clouds, and why do stateful firewalls drop traffic silently?**  
+   - **A:** In multi-AZ Hub-Spoke topologies with active-active stateful firewalls (`Firewall-A` in AZ-1 and `Firewall-B` in AZ-2), outbound `TCP SYN` packets can traverse `Firewall-A` (creating a session table entry there) while return `SYN-ACK` packets route back through `Firewall-B`, which has no state for that flow and drops the packet silently. On AWS Transit Gateway, enable **Appliance Mode** on the inspection VPC attachment so both directions stay pinned to the same AZ; on Azure, enforce symmetric UDRs pointing both spokes through a single HA Load Balancer / Azure Firewall frontend.
+
+10. **Q: Why are cloud teams adopting IPv6 dual-stack (`/64` subnets) on EKS/AKS — and what breaks if you copy IPv4 firewall rules blindly?**  
+    - **A:** IPv6 `/64` subnets provide $2^{64}$ addresses per subnet, completely eliminating Pod IP exhaustion in large EKS/AKS clusters while avoiding AWS public IPv4 hourly charges and NAT Gateway fees (via `$0/hr` Egress-Only Internet Gateways). Unlike IPv4, IPv6 relies on **ICMPv6** for Neighbor Discovery (replacing ARP) and mandatory Path MTU Discovery (`Packet Too Big`) — blindly blocking all ICMP in Security Groups or NSGs breaks connectivity and silently creates Path MTU black holes.

@@ -23,7 +23,7 @@ window.WEEK_NOTES = {
                     "type":  "⬜ Tracker · Networking"
                 },
                 {
-                    "title":  "Networking \u0026 CIDR Notes (10/10 Gates · 4 Diagrams)",
+                    "title":  "Networking \u0026 CIDR Notes (10/10 Gates · 5 Diagrams)",
                     "file":  "02-Foundations/02-Networking-and-CIDR/networking-notes.md",
                     "type":  "📝 Deep SRE Notes"
                 }
