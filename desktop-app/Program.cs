@@ -3987,30 +3987,6 @@ namespace DevOps2027Tracker
             engCard.Margin = new Thickness(0, 0, 0, 12);
             rightCol.Children.Add(engCard);
 
-            // Today's 3-Question Snap Check (spans neatly below 2-col or in main stack)
-            List<QaItem> snapQs = _eng.GetTodaySnapQuestions(wk, _viewDayIdx, 3);
-            if (snapQs.Count > 0)
-            {
-                Border qBox = Theme.SectionCard(new Thickness(16, 14, 16, 14), new Thickness(0, 4, 0, 12), Theme.Indigo);
-                StackPanel qs = new StackPanel();
-                Grid qh = new Grid { Margin = new Thickness(0, 0, 0, 8) };
-                qh.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                qh.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-                qh.Children.Add(new TextBlock { Text = "DAILY 3-QUESTION SNAP CHECK  ·  " + string.Join(", ", _eng.GetUnlockedQaTopics().ToArray()).ToUpperInvariant(), FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = Theme.Indigo, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap });
-                Button allQaBtn = Theme.ActionButton("Full " + _eng.TotalQaCount() + " Q&A Bank →", Theme.Card, Theme.Border, Theme.Sky, 10, 4, 10.5);
-                allQaBtn.Click += delegate { SwitchToTab("qa"); };
-                Grid.SetColumn(allQaBtn, 1);
-                qh.Children.Add(allQaBtn);
-                qs.Children.Add(qh);
-
-                for (int i = 0; i < snapQs.Count; i++)
-                {
-                    qs.Children.Add(BuildQaCard(snapQs[i], false));
-                }
-                qBox.Child = qs;
-                sp.Children.Add(qBox);
-            }
-
             // Task Checklist Card
             Border listBox = new Border { Background = Theme.Panel, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(16, 14, 16, 14), Margin = new Thickness(0, 0, 0, 12) };
             StackPanel ls = new StackPanel();
@@ -4087,6 +4063,30 @@ namespace DevOps2027Tracker
             ls.Children.Add(addRow);
             listBox.Child = ls;
             leftCol.Children.Add(listBox);
+
+            // Today's 3-Question Snap Check (fills left column cleanly right below Action Checklist!)
+            List<QaItem> snapQs = _eng.GetTodaySnapQuestions(wk, _viewDayIdx, 3);
+            if (snapQs.Count > 0)
+            {
+                Border qBox = Theme.SectionCard(new Thickness(16, 14, 16, 14), new Thickness(0, 0, 0, 12), Theme.Indigo);
+                StackPanel qs = new StackPanel();
+                Grid qh = new Grid { Margin = new Thickness(0, 0, 0, 8) };
+                qh.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                qh.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                qh.Children.Add(new TextBlock { Text = "DAILY 3-QUESTION SNAP CHECK  ·  " + string.Join(", ", _eng.GetUnlockedQaTopics().ToArray()).ToUpperInvariant(), FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = Theme.Indigo, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap });
+                Button allQaBtn = Theme.ActionButton("Full " + _eng.TotalQaCount() + " Q&A Bank →", Theme.Card, Theme.Border, Theme.Sky, 10, 4, 10.5);
+                allQaBtn.Click += delegate { SwitchToTab("qa"); };
+                Grid.SetColumn(allQaBtn, 1);
+                qh.Children.Add(allQaBtn);
+                qs.Children.Add(qh);
+
+                for (int i = 0; i < snapQs.Count; i++)
+                {
+                    qs.Children.Add(BuildQaCard(snapQs[i], false));
+                }
+                qBox.Child = qs;
+                leftCol.Children.Add(qBox);
+            }
 
             // Daily 60-Second Log Note (Right Column bottom!)
             Border noteBox = Theme.SectionCard(new Thickness(15, 13, 15, 13), new Thickness(0, 0, 0, 12), Theme.Border);
