@@ -1,0 +1,133 @@
+---
+# Reference Azure OIDC DevSecOps pipeline for AZ-4 (Entra IAM, RBAC, MFA & Key Vault).
+# Copy into .github/workflows/az04-deploy.yml when enabling live Azure deployments.
+name: AZ-4 Entra IAM & Key Vault CI-CD
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "07-Projects-Portfolio/azure/az-04-entra-iam-rbac-mfa-keyvault/**"
+  push:
+    branches:
+      - main
+    paths:
+      - "07-Projects-Portfolio/azure/az-04-entra-iam-rbac-mfa-keyvault/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: az04-cicd-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TF_VERSION: "1.10.5"
+  WORKING_DIR: "07-Projects-Portfolio/azure/az-04-entra-iam-rbac-mfa-keyvault/iac"
+  ARM_USE_OIDC: "true"
+  ARM_USE_AZUREAD: "true"
+
+jobs:
+  validate-and-security-gate:
+    name: Terraform Validate, Mock Tests, Trivy & Gitleaks ($0)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Terraform format, validate, and mock tests
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false -input=false
+          terraform validate
+          terraform test
+
+      - name: Trivy IaC misconfiguration scan (HIGH/CRITICAL fail)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: config
+          scan-ref: ${{ env.WORKING_DIR }}
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+
+      - name: Gitleaks secret scan
+        run: |
+          GITLEAKS_VER="8.24.2"
+          curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VER}/gitleaks_${GITLEAKS_VER}_linux_x64.tar.gz" \
+            | sudo tar -xz -C /usr/local/bin gitleaks
+          gitleaks detect --no-git --source "07-Projects-Portfolio/azure/az-04-entra-iam-rbac-mfa-keyvault" --redact
+
+  azure-plan-oidc:
+    name: Azure Terraform Plan via OIDC (PR Gate)
+    if: github.event_name == 'pull_request' && vars.AZURE_OIDC_ENABLED == 'true'
+    needs:
+      - validate-and-security-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Azure Login via OIDC (Zero Static Secrets)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Terraform init & plan
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          terraform init -input=false
+          terraform plan -input=false -no-color -out=tfplan
+
+  azure-apply-oidc:
+    name: Azure Terraform Apply via OIDC (Manual Approval Gate)
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && vars.AZURE_OIDC_ENABLED == 'true'
+    needs:
+      - validate-and-security-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: az04-prod
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Azure Login via OIDC (Zero Static Secrets)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Terraform init, plan & apply
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          terraform init -input=false
+          terraform plan -input=false -no-color -out=tfplan
+          terraform apply -input=false -auto-approve tfplan

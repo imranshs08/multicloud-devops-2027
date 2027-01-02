@@ -1,0 +1,29 @@
+# Copy to terraform.tfvars for local sandbox runs. Never commit real terraform.tfvars!
+project_id   = "AZ-4"
+project_slug = "az04-iam-kv"
+environment  = "dev"
+region       = "eastus"
+owner        = "imran-devops-2027"
+cost_center  = "portfolio-lab"
+
+# Lab-friendly Key Vault settings:
+# Keep purge_protection_enabled = true in production; set false ONLY for disposable labs.
+key_vault_sku              = "standard"
+soft_delete_retention_days = 7
+purge_protection_enabled   = true
+
+# Replace with your workstation public /32 CIDR when testing locally (never 0.0.0.0/0):
+# allowed_ip_cidrs = ["203.0.113.10/32"]
+allowed_ip_cidrs = []
+
+# Keep false on Entra ID Free tier; set true on Entra ID P1/P2 (defaults to Report-Only mode).
+enable_conditional_access_mfa = false
+conditional_access_state      = "enabledForReportingButNotEnforced"
+break_glass_user_object_ids   = []
+
+log_retention_days  = 30
+alert_email_address = ""
+
+extra_tags = {
+  PortfolioTrack = "multicloud-devops-2027"
+}

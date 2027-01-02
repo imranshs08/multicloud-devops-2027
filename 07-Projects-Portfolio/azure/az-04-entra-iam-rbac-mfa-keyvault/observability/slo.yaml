@@ -1,0 +1,32 @@
+---
+service: az04-entra-iam-keyvault
+tier: security-foundation
+window_days: 30
+slos:
+  - name: key_vault_secret_read_availability
+    objective_percent: 99.95
+    error_budget_minutes_30d: 21.6
+    sli_definition: "Successful Key Vault SecretGet calls (HTTP 200) / Total authorized SecretGet calls"
+    burn_rate_alerts:
+      fast_page:
+        short_window: 5m
+        long_window: 1h
+        burn_rate: 14.4
+        severity: critical
+      slow_ticket:
+        short_window: 30m
+        long_window: 6h
+        burn_rate: 6.0
+        severity: warning
+  - name: key_vault_api_latency_p95
+    objective_ms: 250
+    sli_definition: "p95 Azure Key Vault ServiceApiLatency measured via AllMetrics"
+    threshold_warning_ms: 200
+    threshold_critical_ms: 250
+  - name: security_detection_mttd
+    objective_minutes: 5
+    sli_definition: "Time from unauthorized 403 spike, secret delete, or RBAC write to Azure Monitor alert firing"
+  - name: secret_recovery_rto
+    rto_minutes: 10
+    rpo_minutes: 0
+    verification_command: "bash demo/verify.sh"

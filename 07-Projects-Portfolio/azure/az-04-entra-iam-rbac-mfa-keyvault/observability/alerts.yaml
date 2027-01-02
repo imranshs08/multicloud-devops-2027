@@ -1,0 +1,61 @@
+---
+# Azure Monitor Scheduled Query Alert Definitions (KQL) for AZ-4 (Entra IAM, RBAC, MFA & Key Vault)
+platform: azure-monitor-log-analytics
+workspace_sku: PerGB2018
+retention_days: 30
+alerts:
+  - name: alert-az04-kv-repeated-403-forbidden
+    severity: Sev2-Warning
+    evaluation_frequency: PT5M
+    window_duration: PT5M
+    threshold_operator: GreaterThanOrEqual
+    threshold: 5
+    description: >-
+      Detects repeated HTTP 403 / Forbidden secret access attempts against Azure Key Vault,
+      indicating credential probing, misconfigured RBAC, or stalled token refresh.
+    kql_query: |
+      AzureDiagnostics
+      | where ResourceProvider == "MICROSOFT.KEYVAULT"
+      | where toint(httpStatusCode_d) == 403 or ResultType == "Forbidden"
+      | summarize DeniedCount = count(), Operations = make_set(OperationName)
+          by bin(TimeGenerated, 5m), Resource, CallerIPAddress, identity_claim_oid_g
+      | where DeniedCount >= 5
+      | order by DeniedCount desc
+    runbook: "observability/RUNBOOK.md#incident-1-application-receiving-403-forbidden-from-key-vault-after-rbac-change"
+
+  - name: alert-az04-kv-secret-delete-purge-or-acl-change
+    severity: Sev1-Critical
+    evaluation_frequency: PT5M
+    window_duration: PT5M
+    threshold_operator: GreaterThanOrEqual
+    threshold: 1
+    description: >-
+      Triggers immediately on any Key Vault secret deletion, purge attempt, vault deletion,
+      or VaultPatch (network ACL / firewall modification).
+    kql_query: |
+      AzureDiagnostics
+      | where ResourceProvider == "MICROSOFT.KEYVAULT"
+      | where OperationName in ("SecretDelete", "SecretPurge", "VaultPatch", "VaultDelete")
+      | project TimeGenerated, Resource, OperationName, ResultType, httpStatusCode_d,
+                CallerIPAddress, identity_claim_oid_g, id_s
+      | order by TimeGenerated desc
+    runbook: "observability/RUNBOOK.md#incident-2-accidental-secret-deletion-and-soft-delete-recovery"
+
+  - name: alert-az04-rbac-privilege-escalation
+    severity: Sev1-Critical
+    evaluation_frequency: PT5M
+    window_duration: PT15M
+    threshold_operator: GreaterThanOrEqual
+    threshold: 1
+    description: >-
+      Detects unexpected Azure RBAC role assignment writes (control-plane privilege escalation)
+      outside approved Terraform/OIDC change windows.
+    kql_query: |
+      AzureActivity
+      | where OperationNameValue has "Microsoft.Authorization/roleAssignments/write"
+      | where ActivityStatusValue in ("Success", "Succeeded", "Accepted")
+      | extend Props = parse_json(Properties)
+      | project TimeGenerated, Caller, CallerIpAddress, ResourceGroup,
+                OperationNameValue, ActivityStatusValue, RoleScope = tostring(Props.entity)
+      | order by TimeGenerated desc
+    runbook: "observability/RUNBOOK.md#incident-3-conditional-access-mfa-lockout-recovery-via-break-glass-account"

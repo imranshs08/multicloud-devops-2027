@@ -1,0 +1,38 @@
+flowchart LR
+    subgraph CALLERS["1. Principals & CI/CD (Zero Static Keys)"]
+        GHA["GitHub Actions OIDC<br/>azure/login@v2"]
+        OPS["Operators & Auditors<br/>az login / Portal"]
+        BG["Break-Glass Account<br/>Excluded from CA MFA"]
+    end
+
+    subgraph ENTRA["2. Microsoft Entra ID & Azure RBAC"]
+        GRPS["Entra Security Groups<br/>devops-admins · kv-secrets-readers · audit-readers"]
+        CA["Conditional Access MFA<br/>Gated · Default Report-Only"]
+        ROLE["Custom RBAC Role<br/>RG-Scoped · NotActions Guard"]
+        UAMI["User-Assigned Managed Identity<br/>IMDS Short-Lived Token"]
+    end
+
+    subgraph KV["3. Azure Key Vault (RBAC Mode)"]
+        VAULT["azurerm_key_vault<br/>rbac_authorization_enabled=true<br/>soft_delete=7..90d · purge_protection"]
+        ACL["network_acls<br/>default_action=Deny · bypass=AzureServices"]
+        DIAG["Diagnostic Settings<br/>AuditEvent + Policy + AllMetrics"]
+    end
+
+    subgraph OBS["4. Log Analytics & SecOps"]
+        LAW["Log Analytics Workspace<br/>PerGB2018 · 30d Retention"]
+        KQL["KQL Alerts<br/>403 Spike · Secret Delete · RBAC Write"]
+        RB["Action Group + RUNBOOK.md"]
+    end
+
+    GHA --> GRPS
+    OPS --> CA
+    CA --> GRPS
+    BG -. emergency bypass .-> GRPS
+    GRPS --> ROLE
+    GRPS --> VAULT
+    UAMI --> VAULT
+    ACL --- VAULT
+    VAULT --> DIAG
+    DIAG -. AuditEvent .-> LAW
+    LAW --> KQL
+    KQL --> RB

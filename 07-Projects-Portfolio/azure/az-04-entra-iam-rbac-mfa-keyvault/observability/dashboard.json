@@ -1,0 +1,74 @@
+{
+  "title": "AZ-4 — Entra IAM, RBAC & Azure Key Vault Security Dashboard",
+  "uid": "az04-entra-rbac-kv-secops",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "1m",
+  "tags": ["azure", "az-4", "key-vault", "rbac", "entra-id", "kql"],
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Key Vault 403 / Forbidden Attempts (5m Buckets)",
+      "datasource": "Azure Monitor Logs",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "queryType": "Azure Log Analytics",
+          "kql": "AzureDiagnostics | where ResourceProvider == \"MICROSOFT.KEYVAULT\" | where toint(httpStatusCode_d) == 403 or ResultType == \"Forbidden\" | summarize Denied = count() by bin(TimeGenerated, 5m), Resource"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "table",
+      "title": "Key Vault Destructive & Firewall Events (Delete / Purge / VaultPatch)",
+      "datasource": "Azure Monitor Logs",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "queryType": "Azure Log Analytics",
+          "kql": "AzureDiagnostics | where ResourceProvider == \"MICROSOFT.KEYVAULT\" | where OperationName in (\"SecretDelete\", \"SecretPurge\", \"VaultPatch\", \"VaultDelete\") | project TimeGenerated, Resource, OperationName, ResultType, CallerIPAddress, identity_claim_oid_g | order by TimeGenerated desc"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "Azure RBAC Role Assignment Writes (Privilege Escalation Audit)",
+      "datasource": "Azure Monitor Logs",
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "queryType": "Azure Log Analytics",
+          "kql": "AzureActivity | where OperationNameValue has \"Microsoft.Authorization/roleAssignments/write\" | project TimeGenerated, Caller, CallerIpAddress, ResourceGroup, ActivityStatusValue | order by TimeGenerated desc"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Key Vault Secret Operations & API Latency (AllMetrics)",
+      "datasource": "Azure Monitor Metrics",
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "queryType": "Azure Monitor",
+          "metricNamespace": "Microsoft.KeyVault/vaults",
+          "metricName": "ServiceApiLatency",
+          "aggregation": "Average"
+        },
+        {
+          "queryType": "Azure Monitor",
+          "metricNamespace": "Microsoft.KeyVault/vaults",
+          "metricName": "ServiceApiHit",
+          "aggregation": "Count"
+        }
+      ]
+    }
+  ]
+}
