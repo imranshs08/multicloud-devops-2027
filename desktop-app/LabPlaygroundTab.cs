@@ -241,6 +241,8 @@ namespace DevOps2027Tracker
         private static TextBlock _blindTimerText = null;
         private static Dictionary<string, List<bool>> _checkResults = new Dictionary<string, List<bool>>();
         private static Dictionary<string, string> _lastStatus = new Dictionary<string, string>();
+        private static readonly HashSet<string> _setupDoneIds = new HashSet<string>();
+        private static bool _toolboxOpen = true;
 
         // #6: 15-Minute Timed CKA / SRE Incident Drill Mode (3 random labs + live Cert Readiness sync)
         private static bool _drillActive = false;
@@ -697,6 +699,21 @@ namespace DevOps2027Tracker
             _blindTimer.Start();
         }
 
+        private static bool NeedsLabSetup(PgChallenge cur)
+        {
+            if (cur == null || string.IsNullOrEmpty(cur.SetupCmd)) return false;
+            string s = cur.SetupCmd;
+            return s.Contains("mkdir") || s.Contains("truncate") || s.Contains("nohup") || s.Contains("git init") || s.Contains("printf") || s.Contains("rm -f") || s.Contains("cat >");
+        }
+
+        private static string FormatFailDiagnostic(string checkCmd)
+        {
+            if (string.IsNullOrEmpty(checkCmd)) return "";
+            string c = checkCmd.Trim();
+            if (c.Length > 150) c = c.Substring(0, 150) + "...";
+            return "Grader checked: " + c;
+        }
+
         private static void BeginIncidentDrill(List<PgChallenge> phasePool, List<PgChallenge> grandPool, Func<string, bool> isLabDone)
         {
             List<PgChallenge> candidates = new List<PgChallenge>();
@@ -1146,13 +1163,62 @@ namespace DevOps2027Tracker
                 Grid msHdr = new Grid { Margin = new Thickness(0, 0, 0, 3) };
                 msHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 msHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-                msHdr.Children.Add(new TextBlock { Text = "YOUR MISSION", FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = Theme.Indigo, VerticalAlignment = VerticalAlignment.Center });
+                msHdr.Children.Add(new TextBlock { Text = "YOUR MISSION (STEP-BY-STEP SPEC)", FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = Theme.Indigo, VerticalAlignment = VerticalAlignment.Center });
+                WrapPanel msBtns = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+                bool needsSetup = NeedsLabSetup(cur);
+                bool setupDone = _setupDoneIds.Contains(cur.Id);
+                if (needsSetup)
+                {
+                    Button msSetupBtn = Theme.ActionButton(setupDone ? "✓ Setup Ready" : "⚡ Step 0: Run Setup", setupDone ? Theme.GreenBg : Theme.BrushHex("#2B210B"), setupDone ? Theme.GreenBorder : Theme.Warn, setupDone ? Theme.GreenText : Theme.Warn, 7, 2, 9.4);
+                    msSetupBtn.Margin = new Thickness(0, 0, 5, 0);
+                    msSetupBtn.ToolTip = "Prepares the required folders / broken incident files in WSL2 before you begin";
+                    msSetupBtn.Click += delegate { _setupDoneIds.Add(curCap.Id); InjectAndRun(curCap.SetupCmd, true); refreshUi(); };
+                    msBtns.Children.Add(msSetupBtn);
+                }
                 Button msCopy = MakeCopyButton(string.Join("\n", cur.Mission.ToArray()), "Copy");
-                Grid.SetColumn(msCopy, 1); msHdr.Children.Add(msCopy);
+                msBtns.Children.Add(msCopy);
+                Grid.SetColumn(msBtns, 1); msHdr.Children.Add(msBtns);
                 mss.Children.Add(msHdr);
                 mss.Children.Add(MakeSelectableText(missionText.ToString(), Theme.Text, 11.1, "Segoe UI", false));
                 msBox.Child = mss;
                 tc.Children.Add(msBox);
+
+                // Guided Mode Commands & Flags Toolbox (No spoiler — does NOT mark PEEK! Hidden in Exam/Blind Mode)
+                if (!_blindMode && cur.FlagBreakdown != null && cur.FlagBreakdown.Count > 0)
+                {
+                    Expander tbExp = new Expander
+                    {
+                        Header = "Commands & Flags Toolbox (" + cur.FlagBreakdown.Count + " tools · Guided Reference — zero penalty)",
+                        IsExpanded = _toolboxOpen,
+                        Foreground = Theme.Sky,
+                        FontSize = 10.2,
+                        FontWeight = FontWeights.SemiBold,
+                        Background = Theme.BrushHex("#07101E"),
+                        BorderBrush = Theme.BorderStrong,
+                        BorderThickness = new Thickness(1),
+                        Padding = new Thickness(8, 5, 8, 6),
+                        Margin = new Thickness(0, 0, 0, 7)
+                    };
+                    tbExp.Expanded += delegate { _toolboxOpen = true; };
+                    tbExp.Collapsed += delegate { _toolboxOpen = false; };
+                    StackPanel tbSp = new StackPanel { Margin = new Thickness(0, 5, 0, 0) };
+                    for (int fi = 0; fi < cur.FlagBreakdown.Count; fi++)
+                    {
+                        Border fr = new Border { Background = Theme.PanelSoft, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5), Padding = new Thickness(6, 3, 6, 3), Margin = new Thickness(0, 0, 0, 3) };
+                        Grid fg = new Grid();
+                        fg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(168) });
+                        fg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                        TextBox ftok = MakeSelectableText(cur.FlagBreakdown[fi].Token, Theme.Sky, 9.8, "Consolas", false);
+                        ftok.Margin = new Thickness(0, 0, 6, 0);
+                        TextBox fdsc = MakeSelectableText(cur.FlagBreakdown[fi].Desc, Theme.BrushHex("#CBD5E1"), 10.2, "Segoe UI", false);
+                        Grid.SetColumn(ftok, 0); Grid.SetColumn(fdsc, 1);
+                        fg.Children.Add(ftok); fg.Children.Add(fdsc);
+                        fr.Child = fg;
+                        tbSp.Children.Add(fr);
+                    }
+                    tbExp.Content = tbSp;
+                    tc.Children.Add(tbExp);
+                }
 
                 // Live Auto-Grader Checks
                 Border ckBox = new Border { Background = Theme.BrushHex("#060A13"), BorderBrush = Theme.GreenBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 7, 10, 7), Margin = new Thickness(0, 0, 0, 7) };
@@ -1230,33 +1296,59 @@ namespace DevOps2027Tracker
                         BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5),
                         Padding = new Thickness(7, 4, 7, 4), Margin = new Thickness(0, 0, 0, 3)
                     };
-                    crow.Child = MakeSelectableText((hasR ? (ok ? "PASS  " : "FAIL  ") : "WAIT  ") + cur.Checks[ci].Label, hasR ? (ok ? Theme.GreenText : Theme.Danger) : Theme.Text, 10.8, "Segoe UI", true);
+                    StackPanel cSp = new StackPanel();
+                    cSp.Children.Add(MakeSelectableText((hasR ? (ok ? "PASS  " : "FAIL  ") : "WAIT  ") + cur.Checks[ci].Label, hasR ? (ok ? Theme.GreenText : Theme.Danger) : Theme.Text, 10.8, "Segoe UI", true));
+                    if (hasR && !ok && !_blindMode)
+                    {
+                        TextBox diagTb = MakeSelectableText(FormatFailDiagnostic(cur.Checks[ci].Cmd), Theme.BrushHex("#FCA5A5"), 9.5, "Consolas", false);
+                        diagTb.Margin = new Thickness(34, 2, 0, 0);
+                        cSp.Children.Add(diagTb);
+                    }
+                    crow.Child = cSp;
                     cksPanel.Children.Add(crow);
                 }
                 ckBox.Child = cksPanel;
                 tc.Children.Add(ckBox);
 
-                // Hints + Solution Bar
+                // Progressive Clues + Solution Bar
                 WrapPanel helpBar = new WrapPanel { Margin = new Thickness(0, 1, 0, 5) };
-                Button hintBtn = Theme.ActionButton("Hint (" + _hintLevel + "/3)", Theme.Card, Theme.Warn, Theme.Warn, 9, 4, 10.6);
+                string nextClueLbl = _hintLevel == 0 ? "Clue 1/3 · Strategy" : (_hintLevel == 1 ? "Clue 2/3 · Skeleton" : (_hintLevel == 2 ? "Clue 3/3 · Walkthrough" : "All 3 Clues Shown"));
+                Button hintBtn = Theme.ActionButton(nextClueLbl, Theme.Card, Theme.Warn, Theme.Warn, 9, 4, 10.4);
                 hintBtn.IsEnabled = (!_blindMode && _hintLevel < cur.Hints.Count);
                 hintBtn.Margin = new Thickness(0, 0, 5, 3);
                 hintBtn.Click += delegate { if (_hintLevel < cur.Hints.Count) { _hintLevel++; refreshUi(); } };
                 helpBar.Children.Add(hintBtn);
-                Button solBtn = Theme.ActionButton(_solOpen ? "Hide Solution" : "Reveal Solution", Theme.Card, Theme.Indigo, Theme.Indigo, 9, 4, 10.6);
+                Button solBtn = Theme.ActionButton(_solOpen ? "Hide Solution" : "Reveal Solution", Theme.Card, Theme.Indigo, Theme.Indigo, 9, 4, 10.4);
                 solBtn.IsEnabled = !_blindMode;
                 solBtn.Click += delegate { _solOpen = !_solOpen; refreshUi(); };
                 helpBar.Children.Add(solBtn);
                 tc.Children.Add(helpBar);
 
                 if (_blindMode)
-                    tc.Children.Add(new TextBlock { Text = "Exam / Blind Mode active — hints, solution & brief locked.", FontSize = 10.8, Foreground = Theme.Warn });
+                    tc.Children.Add(new TextBlock { Text = "Exam / Blind Mode active — toolbox, clues, solution & brief locked.", FontSize = 10.8, Foreground = Theme.Warn });
                 else
                 {
+                    string[] clueHeaders = new string[] { "CLUE 1/3 · STRATEGY & EXACT TARGETS", "CLUE 2/3 · COMMAND SKELETON (FILL IN THE BLANKS)", "CLUE 3/3 · COMPLETE VERIFIED WALKTHROUGH" };
+                    MediaBrush[] clueBorders = new MediaBrush[] { Theme.Sky, Theme.Warn, Theme.GreenBorder };
+                    MediaBrush[] clueBgs = new MediaBrush[] { Theme.BrushHex("#08192A"), Theme.BrushArgb(255, 38, 30, 12), Theme.BrushHex("#092118") };
+                    MediaBrush[] clueFgs = new MediaBrush[] { Theme.Sky, Theme.Warn, Theme.GreenText };
                     for (int hi = 0; hi < _hintLevel && hi < cur.Hints.Count; hi++)
                     {
-                        Border hb = new Border { Background = Theme.BrushArgb(255, 38, 30, 12), BorderBrush = Theme.Warn, BorderThickness = new Thickness(3, 1, 1, 1), CornerRadius = new CornerRadius(5), Padding = new Thickness(8, 5, 8, 5), Margin = new Thickness(0, 0, 0, 4) };
-                        hb.Child = MakeSelectableText("Hint " + (hi + 1) + "/3: " + cur.Hints[hi], Theme.Warn, 10.8, "Segoe UI", false);
+                        int cIdx = Math.Min(hi, 2);
+                        Border hb = new Border { Background = clueBgs[cIdx], BorderBrush = clueBorders[cIdx], BorderThickness = new Thickness(3, 1, 1, 1), CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 6, 8, 6), Margin = new Thickness(0, 0, 0, 5) };
+                        StackPanel hsp = new StackPanel();
+                        Grid hHdr = new Grid { Margin = new Thickness(0, 0, 0, 3) };
+                        hHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                        hHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                        hHdr.Children.Add(new TextBlock { Text = clueHeaders[cIdx], FontSize = 9.0, FontWeight = FontWeights.Bold, Foreground = clueFgs[cIdx], VerticalAlignment = VerticalAlignment.Center });
+                        if (hi >= 1)
+                        {
+                            Button hCp = MakeCopyButton(cur.Hints[hi], "Copy");
+                            Grid.SetColumn(hCp, 1); hHdr.Children.Add(hCp);
+                        }
+                        hsp.Children.Add(hHdr);
+                        hsp.Children.Add(MakeSelectableText(cur.Hints[hi], Theme.BrushHex("#E2E8F0"), hi >= 1 ? 10.2 : 10.6, hi >= 1 ? "Consolas" : "Segoe UI", false));
+                        hb.Child = hsp;
                         tc.Children.Add(hb);
                     }
                     if (_solOpen)
@@ -1318,9 +1410,12 @@ namespace DevOps2027Tracker
             termHdr.Children.Add(stTb);
 
             WrapPanel tBtns = new WrapPanel();
-            Button setupBtn = Theme.ActionButton("Setup", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 8, 3, 10.2);
+            bool tNeedsSetup = NeedsLabSetup(cur) && !_setupDoneIds.Contains(cur.Id);
+            Button setupBtn = Theme.ActionButton(tNeedsSetup ? "⚡ Setup" : "Setup", tNeedsSetup ? Theme.BrushHex("#2B210B") : Theme.BlueBg, tNeedsSetup ? Theme.Warn : Theme.BlueBorder, tNeedsSetup ? Theme.Warn : Theme.BlueText, 8, 3, 10.2);
             setupBtn.Margin = new Thickness(0, 0, 4, 0);
-            setupBtn.Click += delegate { InjectAndRun(cur.SetupCmd, true); };
+            setupBtn.ToolTip = "Run lab setup script in WSL2 to create required directories / inject broken state";
+            PgChallenge curSetupCap = cur;
+            setupBtn.Click += delegate { _setupDoneIds.Add(curSetupCap.Id); InjectAndRun(curSetupCap.SetupCmd, true); refreshUi(); };
             tBtns.Children.Add(setupBtn);
 
             Button starterBtn = Theme.ActionButton("Starter", Theme.Card, Theme.Border, Theme.Sky, 8, 3, 10.2);
