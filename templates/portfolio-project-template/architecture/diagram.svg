@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <style>
+      .bg { fill: #0b1120; }
+      .panel { fill: #11192a; stroke: #334155; stroke-width: 2; rx: 14; }
+      .box-sky { fill: #0f253c; stroke: #38bdf8; stroke-width: 2; rx: 10; }
+      .box-grn { fill: #072f29; stroke: #34d399; stroke-width: 2; rx: 10; }
+      .box-amb { fill: #2c200b; stroke: #fbbf24; stroke-width: 2; rx: 10; }
+      .box-pur { fill: #1e1b4b; stroke: #818cf8; stroke-width: 2; rx: 10; }
+      .box-red { fill: #2d121a; stroke: #f87171; stroke-width: 2; rx: 10; }
+      .t { font-family: 'Segoe UI', Arial, sans-serif; fill: #f8fafc; font-weight: 700; }
+      .m { font-family: 'Segoe UI', Arial, sans-serif; fill: #94a3b8; font-weight: 500; }
+      .sky { font-family: 'Segoe UI', Arial, sans-serif; fill: #7dd3fc; font-weight: 700; }
+      .grn { font-family: 'Segoe UI', Arial, sans-serif; fill: #6ee7b7; font-weight: 700; }
+      .amb { font-family: 'Segoe UI', Arial, sans-serif; fill: #fcd34d; font-weight: 700; }
+      .pur { font-family: 'Segoe UI', Arial, sans-serif; fill: #c7d2fe; font-weight: 700; }
+      .chip { fill: #0f172a; stroke: #475569; stroke-width: 1.5; rx: 8; }
+      .line-sky { stroke: #38bdf8; stroke-width: 2.5; fill: none; }
+      .line-grn { stroke: #34d399; stroke-width: 2.5; fill: none; }
+      .line-amb { stroke: #fbbf24; stroke-width: 2.2; fill: none; stroke-dasharray: 6 5; }
+    </style>
+    <marker id="arrSky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrGrn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrAmb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#fbbf24"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="720" class="bg"/>
+
+  <!-- Header -->
+  <text x="640" y="50" text-anchor="middle" class="t" font-size="28">6-Pillar Enterprise Portfolio Reference Architecture</text>
+  <text x="640" y="78" text-anchor="middle" class="m" font-size="15">Replace with project-specific cloud topology · Dark-Mode Standard (#0b1120 · 1280x720)</text>
+
+  <!-- Left Column: Delivery & Security Pipeline -->
+  <rect x="36" y="106" width="320" height="444" class="panel"/>
+  <text x="196" y="140" text-anchor="middle" class="pur" font-size="17">1. DevSecOps Delivery (CI/CD)</text>
+  <text x="196" y="160" text-anchor="middle" class="m" font-size="12">Zero long-lived cloud secrets (OIDC)</text>
+
+  <rect x="60" y="182" width="272" height="66" class="box-pur"/>
+  <text x="196" y="210" text-anchor="middle" class="t" font-size="15">Git Repo + Pull Request</text>
+  <text x="196" y="232" text-anchor="middle" class="m" font-size="12">Branch protection · Mandatory reviews</text>
+
+  <rect x="60" y="274" width="272" height="80" class="box-sky"/>
+  <text x="196" y="302" text-anchor="middle" class="t" font-size="15">Quality &amp; Security Gates</text>
+  <text x="196" y="324" text-anchor="middle" class="m" font-size="12">tf fmt/validate/test · tflint · trivy</text>
+  <text x="196" y="342" text-anchor="middle" class="m" font-size="12">gitleaks · hadolint · SBOM + cosign</text>
+
+  <rect x="60" y="380" width="272" height="72" class="box-grn"/>
+  <text x="196" y="408" text-anchor="middle" class="t" font-size="15">OIDC Federation / GitOps</text>
+  <text x="196" y="430" text-anchor="middle" class="m" font-size="12">Short-lived STS / Entra token · Argo CD</text>
+
+  <rect x="60" y="472" width="272" height="58" class="chip"/>
+  <text x="196" y="497" text-anchor="middle" class="amb" font-size="13">Remote State + Native Locking</text>
+  <text x="196" y="517" text-anchor="middle" class="m" font-size="11.5">S3 use_lockfile=true / Azure RBAC Lease</text>
+
+  <line x1="196" y1="248" x2="196" y2="270" class="line-sky" marker-end="url(#arrSky)"/>
+  <line x1="196" y1="354" x2="196" y2="376" class="line-grn" marker-end="url(#arrGrn)"/>
+
+  <!-- Center Column: Cloud Runtime Boundary -->
+  <rect x="384" y="106" width="520" height="444" class="panel"/>
+  <text x="644" y="140" text-anchor="middle" class="sky" font-size="17">2. Cloud Runtime Boundary (Multi-AZ / Least Privilege)</text>
+  <text x="644" y="160" text-anchor="middle" class="m" font-size="12">Segmented public ingress · Private compute &amp; data tiers</text>
+
+  <!-- Edge / Ingress -->
+  <rect x="412" y="182" width="464" height="66" class="box-sky"/>
+  <text x="644" y="210" text-anchor="middle" class="t" font-size="15">Edge &amp; Ingress Tier (TLS 1.3 + WAF + DNS)</text>
+  <text x="644" y="232" text-anchor="middle" class="m" font-size="12">CloudFront / AppGW / ALB / OpenShift Route · Zero direct origin exposure</text>
+
+  <!-- Private Compute -->
+  <rect x="412" y="280" width="220" height="96" class="box-grn"/>
+  <text x="522" y="308" text-anchor="middle" class="t" font-size="15">AZ-A Private Subnet</text>
+  <text x="522" y="330" text-anchor="middle" class="m" font-size="12">Auto-Scaled Compute / Pods</text>
+  <text x="522" y="350" text-anchor="middle" class="grn" font-size="12">Managed Identity / IRSA</text>
+
+  <rect x="656" y="280" width="220" height="96" class="box-grn"/>
+  <text x="766" y="308" text-anchor="middle" class="t" font-size="15">AZ-B Private Subnet</text>
+  <text x="766" y="330" text-anchor="middle" class="m" font-size="12">Auto-Scaled Compute / Pods</text>
+  <text x="766" y="350" text-anchor="middle" class="grn" font-size="12">Non-Root · Read-Only FS</text>
+
+  <!-- Data & Secrets -->
+  <rect x="412" y="410" width="220" height="72" class="box-amb"/>
+  <text x="522" y="438" text-anchor="middle" class="t" font-size="15">Encrypted Data Tier</text>
+  <text x="522" y="460" text-anchor="middle" class="m" font-size="12">Private Endpoint · KMS / CMK</text>
+
+  <rect x="656" y="410" width="220" height="72" class="box-red"/>
+  <text x="766" y="438" text-anchor="middle" class="t" font-size="15">Secrets &amp; Policy</text>
+  <text x="766" y="460" text-anchor="middle" class="m" font-size="12">Key Vault / Secrets Mgr / Vault</text>
+
+  <rect x="412" y="496" width="464" height="36" class="chip"/>
+  <text x="644" y="519" text-anchor="middle" class="m" font-size="12">Mandatory Tags: Project · Environment · Owner · ManagedBy · CostCenter</text>
+
+  <!-- Center Arrows -->
+  <line x1="560" y1="248" x2="522" y2="276" class="line-sky" marker-end="url(#arrSky)"/>
+  <line x1="728" y1="248" x2="766" y2="276" class="line-sky" marker-end="url(#arrSky)"/>
+  <line x1="522" y1="376" x2="522" y2="406" class="line-grn" marker-end="url(#arrGrn)"/>
+  <line x1="766" y1="376" x2="766" y2="406" class="line-grn" marker-end="url(#arrGrn)"/>
+
+  <!-- Left to Center Arrow -->
+  <line x1="332" y1="416" x2="408" y2="332" class="line-grn" marker-end="url(#arrGrn)"/>
+
+  <!-- Right Column: Observability & SRE Ops -->
+  <rect x="932" y="106" width="312" height="444" class="panel"/>
+  <text x="1088" y="140" text-anchor="middle" class="amb" font-size="17">3. Observability &amp; SRE Ops</text>
+  <text x="1088" y="160" text-anchor="middle" class="m" font-size="12">Metrics · Logs · Traces · Runbooks</text>
+
+  <rect x="956" y="182" width="264" height="78" class="box-sky"/>
+  <text x="1088" y="210" text-anchor="middle" class="t" font-size="15">Telemetry Collection</text>
+  <text x="1088" y="232" text-anchor="middle" class="m" font-size="12">Prometheus / CloudWatch / AzMon</text>
+  <text x="1088" y="248" text-anchor="middle" class="m" font-size="12">Structured JSON Logs + OTel</text>
+
+  <rect x="956" y="286" width="264" height="78" class="box-amb"/>
+  <text x="1088" y="314" text-anchor="middle" class="t" font-size="15">SLOs &amp; Burn-Rate Alerts</text>
+  <text x="1088" y="336" text-anchor="middle" class="m" font-size="12">99.9% Avail · p95 Latency Budget</text>
+  <text x="1088" y="352" text-anchor="middle" class="m" font-size="12">Actionable Pager / Slack Routing</text>
+
+  <rect x="956" y="390" width="264" height="78" class="box-grn"/>
+  <text x="1088" y="418" text-anchor="middle" class="t" font-size="15">Incident Runbooks</text>
+  <text x="1088" y="440" text-anchor="middle" class="m" font-size="12">3 Production Outage Playbooks</text>
+  <text x="1088" y="456" text-anchor="middle" class="m" font-size="12">Exact Triage + Rollback Commands</text>
+
+  <rect x="956" y="486" width="264" height="44" class="chip"/>
+  <text x="1088" y="513" text-anchor="middle" class="grn" font-size="12.5">verify.sh &amp; destroy.sh ($0 Idle)</text>
+
+  <line x1="1088" y1="260" x2="1088" y2="282" class="line-amb" marker-end="url(#arrAmb)"/>
+  <line x1="1088" y1="364" x2="1088" y2="386" class="line-grn" marker-end="url(#arrGrn)"/>
+
+  <!-- Center to Right Telemetry Arrow -->
+  <line x1="876" y1="328" x2="952" y2="224" class="line-amb" marker-end="url(#arrAmb)"/>
+
+  <!-- Bottom 6-Pillar Banner -->
+  <rect x="36" y="574" width="1208" height="114" class="panel"/>
+  <text x="640" y="604" text-anchor="middle" class="t" font-size="16">Command Center 6-Pillar Quality Contract (Every Project Mirrors All 6 Deliverables)</text>
+
+  <rect x="58" y="622" width="182" height="46" class="chip"/>
+  <text x="149" y="650" text-anchor="middle" class="sky" font-size="14">1. Arch + ADR</text>
+
+  <rect x="256" y="622" width="182" height="46" class="chip"/>
+  <text x="347" y="650" text-anchor="middle" class="grn" font-size="14">2. IaC / YAML</text>
+
+  <rect x="454" y="622" width="182" height="46" class="chip"/>
+  <text x="545" y="650" text-anchor="middle" class="pur" font-size="14">3. CI/CD + OIDC</text>
+
+  <rect x="652" y="622" width="182" height="46" class="chip"/>
+  <text x="743" y="650" text-anchor="middle" class="amb" font-size="14">4. Obs + Runbook</text>
+
+  <rect x="850" y="622" width="182" height="46" class="chip"/>
+  <text x="941" y="650" text-anchor="middle" class="sky" font-size="14">5. README + Q&amp;A</text>
+
+  <rect x="1048" y="622" width="174" height="46" class="chip"/>
+  <text x="1135" y="650" text-anchor="middle" class="grn" font-size="14">6. Demo Scripts</text>
+</svg>

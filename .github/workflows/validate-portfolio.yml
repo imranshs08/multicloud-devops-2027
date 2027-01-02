@@ -1,0 +1,145 @@
+---
+name: Validate Portfolio Projects
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "07-Projects-Portfolio/**"
+      - ".github/workflows/validate-portfolio.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "07-Projects-Portfolio/**"
+      - ".github/workflows/validate-portfolio.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-portfolio-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  terraform-and-tflint:
+    name: Terraform Format, Validate, Test & TFLint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.10.5"
+
+      - name: Setup TFLint
+        uses: terraform-linters/setup-tflint@v4
+        with:
+          tflint_version: latest
+
+      - name: Run terraform fmt, validate, test, and tflint across portfolio projects
+        run: |
+          set -euo pipefail
+          mapfile -t tf_dirs < <(
+            find 07-Projects-Portfolio -type f -name "*.tf" \
+              ! -path "*/.terraform/*" \
+              -exec dirname {} \; | sort -u
+          )
+
+          if [[ "${#tf_dirs[@]}" -eq 0 ]]; then
+            echo "INFO: No Terraform directories scaffolded under 07-Projects-Portfolio/ yet; skipping."
+            exit 0
+          fi
+
+          echo "=== terraform fmt -check -recursive 07-Projects-Portfolio ==="
+          terraform fmt -check -recursive 07-Projects-Portfolio
+
+          for dir in "${tf_dirs[@]}"; do
+            echo "=== Validating ${dir} ==="
+            (
+              cd "${dir}"
+              terraform init -backend=false -input=false
+              terraform validate
+              if compgen -G "tests/*.tftest.hcl" >/dev/null || compgen -G "*.tftest.hcl" >/dev/null; then
+                terraform test
+              fi
+              tflint --init || true
+              tflint
+            )
+          done
+
+  security-and-lint:
+    name: Trivy, Kubeconform, Hadolint, YAMLlint & Gitleaks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Trivy IaC misconfiguration scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: config
+          scan-ref: 07-Projects-Portfolio
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+
+      - name: Run YAMLlint across portfolio YAML files
+        run: |
+          set -euo pipefail
+          pip install --quiet yamllint
+          mapfile -t yaml_files < <(
+            find 07-Projects-Portfolio -type f \( -name "*.yml" -o -name "*.yaml" \) \
+              ! -path "*/.terraform/*"
+          )
+          if [[ "${#yaml_files[@]}" -eq 0 ]]; then
+            echo "INFO: No YAML files under 07-Projects-Portfolio/ yet; skipping yamllint."
+            exit 0
+          fi
+          yamllint -d "{extends: relaxed, rules: {line-length: {max: 160}, trailing-spaces: enable, new-line-at-end-of-file: enable}}" "${yaml_files[@]}"
+
+      - name: Run Kubeconform on Kubernetes / Argo / OpenShift manifests
+        run: |
+          set -euo pipefail
+          mapfile -t k8s_files < <(
+            grep -rlE "^apiVersion:" 07-Projects-Portfolio \
+              --include="*.yaml" --include="*.yml" 2>/dev/null || true
+          )
+          if [[ "${#k8s_files[@]}" -eq 0 ]]; then
+            echo "INFO: No Kubernetes/CRD manifests under 07-Projects-Portfolio/ yet; skipping kubeconform."
+            exit 0
+          fi
+          curl -sSL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz \
+            | sudo tar -xz -C /usr/local/bin kubeconform
+          kubeconform -strict -ignore-missing-schemas -summary "${k8s_files[@]}"
+
+      - name: Run Hadolint on Dockerfiles
+        run: |
+          set -euo pipefail
+          mapfile -t dockerfiles < <(
+            find 07-Projects-Portfolio -type f -name "Dockerfile*" \
+              ! -path "*/.terraform/*"
+          )
+          if [[ "${#dockerfiles[@]}" -eq 0 ]]; then
+            echo "INFO: No Dockerfiles under 07-Projects-Portfolio/ yet; skipping hadolint."
+            exit 0
+          fi
+          sudo curl -sSLo /usr/local/bin/hadolint \
+            https://github.com/hadolint/hadolint/releases/latest/download/hadolint-Linux-x86_64
+          sudo chmod +x /usr/local/bin/hadolint
+          hadolint "${dockerfiles[@]}"
+
+      - name: Run Gitleaks secret scan on 07-Projects-Portfolio
+        run: |
+          set -euo pipefail
+          GITLEAKS_VER="8.24.2"
+          curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VER}/gitleaks_${GITLEAKS_VER}_linux_x64.tar.gz" \
+            | sudo tar -xz -C /usr/local/bin gitleaks
+          gitleaks detect --no-git --source 07-Projects-Portfolio --redact

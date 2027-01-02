@@ -1,0 +1,47 @@
+---
+# Prometheus / Alertmanager rule group + multi-cloud alert query equivalents
+groups:
+  - name: portfolio-workload-slo-alerts
+    interval: 30s
+    rules:
+      - alert: HighErrorRateFastBurn
+        expr: >-
+          (sum(rate(http_requests_total{status=~"5.."}[5m]))
+          / clamp_min(sum(rate(http_requests_total[5m])), 1)) > 0.02
+        for: 5m
+        labels:
+          severity: critical
+          team: platform-sre
+        annotations:
+          summary: "5xx error rate exceeded 2% for 5 minutes (fast error-budget burn)"
+          runbook: "observability/RUNBOOK.md#incident-1-elevated-5xx-error-rate-or-gateway-timeouts"
+
+      - alert: HighP95Latency
+        expr: >-
+          histogram_quantile(0.95,
+          sum(rate(http_request_duration_seconds_bucket[5m])) by (le)) > 0.5
+        for: 10m
+        labels:
+          severity: warning
+          team: platform-sre
+        annotations:
+          summary: "p95 request latency above 500ms for 10 minutes"
+          runbook: "observability/RUNBOOK.md#incident-2-latency-spike-and-compute-saturation"
+
+      - alert: TargetDownOrUnhealthy
+        expr: up == 0
+        for: 2m
+        labels:
+          severity: critical
+          team: platform-sre
+        annotations:
+          summary: "Scrape target {{ $labels.instance }} unreachable for > 2m"
+          runbook: "observability/RUNBOOK.md#incident-3-tls-dns-or-identity-authentication-failure"
+
+# Multi-Cloud Equivalent Alert Queries (Reference):
+# - Azure Monitor KQL (5xx spike):
+#     AppRequests | where TimeGenerated > ago(5m)
+#     | summarize total=count(), errs=countif(toint(ResultCode) >= 500)
+#     | extend errRate = todouble(errs) / todouble(total) | where errRate > 0.02
+# - AWS CloudWatch Metric Math (ALB 5xx %):
+#     100 * (m_5xx / MAX([m_req, 1])) > 2 for 2 evaluation periods of 300s

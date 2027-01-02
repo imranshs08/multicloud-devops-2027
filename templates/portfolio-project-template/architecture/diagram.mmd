@@ -1,0 +1,21 @@
+flowchart LR
+    subgraph CICD["1. DevSecOps Delivery (OIDC)"]
+        GIT["Git PR & Review"] --> GATE["Validate: tf fmt/test, tflint, trivy, gitleaks"]
+        GATE --> OIDC["OIDC Federation / GitOps"]
+        STATE[("Remote State + Native Lock")] -.-> OIDC
+    end
+
+    subgraph CLOUD["2. Cloud Runtime Boundary (Multi-AZ)"]
+        EDGE["Edge / Ingress (TLS 1.3 + WAF)"] --> AZA["AZ-A Private Compute"]
+        EDGE --> AZB["AZ-B Private Compute"]
+        AZA --> DATA[("Encrypted Data Tier")]
+        AZB --> SEC["Key Vault / Secrets Mgr"]
+    end
+
+    subgraph OBS["3. Observability & SRE Ops"]
+        TEL["Metrics + JSON Logs + OTel"] --> SLO["SLO Burn-Rate Alerts"]
+        SLO --> RUN["RUNBOOK.md + verify.sh / destroy.sh"]
+    end
+
+    OIDC --> CLOUD
+    CLOUD -. telemetry .-> TEL

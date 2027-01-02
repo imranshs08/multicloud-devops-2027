@@ -1,0 +1,82 @@
+// Declarative Jenkinsfile template — zero static credentials, fail-fast security gates,
+// and manual approval before applying changes to production.
+pipeline {
+  agent any
+
+  options {
+    timeout(time: 20, unit: 'MINUTES')
+    timestamps()
+    disableConcurrentBuilds()
+  }
+
+  parameters {
+    choice(name: 'ENVIRONMENT', choices: ['dev', 'stage', 'prod'], description: 'Target environment')
+    booleanParam(name: 'AUTO_APPLY', defaultValue: false, description: 'Apply Terraform plan after approval')
+  }
+
+  environment {
+    TF_IN_AUTOMATION = 'true'
+    TF_INPUT         = 'false'
+  }
+
+  stages {
+    stage('Format & Validate') {
+      steps {
+        dir('iac') {
+          sh '''
+            set -euo pipefail
+            terraform fmt -check -recursive
+            terraform init -backend=false
+            terraform validate
+            terraform test
+          '''
+        }
+      }
+    }
+
+    stage('Security & Secret Gates') {
+      parallel {
+        stage('Trivy IaC Scan') {
+          steps {
+            sh 'trivy config --severity HIGH,CRITICAL --exit-code 1 iac/'
+          }
+        }
+        stage('Gitleaks Secret Scan') {
+          steps {
+            sh 'gitleaks detect --no-git --source . --redact'
+          }
+        }
+      }
+    }
+
+    stage('Terraform Plan') {
+      steps {
+        dir('iac') {
+          sh '''
+            set -euo pipefail
+            terraform init -input=false
+            terraform plan -out=tfplan -var="environment=${ENVIRONMENT}"
+          '''
+        }
+      }
+    }
+
+    stage('Approval & Apply') {
+      when {
+        expression { return params.AUTO_APPLY }
+      }
+      steps {
+        input message: "Approve Terraform apply for environment '${params.ENVIRONMENT}'?"
+        dir('iac') {
+          sh 'terraform apply -input=false tfplan'
+        }
+      }
+    }
+  }
+
+  post {
+    always {
+      sh 'rm -f iac/tfplan'
+    }
+  }
+}

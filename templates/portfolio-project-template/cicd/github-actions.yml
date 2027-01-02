@@ -1,0 +1,114 @@
+---
+# Reference project CI/CD pipeline (copy into .github/workflows/ when deploying standalone,
+# or adapt jobs into the repo workflow). Syntactically valid YAML out of the box.
+name: Project DevSecOps CI-CD
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: project-cicd-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TF_VERSION: "1.10.5"
+  WORKING_DIR: "iac"
+
+jobs:
+  validate-and-scan:
+    name: Validate IaC & Security Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Terraform format, validate, and mock tests
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false
+          terraform validate
+          terraform test
+
+      - name: Run Trivy IaC misconfiguration scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: config
+          scan-ref: ${{ env.WORKING_DIR }}
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+
+  supply-chain-demo:
+    name: Container SBOM & Keyless Cosign (Enable for Docker Projects)
+    if: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+      packages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Cosign (keyless Fulcio/Rekor OIDC signing)
+        uses: sigstore/cosign-installer@v3.7.0
+
+      - name: Generate CycloneDX SBOM & sign container digest
+        run: |
+          echo "Build image with docker/build-push-action, export DIGEST, then run:"
+          echo "trivy image --format cyclonedx --output sbom.cdx.json \"\$IMAGE@\$DIGEST\""
+          echo "cosign sign --yes \"\$IMAGE@\$DIGEST\""
+
+  plan-with-oidc:
+    name: Cloud Terraform Plan via OIDC (Enable When Cloud Vars Set)
+    if: github.event_name == 'push' && vars.CLOUD_OIDC_ENABLED == 'true'
+    needs:
+      - validate-and-scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      # Option A: AWS OIDC (configure role ARN via repository variable AWS_ROLE_ARN)
+      # - uses: aws-actions/configure-aws-credentials@v4
+      #   with:
+      #     role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+      #     aws-region: ${{ vars.AWS_REGION }}
+      #
+      # Option B: Azure OIDC (configure IDs via repository variables)
+      # - uses: azure/login@v2
+      #   with:
+      #     client-id: ${{ vars.AZURE_CLIENT_ID }}
+      #     tenant-id: ${{ vars.AZURE_TENANT_ID }}
+      #     subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Terraform init & plan
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          terraform init -input=false
+          terraform plan -input=false -no-color

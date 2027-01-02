@@ -1,0 +1,29 @@
+---
+service: portfolio-workload
+tier: standard
+window_days: 30
+slos:
+  - name: availability
+    objective_percent: 99.9
+    error_budget_minutes_30d: 43.2
+    sli_definition: "Good HTTP responses (non-5xx) / Total valid HTTP requests"
+    burn_rate_alerts:
+      fast_page:
+        short_window: 5m
+        long_window: 1h
+        burn_rate: 14.4
+        severity: critical
+      slow_ticket:
+        short_window: 30m
+        long_window: 6h
+        burn_rate: 6.0
+        severity: warning
+  - name: latency_p95
+    objective_ms: 500
+    sli_definition: "95th percentile HTTP request duration measured at ingress/load balancer"
+    threshold_warning_ms: 400
+    threshold_critical_ms: 500
+  - name: deployment_recovery
+    rto_minutes: 15
+    rpo_minutes: 5
+    verification_command: "bash demo/verify.sh"

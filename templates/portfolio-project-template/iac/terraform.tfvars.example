@@ -1,0 +1,11 @@
+# Copy to terraform.tfvars for local runs. Never commit real terraform.tfvars!
+project_id   = "AZ-4"
+project_slug = "entra-iam-kv"
+environment  = "dev"
+region       = "eastus"
+owner        = "imran-devops-2027"
+cost_center  = "portfolio-lab"
+
+extra_tags = {
+  PortfolioTrack = "multicloud-devops-2027"
+}
