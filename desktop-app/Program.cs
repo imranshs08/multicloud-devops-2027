@@ -3603,7 +3603,7 @@ namespace DevOps2027Tracker
             {
                 _bodyScroll.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
                 _bodyScroll.Padding = new Thickness(14, 10, 14, 10);
-                _content.Content = SandboxLabUI.BuildTab(_eng, Dispatcher, delegate { RenderTabs(); RenderActiveTab(_eng.CurrentWeek()); });
+                _content.Content = SandboxLabUI.BuildTab(_eng, Dispatcher, delegate { RenderTabs(); RenderActiveTab(_eng.CurrentWeek()); }, delegate(string rel) { OpenDocInApp(rel); });
                 return;
             }
             _bodyScroll.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;

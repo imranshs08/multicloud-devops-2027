@@ -110,6 +110,8 @@ namespace DevOps2027Tracker
         private static readonly Dictionary<string, string> _status = new Dictionary<string, string>();
         private static readonly Dictionary<string, string> _ctrMem = new Dictionary<string, string>();
         private static readonly Dictionary<string, string> _ctrFull = new Dictionary<string, string>();
+        private static readonly Dictionary<string, string> _ctrUptime = new Dictionary<string, string>();
+        private static readonly Dictionary<string, DateTime> _startedAtUtc = new Dictionary<string, DateTime>();
         private static readonly Dictionary<string, string> _uiReady = new Dictionary<string, string>();     // "BOOTING", "READY", "TIMEOUT"
         private static readonly Dictionary<string, string> _uiHttpInfo = new Dictionary<string, string>();  // e.g. "HTTP 200 · 3.4s"
         private static readonly HashSet<string> _busyIds = new HashSet<string>();
@@ -121,9 +123,13 @@ namespace DevOps2027Tracker
         private static string _catFilter = "All";
         private static string _searchText = "";
         private static string _hostSummary = "Click 'Refresh Status' to probe Docker, CLIs & all 39 playgrounds.";
+        private static string _dockerCacheSummary = "";
         private static int _availRamMb = -1;
         private static bool _k3dUp = false;
         private static string _kubeCtx = "";
+        private static int _autoStopMinutes = 60; // KodeKloud-style RAM guard: 60 -> 120 -> 0 (OFF)
+        private static DispatcherTimer _autoStopTimer = null;
+        private static Action _lastRefreshUi = null;
 
         // Standardized Lifecycle Banner state (works uniformly for all 39 existing + any future sandboxes)
         private static string _opKind = "";       // "", "working", "provisioned", "stopped", "destroyed", "installed", "error", "info"
@@ -350,6 +356,288 @@ namespace DevOps2027Tracker
             string t = "";
             if (!string.IsNullOrEmpty(statCtr)) _ctrFull.TryGetValue(statCtr, out t);
             return t ?? "";
+        }
+
+        private static string ShortenRunningFor(string raw)
+        {
+            if (string.IsNullOrEmpty(raw)) return "";
+            string s = raw.Trim().ToLowerInvariant();
+            if (s.Contains("less than") || s.Contains("second")) return "<1m";
+            string[] parts = s.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            int num = 1;
+            for (int i = 0; i < parts.Length; i++)
+            {
+                int v;
+                if (int.TryParse(parts[i], out v)) { num = v; break; }
+            }
+            if (s.Contains("minute")) return num + "m";
+            if (s.Contains("hour")) return num + "h";
+            if (s.Contains("day")) return num + "d";
+            if (s.Contains("week")) return num + "w";
+            return raw.Trim();
+        }
+
+        private static double EstimateMinutesFromRunningFor(string raw)
+        {
+            if (string.IsNullOrEmpty(raw)) return 0;
+            string s = raw.Trim().ToLowerInvariant();
+            if (s.Contains("less than") || s.Contains("second")) return 0.2;
+            string[] parts = s.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            int num = 1;
+            for (int i = 0; i < parts.Length; i++)
+            {
+                int v;
+                if (int.TryParse(parts[i], out v)) { num = v; break; }
+            }
+            if (s.Contains("minute")) return num;
+            if (s.Contains("hour")) return num * 60.0;
+            if (s.Contains("day")) return num * 1440.0;
+            if (s.Contains("week")) return num * 10080.0;
+            return 0;
+        }
+
+        public static string GetLiveUptime(SandboxCardSpec c)
+        {
+            if (c == null) return "";
+            DateTime dt;
+            if (_startedAtUtc.TryGetValue(c.Id, out dt))
+            {
+                TimeSpan ts = DateTime.UtcNow - dt;
+                if (ts.TotalMinutes < 1) return "<1m";
+                if (ts.TotalHours < 1) return ((int)ts.TotalMinutes) + "m";
+                return ((int)ts.TotalHours) + "h" + (ts.Minutes > 0 ? (ts.Minutes + "m") : "");
+            }
+            string statCtr = c.Mode == "k3d" ? "k3d-devops-lab-server-0" : ContainerForCard(c);
+            string u = "";
+            if (!string.IsNullOrEmpty(statCtr)) _ctrUptime.TryGetValue(statCtr, out u);
+            return u ?? "";
+        }
+
+        private static string FormatRunningPillText(SandboxCardSpec c, bool isBusy)
+        {
+            if (isBusy) return GetBusyVerb(c.Id);
+            string up = GetLiveUptime(c);
+            string mem = GetLiveMem(c);
+            List<string> segs = new List<string>();
+            segs.Add("UP");
+            if (!string.IsNullOrEmpty(up)) segs.Add(up);
+            if (!string.IsNullOrEmpty(mem)) segs.Add(mem);
+            return segs.Count == 1 ? "RUNNING" : string.Join(" · ", segs.ToArray());
+        }
+
+        private static void EnsureAutoStopTimer(Dispatcher disp, Action refreshUi)
+        {
+            _lastRefreshUi = refreshUi;
+            if (_autoStopTimer != null || disp == null) return;
+            _autoStopTimer = new DispatcherTimer(TimeSpan.FromMinutes(1), DispatcherPriority.Background, delegate
+            {
+                if (_autoStopMinutes <= 0) return;
+                List<SandboxCardSpec> up = RunningCards();
+                if (up.Count == 0) return;
+                bool anyTriggered = false;
+                for (int i = 0; i < up.Count; i++)
+                {
+                    SandboxCardSpec c = up[i];
+                    if (c.Mode != "compose" && c.Mode != "k3d") continue;
+                    bool bsy;
+                    lock (_busyIds) { bsy = _busyIds.Contains(c.Id); }
+                    if (bsy) continue;
+                    DateTime started;
+                    if (!_startedAtUtc.TryGetValue(c.Id, out started))
+                    {
+                        _startedAtUtc[c.Id] = DateTime.UtcNow;
+                        continue;
+                    }
+                    double mins = (DateTime.UtcNow - started).TotalMinutes;
+                    if (mins >= _autoStopMinutes)
+                    {
+                        anyTriggered = true;
+                        AppendLineRaw("\n[" + DateTime.Now.ToString("HH:mm:ss") + "] ⏱ AUTO-STOP GUARD (" + _autoStopMinutes + "m limit reached) -> gracefully stopping [" + c.Badge + "] " + c.Title + " (volumes preserved)...");
+                        RunCardCmdAsync(c, "STOP", c.StopCmd, false, disp, _lastRefreshUi ?? delegate { });
+                    }
+                }
+                if (!anyTriggered && _lastRefreshUi != null) _lastRefreshUi();
+            }, disp);
+            _autoStopTimer.Start();
+        }
+
+        private static string ResolveNotePath(TrackerEngine eng, SandboxCardSpec c)
+        {
+            if (eng == null || eng.Repo == null || eng.Repo.NotePathByTopic == null || c == null) return "";
+            string key = c.Id;
+            if (key == "combo-cicd") key = "jenkins";
+            else if (key == "combo-gitops") key = "argocd";
+            else if (key == "combo-sec") key = "trivy";
+            else if (key == "combo-obs") key = "prometheus";
+            string rel;
+            if (eng.Repo.NotePathByTopic.TryGetValue(key, out rel) && !string.IsNullOrEmpty(rel)) return rel;
+            return "";
+        }
+
+        // Standard 3 Clickable Runnable Mini-Drills for every sandbox (all 39 + smart defaults for future labs!)
+        private static string[,] GetMiniDrills(SandboxCardSpec c)
+        {
+            if (c == null) return new string[0, 2];
+            switch (c.Id)
+            {
+                case "networking":
+                    return new string[,]
+                    {
+                        { "1. Inspect 2 Subnets & Routes", "docker exec sb-networking sh -c 'ip -br a && echo && ip route'" },
+                        { "2. DNS + HTTP Dual-Subnet Check", "docker exec sb-networking sh -c 'dig +short web api && echo && curl -sI http://web | head -n 3 && curl -sI http://api | head -n 3'" },
+                        { "3. Nmap Port Scan (web & api)", "docker exec sb-networking nmap -Pn -p 80,443 172.28.10.20 172.28.20.30" }
+                    };
+                case "hardware":
+                    return new string[,]
+                    {
+                        { "1. CPU Topology & Flags", "docker exec sb-hardware sh -c 'lscpu 2>/dev/null | head -n 16 || nproc'" },
+                        { "2. Memory & Page Cache Split", "docker exec sb-hardware free -h" },
+                        { "3. Disk Block & Mount Check", "docker exec sb-hardware df -hT" }
+                    };
+                case "linux":
+                    return new string[,]
+                    {
+                        { "1. Kernel, OS & Uptime", "docker exec sb-linux sh -c 'uname -a && cat /etc/os-release | head -n 4 && uptime'" },
+                        { "2. Process Tree & Memory", "docker exec sb-linux sh -c 'ps aux && echo && free -h'" },
+                        { "3. File Perms & Inodes", "docker exec sb-linux sh -c 'df -ih / && ls -la /etc/passwd /etc/shadow'" }
+                    };
+                case "nginx":
+                    return new string[,]
+                    {
+                        { "1. Validate Config Syntax", "docker exec sb-nginx nginx -t" },
+                        { "2. Inspect Response Headers", "curl -sSI http://localhost:8090" },
+                        { "3. Zero-Downtime Reload", "docker exec sb-nginx nginx -s reload && curl -sS -o /dev/null -w 'HTTP=%{http_code}\\n' http://localhost:8090" }
+                    };
+                case "db-ops":
+                    return new string[,]
+                    {
+                        { "1. Check Postgres Version & DB", "docker exec sb-postgres psql -U sre -d appdb -c 'SELECT version(), current_database(), now();'" },
+                        { "2. List Active Connections", "docker exec sb-postgres psql -U sre -d appdb -c 'SELECT pid, usename, state, query FROM pg_stat_activity;'" },
+                        { "3. Run EXPLAIN ANALYZE Drill", "docker exec sb-postgres psql -U sre -d appdb -c 'EXPLAIN ANALYZE SELECT generate_series(1,1000);'" }
+                    };
+                case "aws":
+                    return new string[,]
+                    {
+                        { "1. Check LocalStack Health", "curl -sS http://localhost:4566/_localstack/health" },
+                        { "2. Create & List S3 Bucket", "AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=us-east-1 aws --endpoint-url=http://localhost:4566 s3 mb s3://lab-demo 2>/dev/null || true; AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=us-east-1 aws --endpoint-url=http://localhost:4566 s3 ls" },
+                        { "3. STS Caller Identity", "AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=us-east-1 aws --endpoint-url=http://localhost:4566 sts get-caller-identity" }
+                    };
+                case "azure":
+                    return new string[,]
+                    {
+                        { "1. Probe Azurite Blob/Queue/Table", "curl -sSI http://127.0.0.1:10000 | head -n 3; curl -sSI http://127.0.0.1:10001 | head -n 3" },
+                        { "2. Check Azure CLI Version", "az version --output table 2>/dev/null | head -n 10 || echo 'Install CLI Pack C first'" },
+                        { "3. Check Active Subscription", "az account show --output table 2>/dev/null || echo 'Not signed into real Azure (Azurite local is $0!)'" }
+                    };
+                case "kubernetes":
+                    return new string[,]
+                    {
+                        { "1. Nodes & Cluster Info", "kubectl get nodes -o wide && kubectl cluster-info" },
+                        { "2. All Namespaces & Pods", "kubectl get pods -A -o wide" },
+                        { "3. Deploy & Expose Nginx Test", "(kubectl get deploy web >/dev/null 2>&1 || kubectl create deploy web --image=nginx:1.27-alpine) && kubectl get deploy,po -l app=web" }
+                    };
+                case "terraform":
+                    return new string[,]
+                    {
+                        { "1. Check Terraform Version", "docker exec sb-terraform terraform version" },
+                        { "2. Check Format in /work", "docker exec sb-terraform terraform fmt -check -recursive || true" },
+                        { "3. List Workspace Files", "ls -la ~/devops-sandboxes/terraform/work" }
+                    };
+                case "ansible":
+                    return new string[,]
+                    {
+                        { "1. Ansible Version & Config", "docker exec sb-ansible ansible --version" },
+                        { "2. Localhost Ping Module", "docker exec sb-ansible ansible localhost -m ping" },
+                        { "3. Gather Local Facts (OS/CPU)", "docker exec sb-ansible ansible localhost -m setup -a 'filter=ansible_os_family,ansible_processor_vcpus'" }
+                    };
+                case "vault":
+                    return new string[,]
+                    {
+                        { "1. Vault Seal & Version Status", "VAULT_ADDR=http://127.0.0.1:8200 vault status" },
+                        { "2. Write & Read KV v2 Secret", "VAULT_ADDR=http://127.0.0.1:8200 VAULT_TOKEN=local-dev-root vault kv put secret/sre-test api_key=demo123 && VAULT_ADDR=http://127.0.0.1:8200 VAULT_TOKEN=local-dev-root vault kv get secret/sre-test" },
+                        { "3. List Enabled Secret Engines", "VAULT_ADDR=http://127.0.0.1:8200 VAULT_TOKEN=local-dev-root vault secrets list" }
+                    };
+                case "jenkins":
+                    return new string[,]
+                    {
+                        { "1. Retrieve Initial Admin Pass", "docker exec sb-jenkins cat /var/jenkins_home/secrets/initialAdminPassword" },
+                        { "2. Check Jenkins HTTP & Version", "curl -sSI http://localhost:8080/login | grep -iE 'HTTP/|X-Jenkins'" },
+                        { "3. Tail Latest 30 Log Lines", "docker logs --tail 30 sb-jenkins" }
+                    };
+                case "prometheus":
+                    return new string[,]
+                    {
+                        { "1. Check Readiness & Health", "curl -sS http://localhost:9090/-/healthy && echo && curl -sS http://localhost:9090/-/ready" },
+                        { "2. Query PromQL 'up' Targets", "curl -sSG http://localhost:9090/api/v1/query --data-urlencode 'query=up'" },
+                        { "3. Inspect Scrape Targets", "curl -sS http://localhost:9090/api/v1/targets | head -c 500; echo" }
+                    };
+                case "grafana":
+                    return new string[,]
+                    {
+                        { "1. Grafana API Health", "curl -sS http://localhost:3000/api/health; echo" },
+                        { "2. Loki Readiness Check", "curl -sS http://localhost:3100/ready; echo" },
+                        { "3. Loki Build Info", "curl -sS http://localhost:3100/loki/api/v1/status/buildinfo; echo" }
+                    };
+                case "jaeger":
+                    return new string[,]
+                    {
+                        { "1. Check Jaeger UI Status", "curl -sS -o /dev/null -w 'HTTP=%{http_code}\\n' http://localhost:16686" },
+                        { "2. List Traced Services", "curl -sS http://localhost:16686/api/services; echo" },
+                        { "3. Verify OTLP Ports Bound", "docker ps --filter name=sb-jaeger --format 'table {{.Names}}\\t{{.Status}}\\t{{.Ports}}'" }
+                    };
+                case "opentelemetry":
+                    return new string[,]
+                    {
+                        { "1. Collector Health Endpoint", "curl -sS http://localhost:13133/; echo" },
+                        { "2. Verify Isolated 4319/4320 Ports", "docker ps --filter name=sb-otel --format 'table {{.Names}}\\t{{.Status}}\\t{{.Ports}}'" },
+                        { "3. Tail Collector Pipeline Logs", "docker logs --tail 25 sb-otel" }
+                    };
+                case "combo-obs":
+                    return new string[,]
+                    {
+                        { "1. Probe All 4 Pillars Health", "curl -sS -o /dev/null -w 'prom=%{http_code} ' http://localhost:9090/-/healthy; curl -sS -o /dev/null -w 'graf=%{http_code} ' http://localhost:3000/api/health; curl -sS -o /dev/null -w 'loki=%{http_code} ' http://localhost:3100/ready; curl -sS -o /dev/null -w 'jaeger=%{http_code}\\n' http://localhost:16686" },
+                        { "2. Query Prometheus 'up'", "curl -sSG http://localhost:9090/api/v1/query --data-urlencode 'query=up'" },
+                        { "3. Inspect All 4 Stack Containers", "docker ps --filter label=com.devops2027.sandbox=combo-obs --format 'table {{.Names}}\\t{{.Image}}\\t{{.Status}}\\t{{.Ports}}'" }
+                    };
+                case "combo-cicd":
+                    return new string[,]
+                    {
+                        { "1. Check Jenkins, K8s & CLIs", "kubectl get nodes -o wide && terraform version | head -n1 && ansible --version | head -n1" },
+                        { "2. Get Jenkins Initial Password", "docker exec sb-c1-jenkins cat /var/jenkins_home/secrets/initialAdminPassword" },
+                        { "3. Inspect Shared /workspace", "docker exec sb-c1-ops ls -la /workspace" }
+                    };
+                case "combo-gitops":
+                    return new string[,]
+                    {
+                        { "1. Check Vault & k3d Nodes", "VAULT_ADDR=http://127.0.0.1:8200 vault status && kubectl get nodes" },
+                        { "2. Check Argo CD Namespace Pods", "kubectl get pods,svc -n argocd 2>/dev/null || echo 'Click Install ArgoCD first!'" },
+                        { "3. Test Vault KV v2 Write/Read", "VAULT_ADDR=http://127.0.0.1:8200 VAULT_TOKEN=local-dev-root vault kv put secret/gitops env=lab && VAULT_ADDR=http://127.0.0.1:8200 VAULT_TOKEN=local-dev-root vault kv get secret/gitops" }
+                    };
+                case "combo-sec":
+                    return new string[,]
+                    {
+                        { "1. SonarQube System Status", "curl -sS http://localhost:9000/api/system/status; echo" },
+                        { "2. Local Registry Catalog", "curl -sS http://localhost:5000/v2/_catalog; echo" },
+                        { "3. Trivy Critical Scan Drill", "trivy image --severity CRITICAL nginx:1.27-alpine" }
+                    };
+                default:
+                    if (c.Mode == "compose")
+                    {
+                        string cn = ContainerForCard(c);
+                        return new string[,]
+                        {
+                            { "1. Verify Container & Ports", "docker ps --filter name=" + cn + " --format 'table {{.Names}}\\t{{.Image}}\\t{{.Status}}\\t{{.Ports}}'" },
+                            { "2. Live RAM & CPU Snapshot", "docker stats --no-stream --format 'table {{.Name}}\\t{{.CPUPerc}}\\t{{.MemUsage}}' " + cn },
+                            { "3. Tail Latest 25 Log Lines", "docker logs --tail 25 " + cn }
+                        };
+                    }
+                    return new string[,]
+                    {
+                        { "1. Run Sandbox Quick Check", c.QuickCmd },
+                        { "2. Inspect Local Workspace", "mkdir -p ~/devops-sandboxes/" + c.Id + " && ls -la ~/devops-sandboxes/" + c.Id },
+                        { "3. Check Host Tool Status", c.CheckCmd }
+                    };
+            }
         }
 
         public static string TopBladeSummary(out string tooltip, out bool isBusyOp)
@@ -719,6 +1007,8 @@ namespace DevOps2027Tracker
                     probe.AppendLine("echo \"PR_" + prereqs[i].Id + "=$(" + prereqs[i].CheckCmd + ")\"");
                 probe.AppendLine("echo \"RUNNING_CTRS=$(docker ps --format '{{.Names}}' 2>/dev/null | tr '\\n' ' ')\"");
                 probe.AppendLine("echo \"ALL_CTRS=$(docker ps -a --format '{{.Names}}' 2>/dev/null | tr '\\n' ' ')\"");
+                probe.AppendLine("docker ps --format 'UPTIME_{{.Name}}={{.RunningFor}}' 2>/dev/null || true");
+                probe.AppendLine("docker system df --format 'DF_{{.Type}}={{.TotalCount}}|{{.Size}}|{{.Reclaimable}}' 2>/dev/null || true");
                 probe.AppendLine("echo \"K3D_UP=$(k3d cluster list 2>/dev/null | grep -q 'devops-lab' && echo 1 || echo 0)\"");
                 probe.AppendLine("echo \"KUBE_CTX=$([ -s \"$HOME/.kube/config\" ] && kubectl config current-context 2>/dev/null || echo NONE)\"");
                 probe.AppendLine("docker stats --no-stream --format 'STAT_{{.Name}}={{.MemUsage}}|{{.CPUPerc}}' 2>/dev/null || true");
@@ -727,6 +1017,9 @@ namespace DevOps2027Tracker
                 Dictionary<string, string> next = new Dictionary<string, string>();
                 Dictionary<string, string> nextMem = new Dictionary<string, string>();
                 Dictionary<string, string> nextFull = new Dictionary<string, string>();
+                Dictionary<string, string> nextUptime = new Dictionary<string, string>();
+                Dictionary<string, double> nextMins = new Dictionary<string, double>();
+                string nextCacheSum = "";
                 string runningCtrs = "";
                 string allCtrs = "";
                 bool k3dUp = false;
@@ -748,6 +1041,18 @@ namespace DevOps2027Tracker
                         string cpuPart = sp2.Length > 1 ? sp2[1].Trim() : "";
                         if (memPart.Length > 0) nextMem[ctrName] = memPart;
                         nextFull[ctrName] = "Live Docker Stats: RAM " + (sp2.Length > 0 ? sp2[0].Trim() : "") + (cpuPart.Length > 0 ? (" · CPU " + cpuPart) : "");
+                    }
+                    else if (k.StartsWith("UPTIME_"))
+                    {
+                        string ctrName = k.Substring(7);
+                        nextUptime[ctrName] = ShortenRunningFor(v);
+                        nextMins[ctrName] = EstimateMinutesFromRunningFor(v);
+                    }
+                    else if (k == "DF_Images")
+                    {
+                        string[] spD = v.Split('|');
+                        if (spD.Length >= 2)
+                            nextCacheSum = "Docker Cache: " + spD[0].Trim() + " imgs (" + spD[1].Trim() + ")";
                     }
                     else if (k == "RUNNING_CTRS") runningCtrs = " " + v + " ";
                     else if (k == "ALL_CTRS") allCtrs = " " + v + " ";
@@ -780,8 +1085,31 @@ namespace DevOps2027Tracker
                     foreach (KeyValuePair<string, string> kv in nextMem) _ctrMem[kv.Key] = kv.Value;
                     _ctrFull.Clear();
                     foreach (KeyValuePair<string, string> kv in nextFull) _ctrFull[kv.Key] = kv.Value;
+                    _ctrUptime.Clear();
+                    foreach (KeyValuePair<string, string> kv in nextUptime) _ctrUptime[kv.Key] = kv.Value;
+                    for (int ci = 0; ci < cards.Count; ci++)
+                    {
+                        SandboxCardSpec c = cards[ci];
+                        if (next.ContainsKey(c.Id) && next[c.Id] == "UP" && (c.Mode == "compose" || c.Mode == "k3d"))
+                        {
+                            if (!_startedAtUtc.ContainsKey(c.Id))
+                            {
+                                string statCtr = c.Mode == "k3d" ? "k3d-devops-lab-server-0" : ContainerForCard(c);
+                                double estM = 0;
+                                if (!string.IsNullOrEmpty(statCtr) && nextMins.TryGetValue(statCtr, out estM))
+                                    _startedAtUtc[c.Id] = DateTime.UtcNow.AddMinutes(-estM);
+                                else
+                                    _startedAtUtc[c.Id] = DateTime.UtcNow;
+                            }
+                        }
+                        else
+                        {
+                            _startedAtUtc.Remove(c.Id);
+                        }
+                    }
                     _k3dUp = k3dUp;
                     _kubeCtx = kubeCtx;
+                    _dockerCacheSummary = nextCacheSum;
                     List<string> sumParts = new List<string>();
                     _availRamMb = -1;
                     string[] mLines = (mem.Stdout ?? "").Replace("\r\n", "\n").Split('\n');
@@ -970,10 +1298,14 @@ namespace DevOps2027Tracker
                     {
                         _uiReady.Remove(c.Id);
                         _uiHttpInfo.Remove(c.Id);
+                        _startedAtUtc.Remove(c.Id);
+                        if (!string.IsNullOrEmpty(statCtr)) _ctrUptime.Remove(statCtr);
                     }
-                    else if (label == "START" && IsLocalHttpUrl(c.PortUrl))
+                    else if (label == "START")
                     {
-                        PollHttpReadinessAsync(c, disp, refreshUi);
+                        _startedAtUtc[c.Id] = DateTime.UtcNow;
+                        if (!string.IsNullOrEmpty(statCtr)) _ctrUptime[statCtr] = "<1m";
+                        if (IsLocalHttpUrl(c.PortUrl)) PollHttpReadinessAsync(c, disp, refreshUi);
                     }
                     if (!string.IsNullOrEmpty(hostRam)) _hostSummary = hostRam;
                     _opKind = nextKind;
@@ -991,8 +1323,9 @@ namespace DevOps2027Tracker
             });
         }
 
-        public static UIElement BuildTab(TrackerEngine eng, Dispatcher disp, Action refreshUi)
+        public static UIElement BuildTab(TrackerEngine eng, Dispatcher disp, Action refreshUi, Action<string> openDoc)
         {
+            EnsureAutoStopTimer(disp, refreshUi);
             List<SandboxItem> prereqs = SandboxCatalog.BuildPrereqs();
             List<SandboxCardSpec> allCards = SandboxCatalog35.BuildAll39();
             StackPanel root = new StackPanel();
@@ -1016,7 +1349,8 @@ namespace DevOps2027Tracker
             bg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             StackPanel bl = new StackPanel();
             bl.Children.Add(new TextBlock { Text = "KODEKLOUD-STYLE PLAYGROUNDS  ·  ALL 35 TOOLS + 4 COMBOS (39 SANDBOXES)  ·  " + upCnt + " RUNNING  ·  " + preOk + "/5 PREREQS", FontSize = 11.4, FontWeight = FontWeights.Bold, Foreground = Theme.Sky, TextWrapping = TextWrapping.Wrap });
-            bl.Children.Add(new TextBlock { Text = _hostSummary + "  ·  1-click silent WSL2 sudo active · all ports bound strictly to 127.0.0.1", FontSize = 10.4, Foreground = Theme.Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 12, 0) });
+            string cacheSeg = !string.IsNullOrEmpty(_dockerCacheSummary) ? ("  ·  " + _dockerCacheSummary) : "";
+            bl.Children.Add(new TextBlock { Text = _hostSummary + cacheSeg + "  ·  127.0.0.1-only · restart:no", FontSize = 10.4, Foreground = Theme.Muted, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 12, 0) });
             bg.Children.Add(bl);
 
             WrapPanel br = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
@@ -1096,6 +1430,17 @@ namespace DevOps2027Tracker
             logPaneBtn.Click += delegate { _showConsolePane = !_showConsolePane; refreshUi(); };
             br.Children.Add(logPaneBtn);
 
+            string autoLbl = _autoStopMinutes > 0 ? ("Auto-Stop: " + _autoStopMinutes + "m") : "Auto-Stop: OFF";
+            Button autoStopBtn = Theme.ActionButton(autoLbl, _autoStopMinutes > 0 ? Theme.BrushHex("#172033") : Theme.Card, _autoStopMinutes > 0 ? Theme.Warn : Theme.Border, _autoStopMinutes > 0 ? Theme.Warn : Theme.Muted, 9, 5, 10.4);
+            autoStopBtn.Margin = new Thickness(0, 0, 5, 0);
+            autoStopBtn.ToolTip = "KodeKloud-style RAM Guard: click to cycle 60m -> 120m -> OFF. Gracefully stops idle containers (volumes preserved) so heavy labs never eat RAM overnight.";
+            autoStopBtn.Click += delegate
+            {
+                _autoStopMinutes = _autoStopMinutes == 60 ? 120 : (_autoStopMinutes == 120 ? 0 : 60);
+                refreshUi();
+            };
+            br.Children.Add(autoStopBtn);
+
             Button killAll = Theme.ActionButton("Destroy All", Theme.Card, Theme.Danger, Theme.Danger, 10, 5, 10.8);
             killAll.IsEnabled = !_busy;
             killAll.Click += delegate
@@ -1125,6 +1470,8 @@ namespace DevOps2027Tracker
                         }
                         _ctrMem.Clear();
                         _ctrFull.Clear();
+                        _ctrUptime.Clear();
+                        _startedAtUtc.Clear();
                         _uiReady.Clear();
                         _uiHttpInfo.Clear();
                         _k3dUp = false;
@@ -1229,7 +1576,7 @@ namespace DevOps2027Tracker
                 abHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 abHdr.Children.Add(new TextBlock
                 {
-                    Text = "● ACTIVE RUNNING SANDBOXES (" + runningCards.Count + " UP)  ·  Live controls pinned at top (no scrolling needed)",
+                    Text = "● ACTIVE RUNNING SANDBOXES (" + runningCards.Count + " UP)  ·  " + (_autoStopMinutes > 0 ? ("Auto-Stop Guard: " + _autoStopMinutes + "m") : "Auto-Stop: OFF") + "  ·  Pinned at top",
                     FontSize = 10.8,
                     FontWeight = FontWeights.Bold,
                     Foreground = Theme.GreenText,
@@ -1271,7 +1618,7 @@ namespace DevOps2027Tracker
                     rLeft.Children.Add(rBadge);
                     rLeft.Children.Add(new TextBlock { Text = rc.Title, FontSize = 11.4, FontWeight = FontWeights.Bold, Foreground = Theme.GreenText, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
 
-                    Border rMemPill = Theme.Pill(rcBusy ? GetBusyVerb(rc.Id) : (string.IsNullOrEmpty(rcMem) ? "RUNNING" : ("UP · " + rcMem)), Theme.PanelSoft, rcBusy ? Theme.Warn : Theme.GreenText, rcBusy ? Theme.Warn : Theme.GreenText, 8.5);
+                    Border rMemPill = Theme.Pill(FormatRunningPillText(rc, rcBusy), Theme.PanelSoft, rcBusy ? Theme.Warn : Theme.GreenText, rcBusy ? Theme.Warn : Theme.GreenText, 8.5);
                     if (!string.IsNullOrEmpty(rcTip)) rMemPill.ToolTip = rcTip;
                     rMemPill.Margin = new Thickness(0, 0, 8, 0);
                     rLeft.Children.Add(rMemPill);
@@ -1286,6 +1633,17 @@ namespace DevOps2027Tracker
                     rSh.Margin = new Thickness(0, 0, 4, 0);
                     rSh.Click += delegate { OpenInteractiveShell(capRc); };
                     rBtns.Children.Add(rSh);
+
+                    string rcNoteRel = ResolveNotePath(eng, rc);
+                    if (!string.IsNullOrEmpty(rcNoteRel) && openDoc != null)
+                    {
+                        string capNote = rcNoteRel;
+                        Button rNotes = Theme.ActionButton("Notes", Theme.Card, Theme.BorderStrong, Theme.Indigo, 7, 3, 9.6);
+                        rNotes.Margin = new Thickness(0, 0, 4, 0);
+                        rNotes.ToolTip = "Open matching in-app deep SRE study notes (" + capNote + ")";
+                        rNotes.Click += delegate { openDoc(capNote); };
+                        rBtns.Children.Add(rNotes);
+                    }
 
                     if (!string.IsNullOrEmpty(rc.PortUrl))
                     {
@@ -1447,7 +1805,7 @@ namespace DevOps2027Tracker
                     (q.Length == 0 || c.Title.ToLowerInvariant().Contains(q) || c.Subtitle.ToLowerInvariant().Contains(q) || c.Badge.ToLowerInvariant().Contains(q) || c.Id.ToLowerInvariant().Contains(q))
                 ).OrderByDescending(c => IsCardRunning(c) ? 1 : 0).ToList();
                 for (int i = 0; i < filtered.Count; i++)
-                    gridHost.Children.Add(BuildPlaygroundCard(filtered[i], disp, refreshUi));
+                    gridHost.Children.Add(BuildPlaygroundCard(filtered[i], eng, disp, refreshUi, openDoc));
                 if (filtered.Count == 0)
                     gridHost.Children.Add(new TextBlock { Text = _catFilter == "Running" ? "No sandboxes are currently running. Start any sandbox below!" : "No matching sandbox cards.", Foreground = Theme.Muted, FontSize = 12, Margin = new Thickness(6, 12, 0, 12) });
             };
@@ -1619,7 +1977,7 @@ namespace DevOps2027Tracker
                 pruneImgBtn.Click += delegate
                 {
                     if (!Theme.ConfirmToggle("Prune ALL unused cached Docker images (reclaims disk space; future sandbox starts will re-pull images)", false)) return;
-                    RunQuickCmdAsync("docker image prune -a -f && echo && docker system df", disp, refreshUi);
+                    RunQuickCmdAsync("docker image prune -a -f && echo && docker system df", disp, delegate { RefreshAllAsync(prereqs, allCards, disp, refreshUi); });
                 };
                 qChips.Children.Add(pruneImgBtn);
 
@@ -1630,7 +1988,7 @@ namespace DevOps2027Tracker
                 pruneAllBtn.Click += delegate
                 {
                     if (!Theme.ConfirmToggle("Run full 'docker system prune -af --volumes' (removes all stopped containers, unused images, build cache & dangling volumes)", false)) return;
-                    RunQuickCmdAsync("docker system prune -af --volumes && echo && docker system df", disp, refreshUi);
+                    RunQuickCmdAsync("docker system prune -af --volumes && echo && docker system df", disp, delegate { RefreshAllAsync(prereqs, allCards, disp, refreshUi); });
                 };
                 qChips.Children.Add(pruneAllBtn);
 
@@ -1742,7 +2100,7 @@ namespace DevOps2027Tracker
             return shellGrid;
         }
 
-        private static Border BuildPlaygroundCard(SandboxCardSpec c, Dispatcher disp, Action refreshUi)
+        private static Border BuildPlaygroundCard(SandboxCardSpec c, TrackerEngine eng, Dispatcher disp, Action refreshUi, Action<string> openDoc)
         {
             string st = _status.ContainsKey(c.Id) ? _status[c.Id] : (c.Mode == "hosted" ? "HOSTED" : "READY");
             bool isUp = (st == "UP");
@@ -1773,14 +2131,10 @@ namespace DevOps2027Tracker
             TextBlock ttl = new TextBlock { Text = c.Title, FontSize = 12, FontWeight = FontWeights.Bold, Foreground = isUp ? Theme.GreenText : Theme.Text, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
             Grid.SetColumn(ttl, 1); hdr.Children.Add(ttl);
             string statCtr = c.Mode == "k3d" ? "k3d-devops-lab-server-0" : ContainerForCard(c);
-            string liveMem = "";
             string liveTip = "";
             if (isUp && !string.IsNullOrEmpty(statCtr))
-            {
-                _ctrMem.TryGetValue(statCtr, out liveMem);
                 _ctrFull.TryGetValue(statCtr, out liveTip);
-            }
-            string pillText = cardBusy ? GetBusyVerb(c.Id) : (isUp ? (string.IsNullOrEmpty(liveMem) ? "RUNNING" : ("UP · " + liveMem)) : st);
+            string pillText = cardBusy ? GetBusyVerb(c.Id) : (isUp ? FormatRunningPillText(c, false) : st);
             Border sb = Theme.Pill(pillText, Theme.PanelSoft, stFg, stFg, 8.5);
             if (!string.IsNullOrEmpty(liveTip)) sb.ToolTip = liveTip;
             sb.Margin = new Thickness(6, 0, 0, 0);
@@ -1829,7 +2183,7 @@ namespace DevOps2027Tracker
                 btns.Children.Add(stopB);
 
                 Button delB = Theme.ActionButton("Destroy", Theme.Card, Theme.Danger, Theme.Danger, 7, 3, 9.8);
-                delB.IsEnabled = !cardBusy; delB.Margin = new Thickness(0, 0, 0, 3);
+                delB.IsEnabled = !cardBusy; delB.Margin = new Thickness(0, 0, 4, 3);
                 delB.Click += delegate
                 {
                     if (!Theme.ConfirmToggle("Destroy '" + c.Title + "' & delete its lab volumes", false)) return;
@@ -1837,9 +2191,20 @@ namespace DevOps2027Tracker
                 };
                 btns.Children.Add(delB);
             }
+
+            string cardNoteRel = ResolveNotePath(eng, c);
+            if (!string.IsNullOrEmpty(cardNoteRel) && openDoc != null)
+            {
+                string capCardNote = cardNoteRel;
+                Button notesB = Theme.ActionButton("Notes", Theme.Card, Theme.BorderStrong, Theme.Indigo, 7, 3, 9.8);
+                notesB.Margin = new Thickness(0, 0, 0, 3);
+                notesB.ToolTip = "Open matching in-app deep SRE notes (" + capCardNote + ")";
+                notesB.Click += delegate { openDoc(capCardNote); };
+                btns.Children.Add(notesB);
+            }
             sp.Children.Add(btns);
 
-            Expander exp = new Expander { Header = "Guide & Quick Command", FontSize = 10, Foreground = Theme.Sky, Margin = new Thickness(0, 4, 0, 0), Background = Brushes.Transparent, BorderThickness = new Thickness(0) };
+            Expander exp = new Expander { Header = "Guide, Quick Cmd & 3 Practice Drills", FontSize = 10, Foreground = Theme.Sky, Margin = new Thickness(0, 4, 0, 0), Background = Brushes.Transparent, BorderThickness = new Thickness(0) };
             Border gb = new Border { Background = Theme.BrushHex("#060A13"), BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 6, 8, 6), Margin = new Thickness(0, 4, 0, 0) };
             StackPanel gsp = new StackPanel();
             gsp.Children.Add(LabPlaygroundUI.MakeSelectableText(c.Guide, Theme.Text, 10.4, "Segoe UI", false));
@@ -1870,6 +2235,34 @@ namespace DevOps2027Tracker
                 qcBtns.Children.Add(cpCmd);
                 Grid.SetColumn(qcBtns, 1); qcRow.Children.Add(qcBtns);
                 gsp.Children.Add(qcRow);
+            }
+
+            // 3 Clickable Runnable Mini-Drills (Standard across all 39 + future sandboxes!)
+            string[,] drills = GetMiniDrills(c);
+            if (drills.GetLength(0) > 0)
+            {
+                gsp.Children.Add(new TextBlock { Text = "3 PRACTICE DRILLS (1-CLICK RUN IN CONSOLE)", FontSize = 9.2, FontWeight = FontWeights.Bold, Foreground = Theme.Sky, Margin = new Thickness(0, 7, 0, 3) });
+                for (int di = 0; di < drills.GetLength(0); di++)
+                {
+                    string dTitle = drills[di, 0];
+                    string dCmd = drills[di, 1];
+                    Grid dRow = new Grid { Margin = new Thickness(0, 2, 0, 2) };
+                    dRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                    dRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                    TextBlock dLbl = new TextBlock { Text = dTitle, FontSize = 9.8, Foreground = Theme.BrushHex("#CBD5E1"), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = "$ " + dCmd };
+                    dRow.Children.Add(dLbl);
+                    WrapPanel dBtns = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+                    Button dRun = Theme.ActionButton("Run", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 6, 1, 9.0);
+                    dRun.IsEnabled = !_cmdRunning;
+                    dRun.Margin = new Thickness(5, 0, 3, 0);
+                    dRun.ToolTip = "$ " + dCmd;
+                    dRun.Click += delegate { _quickCmdInput = dCmd; RunQuickCmdAsync(dCmd, disp, refreshUi); };
+                    dBtns.Children.Add(dRun);
+                    Button dCp = LabPlaygroundUI.MakeCopyButton(dCmd, "Copy");
+                    dBtns.Children.Add(dCp);
+                    Grid.SetColumn(dBtns, 1); dRow.Children.Add(dBtns);
+                    gsp.Children.Add(dRow);
+                }
             }
             WrapPanel gBtns = new WrapPanel { Margin = new Thickness(0, 5, 0, 0) };
             string fullGuide = c.Guide + (!string.IsNullOrEmpty(c.LoginNote) ? "\nAuth/Note: " + c.LoginNote : "");

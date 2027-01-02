@@ -390,9 +390,9 @@ namespace DevOps2027Tracker
                 "flask", "IaC & Python", "FLASK", "#34D399",
                 "Flask + Gunicorn Live API (localhost:5050)", "Test /healthz, /readyz & REST JSON live",
                 "~80 MB", "http://localhost:5050",
-                "services:\n  flask:\n    image: python:3.12-slim\n    container_name: sb-flask\n    ports: [\"127.0.0.1:5050:8080\"]\n    command: sh -c \"pip install -q flask gunicorn && printf 'from flask import Flask,jsonify\\napp=Flask(__name__)\\n@app.route(\"/\")\\ndef i(): return jsonify(ok=True,service=\"devops-sandbox\")\\n' > /app.py && gunicorn -w 2 -b 0.0.0.0:8080 app:app\"\n    restart: \"no\"\n",
+                "services:\n  flask:\n    image: python:3.12-slim\n    container_name: sb-flask\n    ports: [\"127.0.0.1:5050:8080\"]\n    volumes: [flask_pip_cache:/root/.cache/pip]\n    command: sh -c \"pip install --cache-dir /root/.cache/pip -q flask gunicorn && printf 'from flask import Flask,jsonify\\napp=Flask(__name__)\\n@app.route(\"/\")\\ndef i(): return jsonify(ok=True,service=\"devops-sandbox\")\\n' > /app.py && gunicorn -w 2 -b 0.0.0.0:8080 app:app\"\n    restart: \"no\"\nvolumes:\n  flask_pip_cache:\n",
                 "sb-flask", "Test API", "curl -sS http://localhost:5050/",
-                "Live Gunicorn-served Flask API returning JSON on http://localhost:5050!",
+                "Live Gunicorn-served Flask API returning JSON on http://localhost:5050! Uses persistent pip_cache volume for fast restarts.",
                 "Bound to 127.0.0.1:5050.",
                 "curl -sS http://localhost:5050/"
             ));
@@ -578,9 +578,9 @@ namespace DevOps2027Tracker
                 "streamlit", "Obs & GenAI", "UI", "#F87171",
                 "Streamlit Live Web App (localhost:8501)", "Build CAP-1 RAG UI dashboard live!",
                 "~260 MB", "http://localhost:8501",
-                "services:\n  streamlit:\n    image: python:3.12-slim\n    container_name: sb-streamlit\n    ports: [\"127.0.0.1:8501:8501\"]\n    command: sh -c \"pip install -q streamlit && printf 'import streamlit as st\\nst.title(\"DevOps 2027 CAP-1 Sandbox\")\\nst.success(\"Live Streamlit container running in WSL2!\")\\n' > /app.py && streamlit run /app.py --server.address=0.0.0.0 --server.headless=true\"\n    restart: \"no\"\n",
+                "services:\n  streamlit:\n    image: python:3.12-slim\n    container_name: sb-streamlit\n    ports: [\"127.0.0.1:8501:8501\"]\n    volumes: [streamlit_pip_cache:/root/.cache/pip]\n    command: sh -c \"pip install --cache-dir /root/.cache/pip -q streamlit && printf 'import streamlit as st\\nst.title(\"DevOps 2027 CAP-1 Sandbox\")\\nst.success(\"Live Streamlit container running in WSL2!\")\\n' > /app.py && streamlit run /app.py --server.address=0.0.0.0 --server.headless=true\"\n    restart: \"no\"\nvolumes:\n  streamlit_pip_cache:\n",
                 "sb-streamlit", "Check UI", "curl -sS -o /dev/null -w 'HTTP=%{http_code}\\n' http://localhost:8501",
-                "Live Streamlit dashboard running at http://localhost:8501 — ready for your CAP-1 RAG chatbot demo!",
+                "Live Streamlit dashboard running at http://localhost:8501 — ready for your CAP-1 RAG chatbot demo! Uses persistent pip_cache volume for fast restarts.",
                 "Bound strictly to 127.0.0.1:8501.",
                 "curl -sS -o /dev/null -w 'Streamlit HTTP=%{http_code}\\n' http://localhost:8501 && curl -sS http://localhost:8501/_stcore/health; echo"
             ));
