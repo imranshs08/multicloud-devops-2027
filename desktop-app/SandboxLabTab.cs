@@ -110,6 +110,8 @@ namespace DevOps2027Tracker
         private static readonly Dictionary<string, string> _status = new Dictionary<string, string>();
         private static readonly Dictionary<string, string> _ctrMem = new Dictionary<string, string>();
         private static readonly Dictionary<string, string> _ctrFull = new Dictionary<string, string>();
+        private static readonly Dictionary<string, string> _uiReady = new Dictionary<string, string>();     // "BOOTING", "READY", "TIMEOUT"
+        private static readonly Dictionary<string, string> _uiHttpInfo = new Dictionary<string, string>();  // e.g. "HTTP 200 · 3.4s"
         private static readonly HashSet<string> _busyIds = new HashSet<string>();
         private static readonly Dictionary<string, string> _busyAction = new Dictionary<string, string>();
         private static readonly object _logLock = new object();
@@ -460,6 +462,90 @@ namespace DevOps2027Tracker
                 {
                     AppendOut("$ " + cmd, r);
                     _cmdRunning = false;
+                    refreshUi();
+                }));
+            });
+        }
+
+        private static bool IsLocalHttpUrl(string url)
+        {
+            if (string.IsNullOrEmpty(url)) return false;
+            return url.StartsWith("http://localhost", StringComparison.OrdinalIgnoreCase) ||
+                   url.StartsWith("http://127.0.0.1", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static Button MakeOpenUiButton(SandboxCardSpec c, double fontSize)
+        {
+            string rd = "";
+            string info = "";
+            _uiReady.TryGetValue(c.Id, out rd);
+            _uiHttpInfo.TryGetValue(c.Id, out info);
+            bool isBoot = (rd == "BOOTING");
+            bool isReady = (rd == "READY");
+            string lbl = isBoot ? "UI Booting..." : (isReady ? "Open UI ✓" : "Open UI");
+            MediaBrush bg = isBoot ? Theme.BrushHex("#241B0E") : (isReady ? Theme.GreenBg : Theme.BlueBg);
+            MediaBrush bd = isBoot ? Theme.Warn : (isReady ? Theme.GreenBorder : Theme.BlueBorder);
+            MediaBrush fg = isBoot ? Theme.Warn : (isReady ? Theme.GreenText : Theme.BlueText);
+            Button btn = Theme.ActionButton(lbl, bg, bd, fg, 8, 3, fontSize);
+            btn.ToolTip = isBoot
+                ? ("Polling " + c.PortUrl + " until HTTP responds (still clickable)")
+                : (isReady
+                    ? ("UI Ready (" + info + ") — click to open " + c.PortUrl)
+                    : ("Open " + c.PortUrl));
+            SandboxCardSpec capC = c;
+            btn.Click += delegate { TrackerEngine.OpenUrl(capC.PortUrl); };
+            return btn;
+        }
+
+        // Standard background HTTP readiness poller for all localhost web-UI sandboxes (prevents ERR_CONNECTION_REFUSED)
+        private static void PollHttpReadinessAsync(SandboxCardSpec c, Dispatcher disp, Action refreshUi)
+        {
+            if (c == null || !IsLocalHttpUrl(c.PortUrl)) return;
+            _uiReady[c.Id] = "BOOTING";
+            _uiHttpInfo[c.Id] = "Polling...";
+            Task.Run(delegate
+            {
+                Stopwatch sw = Stopwatch.StartNew();
+                // Single fast WSL2 loop polling curl up to 45s (30 x 1.5s); accepts HTTP 100..499 (covers 200, 302, 400 Azurite, 401/403 Jenkins)
+                string pollCmd =
+                    "for i in $(seq 1 30); do " +
+                    "code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 2 '" + c.PortUrl.Replace("'", "") + "' 2>/dev/null || echo 000); " +
+                    "if [ \"$code\" != \"000\" ] && [ \"$code\" != \"502\" ] && [ \"$code\" != \"503\" ] && [ \"$code\" != \"504\" ]; then " +
+                    "echo \"READY:$code\"; exit 0; " +
+                    "fi; sleep 1.5; done; echo \"TIMEOUT:$code\"";
+                WslExecResult res = LabPlaygroundUI.RunWslCommand(pollCmd, 55000);
+                sw.Stop();
+                string line = (res.Stdout ?? "").Trim().Split('\n').LastOrDefault() ?? "TIMEOUT:000";
+                string sec = (sw.ElapsedMilliseconds / 1000.0).ToString("0.0") + "s";
+                bool ok = line.StartsWith("READY:");
+                string code = line.Contains(":") ? line.Substring(line.IndexOf(':') + 1).Trim() : "000";
+                disp.BeginInvoke(new Action(delegate
+                {
+                    string curSt;
+                    if (!_status.TryGetValue(c.Id, out curSt) || curSt != "UP")
+                    {
+                        _uiReady.Remove(c.Id);
+                        _uiHttpInfo.Remove(c.Id);
+                        return;
+                    }
+                    if (ok)
+                    {
+                        _uiReady[c.Id] = "READY";
+                        _uiHttpInfo[c.Id] = "HTTP " + code + " · " + sec;
+                        string msg = "✅ UI READY · [" + c.Badge + "] " + c.PortUrl + " responded HTTP " + code + " (" + sec + ") — safe to click Open UI!";
+                        AppendLineRaw("[" + DateTime.Now.ToString("HH:mm:ss") + "] " + msg);
+                        if (_opCard != null && _opCard.Id == c.Id && _opKind == "provisioned")
+                        {
+                            if (!_opDetails.Contains("UI Readiness:"))
+                                _opDetails = _opDetails + "\nUI Readiness: ✅ READY (HTTP " + code + " in " + sec + ") — click 'Open UI ✓'!";
+                        }
+                    }
+                    else
+                    {
+                        _uiReady[c.Id] = "TIMEOUT";
+                        _uiHttpInfo[c.Id] = "Last HTTP " + code + " after " + sec;
+                        AppendLineRaw("[" + DateTime.Now.ToString("HH:mm:ss") + "] ⏳ UI STILL BOOTING · [" + c.Badge + "] " + c.PortUrl + " (last HTTP " + code + " after " + sec + ") — check Logs or retry Open UI shortly.");
+                    }
                     refreshUi();
                 }));
             });
@@ -880,6 +966,15 @@ namespace DevOps2027Tracker
                             _ctrFull.Remove(statCtr);
                         }
                     }
+                    if (sv != "UP")
+                    {
+                        _uiReady.Remove(c.Id);
+                        _uiHttpInfo.Remove(c.Id);
+                    }
+                    else if (label == "START" && IsLocalHttpUrl(c.PortUrl))
+                    {
+                        PollHttpReadinessAsync(c, disp, refreshUi);
+                    }
                     if (!string.IsNullOrEmpty(hostRam)) _hostSummary = hostRam;
                     _opKind = nextKind;
                     _opTitle = nextTitle;
@@ -1030,6 +1125,8 @@ namespace DevOps2027Tracker
                         }
                         _ctrMem.Clear();
                         _ctrFull.Clear();
+                        _uiReady.Clear();
+                        _uiHttpInfo.Clear();
                         _k3dUp = false;
                         if (!string.IsNullOrEmpty(hostRam)) _hostSummary = hostRam;
                         _opKind = "destroyed";
@@ -1079,9 +1176,8 @@ namespace DevOps2027Tracker
                     opBtns.Children.Add(opSh);
                     if (!string.IsNullOrEmpty(capOpCard.PortUrl))
                     {
-                        Button opUi = Theme.ActionButton("Open UI", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 8, 3, 9.8);
+                        Button opUi = MakeOpenUiButton(capOpCard, 9.8);
                         opUi.Margin = new Thickness(0, 0, 4, 0);
-                        opUi.Click += delegate { TrackerEngine.OpenUrl(capOpCard.PortUrl); };
                         opBtns.Children.Add(opUi);
                     }
                     if (!string.IsNullOrEmpty(capOpCard.QuickCmd))
@@ -1193,9 +1289,8 @@ namespace DevOps2027Tracker
 
                     if (!string.IsNullOrEmpty(rc.PortUrl))
                     {
-                        Button rUi = Theme.ActionButton("Open UI", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 8, 3, 9.8);
+                        Button rUi = MakeOpenUiButton(capRc, 9.8);
                         rUi.Margin = new Thickness(0, 0, 4, 0);
-                        rUi.Click += delegate { TrackerEngine.OpenUrl(capRc.PortUrl); };
                         rBtns.Children.Add(rUi);
                     }
                     if (!string.IsNullOrEmpty(rc.HelperLabel))
@@ -1710,9 +1805,8 @@ namespace DevOps2027Tracker
 
             if (!string.IsNullOrEmpty(c.PortUrl))
             {
-                Button openB = Theme.ActionButton("Open UI", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 8, 3, 10);
+                Button openB = MakeOpenUiButton(c, 10);
                 openB.Margin = new Thickness(0, 0, 4, 3);
-                openB.Click += delegate { TrackerEngine.OpenUrl(c.PortUrl); };
                 btns.Children.Add(openB);
             }
             if (!string.IsNullOrEmpty(c.HelperLabel))
