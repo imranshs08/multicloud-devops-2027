@@ -1,0 +1,63 @@
+---
+service: az-03-secure-vnet-global-peering-nsg
+platform: azure-monitor
+alerts:
+  - name: nsg-security-rule-drift
+    severity: Sev1
+    description: Detect any out-of-band NSG rule write or delete across Primary or DR VNets.
+    window: PT5M
+    frequency: PT5M
+    kql: |
+      AzureActivity
+      | where OperationNameValue has "Microsoft.Network/networkSecurityGroups/securityRules/"
+      | where ActivityStatusValue == "Success"
+      | project TimeGenerated, Caller, ResourceGroup, Resource, OperationNameValue, CallerIpAddress
+      | order by TimeGenerated desc
+
+  - name: global-vnet-peering-disruption
+    severity: Sev1
+    description: Alert immediately when a local or global VNet peering is modified or deleted.
+    window: PT5M
+    frequency: PT5M
+    kql: |
+      AzureActivity
+      | where OperationNameValue has "Microsoft.Network/virtualNetworks/virtualNetworkPeerings/"
+      | where ActivityStatusValue in ("Success", "Failed")
+      | project TimeGenerated, Caller, ResourceGroup, Resource, OperationNameValue, ActivityStatusValue
+      | order by TimeGenerated desc
+
+  - name: route-table-udr-tampering
+    severity: Sev1
+    description: Detect changes to Spoke UDRs that could bypass Hub NVA inspection or cause asymmetric routing.
+    window: PT5M
+    frequency: PT5M
+    kql: |
+      AzureActivity
+      | where OperationNameValue has "Microsoft.Network/routeTables/routes/"
+      | where ActivityStatusValue == "Success"
+      | project TimeGenerated, Caller, ResourceGroup, Resource, OperationNameValue
+      | order by TimeGenerated desc
+
+  - name: nsg-denied-inbound-spike
+    severity: Sev2
+    description: Detect port scanning or lateral movement attempts hitting DenyAllInbound (priority 4096).
+    window: PT10M
+    frequency: PT5M
+    kql: |
+      AzureNetworkAnalytics_CL
+      | where FlowStatus_s == "D" and FlowDirection_s == "I"
+      | summarize DeniedFlows = count(), DistinctPorts = dcount(DestPort_d) by SrcIP_s, NSGList_s, bin(TimeGenerated, 5m)
+      | where DeniedFlows > 50 or DistinctPorts > 10
+      | order by DeniedFlows desc
+
+  - name: nat-gateway-snat-drop
+    severity: Sev2
+    description: Alert when Azure NAT Gateway drops packets due to SNAT port exhaustion or idle timeouts.
+    window: PT5M
+    frequency: PT5M
+    kql: |
+      AzureMetrics
+      | where ResourceProvider == "MICROSOFT.NETWORK"
+      | where MetricName in ("PacketDropCount", "SNATConnectionCount")
+      | summarize MaxVal = max(Maximum), TotalVal = sum(Total) by Resource, MetricName, bin(TimeGenerated, 5m)
+      | where MetricName == "PacketDropCount" and TotalVal > 0

@@ -1,0 +1,16 @@
+project_id                = "AZ-3"
+project_slug              = "az03-hubspoke"
+environment               = "dev"
+owner                     = "imran-devops-2027"
+cost_center               = "portfolio-lab"
+primary_location          = "eastus"
+dr_location               = "westus2"
+hub_vnet_cidr             = "10.30.0.0/16"
+spoke_app_vnet_cidr       = "10.31.0.0/16"
+spoke_dr_vnet_cidr        = "10.32.0.0/16"
+nva_next_hop_ip           = "10.30.1.4"
+allowed_https_source_cidr = "10.30.0.0/16"
+enable_nat_gateway        = true
+enable_forced_tunneling   = false
+private_dns_zone_name     = "internal.az03.corp"
+alert_email               = "sre-alerts@example.com"

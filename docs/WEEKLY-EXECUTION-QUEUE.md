@@ -1,7 +1,7 @@
 # 66-Item Weekly & Portfolio Execution Queue (`W01–W48` + `18 Projects`)
 
-> **Completed:** `7 / 66` (`Weeks: 4 / 48` · `Projects: 3 / 18` — `W01–W04` + `AZ-4`, `AZ-1`, `AZ-2`)
-> **Next Item (`RUN: NEXT`):** `#6 — WEEK W05`
+> **Completed:** `10 / 66` (`Weeks: 6 / 48` · `Projects: 4 / 18` — **Phase 1 COMPLETE:** `W01–W06` + `AZ-1`, `AZ-2`, `AZ-3`, `AZ-4`)
+> **Next Item (`RUN: NEXT`):** `#11 — WEEK W07`
 > **Execution Contract:** [docs/MASTER-AGENT-PROMPT.md](MASTER-AGENT-PROMPT.md)
 
 ## Quick Commands
@@ -24,11 +24,11 @@ Follow docs/MASTER-AGENT-PROMPT.md -> RUN: AUDIT
 | 3 | [x] | WEEK | `W03` | Linux Debug (`lsof`/inodes/`strace`), Bash & Git/GitHub | ✅ Audited & gap-filled: `bash`/`git`/`github` upgraded to 2 PNGs each (`flock`/`jq`, `DAG`/`bisect`, OIDC/SHA pin) + 7 Q&As each |
 | 4 | [x] | WEEK | `W04` | Azure M01–M08: MG/Sub/RG, Entra ID, RBAC, MFA & KV | ✅ Audited & gap-filled: `azure-notes.md` M01–M08 internals, Policy/RBAC/IMDS tables, KQL/CLI drills, 2nd PNG & 8 Q&As |
 | 5 | [x] | PROJECT | `AZ-4` | Entra IAM, RBAC, MFA & Key Vault | ✅ Shipped (`8d79848`): 6 pillars, `diagram.png`, 6 `$0` mock tests, `0` Trivy/Gitleaks, `index.html` live |
-| 6 | [ ] | WEEK | `W05` | Azure M09–M16: VMs, Storage, Disks, DNS, VMSS & AppSvc | `azure-notes.md` (67L, 1 PNG); needs M09–M16 depth, storage redundancy & VMSS/AppSvc diagrams |
+| 6 | [x] | WEEK | `W05` | Azure M09–M16: VMs, Storage, Disks, DNS, VMSS & AppSvc | ✅ Audited & gap-filled: `azure-notes.md` M09–M16 (Blob tiers/rehydration, dual IOPS cap, DNS/Watcher, AppSvc slots, 3rd PNG & 11 Q&As) |
 | 7 | [x] | PROJECT | `AZ-1` | Deploy & Manage Azure VMs (AvSet + Advisor) | ✅ Shipped: 6 pillars, `diagram.png`, 5 `$0` mock tests, `0` Trivy/Gitleaks, `index.html` live |
 | 8 | [x] | PROJECT | `AZ-2` | HA Web App (VMSS + Standard Load Balancer + NAT GW) | ✅ Shipped (`67beeb3`): 6 pillars, `diagram.png`, 5 `$0` mock tests, `0` Trivy/Gitleaks, `index.html` live |
-| 9 | [ ] | WEEK | `W06` | Azure M17–M23: VNet, Peering, NSG/ASG, NAT, FW & AppGW | `azure-notes.md` (67L, 1 PNG); needs M17–M23 UDR/NSG/AppGW internals & diagrams |
-| 10 | [ ] | PROJECT | `AZ-3` | Secure VNet + Global Peering + NSG | ⬜ Planned (`azure/az-03-secure-vnet-global-peering-nsg`) |
+| 9 | [x] | WEEK | `W06` | Azure M17–M23: VNet, Peering, NSG/ASG, NAT, FW & AppGW | ✅ Audited & gap-filled: `azure-notes.md` M17–M23 (reserved subnets, double NSG, AzFW DNAT→Net→App, NAT 64K SNAT, LB/AppGW/FD/AGC, 4th PNG & 14 Q&As) |
+| 10 | [x] | PROJECT | `AZ-3` | Secure VNet + Global Peering + NSG | ✅ Shipped: 6 pillars, Hub-Spoke + Global Peering (`eastus`↔`westus2`), `diagram.png`, 6 `$0` mock tests, `0` Trivy/Gitleaks, `index.html` live |
 
 ---
 

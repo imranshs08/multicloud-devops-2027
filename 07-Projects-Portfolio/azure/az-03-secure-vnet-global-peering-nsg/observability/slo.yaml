@@ -1,0 +1,21 @@
+---
+service: az-03-secure-vnet-global-peering-nsg
+owner: imran-devops-2027
+slos:
+  - name: cross-region-backbone-reachability
+    sli: "Percentage of 1-minute synthetic probes between Spoke-App (eastus) and Spoke-DR (westus2) succeeding over Global Peering"
+    target_pct: 99.95
+    window_days: 30
+    error_budget_minutes: 21.6
+
+  - name: zero-trust-nsg-compliance
+    sli: "Percentage of subnets with zero 0.0.0.0/0 SSH/RDP rules and active DenyAllInbound (4096)"
+    target_pct: 100.0
+    window_days: 30
+    error_budget_minutes: 0
+
+  - name: private-dns-resolution-availability
+    sli: "Percentage of internal.az03.corp DNS lookups returning NOERROR within 50ms across all 3 VNets"
+    target_pct: 99.99
+    window_days: 30
+    error_budget_minutes: 4.3

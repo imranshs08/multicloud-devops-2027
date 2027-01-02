@@ -1,0 +1,42 @@
+{
+  "title": "AZ-3 — Multi-Region Hub-Spoke Network & Zero-Trust NSG Ops",
+  "uid": "az03-hubspoke-netops",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "tags": ["azure", "az-03", "vnet", "global-peering", "nsg", "udr"],
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Bi-Directional VNet Peerings Connected",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "datasource": "Azure Monitor",
+      "query": "AzureActivity | where OperationNameValue has 'virtualNetworkPeerings' | summarize count()"
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "NSG Denied Inbound Flows (Priority 4096)",
+      "gridPos": { "h": 8, "w": 12, "x": 6, "y": 0 },
+      "datasource": "Azure Monitor",
+      "query": "AzureNetworkAnalytics_CL | where FlowStatus_s == 'D' and FlowDirection_s == 'I' | summarize Denied = count() by bin(TimeGenerated, 5m), NSGList_s"
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "Recent NSG / UDR / Peering Drift Events",
+      "gridPos": { "h": 8, "w": 18, "x": 0, "y": 8 },
+      "datasource": "Azure Monitor",
+      "query": "AzureActivity | where OperationNameValue has_any ('securityRules', 'routeTables', 'virtualNetworkPeerings') | project TimeGenerated, Caller, Resource, OperationNameValue, ActivityStatusValue | order by TimeGenerated desc | take 25"
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "NAT Gateway SNAT Connections & Packet Drops",
+      "gridPos": { "h": 8, "w": 6, "x": 18, "y": 0 },
+      "datasource": "Azure Monitor",
+      "query": "AzureMetrics | where MetricName in ('SNATConnectionCount', 'PacketDropCount') | summarize sum(Total) by MetricName, bin(TimeGenerated, 5m)"
+    }
+  ]
+}

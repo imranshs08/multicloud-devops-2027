@@ -1,0 +1,34 @@
+flowchart LR
+  subgraph SPOKE_APP["Spoke-App VNet · eastus (10.31.0.0/16)"]
+    WEB["snet-web (10.31.1.0/24)<br/>asg-web · HTTPS 443 · DenyAll 4096"]
+    APP["snet-app (10.31.2.0/24)<br/>asg-app · TCP 8080 from asg-web"]
+    DATA["snet-data (10.31.3.0/24)<br/>asg-data · TCP 5432 from asg-app"]
+    RT_APP["rt-spoke-app<br/>10.32.0.0/16 -> 10.30.1.4 (NVA)"]
+    WEB -->|TCP 8080| APP
+    APP -->|TCP 5432| DATA
+  end
+
+  subgraph HUB["Hub VNet · eastus (10.30.0.0/16)"]
+    BASTION["AzureBastionSubnet (10.30.0.0/26)<br/>Zero Public SSH/RDP"]
+    NVA["snet-nva-inspection (10.30.1.0/24)<br/>Next-Hop 10.30.1.4"]
+    SHARED["snet-shared-services (10.30.2.0/24)<br/>asg-hub-ops + NAT Gateway"]
+  end
+
+  subgraph SPOKE_DR["Spoke-DR VNet · westus2 (10.32.0.0/16)"]
+    DR_APP["snet-dr-app (10.32.1.0/24)<br/>TCP 443/8080 · DenyAll 4096"]
+    DR_DATA["snet-dr-data (10.32.2.0/24)<br/>TCP 5432 Replication"]
+    RT_DR["rt-spoke-dr<br/>10.31.0.0/16 -> 10.30.1.4 (NVA)"]
+    DR_APP -->|TCP 5432| DR_DATA
+  end
+
+  DNS["Azure Private DNS Zone<br/>internal.az03.corp"]
+  OBS["Log Analytics + Azure Monitor<br/>NSG / Peering / UDR Drift Alerts"]
+
+  SPOKE_APP <-->|"Local Peering<br/>allow_forwarded_traffic=true"| HUB
+  HUB <-->|"Global Peering (eastus <-> westus2)<br/>Microsoft Private Backbone"| SPOKE_DR
+  RT_APP -.->|Transitive Route via Hub| NVA
+  RT_DR -.->|Reciprocal Route via Hub| NVA
+  DNS -.-> SPOKE_APP
+  DNS -.-> HUB
+  DNS -.-> SPOKE_DR
+  HUB --> OBS

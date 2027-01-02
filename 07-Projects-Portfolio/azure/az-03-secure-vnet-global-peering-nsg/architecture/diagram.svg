@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <marker id="arrSky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arrIndigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#818cf8"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1280" height="720" fill="#0b1120"/>
+
+  <!-- Header -->
+  <rect x="24" y="18" width="1232" height="58" rx="12" fill="#11192a" stroke="#334155" stroke-width="1.2"/>
+  <rect x="40" y="33" width="62" height="28" rx="6" fill="#0c2a3e" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="71" y="52" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" fill="#38bdf8">AZ-3</text>
+  <text x="116" y="45" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="800" fill="#f8fafc">Secure Multi-Region Hub-Spoke VNet · Global Peering · Zero-Trust NSG/ASG · UDR</text>
+  <text x="116" y="64" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#94a3b8">Non-Overlapping RFC1918 CIDRs · Bi-Directional Local &amp; Global Peering · Forced Hub Inspection · Zero Public SSH/RDP · Private DNS</text>
+  <rect x="1086" y="33" width="154" height="28" rx="6" fill="#0b2820" stroke="#34d399" stroke-width="1.2"/>
+  <text x="1163" y="51" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#34d399">W06 · AZ-104 Net</text>
+
+  <!-- LEFT: SPOKE-APP VNET (eastus 10.31.0.0/16) -->
+  <rect x="24" y="94" width="388" height="444" rx="12" fill="#11192a" stroke="#38bdf8" stroke-width="1.5"/>
+  <rect x="24" y="94" width="388" height="34" rx="12" fill="#0d2236"/>
+  <text x="40" y="116" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" fill="#38bdf8">SPOKE-APP VNet · eastus (10.31.0.0/16)</text>
+
+  <!-- Web Subnet -->
+  <rect x="42" y="142" width="352" height="96" rx="9" fill="#0b1526" stroke="#334155" stroke-width="1.2"/>
+  <text x="56" y="162" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc">snet-web · 10.31.1.0/24</text>
+  <rect x="272" y="148" width="110" height="20" rx="5" fill="#0b2820" stroke="#34d399" stroke-width="1"/>
+  <text x="327" y="162" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#34d399">asg-web</text>
+  <text x="56" y="182" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" fill="#94a3b8">NSG: Allow HTTPS 443 from Hub/Allowed CIDR</text>
+  <text x="56" y="199" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" fill="#f87171">NSG: DenyAllInbound (4096) · Zero 0.0.0.0/0 SSH/RDP</text>
+  <text x="56" y="220" font-family="Consolas, monospace" font-size="10.2" fill="#fbbf24">UDR: 10.32.0.0/16 -&gt; VirtualAppliance 10.30.1.4</text>
+
+  <!-- App Subnet -->
+  <rect x="42" y="254" width="352" height="96" rx="9" fill="#0b1526" stroke="#334155" stroke-width="1.2"/>
+  <text x="56" y="274" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc">snet-app · 10.31.2.0/24</text>
+  <rect x="272" y="260" width="110" height="20" rx="5" fill="#17193a" stroke="#818cf8" stroke-width="1"/>
+  <text x="327" y="274" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#818cf8">asg-app</text>
+  <text x="56" y="294" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" fill="#94a3b8">NSG: Allow TCP 8080 strictly from asg-web</text>
+  <text x="56" y="311" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" fill="#94a3b8">NSG: Allow TCP 8080 from DR Spoke (10.32.1.0/24)</text>
+  <text x="56" y="332" font-family="Consolas, monospace" font-size="10.2" fill="#f87171">NSG: DenyAllInbound (4096) · No Public IP</text>
+
+  <!-- Data Subnet -->
+  <rect x="42" y="366" width="352" height="96" rx="9" fill="#0b1526" stroke="#334155" stroke-width="1.2"/>
+  <text x="56" y="386" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc">snet-data · 10.31.3.0/24</text>
+  <rect x="272" y="372" width="110" height="20" rx="5" fill="#2a1e0c" stroke="#fbbf24" stroke-width="1"/>
+  <text x="327" y="386" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#fbbf24">asg-data</text>
+  <text x="56" y="406" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" fill="#94a3b8">NSG: Allow TCP 5432 strictly from asg-app</text>
+  <text x="56" y="423" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" fill="#f87171">NSG: Block snet-web -&gt; snet-data bypass (4096)</text>
+  <text x="56" y="444" font-family="Consolas, monospace" font-size="10.2" fill="#34d399">NAT GW Egress · Private-Only Data Tier</text>
+
+  <!-- Micro-segmentation arrows inside Spoke-App -->
+  <line x1="218" y1="238" x2="218" y2="252" stroke="#34d399" stroke-width="2" marker-end="url(#arrGreen)"/>
+  <line x1="218" y1="350" x2="218" y2="364" stroke="#818cf8" stroke-width="2" marker-end="url(#arrIndigo)"/>
+
+  <!-- Route Table badge Spoke-App -->
+  <rect x="42" y="476" width="352" height="46" rx="8" fill="#171326" stroke="#818cf8" stroke-width="1.2"/>
+  <text x="56" y="495" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#818cf8">rt-spoke-app (Attached to Web / App / Data)</text>
+  <text x="56" y="512" font-family="Consolas, monospace" font-size="10.2" fill="#cbd5e1">10.32.0.0/16 -&gt; 10.30.1.4 (NVA) · BGP Disabled</text>
+
+  <!-- CENTER: HUB VNET (eastus 10.30.0.0/16) -->
+  <rect x="454" y="94" width="372" height="444" rx="12" fill="#11192a" stroke="#34d399" stroke-width="1.8"/>
+  <rect x="454" y="94" width="372" height="34" rx="12" fill="#0b2820"/>
+  <text x="470" y="116" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" fill="#34d399">HUB VNet · eastus (10.30.0.0/16)</text>
+
+  <!-- Bastion Subnet -->
+  <rect x="472" y="142" width="336" height="78" rx="9" fill="#0b1526" stroke="#334155" stroke-width="1.2"/>
+  <text x="486" y="162" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc">AzureBastionSubnet · 10.30.0.0/26</text>
+  <text x="486" y="181" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" fill="#94a3b8">Exact Azure /26 min · Browser HTTPS 443 admin entry</text>
+  <text x="486" y="200" font-family="Consolas, monospace" font-size="10.2" fill="#34d399">Eliminates Public IPs &amp; Port 22/3389 on all VMs</text>
+
+  <!-- NVA Inspection Subnet -->
+  <rect x="472" y="236" width="336" height="104" rx="9" fill="#1f170c" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="486" y="256" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="800" fill="#fbbf24">snet-nva-inspection · 10.30.1.0/24</text>
+  <text x="486" y="276" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" fill="#f8fafc">Central Inspection Hop: 10.30.1.4 (Firewall / NVA)</text>
+  <text x="486" y="294" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" fill="#94a3b8">Bridges non-transitive Spoke-App &lt;-&gt; Spoke-DR</text>
+  <text x="486" y="313" font-family="Consolas, monospace" font-size="10.2" fill="#38bdf8">allow_forwarded_traffic = true on all 4 peerings</text>
+  <text x="486" y="330" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#94a3b8">Optional Forced Tunnel 0.0.0.0/0 (var toggleable)</text>
+
+  <!-- Shared Services Subnet -->
+  <rect x="472" y="356" width="336" height="82" rx="9" fill="#0b1526" stroke="#334155" stroke-width="1.2"/>
+  <text x="486" y="376" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc">snet-shared-services · 10.30.2.0/24</text>
+  <rect x="698" y="362" width="98" height="20" rx="5" fill="#0c2a3e" stroke="#38bdf8" stroke-width="1"/>
+  <text x="747" y="376" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="700" fill="#38bdf8">asg-hub-ops</text>
+  <text x="486" y="396" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" fill="#94a3b8">NSG: Strict Hub Ops + Private DNS Resolver ready</text>
+  <text x="486" y="416" font-family="Consolas, monospace" font-size="10.2" fill="#34d399">Associated: Azure NAT Gateway (64,512 SNAT ports)</text>
+
+  <!-- NAT Gateway Box inside Hub -->
+  <rect x="472" y="454" width="336" height="68" rx="9" fill="#0c212e" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="486" y="474" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#38bdf8">Azure NAT Gateway (Standard Static PIP)</text>
+  <text x="486" y="492" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#cbd5e1">Deterministic outbound IP · Zero SNAT exhaustion</text>
+  <text x="486" y="509" font-family="Consolas, monospace" font-size="10" fill="#94a3b8">Gated via var.enable_nat_gateway (FinOps safe)</text>
+
+  <!-- RIGHT: SPOKE-DR VNET (westus2 10.32.0.0/16) -->
+  <rect x="868" y="94" width="388" height="444" rx="12" fill="#11192a" stroke="#818cf8" stroke-width="1.5"/>
+  <rect x="868" y="94" width="388" height="34" rx="12" fill="#17193a"/>
+  <text x="884" y="116" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" fill="#818cf8">SPOKE-DR VNet · westus2 (10.32.0.0/16)</text>
+
+  <!-- Global Peering Callout inside DR -->
+  <rect x="886" y="142" width="352" height="66" rx="9" fill="#1a1430" stroke="#818cf8" stroke-width="1.2"/>
+  <text x="900" y="162" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#c4b5fd">Global VNet Peering (eastus &lt;-&gt; westus2)</text>
+  <text x="900" y="180" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#cbd5e1">Microsoft Private Backbone · Zero Public Internet</text>
+  <text x="900" y="197" font-family="Consolas, monospace" font-size="10" fill="#34d399">Bi-directional · Full line-rate · $0.035/GB cross-region</text>
+
+  <!-- DR App Subnet -->
+  <rect x="886" y="224" width="352" height="106" rx="9" fill="#0b1526" stroke="#334155" stroke-width="1.2"/>
+  <text x="900" y="244" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc">snet-dr-app · 10.32.1.0/24</text>
+  <text x="900" y="264" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" fill="#94a3b8">NSG: Allow TCP 443/8080 from Hub (10.30.0.0/16)</text>
+  <text x="900" y="281" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" fill="#94a3b8">NSG: Allow TCP 8080 from Spoke-App (10.31.2.0/24)</text>
+  <text x="900" y="299" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" fill="#f87171">NSG: DenyAllInbound (4096) · Zero Public SSH/RDP</text>
+  <text x="900" y="317" font-family="Consolas, monospace" font-size="10" fill="#fbbf24">Reciprocal UDR -&gt; 10.30.1.4 (prevents asym routing)</text>
+
+  <!-- DR Data Subnet -->
+  <rect x="886" y="346" width="352" height="114" rx="9" fill="#0b1526" stroke="#334155" stroke-width="1.2"/>
+  <text x="900" y="366" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc">snet-dr-data · 10.32.2.0/24</text>
+  <text x="900" y="386" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" fill="#94a3b8">NSG: Allow TCP 5432 replication from 10.31.3.0/24</text>
+  <text x="900" y="403" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" fill="#94a3b8">NSG: Allow TCP 5432 from snet-dr-app (10.32.1.0/24)</text>
+  <text x="900" y="421" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" fill="#f87171">NSG: DenyAllInbound (4096) · Isolated Standby DB</text>
+  <text x="900" y="441" font-family="Consolas, monospace" font-size="10" fill="#34d399">Private DNS linked: internal.az03.corp</text>
+
+  <!-- Route Table badge Spoke-DR -->
+  <rect x="886" y="476" width="352" height="46" rx="8" fill="#171326" stroke="#818cf8" stroke-width="1.2"/>
+  <text x="900" y="495" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#818cf8">rt-spoke-dr (Attached to DR App / DR Data)</text>
+  <text x="900" y="512" font-family="Consolas, monospace" font-size="10.2" fill="#cbd5e1">10.31.0.0/16 -&gt; 10.30.1.4 (NVA) · BGP Disabled</text>
+
+  <!-- Bi-Directional Peering Arrows -->
+  <line x1="414" y1="288" x2="452" y2="288" stroke="#34d399" stroke-width="3" marker-start="url(#arrGreen)" marker-end="url(#arrGreen)"/>
+  <rect x="411" y="254" width="44" height="22" rx="5" fill="#0b2820" stroke="#34d399" stroke-width="1"/>
+  <text x="433" y="269" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#34d399">Local</text>
+
+  <line x1="828" y1="288" x2="866" y2="288" stroke="#818cf8" stroke-width="3" marker-start="url(#arrIndigo)" marker-end="url(#arrIndigo)"/>
+  <rect x="823" y="254" width="48" height="22" rx="5" fill="#17193a" stroke="#818cf8" stroke-width="1"/>
+  <text x="847" y="269" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#c4b5fd">Global</text>
+
+  <!-- BOTTOM BAR: PRIVATE DNS + OBSERVABILITY + CI/CD OIDC -->
+  <rect x="24" y="556" width="388" height="142" rx="12" fill="#11192a" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="40" y="579" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="800" fill="#38bdf8">Azure Private DNS Zone · internal.az03.corp</text>
+  <text x="40" y="600" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" fill="#cbd5e1">• Linked across all 3 VNets (Hub, Spoke-App, Spoke-DR)</text>
+  <text x="40" y="619" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" fill="#cbd5e1">• Resolves app.internal.az03.corp &amp; db-dr.internal.az03.corp</text>
+  <text x="40" y="638" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" fill="#cbd5e1">• Zero custom DNS VMs needed for cross-region resolution</text>
+  <text x="40" y="661" font-family="Consolas, monospace" font-size="10" fill="#34d399">A Records: hub-nva (10.30.1.4) · db-primary · db-dr</text>
+  <text x="40" y="680" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#94a3b8">Cost: ~$0.50/month per zone · 99.99% SLA</text>
+
+  <rect x="430" y="556" width="420" height="142" rx="12" fill="#11192a" stroke="#fbbf24" stroke-width="1.2"/>
+  <text x="446" y="579" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="800" fill="#fbbf24">Observability · Log Analytics + Activity Alerts</text>
+  <text x="446" y="600" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" fill="#cbd5e1">• Log Analytics Workspace (30-day FinOps lab retention)</text>
+  <text x="446" y="619" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" fill="#cbd5e1">• Alert 1: Unauthorized NSG Security Rule Modification</text>
+  <text x="446" y="638" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" fill="#cbd5e1">• Alert 2: VNet Peering Disconnected / Deleted</text>
+  <text x="446" y="657" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" fill="#cbd5e1">• Alert 3: Route Table (UDR) Tampering / Forced-Route Drift</text>
+  <text x="446" y="680" font-family="Consolas, monospace" font-size="10" fill="#38bdf8">Network Watcher: show-next-hop · test-ip-flow · effective-nsg</text>
+
+  <rect x="868" y="556" width="388" height="142" rx="12" fill="#11192a" stroke="#34d399" stroke-width="1.2"/>
+  <text x="884" y="579" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="800" fill="#34d399">Delivery &amp; FinOps · Terraform + OIDC CI/CD</text>
+  <text x="884" y="600" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" fill="#cbd5e1">• GitHub Actions OIDC (zero static secrets · contents: read)</text>
+  <text x="884" y="619" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" fill="#cbd5e1">• Azure Storage RBAC Remote State (use_azuread_auth=true)</text>
+  <text x="884" y="638" font-family="Segoe UI, Arial, sans-serif" font-size="10.8" fill="#cbd5e1">• 6 Zero-Cost terraform test Mocks + Trivy + Gitleaks Gate</text>
+  <text x="884" y="661" font-family="Consolas, monospace" font-size="10" fill="#fbbf24">Tags: Project | Environment | Owner | ManagedBy | CostCenter</text>
+  <text x="884" y="680" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#34d399">Lab Cost: ~$0/hr skeleton · destroy.sh zero-orphan cleanup</text>
+</svg>

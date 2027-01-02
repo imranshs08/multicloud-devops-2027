@@ -1,0 +1,13 @@
+# Copy to backend.tf (never commit backend.tf with real subscription/account names).
+# Uses Entra ID RBAC + GitHub Actions OIDC with native Azure Blob Lease locking (zero shared keys).
+
+terraform {
+  backend "azurerm" {
+    resource_group_name  = "rg-tfstate-portfolio-eastus"
+    storage_account_name = "sttfstateportfolio0001"
+    container_name       = "tfstate"
+    key                  = "az-03-secure-vnet-global-peering-nsg/dev.terraform.tfstate"
+    use_azuread_auth     = true
+    use_oidc             = true
+  }
+}
