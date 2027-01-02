@@ -623,6 +623,20 @@ namespace DevOps2027Tracker
             ctrls.Children.Add(goBtn); ctrls.Children.Add(p5Btn); ctrls.Children.Add(finBtn); ctrls.Children.Add(rstBtn);
             sp.Children.Add(ctrls);
 
+            // Pomodoro Break Row (does NOT inflate logged study hours!)
+            WrapPanel brkRow = new WrapPanel { Margin = new Thickness(0, 7, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            brkRow.Children.Add(new TextBlock { Text = host.IsBreakMode ? "BREAK ACTIVE: " : "POMODORO BREAK: ", FontSize = 9.2, FontWeight = FontWeights.Bold, Foreground = host.IsBreakMode ? Theme.Green : Theme.Muted, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 5, 0) });
+            Button b5 = Theme.ActionButton("5m Break", host.IsBreakMode ? Theme.GreenBg : Theme.Card, host.IsBreakMode ? Theme.GreenBorder : Theme.Border, Theme.GreenText, 7, 2, 9.8);
+            b5.Margin = new Thickness(0, 0, 4, 0);
+            b5.ToolTip = "Start a 5-minute Pomodoro recharge countdown (never inflates study hours)";
+            b5.Click += delegate { host.StartBreak(5); onRefresh(); };
+            brkRow.Children.Add(b5);
+            Button b10 = Theme.ActionButton("10m Break", Theme.Card, Theme.Border, Theme.Sky, 7, 2, 9.8);
+            b10.ToolTip = "Start a 10-minute weekend sprint break countdown";
+            b10.Click += delegate { host.StartBreak(10); onRefresh(); };
+            brkRow.Children.Add(b10);
+            sp.Children.Add(brkRow);
+
             // Live Today Category Chips
             if (sum.TodayByCat.Count > 0)
             {

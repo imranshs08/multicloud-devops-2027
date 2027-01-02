@@ -1698,6 +1698,15 @@ namespace DevOps2027Tracker
             }
             string msg = "docs(sync): desktop tracker update (" + DateTime.Now.ToString("yyyy-MM-dd") + ")";
             sb.AppendLine(RunGit("-c user.name=\"Imran Ahmad\" -c user.email=\"imranshs08@gmail.com\" commit -m \"" + msg + "\"").Trim());
+            // Multi-laptop DR safety: pull --rebase --autostash before push; auto-abort if conflict!
+            string pullOut = RunGit("pull --rebase --autostash origin main").Trim();
+            if (pullOut.IndexOf("CONFLICT", StringComparison.OrdinalIgnoreCase) >= 0 || pullOut.IndexOf("could not apply", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                RunGit("rebase --abort");
+                sb.AppendLine("Rebase conflict auto-aborted safely (resolve manually before pushing).");
+                return sb.ToString();
+            }
+            if (!string.IsNullOrEmpty(pullOut)) sb.AppendLine(pullOut);
             sb.AppendLine(RunGit("push origin main").Trim());
             RefreshRepo(true);
             return sb.ToString();
@@ -3278,7 +3287,7 @@ namespace DevOps2027Tracker
             if (_host != null) _host.ApplyWidgetScale();
         }
 
-        private void UpdateTopBar()
+        public void UpdateTopBar()
         {
             bool inSlot;
             string slotTxt = TrackerEngine.StudySlotStatus(out inSlot);
@@ -3629,13 +3638,44 @@ namespace DevOps2027Tracker
             hl.Children.Add(new TextBlock { Text = "Exit Gate: " + wk.Gate, FontSize = 11.5, Foreground = Theme.Muted });
             hTop.Children.Add(hl);
 
+            StackPanel rightHero = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            Button startBlockBtn = Theme.ActionButton("▶ Start Study Block", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 12, 8, 11.5);
+            startBlockBtn.Margin = new Thickness(0, 0, 10, 0);
+            startBlockBtn.ToolTip = "1-click routine: starts Focus Timer, refreshes Git, and opens your #1 zero-skip video, due Q&A, or lab!";
+            startBlockBtn.Click += delegate
+            {
+                if (!_host.TimerRunning) _host.ToggleTimer();
+                _eng.RefreshGitOnlyAsync();
+                VideoItem nextV = _eng.NextUnwatchedVideoToday();
+                if (nextV != null)
+                {
+                    TrackerEngine.OpenUrl(nextV.Url);
+                }
+                else if (_eng.DueQaCount(true) > 0)
+                {
+                    _qaDueOnly = true;
+                    SwitchToTab("qa");
+                    return;
+                }
+                else
+                {
+                    DayExtras exNow = _eng.GetDayExtras(wk, _viewDayIdx);
+                    if (exNow != null && !string.IsNullOrEmpty(exNow.LabUrl))
+                        HandleNavTarget(exNow.LabUrl);
+                }
+                UpdateTopBar();
+                RefreshTimerOnly();
+            };
+            rightHero.Children.Add(startBlockBtn);
+
             Border streakBadge = new Border { Background = Theme.GreenBg, BorderBrush = Theme.GreenBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(16, 8, 16, 8), VerticalAlignment = VerticalAlignment.Center };
             StackPanel sbPanel = new StackPanel();
             sbPanel.Children.Add(new TextBlock { Text = td + " / " + tt + " DONE", FontSize = 14.5, FontWeight = FontWeights.ExtraBold, Foreground = Theme.GreenText, HorizontalAlignment = HorizontalAlignment.Center });
             sbPanel.Children.Add(new TextBlock { Text = "Streak: " + streak + " day" + (streak == 1 ? "" : "s"), FontSize = 10.5, Foreground = Theme.BlueText, HorizontalAlignment = HorizontalAlignment.Center });
             streakBadge.Child = sbPanel;
-            Grid.SetColumn(streakBadge, 1);
-            hTop.Children.Add(streakBadge);
+            rightHero.Children.Add(streakBadge);
+            Grid.SetColumn(rightHero, 1);
+            hTop.Children.Add(rightHero);
             hs.Children.Add(hTop);
 
             Border pb = Theme.ProgressBar(pct, Theme.AccentGradient(), 7);
@@ -5189,6 +5229,7 @@ namespace DevOps2027Tracker
 
         public void SetTimerCategory(string category, int mins, string label, string topic)
         {
+            IsBreakMode = false;
             TimerRunning = false;
             if (_focusTick != null) _focusTick.Stop();
             _timerPresetMins = mins;
@@ -5242,23 +5283,40 @@ namespace DevOps2027Tracker
             if (_widget != null) _widget.Render();
         }
 
+        public bool IsBreakMode { get; private set; }
+
+        public void StartBreak(int mins)
+        {
+            if (mins < 1) mins = 5;
+            IsBreakMode = true;
+            _timerPresetMins = mins;
+            _timerSeconds = mins * 60;
+            TimerLabel = mins + "m Break";
+            TimerRunning = true;
+            if (_focusTick != null) _focusTick.Start();
+            if (_widget != null) _widget.Render();
+            if (_dash != null && _dash.IsVisible) { _dash.UpdateTopBar(); _dash.RefreshTimerOnly(); }
+        }
+
         public void ToggleTimer()
         {
+            if (IsBreakMode && !TimerRunning) IsBreakMode = false;
             if (_timerSeconds <= 0) _timerSeconds = _timerPresetMins * 60;
             TimerRunning = !TimerRunning;
-            if (_eng != null && _eng.State != null)
+            if (!IsBreakMode && _eng != null && _eng.State != null)
             {
                 StudyAnalyticsEngine.EnsureStateLists(_eng.State);
                 _eng.State.ActiveTimer.RecoveredNotice = "";
                 if (TimerRunning) StudyAnalyticsEngine.EnsureActiveSession(_eng, _eng.State.ActiveTimer);
             }
             if (_focusTick != null) { if (TimerRunning) _focusTick.Start(); else _focusTick.Stop(); }
-            PersistTimerSnapshot(TimerRunning);
+            if (!IsBreakMode) PersistTimerSnapshot(TimerRunning);
             if (_widget != null) _widget.Render();
         }
 
         public void ResetTimer()
         {
+            IsBreakMode = false;
             TimerRunning = false;
             if (_focusTick != null) _focusTick.Stop();
             _timerSeconds = _timerPresetMins * 60;
@@ -5314,6 +5372,23 @@ namespace DevOps2027Tracker
             {
                 if (!TimerRunning) return;
                 _timerSeconds--;
+                if (IsBreakMode)
+                {
+                    if (_timerSeconds <= 0)
+                    {
+                        _timerSeconds = 0;
+                        TimerRunning = false;
+                        IsBreakMode = false;
+                        _focusTick.Stop();
+                        try { System.Media.SystemSounds.Asterisk.Play(); } catch { }
+                        NotifyBalloon("Break Complete!", "Recharge done — ready for your next Focus Block!");
+                        if (_dash != null && _dash.IsVisible) _dash.RefreshAll();
+                    }
+                    if (_widget != null && _widget.IsVisible) _widget.UpdateTimerText();
+                    if (_dash != null && _dash.IsVisible) _dash.RefreshTimerOnly();
+                    return;
+                }
+
                 StudySession sess = StudyAnalyticsEngine.EnsureActiveSession(_eng, _eng.State.ActiveTimer);
                 sess.Seconds += 1;
                 sess.EndedUtcIso = DateTime.UtcNow.ToString("o");
@@ -5327,7 +5402,7 @@ namespace DevOps2027Tracker
                     _eng.State.ActiveTimer.ActiveSessionId = "";
                     PersistTimerSnapshot(false);
                     try { System.Media.SystemSounds.Asterisk.Play(); } catch { }
-                    NotifyBalloon("DevOps 2027 Timer Done!", TimerLabel + " complete & logged! (" + sess.Category + " · " + sess.Topic + ")");
+                    NotifyBalloon("DevOps 2027 Timer Done!", TimerLabel + " complete & logged! Click '5m Break' to recharge.");
                     if (_dash != null && _dash.IsVisible) _dash.RefreshAll();
                 }
                 else if (_ticksSinceSave >= 5)
