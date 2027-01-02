@@ -4248,6 +4248,18 @@ namespace DevOps2027Tracker
             kpi.Children.Add(MakeKpiCard("CKA EXAM", ckaD > 0 ? ckaD + "d" : "Due!", "Target: Sun Apr 11, 2027", Theme.Green, -1, 4, 4));
             sp.Children.Add(kpi);
 
+            // Live Cert Exam Domain Readiness Matrix (AZ-104 · CKA · SAA-C03)
+            sp.Children.Add(CertReadinessUI.BuildMatrixSection(
+                _eng,
+                delegate(string labId)
+                {
+                    LabPlaygroundUI.SelectChallenge(labId);
+                    _labsPlaygroundMode = true;
+                    SwitchToTab("labs");
+                },
+                delegate { ExamSimulator.Show(this, _eng, delegate { RefreshAll(); }); }
+            ));
+
             // Active Week hero card
             Border aw = new Border();
             aw.Background = Theme.BrushHex("#0E1A30");

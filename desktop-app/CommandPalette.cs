@@ -44,7 +44,7 @@ namespace DevOps2027Tracker
                 new string[] { "today", "Today's Work", "Daily videos, focus timer, labs, revision, English & 3-Q snap check" },
                 new string[] { "analytics", "Time & Study Analytics", "14-day chart, category & topic hours, weekly/monthly totals & CSV export" },
                 new string[] { "pace", "Pace & Drift Monitor", "Repo-wide schedule health, zero-skip catch-up queue & 16 self-tests" },
-                new string[] { "overview", "Overview & Roadmap", "Overall progress, certs runway & phase breakdown" },
+                new string[] { "overview", "Overview & Cert Readiness Matrix (AZ-104 / CKA / SAA-C03)", "Weighted cert domain readiness, exam countdown & phase breakdown" },
                 new string[] { "skills", "35 Skills Matrix", "All 35 Multi-Cloud & DevOps skills with status & notes links" },
                 new string[] { "weeks", "48-Week Study Plan", "Week-by-week syllabus & dates (Dec 2026 – Nov 2027)" },
                 new string[] { "projects", "18 Portfolio Projects", "Hands-on production projects & capstones" },
