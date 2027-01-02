@@ -77,6 +77,8 @@ namespace DevOps2027Tracker
         public Dictionary<string, bool> Weeks { get; set; }
         public Dictionary<string, bool> Topics { get; set; }
         public Dictionary<string, bool> Projects { get; set; }
+        public Dictionary<string, bool> ProjectSteps { get; set; }
+        public Dictionary<string, string> ProjectUrls { get; set; }
         public Dictionary<string, bool> WatchedVideos { get; set; }
         public Dictionary<string, bool> MasteredQAs { get; set; }
         public Dictionary<string, QaReviewMeta> QaReviews { get; set; }
@@ -103,6 +105,8 @@ namespace DevOps2027Tracker
             Weeks = new Dictionary<string, bool>();
             Topics = new Dictionary<string, bool>();
             Projects = new Dictionary<string, bool>();
+            ProjectSteps = new Dictionary<string, bool>();
+            ProjectUrls = new Dictionary<string, string>();
             WatchedVideos = new Dictionary<string, bool>();
             MasteredQAs = new Dictionary<string, bool>();
             QaReviews = new Dictionary<string, QaReviewMeta>();
@@ -909,6 +913,8 @@ namespace DevOps2027Tracker
                 if (st.Weeks == null) st.Weeks = new Dictionary<string, bool>();
                 if (st.Topics == null) st.Topics = new Dictionary<string, bool>();
                 if (st.Projects == null) st.Projects = new Dictionary<string, bool>();
+                if (st.ProjectSteps == null) st.ProjectSteps = new Dictionary<string, bool>();
+                if (st.ProjectUrls == null) st.ProjectUrls = new Dictionary<string, string>();
                 if (st.WatchedVideos == null) st.WatchedVideos = new Dictionary<string, bool>();
                 if (st.MasteredQAs == null) st.MasteredQAs = new Dictionary<string, bool>();
                 if (st.QaReviews == null) st.QaReviews = new Dictionary<string, QaReviewMeta>();
@@ -3020,7 +3026,9 @@ namespace DevOps2027Tracker
                 },
                 delegate { _host.ToggleTimer(); UpdateTopBar(); if (_activeTab == "today") RefreshTimerOnly(); },
                 delegate { _eng.RefreshRepoAsync(); },
-                delegate { ResourceGuard.TrimIdleMemory(); if (_activeTab == "notes") RenderActiveTab(_eng.CurrentWeek()); }
+                delegate { ResourceGuard.TrimIdleMemory(); if (_activeTab == "notes") RenderActiveTab(_eng.CurrentWeek()); },
+                delegate { ExamSimulator.Show(this, _eng, delegate { RefreshAll(); }); },
+                delegate { CheatSheetDrawer.Show(this); }
             );
             CommandPalette.Show(this, idx);
         }
@@ -3156,6 +3164,12 @@ namespace DevOps2027Tracker
             _topPaceBtn.Click += delegate { SwitchToTab("pace"); };
             tbRight.Children.Add(_topPaceBtn);
 
+            Button cheatBtn = Theme.ActionButton("Cheat Sheet", Theme.Card, Theme.Border, Theme.Muted, 8, 4, 10.5);
+            cheatBtn.Margin = new Thickness(0, 0, 6, 0);
+            cheatBtn.ToolTip = "Floating SRE Cheat-Sheet Drawer (Ctrl+H) — park beside Labs Playground!";
+            cheatBtn.Click += delegate { CheatSheetDrawer.Show(this); };
+            tbRight.Children.Add(cheatBtn);
+
             Button cmdKBtn = Theme.ActionButton("⌘ Ctrl+K", Theme.Card, Theme.BorderStrong, Theme.Sky, 9, 4, 10.5);
             cmdKBtn.Margin = new Thickness(0, 0, 8, 0);
             cmdKBtn.ToolTip = "Global Command Palette (Ctrl+K) — jump to any Lab, Sandbox, Doc, Skill or Q&A";
@@ -3203,7 +3217,7 @@ namespace DevOps2027Tracker
             ftr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             _gitStatusTxt = new TextBlock { FontSize = 10.5, Foreground = Theme.Subtle, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
             ftr.Children.Add(_gitStatusTxt);
-            TextBlock hintTxt = new TextBlock { Text = "Ctrl+K Command Palette  ·  Ctrl+1–9 Tabs  ·  Ctrl+R Refresh  ·  Ctrl+/− Zoom  ·  Esc Exit Max", FontSize = 10, Foreground = Theme.Subtle, VerticalAlignment = VerticalAlignment.Center };
+            TextBlock hintTxt = new TextBlock { Text = "Ctrl+K Palette  ·  Ctrl+H Cheat-Sheet  ·  Ctrl+1–9 Tabs  ·  Ctrl+R Refresh  ·  Ctrl+/− Zoom", FontSize = 10, Foreground = Theme.Subtle, VerticalAlignment = VerticalAlignment.Center };
             Grid.SetColumn(hintTxt, 1);
             ftr.Children.Add(hintTxt);
             ftrWrap.Child = ftr;
@@ -3221,6 +3235,12 @@ namespace DevOps2027Tracker
                 if (ke.Key == Key.K && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
                 {
                     OpenCommandPalette();
+                    ke.Handled = true;
+                    return;
+                }
+                if (ke.Key == Key.H && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
+                {
+                    CheatSheetDrawer.Show(this);
                     ke.Handled = true;
                     return;
                 }
@@ -4619,37 +4639,135 @@ namespace DevOps2027Tracker
 
         private UIElement BuildProjects()
         {
+            string[][] milestones = new string[][] {
+                new string[] { "arch", "Arch" },
+                new string[] { "iac", "IaC/YAML" },
+                new string[] { "cicd", "CI/CD" },
+                new string[] { "obs", "Obs" },
+                new string[] { "readme", "README" },
+                new string[] { "demo", "Demo" }
+            };
+            if (_eng.State.ProjectSteps == null) _eng.State.ProjectSteps = new Dictionary<string, bool>();
+            if (_eng.State.ProjectUrls == null) _eng.State.ProjectUrls = new Dictionary<string, string>();
+
             WrapPanel grid = new WrapPanel();
             for (int i = 0; i < Catalog.Projects.Count; i++)
             {
                 ProjectDef pr = Catalog.Projects[i];
+                ProjectDef cap = pr;
                 bool done = false;
                 _eng.State.Projects.TryGetValue(pr.Id, out done);
 
-                Border card = new Border();
-                card.Width = 340;
-                card.Margin = new Thickness(0, 0, 10, 10);
-                card.Background = done ? Theme.GreenBg : Theme.Panel;
-                card.BorderBrush = done ? Theme.GreenBorder : Theme.Border;
-                card.BorderThickness = new Thickness(1);
-                card.CornerRadius = new CornerRadius(11);
-                card.Padding = new Thickness(13, 11, 13, 11);
-                card.Cursor = Cursors.Hand;
+                int mDone = 0;
+                for (int mi = 0; mi < milestones.Length; mi++)
+                {
+                    bool mv;
+                    if (_eng.State.ProjectSteps.TryGetValue(pr.Id + ":" + milestones[mi][0], out mv) && mv) mDone++;
+                }
+
+                Border card = new Border
+                {
+                    Width = 370,
+                    Margin = new Thickness(0, 0, 10, 10),
+                    Background = done ? Theme.GreenBg : Theme.Panel,
+                    BorderBrush = done ? Theme.GreenBorder : Theme.Border,
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(11),
+                    Padding = new Thickness(13, 11, 13, 11)
+                };
 
                 StackPanel info = new StackPanel();
-                info.Children.Add(new TextBlock { Text = (done ? "✓ " : "○ ") + pr.Id + " · " + pr.Group + " (" + pr.Week + ")", FontSize = 11.5, FontWeight = FontWeights.Bold, Foreground = done ? Theme.GreenText : Theme.Sky });
-                info.Children.Add(new TextBlock { Text = pr.Title, FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = Theme.Text, Margin = new Thickness(0, 3, 0, 0), TextWrapping = TextWrapping.Wrap });
-                card.Child = info;
-                ProjectDef cap = pr;
-                card.MouseLeftButtonUp += delegate
+                Grid hdr = new Grid();
+                hdr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                hdr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                TextBlock ey = new TextBlock { Text = (done ? "✓ " : "○ ") + pr.Id + " · " + pr.Group + " (" + pr.Week + ")", FontSize = 11, FontWeight = FontWeights.Bold, Foreground = done ? Theme.GreenText : Theme.Sky, VerticalAlignment = VerticalAlignment.Center };
+                hdr.Children.Add(ey);
+
+                CheckBox pDoneCb = new CheckBox { Content = done ? " Shipped" : " Mark Done", IsChecked = done, Foreground = done ? Theme.GreenText : Theme.Muted, FontSize = 10.5, FontWeight = FontWeights.SemiBold, Cursor = Cursors.Hand, VerticalAlignment = VerticalAlignment.Center };
+                pDoneCb.Click += delegate
                 {
-                    bool cur;
-                    _eng.State.Projects.TryGetValue(cap.Id, out cur);
-                    bool markDone = !cur;
-                    if (!Theme.ConfirmToggle(cap.Id + " · " + cap.Title, markDone)) return;
-                    _eng.State.Projects[cap.Id] = markDone;
+                    bool target = (pDoneCb.IsChecked == true);
+                    if (!Theme.ConfirmToggle(cap.Id + " · " + cap.Title, target)) { pDoneCb.IsChecked = !target; return; }
+                    _eng.State.Projects[cap.Id] = target;
                     _eng.SaveState();
                 };
+                Grid.SetColumn(pDoneCb, 1); hdr.Children.Add(pDoneCb);
+                info.Children.Add(hdr);
+
+                info.Children.Add(new TextBlock { Text = pr.Title, FontSize = 12.8, FontWeight = FontWeights.SemiBold, Foreground = Theme.Text, Margin = new Thickness(0, 3, 0, 6), TextWrapping = TextWrapping.Wrap });
+
+                // 6-Step Portfolio Milestone Pills + Progress Bar
+                Border pb = Theme.ProgressBar(mDone * 100.0 / milestones.Length, mDone == milestones.Length ? Theme.Green : Theme.Sky, 4);
+                pb.Margin = new Thickness(0, 0, 0, 6);
+                info.Children.Add(pb);
+
+                WrapPanel mRow = new WrapPanel { Margin = new Thickness(0, 0, 0, 7) };
+                for (int mi = 0; mi < milestones.Length; mi++)
+                {
+                    string mk = pr.Id + ":" + milestones[mi][0];
+                    string ml = milestones[mi][1];
+                    bool mOn = false;
+                    _eng.State.ProjectSteps.TryGetValue(mk, out mOn);
+                    Button mb = Theme.ActionButton((mOn ? "✓ " : "") + ml, mOn ? Theme.GreenBg : Theme.Card, mOn ? Theme.GreenBorder : Theme.Border, mOn ? Theme.GreenText : Theme.Muted, 6, 2, 9.5);
+                    mb.Margin = new Thickness(0, 0, 4, 3);
+                    mb.ToolTip = "Toggle portfolio milestone: " + ml;
+                    mb.Click += delegate
+                    {
+                        bool curM = false;
+                        _eng.State.ProjectSteps.TryGetValue(mk, out curM);
+                        _eng.State.ProjectSteps[mk] = !curM;
+                        _eng.SaveState();
+                    };
+                    mRow.Children.Add(mb);
+                }
+                info.Children.Add(mRow);
+
+                // GitHub / Live Demo Proof URL Row
+                string savedUrl = "";
+                _eng.State.ProjectUrls.TryGetValue(pr.Id, out savedUrl);
+                Grid urlRow = new Grid();
+                urlRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                urlRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                TextBox urlTb = new TextBox
+                {
+                    Text = savedUrl ?? "",
+                    Height = 24,
+                    FontSize = 10.2,
+                    Padding = new Thickness(6, 2, 6, 2),
+                    Background = Theme.BrushHex("#060A13"),
+                    Foreground = Theme.Sky,
+                    BorderBrush = Theme.Border,
+                    BorderThickness = new Thickness(1),
+                    ToolTip = "Paste GitHub repo or live demo URL (auto-saves on blur/Enter)"
+                };
+                Action saveUrl = delegate
+                {
+                    string u = (urlTb.Text ?? "").Trim();
+                    string prev = "";
+                    _eng.State.ProjectUrls.TryGetValue(cap.Id, out prev);
+                    if (u != (prev ?? ""))
+                    {
+                        _eng.State.ProjectUrls[cap.Id] = u;
+                        _eng.SaveStateQuiet();
+                    }
+                };
+                urlTb.LostFocus += delegate { saveUrl(); };
+                urlTb.KeyDown += delegate(object s, KeyEventArgs e) { if (e.Key == Key.Enter) saveUrl(); };
+                urlRow.Children.Add(urlTb);
+
+                Button openUrlBtn = Theme.ActionButton("Open ↗", Theme.Card, Theme.BorderStrong, Theme.BlueText, 7, 2, 9.8);
+                openUrlBtn.Margin = new Thickness(5, 0, 0, 0);
+                openUrlBtn.Click += delegate
+                {
+                    saveUrl();
+                    string u = (urlTb.Text ?? "").Trim();
+                    if (!string.IsNullOrEmpty(u)) TrackerEngine.OpenUrl(u);
+                };
+                Grid.SetColumn(openUrlBtn, 1); urlRow.Children.Add(openUrlBtn);
+                info.Children.Add(urlRow);
+
+                card.Child = info;
                 grid.Children.Add(card);
             }
             return grid;
@@ -4852,6 +4970,12 @@ namespace DevOps2027Tracker
                 PopulateQaList();
             };
             wp.Children.Add(dueCb);
+
+            Button examBtn = Theme.ActionButton("Start Timed Exam", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 10, 4, 11);
+            examBtn.Margin = new Thickness(0, 0, 10, 4);
+            examBtn.ToolTip = "Launch Timed Cert / Interview Exam Simulator (10/20/30 Qs, 70% pass bar, auto-SM-2 miss flagging)";
+            examBtn.Click += delegate { ExamSimulator.Show(this, _eng, delegate { RefreshAll(); }); };
+            wp.Children.Add(examBtn);
 
             ComboBox topicBox = new ComboBox { Width = 165, Margin = new Thickness(0, 0, 8, 4), FontSize = 12 };
             topicBox.Items.Add("all");

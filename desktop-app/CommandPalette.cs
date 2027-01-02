@@ -33,7 +33,9 @@ namespace DevOps2027Tracker
             Action<string> searchQa,
             Action toggleTimer,
             Action refreshGit,
-            Action trimRam)
+            Action trimRam,
+            Action openExam,
+            Action openCheatSheet)
         {
             List<PaletteItem> items = new List<PaletteItem>(1024);
 
@@ -61,6 +63,8 @@ namespace DevOps2027Tracker
             }
 
             // 2) Quick Actions
+            Add(items, "ACTION", "#FBBF24", "Start Timed Cert / Interview Exam Simulator", "20-30 Qs under countdown timer, 70% pass bar & auto-SM-2 miss flagging", 94, openExam);
+            Add(items, "ACTION", "#38BDF8", "Open Floating SRE Cheat-Sheet Drawer (Ctrl+H)", "CIDR, Linux/systemd, Git, Docker, K8s CKA, OpenShift 4, Terraform & PromQL", 93, openCheatSheet);
             Add(items, "ACTION", "#FBBF24", "Toggle Focus Timer (Start / Pause)", "Start or pause your active study timer block", 92, toggleTimer);
             Add(items, "ACTION", "#34D399", "Refresh Git & Repo Status", "Re-scan git status, commits & Markdown trackers", 90, refreshGit);
             Add(items, "ACTION", "#38BDF8", "Trim Idle RAM Now", "Run ResourceGuard.TrimIdleMemory() to free unused WorkingSet", 88, trimRam);

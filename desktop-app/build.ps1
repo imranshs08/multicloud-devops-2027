@@ -18,6 +18,8 @@ $src = @(
   (Join-Path $dir "WslConPtySession.cs"),
   (Join-Path $dir "XtermTerminalHost.cs"),
   (Join-Path $dir "CommandPalette.cs"),
+  (Join-Path $dir "ExamSimulator.cs"),
+  (Join-Path $dir "CheatSheetDrawer.cs"),
   (Join-Path $dir "ResourceGuard.cs"),
   (Join-Path $dir "StudyAnalytics.cs"),
   (Join-Path $dir "SandboxCatalog35.cs"),
