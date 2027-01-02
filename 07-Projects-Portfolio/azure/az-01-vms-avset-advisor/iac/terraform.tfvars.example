@@ -1,0 +1,30 @@
+# Copy to terraform.tfvars for local sandbox runs. Never commit real terraform.tfvars!
+project_id   = "AZ-1"
+project_slug = "az01-vm-avset"
+environment  = "dev"
+region       = "eastus"
+owner        = "imran-devops-2027"
+cost_center  = "portfolio-lab"
+
+# Replace with your OpenSSH public key (e.g., cat ~/.ssh/id_ed25519.pub):
+ssh_public_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIReplaceWithYourRealOpenSshPublicKeyHere0000 operator@workstation"
+
+# Supply Windows password ONLY via environment variable when deploy_windows_vm = true:
+#   export TF_VAR_windows_admin_password="<strong-16-char-password>"
+deploy_windows_vm = true
+linux_vm_size     = "Standard_B1s"
+windows_vm_size   = "Standard_B2s"
+data_disk_size_gb = 32
+
+# Keep false in disposable labs to avoid ~$0.19/hr Bastion idle charges and lock friction:
+enable_bastion     = false
+enable_delete_lock = false
+
+auto_shutdown_time     = "2300"
+auto_shutdown_timezone = "India Standard Time"
+log_retention_days     = 30
+alert_email_address    = ""
+
+extra_tags = {
+  PortfolioTrack = "multicloud-devops-2027"
+}

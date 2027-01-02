@@ -1,0 +1,13 @@
+# Copy to backend.tf to store Terraform state remotely in Azure Storage using Entra ID RBAC + OIDC.
+# Uses native Azure Blob leases for atomic state locking and ZERO Storage Account shared keys.
+#
+# terraform {
+#   backend "azurerm" {
+#     resource_group_name  = "rg-tfstate-portfolio"
+#     storage_account_name = "replacewithuniquetfstate"
+#     container_name       = "tfstate"
+#     key                  = "portfolio/az-01/dev/terraform.tfstate"
+#     use_azuread_auth     = true
+#     use_oidc             = true
+#   }
+# }

@@ -1,0 +1,76 @@
+{
+  "title": "AZ-1 — Azure VMs, Availability Set, Disk IOPS & Governance Dashboard",
+  "uid": "az01-vms-avset-advisor-ops",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "1m",
+  "tags": ["azure", "az-1", "vm", "availability-set", "advisor", "backup"],
+  "time": {
+    "from": "now-12h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "VM Compute Utilization (Percentage CPU %)",
+      "datasource": "Azure Monitor Metrics",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "queryType": "Azure Monitor",
+          "metricNamespace": "Microsoft.Compute/virtualMachines",
+          "metricName": "Percentage CPU",
+          "aggregation": "Average"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Memory & Disk Saturation (Available Memory / OS Disk IOPS %)",
+      "datasource": "Azure Monitor Metrics",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "queryType": "Azure Monitor",
+          "metricNamespace": "Microsoft.Compute/virtualMachines",
+          "metricName": "Available Memory Bytes",
+          "aggregation": "Average"
+        },
+        {
+          "queryType": "Azure Monitor",
+          "metricNamespace": "Microsoft.Compute/virtualMachines",
+          "metricName": "OS Disk IOPS Consumed Percentage",
+          "aggregation": "Average"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "VM Heartbeat Freshness (Missing > 5m)",
+      "datasource": "Azure Monitor Logs",
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "queryType": "Azure Log Analytics",
+          "kql": "Heartbeat | summarize LastHeartbeat = max(TimeGenerated) by Computer, ResourceGroup | order by LastHeartbeat asc"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "table",
+      "title": "Resource Lock & Recovery Services Backup Audit (AzureActivity)",
+      "datasource": "Azure Monitor Logs",
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "queryType": "Azure Log Analytics",
+          "kql": "AzureActivity | where OperationNameValue has_any (\"Microsoft.Authorization/locks\", \"Microsoft.RecoveryServices\") | project TimeGenerated, Caller, OperationNameValue, ActivityStatusValue, ResourceGroup | order by TimeGenerated desc"
+        }
+      ]
+    }
+  ]
+}

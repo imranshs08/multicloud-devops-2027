@@ -1,0 +1,29 @@
+flowchart LR
+    subgraph ACCESS["1. Zero-PIP Admin Perimeter"]
+        BASTION["Azure Bastion (Gated)<br/>AzureBastionSubnet /26<br/>HTTPS 443 Only"]
+        NSG["Compute Subnet NSG<br/>Allow :22/:3389 Bastion<br/>Deny Internet SSH/RDP"]
+        LOCK["CanNotDelete Lock (Prod)<br/>+ Managed Boot Diagnostics"]
+    end
+
+    subgraph AVSET["2. VNet 10.10.0.0/16 · Availability Set (2 FD / 5 UD · 99.95% SLA)"]
+        LNX["Linux VM (Ubuntu 24.04)<br/>FD0 · Standard_B1s · SSH Key<br/>+ 32 GiB Managed Data Disk"]
+        WIN["Windows Server 2022 VM<br/>FD1 · Standard_B2s · Auto Patch"]
+        RSV["Recovery Services Vault<br/>Daily Backup · 7d Retention"]
+        ADV["Azure Advisor + Auto-Shutdown<br/>23:00 IST Deallocation"]
+    end
+
+    subgraph OBS["3. Azure Monitor & SecOps"]
+        LAW["Log Analytics (30d)<br/>Perf · Heartbeat · AzureActivity"]
+        ALERTS["3 Metric Alerts<br/>CPU > 85% · Mem < 200MiB · IOPS > 85%"]
+        RB["Action Group + RUNBOOK.md"]
+    end
+
+    BASTION --> NSG
+    NSG --> LNX
+    NSG --> WIN
+    LNX -. daily snapshot .-> RSV
+    ADV -. FinOps .-> LNX
+    ADV -. FinOps .-> WIN
+    LNX -. telemetry .-> LAW
+    WIN -. telemetry .-> LAW
+    LAW --> ALERTS --> RB

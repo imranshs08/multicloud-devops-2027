@@ -41,7 +41,7 @@ window.WEEK_NOTES = {
                 },
                 {
                     "type":  "📝 Deep SRE Notes",
-                    "title":  "Linux (70+ Cmds) Field Manual (10/10 Gates)",
+                    "title":  "Linux (70+ Cmds) Field Manual (10/10 Gates · 4 Diagrams)",
                     "file":  "02-Foundations/03-Linux/linux-notes.md"
                 }
             ],
@@ -73,7 +73,7 @@ window.WEEK_NOTES = {
                 },
                 {
                     "type":  "📝 Deep SRE Notes",
-                    "title":  "Linux (70+ Cmds) Field Manual (10/10 Gates)",
+                    "title":  "Linux (70+ Cmds) Field Manual (10/10 Gates · 4 Diagrams)",
                     "file":  "02-Foundations/03-Linux/linux-notes.md"
                 },
                 {
@@ -394,7 +394,7 @@ window.WEEK_NOTES = {
                 },
                 {
                     "type":  "📝 Deep SRE Notes",
-                    "title":  "Linux (70+ Cmds) Field Manual (10/10 Gates)",
+                    "title":  "Linux (70+ Cmds) Field Manual (10/10 Gates · 4 Diagrams)",
                     "file":  "02-Foundations/03-Linux/linux-notes.md"
                 },
                 {

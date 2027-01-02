@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <style>
+      .bg { fill: #0b1120; }
+      .panel { fill: #11192a; stroke: #334155; stroke-width: 2; rx: 14; }
+      .box-sky { fill: #0f253c; stroke: #38bdf8; stroke-width: 2; rx: 10; }
+      .box-grn { fill: #072f29; stroke: #34d399; stroke-width: 2; rx: 10; }
+      .box-amb { fill: #2c200b; stroke: #fbbf24; stroke-width: 2; rx: 10; }
+      .box-pur { fill: #1e1b4b; stroke: #818cf8; stroke-width: 2; rx: 10; }
+      .box-red { fill: #2d121a; stroke: #f87171; stroke-width: 2; rx: 10; }
+      .chip { fill: #0f172a; stroke: #475569; stroke-width: 1.5; rx: 8; }
+      .t { font-family: 'Segoe UI', Arial, sans-serif; fill: #f8fafc; font-weight: 700; }
+      .m { font-family: 'Segoe UI', Arial, sans-serif; fill: #94a3b8; font-weight: 500; }
+      .sky { font-family: 'Segoe UI', Arial, sans-serif; fill: #7dd3fc; font-weight: 700; }
+      .grn { font-family: 'Segoe UI', Arial, sans-serif; fill: #6ee7b7; font-weight: 700; }
+      .amb { font-family: 'Segoe UI', Arial, sans-serif; fill: #fcd34d; font-weight: 700; }
+      .pur { font-family: 'Segoe UI', Arial, sans-serif; fill: #c7d2fe; font-weight: 700; }
+      .red { font-family: 'Segoe UI', Arial, sans-serif; fill: #fca5a5; font-weight: 700; }
+      .line-sky { stroke: #38bdf8; stroke-width: 2.4; fill: none; }
+      .line-grn { stroke: #34d399; stroke-width: 2.4; fill: none; }
+      .line-amb { stroke: #fbbf24; stroke-width: 2.2; fill: none; stroke-dasharray: 6 5; }
+      .line-pur { stroke: #818cf8; stroke-width: 2.2; fill: none; }
+    </style>
+    <marker id="arrSky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrGrn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrAmb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arrPur" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#818cf8"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="720" class="bg"/>
+
+  <!-- Header -->
+  <text x="640" y="44" text-anchor="middle" class="t" font-size="27">AZ-1: Enterprise Azure VMs (Linux &amp; Windows), Availability Set &amp; Advisor</text>
+  <text x="640" y="70" text-anchor="middle" class="m" font-size="14.5">Zero VM Public IPs · 2 Fault / 5 Update Domains (99.95% SLA) · Managed Disks · Daily Backup · Auto-Shutdown FinOps</text>
+
+  <!-- Column 1: Secure Access & Perimeter -->
+  <rect x="26" y="92" width="256" height="476" class="panel"/>
+  <text x="154" y="122" text-anchor="middle" class="pur" font-size="16">1. Zero-PIP Admin Access</text>
+  <text x="154" y="142" text-anchor="middle" class="m" font-size="11.5">HTTPS 443 Only · No Direct SSH/RDP</text>
+
+  <rect x="44" y="164" width="220" height="94" class="box-pur"/>
+  <text x="154" y="190" text-anchor="middle" class="t" font-size="14.5">Azure Bastion (Gated)</text>
+  <text x="154" y="210" text-anchor="middle" class="pur" font-size="11.5">AzureBastionSubnet (/26)</text>
+  <text x="154" y="228" text-anchor="middle" class="m" font-size="11.5">Browser SSH/RDP over TLS 443</text>
+  <text x="154" y="246" text-anchor="middle" class="m" font-size="11">Toggleable for $0 idle lab</text>
+
+  <rect x="44" y="280" width="220" height="114" class="box-red"/>
+  <text x="154" y="306" text-anchor="middle" class="t" font-size="14">Subnet NSG Guardrail</text>
+  <text x="154" y="328" text-anchor="middle" class="grn" font-size="11.5">Allow :22/:3389 Bastion /26</text>
+  <text x="154" y="348" text-anchor="middle" class="red" font-size="11.5">Deny :22/:3389 Internet</text>
+  <text x="154" y="368" text-anchor="middle" class="m" font-size="11.5">snet-compute: 10.10.1.0/24</text>
+  <text x="154" y="384" text-anchor="middle" class="m" font-size="11">0 Public IPs on VM NICs</text>
+
+  <rect x="44" y="416" width="220" height="132" class="box-sky"/>
+  <text x="154" y="442" text-anchor="middle" class="t" font-size="14">Boot Diag &amp; Lock Guard</text>
+  <text x="154" y="464" text-anchor="middle" class="sky" font-size="11.5">Managed Boot Diagnostics</text>
+  <text x="154" y="484" text-anchor="middle" class="m" font-size="11.5">Serial Console Rescue ($0 SA)</text>
+  <text x="154" y="504" text-anchor="middle" class="amb" font-size="11.5">CanNotDelete Lock (Prod)</text>
+  <text x="154" y="524" text-anchor="middle" class="m" font-size="11">Blocks even Owner deletion</text>
+
+  <line x1="154" y1="258" x2="154" y2="276" class="line-pur" marker-end="url(#arrPur)"/>
+
+  <!-- Column 2: VNet & Availability Set Compute -->
+  <rect x="308" y="92" width="584" height="476" class="panel"/>
+  <text x="600" y="122" text-anchor="middle" class="grn" font-size="16">2. VNet (10.10.0.0/16) · Availability Set (2 FD / 5 UD · 99.95% SLA)</text>
+  <text x="600" y="142" text-anchor="middle" class="m" font-size="11.5">Managed Disks Aligned · System-Assigned Managed Identity · Nightly 23:00 Auto-Shutdown</text>
+
+  <!-- Fault Domain 0: Linux VM -->
+  <rect x="330" y="164" width="260" height="224" class="box-grn"/>
+  <text x="460" y="190" text-anchor="middle" class="grn" font-size="14">Fault Domain 0 · Update Domain 0</text>
+  <text x="460" y="214" text-anchor="middle" class="t" font-size="15">Linux VM (Ubuntu 24.04)</text>
+  <text x="460" y="236" text-anchor="middle" class="m" font-size="12">SKU: Standard_B1s (Lab Default)</text>
+  <text x="460" y="256" text-anchor="middle" class="sky" font-size="11.5">SSH Key Auth Only (No Password)</text>
+  <text x="460" y="276" text-anchor="middle" class="m" font-size="11.5">OS Disk: StandardSSD_LRS (RW)</text>
+  <text x="460" y="296" text-anchor="middle" class="amb" font-size="11.5">+ 32 GiB Managed Data Disk (LUN 0)</text>
+  <text x="460" y="316" text-anchor="middle" class="m" font-size="11.5">System-Assigned Managed Identity</text>
+  <text x="460" y="340" text-anchor="middle" class="grn" font-size="11.5">Private IP Only · Protected by Backup</text>
+  <text x="460" y="366" text-anchor="middle" class="m" font-size="11">Auto-Shutdown: 23:00 IST</text>
+
+  <!-- Fault Domain 1: Windows VM -->
+  <rect x="610" y="164" width="260" height="224" class="box-sky"/>
+  <text x="740" y="190" text-anchor="middle" class="sky" font-size="14">Fault Domain 1 · Update Domain 1</text>
+  <text x="740" y="214" text-anchor="middle" class="t" font-size="15">Windows Server 2022 VM</text>
+  <text x="740" y="236" text-anchor="middle" class="m" font-size="12">SKU: Standard_B2s (Gated Flag)</text>
+  <text x="740" y="256" text-anchor="middle" class="sky" font-size="11.5">Azure Edition · Auto Platform Patch</text>
+  <text x="740" y="276" text-anchor="middle" class="m" font-size="11.5">OS Disk: StandardSSD_LRS (RW)</text>
+  <text x="740" y="296" text-anchor="middle" class="m" font-size="11.5">Complex Password via TF_VAR Only</text>
+  <text x="740" y="316" text-anchor="middle" class="m" font-size="11.5">System-Assigned Managed Identity</text>
+  <text x="740" y="340" text-anchor="middle" class="grn" font-size="11.5">Private IP Only · Bastion RDP</text>
+  <text x="740" y="366" text-anchor="middle" class="m" font-size="11">Auto-Shutdown: 23:00 IST</text>
+
+  <!-- Backup & Auto-Shutdown Row -->
+  <rect x="330" y="410" width="260" height="138" class="box-amb"/>
+  <text x="460" y="436" text-anchor="middle" class="t" font-size="14">Recovery Services Vault</text>
+  <text x="460" y="458" text-anchor="middle" class="amb" font-size="11.5">Daily VM Backup Policy (02:00 UTC)</text>
+  <text x="460" y="478" text-anchor="middle" class="m" font-size="11.5">7-Day Daily Retention · LRS Lab</text>
+  <text x="460" y="498" text-anchor="middle" class="grn" font-size="11.5">Soft-Delete Protected (14d)</text>
+  <text x="460" y="520" text-anchor="middle" class="m" font-size="11">Point-in-Time Disk/VM Restore</text>
+
+  <rect x="610" y="410" width="260" height="138" class="box-pur"/>
+  <text x="740" y="436" text-anchor="middle" class="t" font-size="14">Azure Advisor &amp; FinOps</text>
+  <text x="740" y="458" text-anchor="middle" class="pur" font-size="11.5">Cost · Reliability · Security · Ops</text>
+  <text x="740" y="478" text-anchor="middle" class="m" font-size="11.5">Right-Sizing &amp; Idle VM Detection</text>
+  <text x="740" y="498" text-anchor="middle" class="grn" font-size="11.5">DevTest Nightly Auto-Shutdown</text>
+  <text x="740" y="520" text-anchor="middle" class="m" font-size="11">Mandatory 5 FinOps Tags</text>
+
+  <!-- Column 3: Observability & Alerts -->
+  <rect x="918" y="92" width="336" height="476" class="panel"/>
+  <text x="1086" y="122" text-anchor="middle" class="amb" font-size="16">3. Monitor, KQL &amp; Advisor</text>
+  <text x="1086" y="142" text-anchor="middle" class="m" font-size="11.5">Log Analytics (30d) · Metric Alerts</text>
+
+  <rect x="936" y="164" width="300" height="90" class="box-sky"/>
+  <text x="1086" y="190" text-anchor="middle" class="t" font-size="14.5">Log Analytics Workspace</text>
+  <text x="1086" y="212" text-anchor="middle" class="m" font-size="12">PerGB2018 · 30d Lab Retention</text>
+  <text x="1086" y="232" text-anchor="middle" class="sky" font-size="11.5">Perf · Heartbeat · AzureActivity</text>
+
+  <rect x="936" y="274" width="300" height="142" class="box-amb"/>
+  <text x="1086" y="300" text-anchor="middle" class="t" font-size="14">3 VM Health &amp; Saturation Alerts</text>
+  <text x="1086" y="324" text-anchor="middle" class="red" font-size="11.5">1. Percentage CPU &gt; 85% (5m)</text>
+  <text x="1086" y="344" text-anchor="middle" class="amb" font-size="11.5">2. Available Memory &lt; 200 MiB</text>
+  <text x="1086" y="364" text-anchor="middle" class="pur" font-size="11.5">3. OS Disk IOPS Consumed &gt; 85%</text>
+  <text x="1086" y="386" text-anchor="middle" class="m" font-size="11">+ KQL Heartbeat &amp; Advisor Audit</text>
+  <text x="1086" y="404" text-anchor="middle" class="m" font-size="11">Azure Monitor Action Group</text>
+
+  <rect x="936" y="434" width="300" height="114" class="box-grn"/>
+  <text x="1086" y="460" text-anchor="middle" class="t" font-size="14">3 SRE Outage Runbooks</text>
+  <text x="1086" y="482" text-anchor="middle" class="grn" font-size="11.5">• VM Boot / SSH Lockout Rescue</text>
+  <text x="1086" y="502" text-anchor="middle" class="grn" font-size="11.5">• Disk IOPS Throttling &amp; Resize</text>
+  <text x="1086" y="522" text-anchor="middle" class="grn" font-size="11.5">• Backup Restore &amp; Lock Removal</text>
+
+  <!-- Arrows -->
+  <line x1="264" y1="336" x2="326" y2="276" class="line-sky" marker-end="url(#arrSky)"/>
+  <line x1="460" y1="388" x2="460" y2="406" class="line-amb" marker-end="url(#arrAmb)"/>
+  <line x1="870" y1="260" x2="932" y2="210" class="line-amb" marker-end="url(#arrAmb)"/>
+  <line x1="1086" y1="254" x2="1086" y2="270" class="line-amb" marker-end="url(#arrAmb)"/>
+  <line x1="1086" y1="416" x2="1086" y2="430" class="line-grn" marker-end="url(#arrGrn)"/>
+
+  <!-- Bottom Strip -->
+  <rect x="26" y="586" width="1228" height="106" class="panel"/>
+  <text x="640" y="614" text-anchor="middle" class="t" font-size="15">AZ-1 Governance, Security &amp; FinOps Verification Gates</text>
+
+  <rect x="46" y="630" width="224" height="44" class="chip"/>
+  <text x="158" y="657" text-anchor="middle" class="sky" font-size="13">AvSet: 2 FD / 5 UD</text>
+
+  <rect x="286" y="630" width="224" height="44" class="chip"/>
+  <text x="398" y="657" text-anchor="middle" class="grn" font-size="13">$0 Terraform Mock Tests</text>
+
+  <rect x="526" y="630" width="224" height="44" class="chip"/>
+  <text x="638" y="657" text-anchor="middle" class="pur" font-size="13">GitHub OIDC CI/CD Gate</text>
+
+  <rect x="766" y="630" width="224" height="44" class="chip"/>
+  <text x="878" y="657" text-anchor="middle" class="amb" font-size="13">23:00 Auto-Shutdown</text>
+
+  <rect x="1006" y="630" width="228" height="44" class="chip"/>
+  <text x="1120" y="657" text-anchor="middle" class="red" font-size="13">Trivy + Gitleaks Clean</text>
+</svg>

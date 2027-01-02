@@ -1,12 +1,12 @@
 # Linux (70+ Cmds) — Mastery Tracker & Resource Checklist
 
-> **Domain:** Foundations · **Weeks:** `W02–W03, W23` · **Topic Page:** [detail.html?topic=linux](../../detail.html?topic=linux) · **Last Synced:** `2026-12-30`
+> **Domain:** Foundations · **Weeks:** `W02–W03, W23` · **Topic Page:** [detail.html?topic=linux](../../detail.html?topic=linux) · **Last Synced:** `2027-01-02`
 
 ## Mastery Scorecard (Auto-Synced w/ Desktop App)
 | Pillar | Done / Total | Status | Standard |
 |--------|--------------|--------|----------|
 | **🎥 Videos / Playlists** | **0 / 22** | ⬜ Pending | Auto-updates via `Sync Trackers Now` / `Commit & Push` |
-| **📝 Deep Visual Notes** | **10 / 10 gates** | ✅ Complete | [linux-notes.md](linux-notes.md) + 3 diagrams (FHS/Perms, Boot/systemd, LVM/Inodes/lsof) |
+| **📝 Deep Visual Notes** | **10 / 10 gates** | ✅ Complete | [linux-notes.md](linux-notes.md) + 4 dark-mode diagrams (FHS/Perms, Boot/systemd, LVM/Inodes/lsof, Cloud Resize/Env/Admin) |
 | **🎤 Senior 5-YOE Q&A Bank** | **0 / 22** | ⬜ Pending | Drill cold in Desktop App `Q&A Bank` tab |
 | **🛠️ Hands-On Labs** | **0 / 12** | ⬜ Pending | Zero-skip — finish & clean up every lab |
 
@@ -94,6 +94,6 @@
 | 22 | ⬜ Pending | Safe rsync command to mirror without accidental wipe? |
 
 ## Zero-Skip Next Steps
-1. Watch the targeted resources above (check them off in the Desktop App so auto-sync flips rows to `✅ Done`).
-2. Write `linux-notes.md` passing all 10 rubric gates (with custom `images/` diagrams).
+1. Watch the targeted W02–W03 resources above (check them off in the Desktop App so auto-sync flips rows to `✅ Done`).
+2. Run the safe loop-device LVM live-extend lab (`w2_4`) and custom `systemd` unit lab (`w2_2–w2_3`) in WSL2 Ubuntu, then clean up cleanly (`w2_6`).
 3. Complete all labs/exit gates, master all 22 Q&As cold, then check off **Linux (70+ Cmds)** in [syllabus-tracker.md](../../01-Roadmap/syllabus-tracker.md).

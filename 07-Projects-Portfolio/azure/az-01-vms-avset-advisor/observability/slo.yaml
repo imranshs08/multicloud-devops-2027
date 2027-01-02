@@ -1,0 +1,27 @@
+---
+service: az01-vms-avset-advisor
+tier: availability-set-compute
+window_days: 30
+slos:
+  - name: availability_set_compute_uptime
+    objective_percent: 99.95
+    error_budget_minutes_30d: 21.6
+    sli_definition: "At least one healthy VM across 2 Fault Domains / 5 Update Domains in the Availability Set"
+    burn_rate_alerts:
+      fast_page:
+        short_window: 5m
+        long_window: 1h
+        burn_rate: 14.4
+        severity: critical
+      slow_ticket:
+        short_window: 30m
+        long_window: 6h
+        burn_rate: 6.0
+        severity: warning
+  - name: backup_job_success_rate
+    objective_percent: 99.5
+    sli_definition: "Successful daily Recovery Services Vault VM snapshots / Scheduled daily backups"
+  - name: vm_restore_rto_rpo
+    rto_minutes: 30
+    rpo_minutes: 1440
+    verification_command: "LIVE_VERIFY=true bash demo/verify.sh"

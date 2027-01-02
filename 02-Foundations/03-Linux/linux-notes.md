@@ -116,11 +116,57 @@ sudo lvextend -L +20G -r /dev/vg_data/lv_app
 sudo lvextend -l +100%FREE -r /dev/vg_data/lv_app
 # Note: ext4 can shrink (offline), XFS can ONLY grow (never shrink!)
 
+# Online Cloud Disk Resize Chain (AWS EBS / Azure Managed Disk expanded 50G -> 100G)
+lsblk                                                # confirm raw disk shows 100G
+sudo growpart /dev/nvme0n1 1                         # expand partition 1 online
+sudo pvresize /dev/nvme0n1p1                         # inform LVM of new extents
+sudo lvextend -l +100%FREE -r /dev/vg_data/lv_app    # extend LV + ext4/xfs live
+df -hT /data                                         # verify 100G immediately!
+
 # Always use UUID in /etc/fstab + test with mount -a before reboot!
 blkid /dev/vg_data/lv_app
 # UUID=xxxx-yyyy  /data  xfs  defaults,nofail  0  2
 sudo mount -a && echo "fstab SAFE!"
 ```
+
+### `ext4` vs `XFS` (Enterprise Linux Filesystem Decision Table)
+
+| Dimension | `ext4` (Ubuntu / Debian Default) | `XFS` (RHEL / Rocky / OpenShift RHCOS Default) |
+|-----------|----------------------------------|------------------------------------------------|
+| **Online Grow** | ✅ Yes (`resize2fs` / `lvextend -r`) | ✅ Yes (`xfs_growfs` / `lvextend -r`) |
+| **Shrink Support** | ✅ Offline only (`umount` → `e2fsck` → `resize2fs`) | ❌ **NEVER shrinkable** (must backup, recreate, restore!) |
+| **Inode Allocation** | Fixed at `mkfs.ext4` time (can hit `df -i` 100%!) | **Dynamic inode allocation** (far more resilient to tiny files) |
+| **Large Parallel I/O** | Good | **Excellent** (allocation groups scale across many CPU cores) |
+| **Best Fit** | General root/app volumes needing shrink flexibility | High-throughput DBs, RHEL/OpenShift nodes, multi-TB logs |
+
+### Safe Zero-Risk Loop-Device LVM Live-Extend Drill (`$0` in WSL2 Ubuntu)
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p /tmp/lab-w02
+truncate -s 200M /tmp/lab-w02/disk1.img
+truncate -s 200M /tmp/lab-w02/disk2.img
+L1="$(sudo losetup --find --show /tmp/lab-w02/disk1.img)"
+L2="$(sudo losetup --find --show /tmp/lab-w02/disk2.img)"
+sudo pvcreate "${L1}" "${L2}"
+sudo vgcreate vg_w02 "${L1}"
+sudo lvcreate -L 120M -n lv_app vg_w02
+sudo mkfs.ext4 -q /dev/vg_w02/lv_app
+mkdir -p /tmp/lab-w02/mnt && sudo mount /dev/vg_w02/lv_app /tmp/lab-w02/mnt
+df -h /tmp/lab-w02/mnt
+
+# Live extend with zero unmount!
+sudo vgextend vg_w02 "${L2}"
+sudo lvextend -L +150M -r /dev/vg_w02/lv_app
+df -h /tmp/lab-w02/mnt
+
+# Mandatory clean teardown
+sudo umount /tmp/lab-w02/mnt
+sudo lvremove -y /dev/vg_w02/lv_app && sudo vgremove -y vg_w02 && sudo pvremove -y "${L1}" "${L2}"
+sudo losetup -d "${L1}" "${L2}" && rm -rf /tmp/lab-w02
+```
+
+![Linux Cloud Disk Live-Resize, Shell Env Precedence & Admin Safety](images/linux-storage-resize-users-env.png)
 
 ---
 
@@ -160,10 +206,33 @@ rsync -avz --delete --dry-run /srv/src/ user@host:/srv/dst/
 
 ---
 
-## 6. SSH, Users, Timers & `logrotate`
+## 6. SSH, Users, `sudo`, Environment Vars, Packages, Timers & `logrotate`
 - **SSH Hardening (`/etc/ssh/sshd_config`):** `PermitRootLogin no`, `PasswordAuthentication no`, `PubkeyAuthentication yes`, `AllowUsers deploy`. Use `ed25519` keys; always keep one live SSH session open while testing `sudo sshd -t && sudo systemctl reload sshd`!
+- **Users, Groups & `sudo` Safety (`M09`):**
+  - Core files: `/etc/passwd` (`0644`, UID/GID/shell), `/etc/shadow` (`0640`/`0000`, salted password hashes), `/etc/group` (`0644`).
+  - **Classic Footgun:** `sudo usermod -G docker bob` **replaces** all supplementary groups and **locks Bob out of `sudo`/`wheel`**! Always include `-a` (append): `sudo usermod -aG docker bob`.
+  - Drop least-privilege rules in `/etc/sudoers.d/<team>` (`0440`) and **always validate with `sudo visudo -cf /etc/sudoers.d/<team>`** — a single typo in `/etc/sudoers` breaks `sudo` for everyone!
+- **Environment Variable Precedence (`M06`):**
+  - **Login shell (`ssh`, `su -`):** `/etc/environment` → `/etc/profile` (`/etc/profile.d/*.sh`) → `~/.bash_profile` → `~/.bashrc`.
+  - **Non-login interactive shell (new terminal tab):** skips `/etc/profile`; reads `~/.bashrc`.
+  - **Non-interactive (`cron`, `systemd`, CI):** skips `~/.bashrc` and `~/.profile` completely! Always use absolute paths (`/usr/local/bin/...`) or `EnvironmentFile=/etc/default/app` in `systemd`.
+- **Package Management Parity — RHEL/Rocky (`dnf`/`rpm`) vs Ubuntu/Debian (`apt`/`dpkg`) (`M10`/`M12`):**
+
+| Operation | RHEL / Rocky / Alma (`dnf` / `rpm`) | Ubuntu / Debian (`apt` / `dpkg`) |
+|-----------|-------------------------------------|----------------------------------|
+| Refresh metadata & install | `sudo dnf install -y nginx` | `sudo apt-get update && sudo apt-get install -y nginx` |
+| Security patches only | `sudo dnf upgrade --security -y` | `sudo unattended-upgrade` / security pocket |
+| Find which package owns a binary | `rpm -qf /usr/sbin/ss` | `dpkg -S /usr/sbin/ss` |
+| List all files installed by a package | `rpm -ql nginx` | `dpkg -L nginx` |
+| Repo definitions directory | `/etc/yum.repos.d/*.repo` | `/etc/apt/sources.list.d/*.list` (or `.sources`) |
+
 - **`cron` vs `systemd` Timers:** Timers integrate with `journalctl`, support `Persistent=true` (catches up missed runs after reboot!), CPU/RAM cgroup limits, and `OnCalendar=` syntax.
 - **`logrotate`:** Prevent `lsof +L1` forever — use `postrotate` `kill -USR1` (Nginx) or `copytruncate` (apps that can't reopen FDs). Test safely with `sudo logrotate -d /etc/logrotate.d/app`.
+
+### Security, HA & FinOps Guardrails
+- **Security:** Harden `systemd` services with `NoNewPrivileges=true`, `ProtectSystem=strict`, `PrivateTmp=true`, and non-root `User=`; audit SUID binaries (`find / -xdev -perm -4000`) and restrict `sudo` to exact commands in `/etc/sudoers.d/`.
+- **HA:** Always use `UUID=...` + `nofail` in `/etc/fstab` (and test with `sudo mount -a`), keep `Restart=on-failure` + `RestartSec=5s` in `systemd` units, and prefer `systemctl reload` over `restart` to avoid dropping live sockets.
+- **FinOps:** Cap `systemd-journald` disk usage (`SystemMaxUse=500M` in `/etc/systemd/journald.conf`) and enforce `logrotate` retention so runaway logs never force expensive cloud EBS/Managed Disk expansions.
 
 ---
 
@@ -221,3 +290,12 @@ systemctl --failed; journalctl -p err -b --no-pager | tail -n 20
 
 7. **Q: What are Linux namespaces and cgroups — and why do SREs care?**  
    - **A:** **Namespaces** control what a process can *see* (isolated PIDs, network stack, mounts, hostnames, users). **Cgroups** control what a process can *consume* (CPU quota, memory cap, I/O bandwidth). Together they form the core building blocks of **Docker, containerd, Kubernetes, and OpenShift** — so hitting a container's `memory.max` cgroup triggers `OOMKilled` (exit `137`) even when the host has plenty of free RAM.
+
+8. **Q: An engineer ran `sudo usermod -G docker bob` and suddenly lost `sudo` access on a production server. Why — and how do you prevent `sudoers` lockouts?**  
+   - **A:** Without the **`-a` (append)** flag, `usermod -G` **overwrites** all of Bob's supplementary groups with only `docker`, stripping `sudo`/`wheel` membership immediately. Always run **`sudo usermod -aG docker bob`**. For privilege changes, place scoped rules in `/etc/sudoers.d/<file>` (`chmod 0440`) and validate with **`visudo -c`** before closing your active root/admin session.
+
+9. **Q: Why does a script work when run manually over SSH, yet fail with `command not found` when triggered by `cron` or a `systemd` unit?**  
+   - **A:** Interactive SSH sessions start a **login shell** that sources `/etc/profile`, `~/.bash_profile`, and `~/.bashrc` (populating custom `$PATH` entries like `~/.local/bin`). `cron` and `systemd` spawn **non-interactive, non-login** processes with a minimal default `PATH=/usr/bin:/bin` and ignore `~/.bashrc`. Fix by declaring explicit `PATH=` / `EnvironmentFile=` in the `systemd` unit (or crontab) and using absolute binary paths; inspect live service environments via `tr '\0' '\n' < /proc/<PID>/environ`.
+
+10. **Q: You expanded an AWS EBS / Azure Managed Disk from `50 GB` to `100 GB` in the console, yet `df -h` inside Linux still shows `50 GB`. Walk through the exact zero-downtime fix.**  
+    - **A:** Expanding the cloud block device only enlarges the raw disk (`lsblk` shows `100G`); Linux's partition table, LVM metadata, and filesystem don't expand automatically. Run **`sudo growpart /dev/nvme0n1 1`** to grow the partition online, then for LVM run **`sudo pvresize /dev/nvme0n1p1`** followed by **`sudo lvextend -l +100%FREE -r /dev/vg_data/lv_app`** (`-r` automatically triggers `resize2fs` for `ext4` or `xfs_growfs` for `XFS` with zero unmount or downtime). Confirm the full `100 GB` via `df -hT`.

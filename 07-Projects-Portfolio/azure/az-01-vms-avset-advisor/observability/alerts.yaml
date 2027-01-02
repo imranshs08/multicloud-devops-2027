@@ -1,0 +1,58 @@
+---
+# Azure Monitor KQL & Metric Alert Definitions for AZ-1 (Azure VMs, Availability Set, Backup & Advisor)
+platform: azure-monitor-log-analytics
+workspace_sku: PerGB2018
+retention_days: 30
+alerts:
+  - name: alert-az01-vm-heartbeat-missing
+    severity: Sev1-Critical
+    evaluation_frequency: PT5M
+    window_duration: PT5M
+    threshold_operator: GreaterThanOrEqual
+    threshold: 1
+    description: >-
+      Detects when a monitored Linux or Windows VM stops emitting Heartbeat telemetry
+      for more than 5 minutes (unplanned crash, kernel panic, or unexpected stop).
+    kql_query: |
+      Heartbeat
+      | summarize LastHeartbeat = max(TimeGenerated) by Computer, ResourceGroup
+      | where LastHeartbeat < ago(5m)
+      | order by LastHeartbeat asc
+    runbook: "observability/RUNBOOK.md#incident-1-vm-boot-failure-or-ssh-rdp-lockout-rescue"
+
+  - name: alert-az01-vm-cpu-memory-disk-saturation
+    severity: Sev2-Warning
+    evaluation_frequency: PT5M
+    window_duration: PT5M
+    threshold_operator: GreaterThan
+    threshold: 85
+    description: >-
+      Detects sustained CPU (> 85%), OS Disk IOPS throttling (> 85%), or low available memory
+      indicating right-sizing action needed (correlate with Azure Advisor).
+    kql_query: |
+      Perf
+      | where ObjectName in ("Processor", "Memory", "LogicalDisk")
+      | where CounterName in ("% Processor Time", "% Used Memory", "% Disk Time")
+      | summarize AvgVal = avg(CounterValue) by bin(TimeGenerated, 5m), Computer, CounterName
+      | where AvgVal > 85
+      | order by TimeGenerated desc
+    runbook: "observability/RUNBOOK.md#incident-2-os-data-disk-iops-throttling-and-zero-loss-resize"
+
+  - name: alert-az01-vm-backup-or-lock-modification
+    severity: Sev1-Critical
+    evaluation_frequency: PT5M
+    window_duration: PT15M
+    threshold_operator: GreaterThanOrEqual
+    threshold: 1
+    description: >-
+      Detects Recovery Services Vault backup failures, backup stop-protection events, or
+      removal of CanNotDelete Resource Locks on the AZ-1 Resource Group.
+    kql_query: |
+      AzureActivity
+      | where OperationNameValue has_any (
+          "Microsoft.Authorization/locks/delete",
+          "Microsoft.RecoveryServices/vaults/backupFabrics/protectionContainers/protectedItems/delete"
+        )
+      | project TimeGenerated, Caller, CallerIpAddress, ResourceGroup, OperationNameValue, ActivityStatusValue
+      | order by TimeGenerated desc
+    runbook: "observability/RUNBOOK.md#incident-3-backup-restore-and-cannotdelete-lock-management"
