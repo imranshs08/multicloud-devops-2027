@@ -160,10 +160,16 @@ namespace DevOps2027Tracker
             StringBuilder sb = new StringBuilder();
             for (int i = 0; i < lines.Length; i++)
             {
-                sb.AppendLine(lines[i]);
-                if (lines[i].TrimStart().StartsWith("container_name:"))
+                string ln = lines[i];
+                if (ln.TrimStart().StartsWith("restart:") && ln.Contains("unless-stopped"))
                 {
-                    string indent = lines[i].Substring(0, lines[i].Length - lines[i].TrimStart().Length);
+                    string rIndent = ln.Substring(0, ln.Length - ln.TrimStart().Length);
+                    ln = rIndent + "restart: \"no\"";
+                }
+                sb.AppendLine(ln);
+                if (ln.TrimStart().StartsWith("container_name:"))
+                {
+                    string indent = ln.Substring(0, ln.Length - ln.TrimStart().Length);
                     if (!hasMem)
                     {
                         sb.AppendLine(indent + "mem_limit: " + memLim);

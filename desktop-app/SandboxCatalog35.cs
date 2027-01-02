@@ -87,8 +87,8 @@ namespace DevOps2027Tracker
                 CheckCmd = "(docker ps --format '{{.Names}}' 2>/dev/null | grep -qx 'sb-c1-ops') && (k3d cluster list 2>/dev/null | grep -q 'devops-lab') && echo UP || echo OFF",
                 ComposeYaml =
                     "services:\n" +
-                    "  jenkins:\n    image: jenkins/jenkins:lts-jdk17\n    container_name: sb-c1-jenkins\n    ports: [\"127.0.0.1:8080:8080\",\"127.0.0.1:50000:50000\"]\n    volumes: [jenkins_home:/var/jenkins_home]\n    restart: unless-stopped\n" +
-                    "  ops-toolbox:\n    image: python:3.12-slim\n    container_name: sb-c1-ops\n    command: sleep infinity\n    working_dir: /workspace\n    volumes: [\"./workspace:/workspace\"]\n    restart: unless-stopped\n" +
+                    "  jenkins:\n    image: jenkins/jenkins:lts-jdk17\n    container_name: sb-c1-jenkins\n    ports: [\"127.0.0.1:8080:8080\",\"127.0.0.1:50000:50000\"]\n    volumes: [jenkins_home:/var/jenkins_home]\n    restart: \"no\"\n" +
+                    "  ops-toolbox:\n    image: python:3.12-slim\n    container_name: sb-c1-ops\n    command: sleep infinity\n    working_dir: /workspace\n    volumes: [\"./workspace:/workspace\"]\n    restart: \"no\"\n" +
                     "volumes:\n  jenkins_home:\n",
                 StartCmd = "mkdir -p ~/devops-sandboxes/combo-cicd/workspace && docker compose -f ~/devops-sandboxes/combo-cicd/compose.yaml up -d && (k3d cluster list 2>/dev/null | grep -q 'devops-lab' && k3d cluster start devops-lab || k3d cluster create devops-lab --agents 1 -p '8081:80@loadbalancer') && k3d kubeconfig merge devops-lab --kubeconfig-switch-context",
                 StopCmd = "docker compose -f ~/devops-sandboxes/combo-cicd/compose.yaml stop && (k3d cluster list 2>/dev/null | grep -q 'devops-lab' && k3d cluster stop devops-lab || true)",
@@ -108,7 +108,7 @@ namespace DevOps2027Tracker
                 RamEst = "~2.5–3.2 GB", PortUrl = "http://localhost:8200", Mode = "compose",
                 CheckCmd = "(docker ps --format '{{.Names}}' 2>/dev/null | grep -qx 'sb-c2-vault') && (k3d cluster list 2>/dev/null | grep -q 'devops-lab') && echo UP || echo OFF",
                 ComposeYaml =
-                    "services:\n  vault:\n    image: hashicorp/vault:1.17\n    container_name: sb-c2-vault\n    ports: [\"127.0.0.1:8200:8200\"]\n    environment:\n      VAULT_DEV_ROOT_TOKEN_ID: local-dev-root\n      VAULT_DEV_LISTEN_ADDRESS: 0.0.0.0:8200\n    cap_add: [IPC_LOCK]\n    restart: unless-stopped\n",
+                    "services:\n  vault:\n    image: hashicorp/vault:1.17\n    container_name: sb-c2-vault\n    ports: [\"127.0.0.1:8200:8200\"]\n    environment:\n      VAULT_DEV_ROOT_TOKEN_ID: local-dev-root\n      VAULT_DEV_LISTEN_ADDRESS: 0.0.0.0:8200\n    cap_add: [IPC_LOCK]\n    restart: \"no\"\n",
                 StartCmd = "docker compose -f ~/devops-sandboxes/combo-gitops/compose.yaml up -d && (k3d cluster list 2>/dev/null | grep -q 'devops-lab' && k3d cluster start devops-lab || k3d cluster create devops-lab --agents 1 -p '8081:80@loadbalancer') && k3d kubeconfig merge devops-lab --kubeconfig-switch-context",
                 StopCmd = "docker compose -f ~/devops-sandboxes/combo-gitops/compose.yaml stop && (k3d cluster list 2>/dev/null | grep -q 'devops-lab' && k3d cluster stop devops-lab || true)",
                 DestroyCmd = "docker compose -f ~/devops-sandboxes/combo-gitops/compose.yaml down -v && rm -rf ~/devops-sandboxes/combo-gitops",
@@ -123,7 +123,7 @@ namespace DevOps2027Tracker
                 "combo-sec", "Combos", "COMBO 3", "#F87171",
                 "SonarQube + Local Registry (DevSecOps Gate)", "SAST quality gate + private image registry + Trivy",
                 "~2.5–3.2 GB", "http://localhost:9000",
-                "services:\n  sonarqube:\n    image: sonarqube:lts-community\n    container_name: sb-c3-sonar\n    ports: [\"127.0.0.1:9000:9000\"]\n    environment:\n      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: \"true\"\n    volumes: [sonar_data:/opt/sonarqube/data]\n    restart: unless-stopped\n  registry:\n    image: registry:2\n    container_name: sb-c3-registry\n    ports: [\"127.0.0.1:5000:5000\"]\n    restart: unless-stopped\nvolumes:\n  sonar_data:\n",
+                "services:\n  sonarqube:\n    image: sonarqube:lts-community\n    container_name: sb-c3-sonar\n    ports: [\"127.0.0.1:9000:9000\"]\n    environment:\n      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: \"true\"\n    volumes: [sonar_data:/opt/sonarqube/data]\n    restart: \"no\"\n  registry:\n    image: registry:2\n    container_name: sb-c3-registry\n    ports: [\"127.0.0.1:5000:5000\"]\n    restart: \"no\"\nvolumes:\n  sonar_data:\n",
                 "sb-c3-sonar", "Check Registry", "curl -sS http://localhost:5000/v2/_catalog",
                 "Spins up SonarQube Community (localhost:9000) + local Docker Registry (localhost:5000). Pair with local Trivy & Gitleaks CLIs!",
                 "Default SonarQube first login: admin / admin (prompts to change on first sign-in).",
@@ -134,7 +134,7 @@ namespace DevOps2027Tracker
                 "combo-obs", "Combos", "COMBO 4", "#38BDF8",
                 "Prometheus + Grafana + Loki + Jaeger (Obs Stack)", "Full 3-pillar Metrics, Logs & Traces stack in 1 click!",
                 "~1.4–2.0 GB", "http://localhost:3000",
-                "services:\n  prometheus:\n    image: prom/prometheus:latest\n    container_name: sb-c4-prom\n    ports: [\"127.0.0.1:9090:9090\"]\n    restart: unless-stopped\n  grafana:\n    image: grafana/grafana:latest\n    container_name: sb-c4-grafana\n    ports: [\"127.0.0.1:3000:3000\"]\n    restart: unless-stopped\n  loki:\n    image: grafana/loki:3.1.0\n    container_name: sb-c4-loki\n    ports: [\"127.0.0.1:3100:3100\"]\n    restart: unless-stopped\n  jaeger:\n    image: jaegertracing/all-in-one:latest\n    container_name: sb-c4-jaeger\n    ports: [\"127.0.0.1:16686:16686\",\"127.0.0.1:4317:4317\",\"127.0.0.1:4318:4318\"]\n    restart: unless-stopped\n",
+                "services:\n  prometheus:\n    image: prom/prometheus:latest\n    container_name: sb-c4-prom\n    ports: [\"127.0.0.1:9090:9090\"]\n    restart: \"no\"\n  grafana:\n    image: grafana/grafana:latest\n    container_name: sb-c4-grafana\n    ports: [\"127.0.0.1:3000:3000\"]\n    restart: \"no\"\n  loki:\n    image: grafana/loki:3.1.0\n    container_name: sb-c4-loki\n    ports: [\"127.0.0.1:3100:3100\"]\n    restart: \"no\"\n  jaeger:\n    image: jaegertracing/all-in-one:latest\n    container_name: sb-c4-jaeger\n    ports: [\"127.0.0.1:16686:16686\",\"127.0.0.1:4317:4317\",\"127.0.0.1:4318:4318\"]\n    restart: \"no\"\n",
                 "sb-c4-grafana", "Ports Health", "curl -sS -o /dev/null -w 'prom=%{http_code} ' http://localhost:9090/-/healthy; curl -sS -o /dev/null -w 'graf=%{http_code} ' http://localhost:3000/api/health; curl -sS -o /dev/null -w 'loki=%{http_code} ' http://localhost:3100/ready; curl -sS -o /dev/null -w 'jaeger=%{http_code}\\n' http://localhost:16686",
                 "One-click 3-pillar stack: Grafana (3000), Prometheus (9090), Loki (3100), Jaeger UI (16686) with OTLP gRPC/HTTP (4317/4318)!",
                 "Grafana default login: admin / admin (prompts to update locally).",
@@ -148,7 +148,7 @@ namespace DevOps2027Tracker
                 "aws", "Cloud", "AWS", "#FB923C",
                 "AWS (LocalStack $0 Emulator + CLI Guide)", "S3 · SQS · SNS · DynamoDB · IAM · Lambda locally",
                 "~550 MB", "http://localhost:4566/_localstack/health",
-                "services:\n  localstack:\n    image: localstack/localstack:latest\n    container_name: sb-aws\n    ports: [\"127.0.0.1:4566:4566\"]\n    environment:\n      - SERVICES=s3,sqs,sns,dynamodb,iam,sts,lambda\n    restart: unless-stopped\n",
+                "services:\n  localstack:\n    image: localstack/localstack:latest\n    container_name: sb-aws\n    ports: [\"127.0.0.1:4566:4566\"]\n    environment:\n      - SERVICES=s3,sqs,sns,dynamodb,iam,sts,lambda\n    restart: \"no\"\n",
                 "sb-aws", "Test S3", "AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=us-east-1 aws --endpoint-url=http://localhost:4566 s3 mb s3://demo && AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=us-east-1 aws --endpoint-url=http://localhost:4566 s3 ls",
                 "Real AWS emulator at localhost:4566! For a real AWS account: run 'aws configure sso' in WSL2 and set a $10 AWS Budget alert first.",
                 "LocalStack uses dummy creds test/test strictly on 127.0.0.1:4566.",
@@ -159,7 +159,7 @@ namespace DevOps2027Tracker
                 "azure", "Cloud", "AZURE", "#38BDF8",
                 "Microsoft Azure (Azurite $0 + az CLI Guide)", "Local Blob / Queue / Table storage emulator",
                 "~120 MB", "http://127.0.0.1:10000",
-                "services:\n  azurite:\n    image: mcr.microsoft.com/azure-storage/azurite:latest\n    container_name: sb-azure\n    ports: [\"127.0.0.1:10000:10000\",\"127.0.0.1:10001:10001\",\"127.0.0.1:10002:10002\"]\n    restart: unless-stopped\n",
+                "services:\n  azurite:\n    image: mcr.microsoft.com/azure-storage/azurite:latest\n    container_name: sb-azure\n    ports: [\"127.0.0.1:10000:10000\",\"127.0.0.1:10001:10001\",\"127.0.0.1:10002:10002\"]\n    restart: \"no\"\n",
                 "sb-azure", "az Login Info", "echo 'Real Azure: run az login --use-device-code in WSL2 terminal & set $10 Budget!' && az version 2>/dev/null || echo 'Install CLI Pack C first'",
                 "Azurite emulates Azure Blob (10000), Queue (10001) & Table (10002) locally at $0! For real Azure VNets/RBAC/KV, run 'az login --use-device-code'.",
                 "Zero cloud charges with Azurite. Always run 'az group delete' after real Azure labs.",
@@ -173,7 +173,7 @@ namespace DevOps2027Tracker
                 "hardware", "Foundations", "HW", "#34D399",
                 "Hardware, CPU & Storage IOPS Sandbox", "Isolated Ubuntu container w/ lscpu, fio & free",
                 "~60 MB", "",
-                "services:\n  hw:\n    image: ubuntu:24.04\n    container_name: sb-hardware\n    command: sleep infinity\n    restart: unless-stopped\n",
+                "services:\n  hw:\n    image: ubuntu:24.04\n    container_name: sb-hardware\n    command: sleep infinity\n    restart: \"no\"\n",
                 "sb-hardware", "CPU & RAM", "docker exec sb-hardware sh -c 'nproc; free -h 2>/dev/null || cat /proc/meminfo | head -n 3'",
                 "Safe sandbox container for CPU/memory/IOPS experiments (zero risk to host!). Pair with Labs Playground INC-101..103.",
                 "No auth required.",
@@ -195,21 +195,21 @@ namespace DevOps2027Tracker
                 "        ipv4_address: 172.28.10.10\n" +
                 "      backend:\n" +
                 "        ipv4_address: 172.28.20.10\n" +
-                "    restart: unless-stopped\n" +
+                "    restart: \"no\"\n" +
                 "  web:\n" +
                 "    image: nginx:1.27-alpine\n" +
                 "    container_name: sb-net-web\n" +
                 "    networks:\n" +
                 "      frontend:\n" +
                 "        ipv4_address: 172.28.10.20\n" +
-                "    restart: unless-stopped\n" +
+                "    restart: \"no\"\n" +
                 "  api:\n" +
                 "    image: nginx:1.27-alpine\n" +
                 "    container_name: sb-net-api\n" +
                 "    networks:\n" +
                 "      backend:\n" +
                 "        ipv4_address: 172.28.20.30\n" +
-                "    restart: unless-stopped\n" +
+                "    restart: \"no\"\n" +
                 "networks:\n" +
                 "  frontend:\n" +
                 "    driver: bridge\n" +
@@ -230,7 +230,7 @@ namespace DevOps2027Tracker
                 "linux", "Foundations", "LINUX", "#34D399",
                 "Clean Ubuntu 24.04 Linux Sandbox", "Break things safely inside disposable container!",
                 "~45 MB", "",
-                "services:\n  linux:\n    image: ubuntu:24.04\n    container_name: sb-linux\n    command: sleep infinity\n    restart: unless-stopped\n",
+                "services:\n  linux:\n    image: ubuntu:24.04\n    container_name: sb-linux\n    command: sleep infinity\n    restart: \"no\"\n",
                 "sb-linux", "OS Info", "docker exec sb-linux cat /etc/os-release | head -n 4",
                 "Disposable Ubuntu 24.04 playground — test chmod, awk, sed, cron, users, pipes & rm -rf drills safely!",
                 "Destroy anytime to reset to factory-fresh state in 2 seconds.",
@@ -241,7 +241,7 @@ namespace DevOps2027Tracker
                 "nginx", "Foundations", "NGINX", "#34D399",
                 "Nginx Reverse Proxy (localhost:8090)", "Live HTTP/TLS/rate-limit & header lab",
                 "~25 MB", "http://localhost:8090",
-                "services:\n  nginx:\n    image: nginx:1.27-alpine\n    container_name: sb-nginx\n    ports: [\"127.0.0.1:8090:80\"]\n    restart: unless-stopped\n",
+                "services:\n  nginx:\n    image: nginx:1.27-alpine\n    container_name: sb-nginx\n    ports: [\"127.0.0.1:8090:80\"]\n    restart: \"no\"\n",
                 "sb-nginx", "curl -I", "curl -sS -I http://localhost:8090",
                 "Live Nginx 1.27 proxy on http://localhost:8090. Practice proxy_pass, limit_req_zone, server_tokens off & nginx -t!",
                 "Bound to 127.0.0.1:8090.",
@@ -263,7 +263,7 @@ namespace DevOps2027Tracker
                 "db-ops", "Foundations", "DB", "#60A5FA",
                 "PostgreSQL 16 + Adminer GUI (DB Ops)", "EXPLAIN ANALYZE, indexing, backups & restore",
                 "~160 MB", "http://localhost:8082",
-                "services:\n  postgres:\n    image: postgres:16-alpine\n    container_name: sb-postgres\n    environment:\n      POSTGRES_USER: sre\n      POSTGRES_PASSWORD: local-lab-only-change-me\n      POSTGRES_DB: appdb\n    ports: [\"127.0.0.1:5432:5432\"]\n    volumes: [pgdata:/var/lib/postgresql/data]\n    restart: unless-stopped\n  adminer:\n    image: adminer:latest\n    container_name: sb-adminer\n    ports: [\"127.0.0.1:8082:8080\"]\n    depends_on: [postgres]\n    restart: unless-stopped\nvolumes:\n  pgdata:\n",
+                "services:\n  postgres:\n    image: postgres:16-alpine\n    container_name: sb-postgres\n    environment:\n      POSTGRES_USER: sre\n      POSTGRES_PASSWORD: local-lab-only-change-me\n      POSTGRES_DB: appdb\n    ports: [\"127.0.0.1:5432:5432\"]\n    volumes: [pgdata:/var/lib/postgresql/data]\n    restart: \"no\"\n  adminer:\n    image: adminer:latest\n    container_name: sb-adminer\n    ports: [\"127.0.0.1:8082:8080\"]\n    depends_on: [postgres]\n    restart: \"no\"\nvolumes:\n  pgdata:\n",
                 "sb-postgres", "DB Ready", "docker exec sb-postgres pg_isready -U sre -d appdb",
                 "Postgres 16 (5432) + Adminer Web UI (8082). Login: System=PostgreSQL, Server=postgres, User=sre, DB=appdb.",
                 "Local sandbox only — never reuse default password in prod.",
@@ -310,7 +310,7 @@ namespace DevOps2027Tracker
                 "maven", "SCM & CI/CD", "MVN", "#F87171",
                 "Apache Maven Build Container (JDK 17)", "compile, test, package, dependency:tree",
                 "~120 MB", "",
-                "services:\n  maven:\n    image: maven:3.9-eclipse-temurin-17\n    container_name: sb-maven\n    command: sleep infinity\n    working_dir: /app\n    volumes: [\"./app:/app\"]\n    restart: unless-stopped\n",
+                "services:\n  maven:\n    image: maven:3.9-eclipse-temurin-17\n    container_name: sb-maven\n    command: sleep infinity\n    working_dir: /app\n    volumes: [\"./app:/app\"]\n    restart: \"no\"\n",
                 "sb-maven", "mvn -v", "docker exec sb-maven mvn -version",
                 "Isolated JDK 17 + Maven 3.9 build container mounting ~/devops-sandboxes/maven/app!",
                 "No auth needed.",
@@ -321,7 +321,7 @@ namespace DevOps2027Tracker
                 "jenkins", "SCM & CI/CD", "JENKINS", "#F87171",
                 "Jenkins LTS Controller (localhost:8080)", "Declarative pipelines, Shared Libs & plugins",
                 "~900 MB", "http://localhost:8080",
-                "services:\n  jenkins:\n    image: jenkins/jenkins:lts-jdk17\n    container_name: sb-jenkins\n    ports: [\"127.0.0.1:8080:8080\",\"127.0.0.1:50000:50000\"]\n    volumes: [jenkins_home:/var/jenkins_home]\n    restart: unless-stopped\nvolumes:\n  jenkins_home:\n",
+                "services:\n  jenkins:\n    image: jenkins/jenkins:lts-jdk17\n    container_name: sb-jenkins\n    ports: [\"127.0.0.1:8080:8080\",\"127.0.0.1:50000:50000\"]\n    volumes: [jenkins_home:/var/jenkins_home]\n    restart: \"no\"\nvolumes:\n  jenkins_home:\n",
                 "sb-jenkins", "Admin Pass", "docker exec sb-jenkins cat /var/jenkins_home/secrets/initialAdminPassword",
                 "Click Start -> wait ~20s -> click 'Admin Pass' -> open http://localhost:8080 -> Install suggested plugins!",
                 "Bound to 127.0.0.1:8080.",
@@ -357,7 +357,7 @@ namespace DevOps2027Tracker
                 "terraform", "IaC & Python", "TF", "#A78BFA",
                 "Terraform 1.x Isolated Sandbox", "init, plan, apply, state, modules & LocalStack",
                 "~50 MB", "",
-                "services:\n  tf:\n    image: hashicorp/terraform:1.9\n    container_name: sb-terraform\n    entrypoint: [\"sleep\",\"infinity\"]\n    working_dir: /work\n    volumes: [\"./work:/work\"]\n    restart: unless-stopped\n",
+                "services:\n  tf:\n    image: hashicorp/terraform:1.9\n    container_name: sb-terraform\n    entrypoint: [\"sleep\",\"infinity\"]\n    working_dir: /work\n    volumes: [\"./work:/work\"]\n    restart: \"no\"\n",
                 "sb-terraform", "TF Version", "docker exec sb-terraform terraform -version",
                 "Isolated Terraform 1.9 workspace at ~/devops-sandboxes/terraform/work — pair with LocalStack for $0 AWS plan/apply!",
                 "Zero cloud charges with LocalStack.",
@@ -368,7 +368,7 @@ namespace DevOps2027Tracker
                 "ansible", "IaC & Python", "ANSIBLE", "#F87171",
                 "Ansible Control + Managed Target Pair", "Test real playbooks & changed=0 safely!",
                 "~110 MB", "",
-                "services:\n  ansible-ctrl:\n    image: cytopia/ansible:latest\n    container_name: sb-ansible\n    entrypoint: [\"sleep\",\"infinity\"]\n    working_dir: /playbooks\n    volumes: [\"./playbooks:/playbooks\"]\n    restart: unless-stopped\n  target-1:\n    image: ubuntu:24.04\n    container_name: sb-ansible-t1\n    command: sleep infinity\n    restart: unless-stopped\n",
+                "services:\n  ansible-ctrl:\n    image: cytopia/ansible:latest\n    container_name: sb-ansible\n    entrypoint: [\"sleep\",\"infinity\"]\n    working_dir: /playbooks\n    volumes: [\"./playbooks:/playbooks\"]\n    restart: \"no\"\n  target-1:\n    image: ubuntu:24.04\n    container_name: sb-ansible-t1\n    command: sleep infinity\n    restart: \"no\"\n",
                 "sb-ansible", "Ping Test", "docker exec sb-ansible ansible --version | head -n 3",
                 "Runs Ansible controller + disposable Ubuntu target inside Docker! Test idempotency (changed=0) and --check --diff safely.",
                 "No real servers touched.",
@@ -379,7 +379,7 @@ namespace DevOps2027Tracker
                 "python", "IaC & Python", "PY", "#38BDF8",
                 "Python 3.12 SRE + Boto3 Sandbox", "Scripting, paginators, pytest & API clients",
                 "~60 MB", "",
-                "services:\n  py:\n    image: python:3.12-slim\n    container_name: sb-python\n    command: sleep infinity\n    working_dir: /code\n    volumes: [\"./code:/code\"]\n    restart: unless-stopped\n",
+                "services:\n  py:\n    image: python:3.12-slim\n    container_name: sb-python\n    command: sleep infinity\n    working_dir: /code\n    volumes: [\"./code:/code\"]\n    restart: \"no\"\n",
                 "sb-python", "Py Version", "docker exec sb-python python3 --version",
                 "Clean Python 3.12 container mounting ~/devops-sandboxes/python/code. Pair with LocalStack to test boto3 paginators!",
                 "Zero auth needed.",
@@ -390,7 +390,7 @@ namespace DevOps2027Tracker
                 "flask", "IaC & Python", "FLASK", "#34D399",
                 "Flask + Gunicorn Live API (localhost:5050)", "Test /healthz, /readyz & REST JSON live",
                 "~80 MB", "http://localhost:5050",
-                "services:\n  flask:\n    image: python:3.12-slim\n    container_name: sb-flask\n    ports: [\"127.0.0.1:5050:8080\"]\n    command: sh -c \"pip install -q flask gunicorn && printf 'from flask import Flask,jsonify\\napp=Flask(__name__)\\n@app.route(\"/\")\\ndef i(): return jsonify(ok=True,service=\"devops-sandbox\")\\n' > /app.py && gunicorn -w 2 -b 0.0.0.0:8080 app:app\"\n    restart: unless-stopped\n",
+                "services:\n  flask:\n    image: python:3.12-slim\n    container_name: sb-flask\n    ports: [\"127.0.0.1:5050:8080\"]\n    command: sh -c \"pip install -q flask gunicorn && printf 'from flask import Flask,jsonify\\napp=Flask(__name__)\\n@app.route(\"/\")\\ndef i(): return jsonify(ok=True,service=\"devops-sandbox\")\\n' > /app.py && gunicorn -w 2 -b 0.0.0.0:8080 app:app\"\n    restart: \"no\"\n",
                 "sb-flask", "Test API", "curl -sS http://localhost:5050/",
                 "Live Gunicorn-served Flask API returning JSON on http://localhost:5050!",
                 "Bound to 127.0.0.1:5050.",
@@ -426,7 +426,7 @@ namespace DevOps2027Tracker
                 "sonarqube", "Containers & K8s", "SONAR", "#60A5FA",
                 "SonarQube Community SAST (localhost:9000)", "Code smells, bugs, vulns & Quality Gates",
                 "~1.8 GB", "http://localhost:9000",
-                "services:\n  sonarqube:\n    image: sonarqube:lts-community\n    container_name: sb-sonar\n    ports: [\"127.0.0.1:9000:9000\"]\n    environment:\n      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: \"true\"\n    volumes: [sonar_data:/opt/sonarqube/data]\n    restart: unless-stopped\nvolumes:\n  sonar_data:\n",
+                "services:\n  sonarqube:\n    image: sonarqube:lts-community\n    container_name: sb-sonar\n    ports: [\"127.0.0.1:9000:9000\"]\n    environment:\n      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: \"true\"\n    volumes: [sonar_data:/opt/sonarqube/data]\n    restart: \"no\"\nvolumes:\n  sonar_data:\n",
                 "sb-sonar", "Health", "curl -sS http://localhost:9000/api/system/status",
                 "Full SonarQube Community Server on http://localhost:9000 (takes ~45s to finish initial boot).",
                 "First login: admin / admin (change on login).",
@@ -437,7 +437,7 @@ namespace DevOps2027Tracker
                 "vault", "Containers & K8s", "VAULT", "#FBBF24",
                 "HashiCorp Vault Dev Server (localhost:8200)", "KV v2, policies, K8s auth & dynamic secrets",
                 "~120 MB", "http://localhost:8200",
-                "services:\n  vault:\n    image: hashicorp/vault:1.17\n    container_name: sb-vault\n    ports: [\"127.0.0.1:8200:8200\"]\n    environment:\n      VAULT_DEV_ROOT_TOKEN_ID: local-dev-root\n      VAULT_DEV_LISTEN_ADDRESS: 0.0.0.0:8200\n    cap_add: [IPC_LOCK]\n    restart: unless-stopped\n",
+                "services:\n  vault:\n    image: hashicorp/vault:1.17\n    container_name: sb-vault\n    ports: [\"127.0.0.1:8200:8200\"]\n    environment:\n      VAULT_DEV_ROOT_TOKEN_ID: local-dev-root\n      VAULT_DEV_LISTEN_ADDRESS: 0.0.0.0:8200\n    cap_add: [IPC_LOCK]\n    restart: \"no\"\n",
                 "sb-vault", "KV Test", "VAULT_ADDR=http://127.0.0.1:8200 VAULT_TOKEN=local-dev-root vault kv put secret/demo pass=s3cr3t && VAULT_ADDR=http://127.0.0.1:8200 VAULT_TOKEN=local-dev-root vault kv get secret/demo",
                 "Real HashiCorp Vault UI at http://localhost:8200! Practice KV v2, dynamic DB secrets & ESO integration.",
                 "Local dev token: local-dev-root (NEVER use dev mode in production!).",
@@ -490,7 +490,7 @@ namespace DevOps2027Tracker
                 "prometheus", "Obs & GenAI", "PROM", "#FB923C",
                 "Prometheus Metrics & PromQL (localhost:9090)", "Scrape metrics, test PromQL & burn rates",
                 "~220 MB", "http://localhost:9090",
-                "services:\n  prom:\n    image: prom/prometheus:latest\n    container_name: sb-prom\n    ports: [\"127.0.0.1:9090:9090\"]\n    restart: unless-stopped\n",
+                "services:\n  prom:\n    image: prom/prometheus:latest\n    container_name: sb-prom\n    ports: [\"127.0.0.1:9090:9090\"]\n    restart: \"no\"\n",
                 "sb-prom", "Healthy", "curl -sS http://localhost:9090/-/healthy",
                 "Live Prometheus UI at http://localhost:9090 — self-scrapes localhost:9090/metrics immediately!",
                 "No login required (127.0.0.1 only).",
@@ -501,7 +501,7 @@ namespace DevOps2027Tracker
                 "grafana", "Obs & GenAI", "GRAFANA", "#FB923C",
                 "Grafana + Loki LogQL (3000 / 3100)", "Dashboards-as-code + Loki structured logs",
                 "~420 MB", "http://localhost:3000",
-                "services:\n  grafana:\n    image: grafana/grafana:latest\n    container_name: sb-grafana\n    ports: [\"127.0.0.1:3000:3000\"]\n    restart: unless-stopped\n  loki:\n    image: grafana/loki:3.1.0\n    container_name: sb-loki\n    ports: [\"127.0.0.1:3100:3100\"]\n    restart: unless-stopped\n",
+                "services:\n  grafana:\n    image: grafana/grafana:latest\n    container_name: sb-grafana\n    ports: [\"127.0.0.1:3000:3000\"]\n    restart: \"no\"\n  loki:\n    image: grafana/loki:3.1.0\n    container_name: sb-loki\n    ports: [\"127.0.0.1:3100:3100\"]\n    restart: \"no\"\n",
                 "sb-grafana", "Ready", "curl -sS http://localhost:3000/api/health; echo; curl -sS http://localhost:3100/ready",
                 "Grafana UI at http://localhost:3000 + Loki API at http://localhost:3100!",
                 "Default login: admin / admin.",
@@ -512,7 +512,7 @@ namespace DevOps2027Tracker
                 "opentelemetry", "Obs & GenAI", "OTEL", "#A78BFA",
                 "OpenTelemetry Collector (4319 / 4320)", "OTLP gRPC 4319 / HTTP 4320 (runs side-by-side w/ Jaeger!)",
                 "~120 MB", "http://localhost:13133",
-                "services:\n  otel:\n    image: otel/opentelemetry-collector-contrib:latest\n    container_name: sb-otel\n    ports: [\"127.0.0.1:4319:4317\",\"127.0.0.1:4320:4318\",\"127.0.0.1:13133:13133\"]\n    restart: unless-stopped\n",
+                "services:\n  otel:\n    image: otel/opentelemetry-collector-contrib:latest\n    container_name: sb-otel\n    ports: [\"127.0.0.1:4319:4317\",\"127.0.0.1:4320:4318\",\"127.0.0.1:13133:13133\"]\n    restart: \"no\"\n",
                 "sb-otel", "Ports", "docker ps --filter name=sb-otel --format '{{.Ports}}'",
                 "Real OTel Collector Contrib listening on 4319 (gRPC), 4320 (HTTP) & 13133 (health) — isolated from Jaeger's 4317/4318 so both can run side-by-side!",
                 "No login required.",
@@ -523,7 +523,7 @@ namespace DevOps2027Tracker
                 "jaeger", "Obs & GenAI", "JAEGER", "#38BDF8",
                 "Jaeger Distributed Tracing (localhost:16686)", "Trace waterfalls, spans & OTLP ingest",
                 "~180 MB", "http://localhost:16686",
-                "services:\n  jaeger:\n    image: jaegertracing/all-in-one:latest\n    container_name: sb-jaeger\n    ports: [\"127.0.0.1:16686:16686\",\"127.0.0.1:4317:4317\",\"127.0.0.1:4318:4318\"]\n    restart: unless-stopped\n",
+                "services:\n  jaeger:\n    image: jaegertracing/all-in-one:latest\n    container_name: sb-jaeger\n    ports: [\"127.0.0.1:16686:16686\",\"127.0.0.1:4317:4317\",\"127.0.0.1:4318:4318\"]\n    restart: \"no\"\n",
                 "sb-jaeger", "Check UI", "curl -sS -o /dev/null -w 'HTTP=%{http_code}\\n' http://localhost:16686",
                 "Jaeger All-in-One UI at http://localhost:16686 with native OTLP trace receiver enabled!",
                 "No login required.",
@@ -534,7 +534,7 @@ namespace DevOps2027Tracker
                 "rag", "Obs & GenAI", "RAG", "#A78BFA",
                 "ChromaDB Vector DB for RAG (localhost:8000)", "Embeddings, hybrid search & runbook RAG",
                 "~320 MB", "http://localhost:8000/api/v1/heartbeat",
-                "services:\n  chroma:\n    image: chromadb/chroma:latest\n    container_name: sb-chroma\n    ports: [\"127.0.0.1:8000:8000\"]\n    volumes: [chroma_data:/chroma/chroma]\n    restart: unless-stopped\nvolumes:\n  chroma_data:\n",
+                "services:\n  chroma:\n    image: chromadb/chroma:latest\n    container_name: sb-chroma\n    ports: [\"127.0.0.1:8000:8000\"]\n    volumes: [chroma_data:/chroma/chroma]\n    restart: \"no\"\nvolumes:\n  chroma_data:\n",
                 "sb-chroma", "Heartbeat", "curl -sS http://localhost:8000/api/v1/heartbeat",
                 "Local vector database at http://localhost:8000 powering your CAP-1 SRE Runbook RAG pipeline!",
                 "Zero API keys required for local vector storage.",
@@ -578,7 +578,7 @@ namespace DevOps2027Tracker
                 "streamlit", "Obs & GenAI", "UI", "#F87171",
                 "Streamlit Live Web App (localhost:8501)", "Build CAP-1 RAG UI dashboard live!",
                 "~260 MB", "http://localhost:8501",
-                "services:\n  streamlit:\n    image: python:3.12-slim\n    container_name: sb-streamlit\n    ports: [\"127.0.0.1:8501:8501\"]\n    command: sh -c \"pip install -q streamlit && printf 'import streamlit as st\\nst.title(\"DevOps 2027 CAP-1 Sandbox\")\\nst.success(\"Live Streamlit container running in WSL2!\")\\n' > /app.py && streamlit run /app.py --server.address=0.0.0.0 --server.headless=true\"\n    restart: unless-stopped\n",
+                "services:\n  streamlit:\n    image: python:3.12-slim\n    container_name: sb-streamlit\n    ports: [\"127.0.0.1:8501:8501\"]\n    command: sh -c \"pip install -q streamlit && printf 'import streamlit as st\\nst.title(\"DevOps 2027 CAP-1 Sandbox\")\\nst.success(\"Live Streamlit container running in WSL2!\")\\n' > /app.py && streamlit run /app.py --server.address=0.0.0.0 --server.headless=true\"\n    restart: \"no\"\n",
                 "sb-streamlit", "Check UI", "curl -sS -o /dev/null -w 'HTTP=%{http_code}\\n' http://localhost:8501",
                 "Live Streamlit dashboard running at http://localhost:8501 — ready for your CAP-1 RAG chatbot demo!",
                 "Bound strictly to 127.0.0.1:8501.",
