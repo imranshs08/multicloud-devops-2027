@@ -328,6 +328,88 @@ namespace DevOps2027Tracker
             if (!topics.Contains("general")) topics.Add("general");
             return topics;
         }
+
+        public static string BuildWeeklyRetroMarkdown(TrackerEngine eng)
+        {
+            EnsureStateLists(eng.State);
+            StudySummary sum = ComputeSummary(eng);
+            WeekDef wk = eng.CurrentWeek();
+            PaceReport pace = eng.CurrentPace();
+
+            int skillsDone = 0;
+            for (int i = 0; i < Catalog.Skills.Count; i++)
+            {
+                bool d;
+                if (eng.State.Topics.TryGetValue(Catalog.Skills[i].Slug, out d) && d) skillsDone++;
+            }
+            int weeksDone = eng.State.Weeks.Values.Count(v => v);
+            int projDone = eng.State.Projects.Values.Count(v => v);
+            int qaMastered = eng.State.MasteredQAs.Values.Count(v => v);
+            int qaDue = eng.DueQaCount(true);
+            int labsDone = 0;
+            HashSet<string> labIds = new HashSet<string>();
+            if (eng.State.LabsDone != null)
+                foreach (KeyValuePair<string, bool> kv in eng.State.LabsDone) if (kv.Value) labIds.Add(kv.Key);
+            if (eng.State.LabsMastery != null)
+                foreach (KeyValuePair<string, string> kv in eng.State.LabsMastery) if (!string.IsNullOrEmpty(kv.Value)) labIds.Add(kv.Key);
+            labsDone = labIds.Count;
+            int vidsDone = eng.State.WatchedVideos.Values.Count(v => v);
+
+            StringBuilder md = new StringBuilder();
+            md.AppendLine("# Multi-Cloud & DevOps 2027 — Weekly Retro & Portfolio Summary");
+            md.AppendLine();
+            md.AppendLine("- **Generated:** " + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + " | **Active Week:** `" + wk.Id + "` — " + wk.Title);
+            md.AppendLine("- **Schedule Health:** `" + PaceEngine.LevelBadge(pace.Overall) + "` (" + (pace.Headline ?? "") + ")");
+            md.AppendLine("- **Study Streak:** **" + sum.StreakDays + " day(s)** | **Sessions Logged:** " + sum.SessionCount);
+            md.AppendLine();
+            md.AppendLine("## 1. Curriculum & Hands-On Scorecard");
+            md.AppendLine("| Metric | Completed | Target |");
+            md.AppendLine("|---|---|---|");
+            md.AppendLine("| Core Skills | **" + skillsDone + "** | 35 |");
+            md.AppendLine("| Weekly Modules | **" + weeksDone + "** | 48 |");
+            md.AppendLine("| Hands-On Labs (P1–P12) | **" + labsDone + "** | 106 |");
+            md.AppendLine("| Portfolio Projects | **" + projDone + "** | 18 |");
+            md.AppendLine("| Senior Q&As Mastered | **" + qaMastered + "** (" + qaDue + " due/weak) | " + eng.TotalQaCount() + " |");
+            md.AppendLine("| Videos Watched | **" + vidsDone + "** | — |");
+            md.AppendLine();
+            md.AppendLine("## 2. Study Time Breakdown");
+            md.AppendLine("- **Today:** " + FmtDuration(sum.TodaySec) + " | **This Week (7d):** " + FmtDuration(sum.WeekSec) + " | **This Month (30d):** " + FmtDuration(sum.MonthSec) + " | **All-Time:** " + FmtDuration(sum.TotalSec));
+            if (sum.TotalByCat.Count > 0)
+            {
+                md.AppendLine();
+                md.AppendLine("| Category | Total Time |");
+                md.AppendLine("|---|---|");
+                foreach (KeyValuePair<string, int> kv in sum.TotalByCat.OrderByDescending(x => x.Value))
+                    md.AppendLine("| " + kv.Key + " | " + FmtDuration(kv.Value) + " |");
+            }
+            if (sum.TopicRanking.Count > 0)
+            {
+                md.AppendLine();
+                md.AppendLine("### Top Topics Studied");
+                for (int i = 0; i < Math.Min(6, sum.TopicRanking.Count); i++)
+                    md.AppendLine((i + 1) + ". `" + sum.TopicRanking[i].Key + "` — " + FmtDuration(sum.TopicRanking[i].Value));
+            }
+            if (pace.CatchUps != null && pace.CatchUps.Count > 0)
+            {
+                md.AppendLine();
+                md.AppendLine("## 3. Zero-Skip Catch-Up Priorities");
+                for (int i = 0; i < Math.Min(5, pace.CatchUps.Count); i++)
+                    md.AppendLine("- [" + pace.CatchUps[i].Category + "] **" + pace.CatchUps[i].Title + "** — " + pace.CatchUps[i].Detail);
+            }
+            md.AppendLine();
+            md.AppendLine("## 4. LinkedIn / GitHub Progress Blurb");
+            md.AppendLine("> Multi-Cloud & DevOps 2027 (" + wk.Id + "): Logged **" + FmtDuration(sum.WeekSec) + "** this week (" + FmtDuration(sum.TotalSec) + " total), completed **" + labsDone + "/106** live WSL2 SRE incident labs, **" + skillsDone + "/35** core skills, and mastered **" + qaMastered + "** senior interview Q&As. Repo: https://github.com/imranshs08/multicloud-devops-2027");
+            return md.ToString();
+        }
+
+        public static string SaveWeeklyRetroMarkdown(TrackerEngine eng)
+        {
+            string dir = IOPath.Combine(eng.RepoRoot, "01-Roadmap", "weekly-retros");
+            if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
+            string path = IOPath.Combine(dir, "retro-" + DateTime.Today.ToString("yyyy-MM-dd") + ".md");
+            File.WriteAllText(path, BuildWeeklyRetroMarkdown(eng), new UTF8Encoding(false));
+            return path;
+        }
     }
 
     public static class StudyAnalyticsUI
@@ -545,6 +627,40 @@ namespace DevOps2027Tracker
             tl.Children.Add(new TextBlock { Text = "Accumulates every focused second across Day, Week, Month, Category & Topic — survives abrupt closes & power loss!", FontSize = 11.2, Foreground = Theme.Muted, Margin = new Thickness(0, 2, 0, 0) });
             tg.Children.Add(tl);
 
+            WrapPanel actBtns = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+
+            Button copyRetroBtn = Theme.ActionButton("Copy Weekly Retro (MD)", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 11, 6, 11);
+            copyRetroBtn.Margin = new Thickness(0, 0, 6, 0);
+            copyRetroBtn.ToolTip = "Copies a ready-to-paste Markdown retro & LinkedIn/GitHub progress blurb to your clipboard";
+            copyRetroBtn.Click += delegate
+            {
+                try
+                {
+                    Clipboard.SetText(StudyAnalyticsEngine.BuildWeeklyRetroMarkdown(eng));
+                    copyRetroBtn.Content = "Copied Retro!";
+                    System.Windows.Threading.DispatcherTimer rt = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1600) };
+                    rt.Tick += delegate { rt.Stop(); copyRetroBtn.Content = "Copy Weekly Retro (MD)"; };
+                    rt.Start();
+                }
+                catch { }
+            };
+            actBtns.Children.Add(copyRetroBtn);
+
+            Button saveRetroBtn = Theme.ActionButton("Save Retro .md", Theme.Card, Theme.Indigo, Theme.Indigo, 11, 6, 11);
+            saveRetroBtn.Margin = new Thickness(0, 0, 6, 0);
+            saveRetroBtn.ToolTip = "Saves Markdown report to 01-Roadmap/weekly-retros/retro-YYYY-MM-DD.md";
+            saveRetroBtn.Click += delegate
+            {
+                try
+                {
+                    string path = StudyAnalyticsEngine.SaveWeeklyRetroMarkdown(eng);
+                    saveRetroBtn.Content = "Saved Retro!";
+                    System.Diagnostics.Process.Start("explorer.exe", "/select,\"" + path + "\"");
+                }
+                catch { }
+            };
+            actBtns.Children.Add(saveRetroBtn);
+
             Button csvBtn = Theme.ActionButton("Export CSV", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 12, 6, 11);
             csvBtn.Click += delegate
             {
@@ -556,7 +672,8 @@ namespace DevOps2027Tracker
                 }
                 catch { }
             };
-            Grid.SetColumn(csvBtn, 1); tg.Children.Add(csvBtn);
+            actBtns.Children.Add(csvBtn);
+            Grid.SetColumn(actBtns, 1); tg.Children.Add(actBtns);
             topBar.Child = tg;
             root.Children.Add(topBar);
 

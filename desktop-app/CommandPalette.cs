@@ -64,6 +64,10 @@ namespace DevOps2027Tracker
             Add(items, "ACTION", "#FBBF24", "Toggle Focus Timer (Start / Pause)", "Start or pause your active study timer block", 92, toggleTimer);
             Add(items, "ACTION", "#34D399", "Refresh Git & Repo Status", "Re-scan git status, commits & Markdown trackers", 90, refreshGit);
             Add(items, "ACTION", "#38BDF8", "Trim Idle RAM Now", "Run ResourceGuard.TrimIdleMemory() to free unused WorkingSet", 88, trimRam);
+            Add(items, "ACTION", "#A78BFA", "Copy Weekly Retro & Portfolio Summary (Markdown)", "Generate live Markdown weekly scorecard + LinkedIn/GitHub blurb into clipboard", 87, delegate
+            {
+                try { Clipboard.SetText(StudyAnalyticsEngine.BuildWeeklyRetroMarkdown(eng)); } catch { }
+            });
 
             // 3) 39 Sandbox Playgrounds
             List<SandboxCardSpec> sandboxes = SandboxCatalog35.BuildAll39();
