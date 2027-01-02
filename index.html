@@ -335,6 +335,7 @@
         </div>
         <div class="hero-pill">Dec 28, 2026 – Dec 26, 2027 · 48 Wks · 960h</div>
       </div>
+      <div id="liveStatsBar" style="display:none;margin-top:10px;padding:8px 12px;border-radius:10px;background:rgba(15,23,42,0.82);border:1px solid rgba(56,189,248,0.28);font-size:0.78rem;color:#cbd5e1;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;"></div>
       <div class="link-groups">
         <div class="link-col">
           <span class="link-lbl">Plan &amp; Labs</span>
@@ -431,6 +432,21 @@
 
   <script src="data/week-notes.js"></script>
   <script src="data/progress-sync.js"></script>
+  <script src="data/live-stats.js"></script>
+  <script>
+    (function renderLiveStats() {
+      const s = window.LIVE_STATS;
+      const bar = document.getElementById("liveStatsBar");
+      if (!s || !bar) { if (bar) bar.style.display = "none"; return; }
+      const fmtM = m => m >= 60 ? (Math.floor(m / 60) + "h " + String(m % 60).padStart(2, "0") + "m") : (m + "m");
+      bar.style.display = "flex";
+      bar.innerHTML =
+        `<span><strong style="color:#38bdf8">Desktop Sync (${s.activeWeek})</strong> · Streak: <strong style="color:#34d399">${s.streakDays}d</strong> · 7d: <strong>${fmtM(s.weekMinutes)}</strong> · Total: <strong>${fmtM(s.totalMinutes)}</strong> · Labs: <strong style="color:#34d399">${s.labsDone}/${s.labsTotal}</strong> · Q&As: <strong style="color:#a78bfa">${s.qaMastered}/${s.qaTotal}</strong></span>` +
+        `<span style="color:#94a3b8;font-size:0.74rem">Pace: <strong style="color:#fbbf24">${s.paceLevel}</strong> · Synced ${s.updatedAt}</span>`;
+      const lu = document.getElementById("lastUpdated");
+      if (lu && s.updatedAt) lu.textContent = "Desktop synced: " + s.updatedAt;
+    })();
+  </script>
   <script>
     const WEEKS = [
       ["W01", "p1", "Mon Dec 28, 2026 – Sun Jan 03, 2027", "Hardware & Deep Networking / CIDR Mastery", "Paper CIDR Split Drill"],

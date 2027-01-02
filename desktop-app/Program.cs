@@ -1533,12 +1533,15 @@ namespace DevOps2027Tracker
                 }
             }
 
-            // 2) Sync window.TOPIC_STATUS in data/week-notes.js from WatchedVideos + explicit Topics
+            // 2) Sync window.TOPIC_STATUS in data/week-notes.js + public window.LIVE_STATS in data/live-stats.js
             bool wnChanged = SyncWeekNotesTopicStatus();
+            bool lsChanged = StudyAnalyticsEngine.WriteLiveStatsJs(this);
 
-            if (rowsUpdated == 0 && !wnChanged)
+            if (rowsUpdated == 0 && !wnChanged && !lsChanged)
                 return "Trackers already in sync with progress.json (0 changes).";
-            return "Auto-synced " + rowsUpdated + " video row(s) across " + filesUpdated + " Markdown file(s)" + (wnChanged ? " + data/week-notes.js." : ".");
+            return "Auto-synced " + rowsUpdated + " video row(s) across " + filesUpdated + " Markdown file(s)"
+                + (wnChanged ? " + data/week-notes.js" : "")
+                + (lsChanged ? " + data/live-stats.js" : "") + ".";
         }
 
         private bool SyncWeekNotesTopicStatus()
@@ -1627,6 +1630,7 @@ namespace DevOps2027Tracker
             string[] allow = new string[] {
                 "desktop-app/progress.json",
                 "data/week-notes.js",
+                "data/live-stats.js",
                 "01-Roadmap", "02-Foundations", "03-AWS", "04-Azure",
                 "05-DevOps-Tools", "06-GenAI-AIOps", "07-Projects-Portfolio",
                 "08-Certifications", "09-Interview-Prep", "10-Career-and-SoftSkills", "11-OpenShift"
