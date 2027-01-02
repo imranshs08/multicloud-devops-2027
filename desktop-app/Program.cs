@@ -5027,6 +5027,7 @@ namespace DevOps2027Tracker
             base.OnStartup(e);
             Theme.InstallGlobalStyles(this);
             _eng = new TrackerEngine();
+            VendorLoader.Install(_eng.RepoRoot);
             ResourceGuard.InstallCrashLogger(this, IOPath.Combine(_eng.RepoRoot, "desktop-app"));
             RestoreTimerFromDisk();
             _widget = new WidgetWindow(_eng, this);

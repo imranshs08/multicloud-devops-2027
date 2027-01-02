@@ -274,19 +274,31 @@ namespace DevOps2027Tracker
         }
 
         private static bool _stateHooked = false;
+        private static string _termStatusLabel = XtermTerminalHost.IsXtermActive ? "Connected (xterm.js + ConPTY)" : "Idle";
         private static void EnsureShell(Dispatcher disp)
         {
             _uiDisp = disp;
             if (!_stateHooked)
             {
                 _stateHooked = true;
-                WslConhostSession.OnStateChanged += delegate(string st)
+                XtermTerminalHost.OnStateChanged += delegate(string st)
                 {
+                    _termStatusLabel = st;
                     if (_uiDisp == null) return;
                     _uiDisp.BeginInvoke(new Action(delegate
                     {
                         if (_activeStatusTb != null)
-                            _activeStatusTb.Text = "NATIVE WSL2 PTY  ·  " + st;
+                            _activeStatusTb.Text = "WSL2 xterm.js · " + st;
+                    }));
+                };
+                WslConhostSession.OnStateChanged += delegate(string st)
+                {
+                    if (XtermTerminalHost.IsXtermActive || _uiDisp == null) return;
+                    _termStatusLabel = st;
+                    _uiDisp.BeginInvoke(new Action(delegate
+                    {
+                        if (_activeStatusTb != null)
+                            _activeStatusTb.Text = "NATIVE WSL2 PTY · " + st;
                     }));
                 };
             }
@@ -295,11 +307,13 @@ namespace DevOps2027Tracker
         private static void InjectAndRun(string cmd, bool echoLine)
         {
             if (string.IsNullOrEmpty(cmd)) return;
-            WslConhostSession.SendTextAsync(cmd, true, _uiDisp);
+            if (XtermTerminalHost.IsXtermActive) XtermTerminalHost.SendCommand(cmd, true);
+            else WslConhostSession.SendTextAsync(cmd, true, _uiDisp);
         }
 
         private static void PasteClipboardToConhost()
         {
+            if (XtermTerminalHost.IsXtermActive) { XtermTerminalHost.PasteClipboard(); return; }
             try
             {
                 if (Clipboard.ContainsText())
@@ -1125,7 +1139,7 @@ namespace DevOps2027Tracker
             termHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             termHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             string lastSt = _lastStatus.ContainsKey(cur.Id) ? ("  ·  " + _lastStatus[cur.Id]) : "";
-            string statusLbl = "NATIVE WSL2 PTY  ·  Ubuntu-24.04" + lastSt;
+            string statusLbl = (XtermTerminalHost.IsXtermActive ? "WSL2 xterm.js · " + _termStatusLabel : "NATIVE WSL2 PTY · Ubuntu-24.04") + lastSt;
             TextBlock stTb = new TextBlock { Text = statusLbl, FontSize = 10.3, FontWeight = FontWeights.Bold, Foreground = Theme.Green, VerticalAlignment = VerticalAlignment.Center };
             _activeStatusTb = stTb;
             termHdr.Children.Add(stTb);
@@ -1133,43 +1147,51 @@ namespace DevOps2027Tracker
             WrapPanel tBtns = new WrapPanel();
             Button setupBtn = Theme.ActionButton("Setup", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 8, 3, 10.2);
             setupBtn.Margin = new Thickness(0, 0, 4, 0);
-            setupBtn.Click += delegate { WslConhostSession.SendTextAsync(cur.SetupCmd, true, disp); };
+            setupBtn.Click += delegate { InjectAndRun(cur.SetupCmd, true); };
             tBtns.Children.Add(setupBtn);
 
             Button starterBtn = Theme.ActionButton("Starter", Theme.Card, Theme.Border, Theme.Sky, 8, 3, 10.2);
             starterBtn.Margin = new Thickness(0, 0, 4, 0);
             starterBtn.ToolTip = "Types starter command onto your real bash prompt (press Enter to run)";
-            starterBtn.Click += delegate { WslConhostSession.SendTextAsync((cur.StarterCmd ?? "").Replace("\n", " ; "), false, disp); };
+            starterBtn.Click += delegate
+            {
+                string st = (cur.StarterCmd ?? "").Replace("\n", " ; ");
+                if (XtermTerminalHost.IsXtermActive) XtermTerminalHost.SendCommand(st, false);
+                else WslConhostSession.SendTextAsync(st, false, disp);
+            };
             tBtns.Children.Add(starterBtn);
 
             Button pasteBtn = Theme.ActionButton("Paste", Theme.Card, Theme.Sky, Theme.Sky, 8, 3, 10.2);
             pasteBtn.Margin = new Thickness(0, 0, 4, 0);
-            pasteBtn.ToolTip = "Paste clipboard text right into the live bash prompt (or Right-click / Shift+Insert)";
+            pasteBtn.ToolTip = "Paste clipboard text right into the live bash prompt (or Ctrl+V / Right-click)";
             pasteBtn.Click += delegate { PasteClipboardToConhost(); };
             tBtns.Children.Add(pasteBtn);
 
-            bool qeOn = WslConhostSession.QuickEditEnabled;
-            Button selBtn = Theme.ActionButton(qeOn ? "Select: ON" : "Select", qeOn ? Theme.BrushArgb(255, 45, 36, 15) : Theme.Card, qeOn ? Theme.Warn : Theme.Border, qeOn ? Theme.Warn : Theme.Muted, 8, 3, 10.2);
-            selBtn.Margin = new Thickness(0, 0, 4, 0);
-            selBtn.ToolTip = "OFF by default so clicking NEVER freezes WSL2 output! Toggle ON only when dragging mouse to copy output.";
-            selBtn.Click += delegate { WslConhostSession.SetQuickEdit(!WslConhostSession.QuickEditEnabled); refreshUi(); };
-            tBtns.Children.Add(selBtn);
+            if (!XtermTerminalHost.IsXtermActive)
+            {
+                bool qeOn = WslConhostSession.QuickEditEnabled;
+                Button selBtn = Theme.ActionButton(qeOn ? "Select: ON" : "Select", qeOn ? Theme.BrushArgb(255, 45, 36, 15) : Theme.Card, qeOn ? Theme.Warn : Theme.Border, qeOn ? Theme.Warn : Theme.Muted, 8, 3, 10.2);
+                selBtn.Margin = new Thickness(0, 0, 4, 0);
+                selBtn.ToolTip = "OFF by default so clicking NEVER freezes WSL2 output! Toggle ON only when dragging mouse to copy output.";
+                selBtn.Click += delegate { WslConhostSession.SetQuickEdit(!WslConhostSession.QuickEditEnabled); refreshUi(); };
+                tBtns.Children.Add(selBtn);
+            }
 
             Button resetBtn = Theme.ActionButton("Reset Lab", Theme.Card, Theme.Danger, Theme.Danger, 8, 3, 10.2);
             resetBtn.Margin = new Thickness(0, 0, 4, 0);
-            resetBtn.Click += delegate { WslConhostSession.SendTextAsync(cur.ResetCmd, true, disp); };
+            resetBtn.Click += delegate { InjectAndRun(cur.ResetCmd, true); };
             tBtns.Children.Add(resetBtn);
 
             Button clrBtn = Theme.ActionButton("Clear", Theme.Card, Theme.Border, Theme.Muted, 8, 3, 10.2);
             clrBtn.Margin = new Thickness(0, 0, 4, 0);
             clrBtn.ToolTip = "Send Ctrl+L (clears screen, keeps cwd/env alive)";
-            clrBtn.Click += delegate { WslConhostSession.SendCtrlL(disp); };
+            clrBtn.Click += delegate { if (XtermTerminalHost.IsXtermActive) XtermTerminalHost.SendCtrlL(); else WslConhostSession.SendCtrlL(disp); };
             tBtns.Children.Add(clrBtn);
 
             Button ctrlCBtn = Theme.ActionButton("Ctrl+C", Theme.Card, Theme.Warn, Theme.Warn, 8, 3, 10.2);
             ctrlCBtn.Margin = new Thickness(0, 0, 4, 0);
             ctrlCBtn.ToolTip = "Send real SIGINT (0x03) without killing bash";
-            ctrlCBtn.Click += delegate { WslConhostSession.SendCtrlC(disp); };
+            ctrlCBtn.Click += delegate { if (XtermTerminalHost.IsXtermActive) XtermTerminalHost.SendCtrlC(); else WslConhostSession.SendCtrlC(disp); };
             tBtns.Children.Add(ctrlCBtn);
 
             Button rstShellBtn = Theme.ActionButton("Restart", Theme.Card, Theme.Border, Theme.Muted, 8, 3, 10.2);
@@ -1177,9 +1199,13 @@ namespace DevOps2027Tracker
             rstShellBtn.ToolTip = "Restart fresh WSL2 bash PTY session";
             rstShellBtn.Click += delegate
             {
-                int rw = _activeHost != null ? _activeHost.PixelWidth : 640;
-                int rh = _activeHost != null ? _activeHost.PixelHeight : 380;
-                WslConhostSession.RestartAsync(rw, rh, disp);
+                if (XtermTerminalHost.IsXtermActive) XtermTerminalHost.Restart();
+                else
+                {
+                    int rw = _activeHost != null ? _activeHost.PixelWidth : 640;
+                    int rh = _activeHost != null ? _activeHost.PixelHeight : 380;
+                    WslConhostSession.RestartAsync(rw, rh, disp);
+                }
             };
             tBtns.Children.Add(rstShellBtn);
 
@@ -1189,12 +1215,12 @@ namespace DevOps2027Tracker
             Grid.SetColumn(tBtns, 1); termHdr.Children.Add(tBtns);
             tcs.Children.Add(termHdr);
 
-            // 100% REAL EMBEDDED NATIVE WSL2 CONHOST.EXE TERMINAL (Tab, Ctrl+A/E/W/U/K/R/D/Z, SIGINT Ctrl+C, vim, htop, less, ANSI colors!)
+            // VS CODE-GRADE OFFLINE XTERM.JS + CONPTY (with graceful conhost fallback if vendor/ missing!)
             double effTermH = _consoleFull ? Math.Max(_termOutHeight, 520) : (isMaximized ? Math.Max(_termOutHeight, 460) : _termOutHeight);
-            Border termBorder = new Border { Background = Theme.BrushHex("#04070F"), BorderBrush = Theme.GreenBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(2), Padding = new Thickness(2), Margin = new Thickness(0, 0, 0, 2) };
-            WslConhostHost termHost = new WslConhostHost(disp) { Height = effTermH, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch };
-            _activeHost = termHost;
-            termBorder.Child = termHost;
+            Border termBorder = new Border { Background = Theme.BrushHex("#04070F"), BorderBrush = Theme.GreenBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(XtermTerminalHost.IsXtermActive ? 8 : 2), Padding = new Thickness(2), Margin = new Thickness(0, 0, 0, 2) };
+            UIElement termEl = XtermTerminalHost.GetOrCreateElement(eng.RepoRoot, disp, effTermH);
+            if (!XtermTerminalHost.IsXtermActive && termEl is WslConhostHost) _activeHost = (WslConhostHost)termEl;
+            termBorder.Child = termEl;
             tcs.Children.Add(termBorder);
 
             Thumb hGrip = new Thumb
@@ -1207,17 +1233,20 @@ namespace DevOps2027Tracker
             };
             hGrip.DragDelta += delegate(object s, DragDeltaEventArgs e)
             {
-                double nextH = termHost.Height + e.VerticalChange;
+                double nextH = _termOutHeight + e.VerticalChange;
                 if (nextH < 200) nextH = 200;
                 if (nextH > 780) nextH = 780;
-                termHost.Height = nextH;
                 _termOutHeight = nextH;
+                if (XtermTerminalHost.IsXtermActive) XtermTerminalHost.SetHeight(nextH);
+                else if (_activeHost != null) _activeHost.Height = nextH;
             };
             tcs.Children.Add(hGrip);
 
             tcs.Children.Add(new TextBlock
             {
-                Text = "Real WSL2 bash PTY · Tab, Ctrl+A/E/W/U/K/R/D/Z, Ctrl+C (SIGINT), Ctrl+L, vim/htop/less/sudo & colors work natively! · Click 'Select' only when drag-copying (prevents conhost click-freeze); use 'Paste' or Shift+Insert.",
+                Text = XtermTerminalHost.IsXtermActive
+                    ? "VS Code-grade xterm.js + ConPTY (WSL2) · Tab, Ctrl+A/E/W/U/K/R/D/Z, smart Ctrl+C (copy/SIGINT), Ctrl+V, Right-click paste, vim/htop/less/sudo & truecolor work natively!"
+                    : "Real WSL2 bash PTY · Tab, Ctrl+A/E/W/U/K/R/D/Z, Ctrl+C (SIGINT), Ctrl+L, vim/htop/less/sudo & colors work natively! · Click 'Select' only when drag-copying; use 'Paste' or Shift+Insert.",
                 FontSize = 10,
                 Foreground = Theme.Muted,
                 TextWrapping = TextWrapping.Wrap

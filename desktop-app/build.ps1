@@ -1,4 +1,4 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 $dir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $wpf = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\WPF"
@@ -15,6 +15,8 @@ $src = @(
   (Join-Path $dir "CareerTab.cs"),
   (Join-Path $dir "LabPlaygroundTab.cs"),
   (Join-Path $dir "WslNativeTerminal.cs"),
+  (Join-Path $dir "WslConPtySession.cs"),
+  (Join-Path $dir "XtermTerminalHost.cs"),
   (Join-Path $dir "ResourceGuard.cs"),
   (Join-Path $dir "StudyAnalytics.cs"),
   (Join-Path $dir "SandboxCatalog35.cs"),
@@ -25,14 +27,24 @@ $ico = Join-Path $dir "app.ico"
 $icoArgs = @()
 if (Test-Path $ico) { $icoArgs = @("/win32icon:$ico") }
 
-Write-Host "Compiling DevOps2027Tracker.exe (native WPF, zero external deps)..." -ForegroundColor Cyan
+$vendorDir = Join-Path $dir "vendor"
+$wv2Core = Join-Path $vendorDir "Microsoft.Web.WebView2.Core.dll"
+$wv2Wpf  = Join-Path $vendorDir "Microsoft.Web.WebView2.Wpf.dll"
+$wv2Args = @()
+if ((Test-Path $wv2Core) -and (Test-Path $wv2Wpf)) {
+  Write-Host "WebView2 + xterm.js vendor detected -> building with VS Code-grade ConPTY + xterm.js!" -ForegroundColor Green
+  $wv2Args = @("/define:HAS_WEBVIEW2", "/reference:$wv2Core", "/reference:$wv2Wpf")
+} else {
+  Write-Host "Compiling DevOps2027Tracker.exe (conhost fallback — run setup-terminal-vendor.ps1 for xterm.js)..." -ForegroundColor Cyan
+}
 
 & $csc `
   /nologo `
   /target:winexe `
   /optimize+ `
-  /platform:anycpu `
+  /platform:x64 `
   @icoArgs `
+  @wv2Args `
   /out:$out `
   /reference:"$wpf\PresentationCore.dll" `
   /reference:"$wpf\PresentationFramework.dll" `

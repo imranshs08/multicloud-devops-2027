@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>MD27 WSL2 Terminal</title>
+<link rel="stylesheet" href="https://md27.vendor/xterm/xterm.css" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #04070F;
+    font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+  }
+  #term { width: 100%; height: 100%; padding: 6px 8px 4px 8px; }
+  .xterm { height: 100%; }
+  .xterm-viewport { background-color: #04070F !important; scrollbar-width: thin; scrollbar-color: #1e293b #04070F; }
+  .xterm-viewport::-webkit-scrollbar { width: 8px; }
+  .xterm-viewport::-webkit-scrollbar-track { background: #04070F; }
+  .xterm-viewport::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+  .xterm-viewport::-webkit-scrollbar-thumb:hover { background: #334155; }
+</style>
+</head>
+<body>
+<div id="term"></div>
+<script src="https://md27.vendor/xterm/xterm.js"></script>
+<script src="https://md27.vendor/xterm/addon-fit.js"></script>
+<script>
+(function () {
+  var term = new Terminal({
+    cursorBlink: true,
+    cursorStyle: "block",
+    fontFamily: "Consolas, 'Cascadia Mono', monospace",
+    fontSize: 13.5,
+    lineHeight: 1.2,
+    scrollback: 6000,
+    convertEol: false,
+    allowProposedApi: false,
+    theme: {
+      background: "#04070F",
+      foreground: "#CBD5E1",
+      cursor: "#38BDF8",
+      cursorAccent: "#04070F",
+      selectionBackground: "#1D4ED8",
+      selectionForeground: "#F8FAFC",
+      black: "#0B1120",
+      red: "#F87171",
+      green: "#6EE7B7",
+      yellow: "#FBBF24",
+      blue: "#60A5FA",
+      magenta: "#A78BFA",
+      cyan: "#38BDF8",
+      white: "#CBD5E1",
+      brightBlack: "#475569",
+      brightRed: "#FCA5A5",
+      brightGreen: "#34D399",
+      brightYellow: "#FDE047",
+      brightBlue: "#93C5FD",
+      brightMagenta: "#C4B5FD",
+      brightCyan: "#7DD3FC",
+      brightWhite: "#F8FAFC"
+    }
+  });
+
+  var fitAddon = new FitAddon.FitAddon();
+  term.loadAddon(fitAddon);
+  term.open(document.getElementById("term"));
+
+  function send(msg) {
+    if (window.chrome && window.chrome.webview) {
+      window.chrome.webview.postMessage(msg);
+    }
+  }
+
+  function doFit() {
+    try {
+      fitAddon.fit();
+      send("R:" + term.cols + "," + term.rows);
+    } catch (e) {}
+  }
+
+  // Smart Ctrl+C (copy if selection exists, else real SIGINT \x03!)
+  // Smart Ctrl+V / Ctrl+Shift+V (native clipboard paste into bash!)
+  // Ctrl+Shift+C (copy selection)
+  // Pass EVERYTHING else (Tab, Ctrl+A, Ctrl+E, Ctrl+W, Ctrl+U, Ctrl+K, Ctrl+R, Ctrl+D, Ctrl+Z, Ctrl+L, arrows) straight to bash!
+  term.attachCustomKeyEventHandler(function (ev) {
+    if (ev.type !== "keydown") return true;
+    var k = (ev.key || "").toLowerCase();
+    if (ev.ctrlKey && !ev.altKey && k === "c") {
+      if (term.hasSelection()) {
+        try { navigator.clipboard.writeText(term.getSelection()); } catch (e) {}
+        term.clearSelection();
+        return false;
+      }
+      if (ev.shiftKey) return false;
+      return true; // send real \x03 SIGINT to WSL2!
+    }
+    if (ev.ctrlKey && !ev.altKey && k === "v") {
+      send("P:");
+      return false;
+    }
+    return true;
+  });
+
+  // Right-click smart copy/paste (matches Windows Terminal!)
+  document.getElementById("term").addEventListener("contextmenu", function (ev) {
+    ev.preventDefault();
+    if (term.hasSelection()) {
+      try { navigator.clipboard.writeText(term.getSelection()); } catch (e) {}
+      term.clearSelection();
+    } else {
+      send("P:");
+    }
+  });
+
+  term.onData(function (data) {
+    send("I:" + data);
+  });
+
+  var fitTimer = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(fitTimer);
+    fitTimer = setTimeout(doFit, 45);
+  });
+
+  if (window.chrome && window.chrome.webview) {
+    window.chrome.webview.addEventListener("message", function (ev) {
+      var msg = ev.data;
+      if (typeof msg !== "string" || msg.length < 2) return;
+      var tag = msg.slice(0, 2);
+      var payload = msg.slice(2);
+      if (tag === "O:") {
+        term.write(payload);
+      } else if (tag === "C:") {
+        term.clear();
+      } else if (tag === "F:") {
+        term.focus();
+        doFit();
+      } else if (tag === "Z:") {
+        // Optional font zoom: Z:14
+        var fs = parseFloat(payload);
+        if (fs >= 9 && fs <= 24) { term.options.fontSize = fs; doFit(); }
+      }
+    });
+  }
+
+  setTimeout(function () {
+    doFit();
+    term.focus();
+    send("READY:" + term.cols + "," + term.rows);
+  }, 60);
+})();
+</script>
+</body>
+</html>

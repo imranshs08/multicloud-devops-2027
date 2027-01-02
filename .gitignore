@@ -55,6 +55,7 @@ Thumbs.db
 desktop-app/*.exe
 desktop-app/backups/
 desktop-app/logs/
+desktop-app/vendor/
 
 # Android build outputs
 android-app/**/.gradle/
