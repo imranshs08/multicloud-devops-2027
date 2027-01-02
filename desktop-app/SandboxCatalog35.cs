@@ -90,7 +90,7 @@ namespace DevOps2027Tracker
                     "  jenkins:\n    image: jenkins/jenkins:lts-jdk17\n    container_name: sb-jenkins\n    ports: [\"127.0.0.1:8080:8080\",\"127.0.0.1:50000:50000\"]\n    volumes: [jenkins_home:/var/jenkins_home]\n    restart: unless-stopped\n" +
                     "  ops-toolbox:\n    image: python:3.12-slim\n    container_name: sb-combo-ops\n    command: sleep infinity\n    working_dir: /workspace\n    volumes: [\"./workspace:/workspace\"]\n    restart: unless-stopped\n" +
                     "volumes:\n  jenkins_home:\n",
-                StartCmd = "mkdir -p ~/devops-sandboxes/combo-cicd/workspace && docker compose -f ~/devops-sandboxes/combo-cicd/compose.yaml up -d && (k3d cluster list 2>/dev/null | grep -q 'devops-lab' && k3d cluster start devops-lab || k3d cluster create devops-lab --agents 1 -p '8081:80@loadbalancer')",
+                StartCmd = "mkdir -p ~/devops-sandboxes/combo-cicd/workspace && docker compose -f ~/devops-sandboxes/combo-cicd/compose.yaml up -d && (k3d cluster list 2>/dev/null | grep -q 'devops-lab' && k3d cluster start devops-lab || k3d cluster create devops-lab --agents 1 -p '8081:80@loadbalancer') && k3d kubeconfig merge devops-lab --kubeconfig-switch-context",
                 StopCmd = "docker compose -f ~/devops-sandboxes/combo-cicd/compose.yaml stop && (k3d cluster list 2>/dev/null | grep -q 'devops-lab' && k3d cluster stop devops-lab || true)",
                 DestroyCmd = "docker compose -f ~/devops-sandboxes/combo-cicd/compose.yaml down -v && (k3d cluster list 2>/dev/null | grep -q 'devops-lab' && k3d cluster delete devops-lab || true) && rm -rf ~/devops-sandboxes/combo-cicd",
                 LogsCmd = "docker ps --format 'table {{.Names}}\\t{{.Status}}\\t{{.Ports}}' && kubectl get nodes",
@@ -109,7 +109,7 @@ namespace DevOps2027Tracker
                 CheckCmd = "(docker ps --format '{{.Names}}' 2>/dev/null | grep -qx 'sb-vault') && (k3d cluster list 2>/dev/null | grep -q 'devops-lab') && echo UP || echo OFF",
                 ComposeYaml =
                     "services:\n  vault:\n    image: hashicorp/vault:1.17\n    container_name: sb-vault\n    ports: [\"127.0.0.1:8200:8200\"]\n    environment:\n      VAULT_DEV_ROOT_TOKEN_ID: local-dev-root\n      VAULT_DEV_LISTEN_ADDRESS: 0.0.0.0:8200\n    cap_add: [IPC_LOCK]\n    restart: unless-stopped\n",
-                StartCmd = "docker compose -f ~/devops-sandboxes/combo-gitops/compose.yaml up -d && (k3d cluster list 2>/dev/null | grep -q 'devops-lab' && k3d cluster start devops-lab || k3d cluster create devops-lab --agents 1 -p '8081:80@loadbalancer')",
+                StartCmd = "docker compose -f ~/devops-sandboxes/combo-gitops/compose.yaml up -d && (k3d cluster list 2>/dev/null | grep -q 'devops-lab' && k3d cluster start devops-lab || k3d cluster create devops-lab --agents 1 -p '8081:80@loadbalancer') && k3d kubeconfig merge devops-lab --kubeconfig-switch-context",
                 StopCmd = "docker compose -f ~/devops-sandboxes/combo-gitops/compose.yaml stop && (k3d cluster list 2>/dev/null | grep -q 'devops-lab' && k3d cluster stop devops-lab || true)",
                 DestroyCmd = "docker compose -f ~/devops-sandboxes/combo-gitops/compose.yaml down -v && rm -rf ~/devops-sandboxes/combo-gitops",
                 LogsCmd = "docker logs --tail 40 sb-vault && kubectl get pods -n argocd 2>/dev/null || echo 'Install Argo CD in k3d via helper cmd!'",
@@ -416,7 +416,7 @@ namespace DevOps2027Tracker
                 Subtitle = "Real k3s server + agent + ingress LB in 15s",
                 RamEst = "~700 MB", PortUrl = "", Mode = "k3d",
                 CheckCmd = "k3d cluster list 2>/dev/null | grep -q 'devops-lab' && echo UP || echo OFF",
-                StartCmd = "k3d cluster list 2>/dev/null | grep -q 'devops-lab' && k3d cluster start devops-lab || k3d cluster create devops-lab --agents 1 -p '8081:80@loadbalancer'",
+                StartCmd = "(k3d cluster list 2>/dev/null | grep -q 'devops-lab' && k3d cluster start devops-lab || k3d cluster create devops-lab --agents 1 -p '8081:80@loadbalancer') && k3d kubeconfig merge devops-lab --kubeconfig-switch-context",
                 StopCmd = "k3d cluster stop devops-lab",
                 DestroyCmd = "k3d cluster delete devops-lab",
                 LogsCmd = "kubectl cluster-info && kubectl get nodes -o wide",

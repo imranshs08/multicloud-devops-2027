@@ -108,6 +108,8 @@ namespace DevOps2027Tracker
     public static class SandboxLabUI
     {
         private static readonly Dictionary<string, string> _status = new Dictionary<string, string>();
+        private static readonly Dictionary<string, string> _ctrMem = new Dictionary<string, string>();
+        private static readonly Dictionary<string, string> _ctrFull = new Dictionary<string, string>();
         private static readonly HashSet<string> _busyIds = new HashSet<string>();
         private static readonly object _logLock = new object();
         private static readonly StringBuilder _console = new StringBuilder();
@@ -116,6 +118,8 @@ namespace DevOps2027Tracker
         private static string _searchText = "";
         private static string _hostSummary = "Click 'Refresh Status' to probe Docker, CLIs & all 39 playgrounds.";
         private static int _availRamMb = -1;
+        private static bool _k3dUp = false;
+        private static string _kubeCtx = "";
 
         public static void FocusSandbox(string idOrQuery)
         {
@@ -267,12 +271,17 @@ namespace DevOps2027Tracker
                 probe.AppendLine("echo \"RUNNING_CTRS=$(docker ps --format '{{.Names}}' 2>/dev/null | tr '\\n' ' ')\"");
                 probe.AppendLine("echo \"ALL_CTRS=$(docker ps -a --format '{{.Names}}' 2>/dev/null | tr '\\n' ' ')\"");
                 probe.AppendLine("echo \"K3D_UP=$(k3d cluster list 2>/dev/null | grep -q 'devops-lab' && echo 1 || echo 0)\"");
-                WslExecResult pr = LabPlaygroundUI.RunWslCommand(probe.ToString(), 15000);
+                probe.AppendLine("echo \"KUBE_CTX=$([ -s \"$HOME/.kube/config\" ] && kubectl config current-context 2>/dev/null || echo NONE)\"");
+                probe.AppendLine("docker stats --no-stream --format 'STAT_{{.Name}}={{.MemUsage}}|{{.CPUPerc}}' 2>/dev/null || true");
+                WslExecResult pr = LabPlaygroundUI.RunWslCommand(probe.ToString(), 20000);
 
                 Dictionary<string, string> next = new Dictionary<string, string>();
+                Dictionary<string, string> nextMem = new Dictionary<string, string>();
+                Dictionary<string, string> nextFull = new Dictionary<string, string>();
                 string runningCtrs = "";
                 string allCtrs = "";
                 bool k3dUp = false;
+                string kubeCtx = "NONE";
                 string[] lines = (pr.Stdout ?? "").Split('\n');
                 for (int i = 0; i < lines.Length; i++)
                 {
@@ -282,9 +291,19 @@ namespace DevOps2027Tracker
                     string k = ln.Substring(0, eq);
                     string v = ln.Substring(eq + 1).Trim();
                     if (k.StartsWith("PR_")) next[k.Substring(3)] = v.Length > 22 ? v.Substring(0, 22) : v;
+                    else if (k.StartsWith("STAT_"))
+                    {
+                        string ctrName = k.Substring(5);
+                        string[] sp2 = v.Split('|');
+                        string memPart = sp2.Length > 0 ? sp2[0].Split('/')[0].Trim() : "";
+                        string cpuPart = sp2.Length > 1 ? sp2[1].Trim() : "";
+                        if (memPart.Length > 0) nextMem[ctrName] = memPart;
+                        nextFull[ctrName] = "Live Docker Stats: RAM " + (sp2.Length > 0 ? sp2[0].Trim() : "") + (cpuPart.Length > 0 ? (" · CPU " + cpuPart) : "");
+                    }
                     else if (k == "RUNNING_CTRS") runningCtrs = " " + v + " ";
                     else if (k == "ALL_CTRS") allCtrs = " " + v + " ";
                     else if (k == "K3D_UP") k3dUp = (v == "1");
+                    else if (k == "KUBE_CTX") kubeCtx = v;
                 }
                 for (int i = 0; i < cards.Count; i++)
                 {
@@ -308,6 +327,12 @@ namespace DevOps2027Tracker
                 {
                     _status.Clear();
                     foreach (KeyValuePair<string, string> kv in next) _status[kv.Key] = kv.Value;
+                    _ctrMem.Clear();
+                    foreach (KeyValuePair<string, string> kv in nextMem) _ctrMem[kv.Key] = kv.Value;
+                    _ctrFull.Clear();
+                    foreach (KeyValuePair<string, string> kv in nextFull) _ctrFull[kv.Key] = kv.Value;
+                    _k3dUp = k3dUp;
+                    _kubeCtx = kubeCtx;
                     List<string> sumParts = new List<string>();
                     _availRamMb = -1;
                     string[] mLines = (mem.Stdout ?? "").Replace("\r\n", "\n").Split('\n');
@@ -431,6 +456,33 @@ namespace DevOps2027Tracker
                 Border warnRam = new Border { Background = Theme.BrushArgb(255, 50, 32, 10), BorderBrush = Theme.Warn, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(9), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 0, 0, 9) };
                 warnRam.Child = new TextBlock { Text = "LOW WSL2 RAM WARNING: Only " + _availRamMb + " MB free (< 2 GB). Stop or Destroy idle containers before spinning up heavy stacks (Jenkins/SonarQube/k3d). All compose containers auto-enforce mem_limit & pids_limit.", FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Theme.Warn, TextWrapping = TextWrapping.Wrap };
                 root.Children.Add(warnRam);
+            }
+
+            if (_k3dUp && _kubeCtx != "k3d-devops-lab")
+            {
+                Border warnKube = new Border { Background = Theme.BrushArgb(255, 45, 28, 14), BorderBrush = Theme.Warn, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(9), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 0, 0, 9) };
+                Grid kg = new Grid();
+                kg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                kg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                kg.Children.Add(new TextBlock { Text = "KUBECONFIG GUARD: k3d cluster 'devops-lab' is running, but current kubectl context is '" + (string.IsNullOrEmpty(_kubeCtx) ? "NONE" : _kubeCtx) + "' — kubectl may hit localhost:8080 (Jenkins) until merged!", FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Theme.Warn, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
+                Button fixKubeBtn = Theme.ActionButton("Fix Kubeconfig", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 10, 4, 10.5);
+                fixKubeBtn.Margin = new Thickness(10, 0, 0, 0);
+                fixKubeBtn.Click += delegate
+                {
+                    Task.Run(delegate
+                    {
+                        WslExecResult r = LabPlaygroundUI.RunWslCommand("k3d kubeconfig merge devops-lab --kubeconfig-switch-context && kubectl config current-context && kubectl get nodes", 15000);
+                        disp.BeginInvoke(new Action(delegate
+                        {
+                            AppendOut("FIX KUBECONFIG", r);
+                            if (r.ExitCode == 0) _kubeCtx = "k3d-devops-lab";
+                            refreshUi();
+                        }));
+                    });
+                };
+                Grid.SetColumn(fixKubeBtn, 1); kg.Children.Add(fixKubeBtn);
+                warnKube.Child = kg;
+                root.Children.Add(warnKube);
             }
 
             // Collapsible Prerequisites Strip (5 1-Click Installers)
@@ -579,7 +631,17 @@ namespace DevOps2027Tracker
             hdr.Children.Add(tag);
             TextBlock ttl = new TextBlock { Text = c.Title, FontSize = 12, FontWeight = FontWeights.Bold, Foreground = isUp ? Theme.GreenText : Theme.Text, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
             Grid.SetColumn(ttl, 1); hdr.Children.Add(ttl);
-            Border sb = Theme.Pill(cardBusy ? "BUSY..." : (isUp ? "RUNNING" : st), Theme.PanelSoft, stFg, stFg, 8.5);
+            string statCtr = c.Mode == "k3d" ? "k3d-devops-lab-server-0" : ContainerForCard(c);
+            string liveMem = "";
+            string liveTip = "";
+            if (isUp && !string.IsNullOrEmpty(statCtr))
+            {
+                _ctrMem.TryGetValue(statCtr, out liveMem);
+                _ctrFull.TryGetValue(statCtr, out liveTip);
+            }
+            string pillText = cardBusy ? "BUSY..." : (isUp ? (string.IsNullOrEmpty(liveMem) ? "RUNNING" : ("UP · " + liveMem)) : st);
+            Border sb = Theme.Pill(pillText, Theme.PanelSoft, stFg, stFg, 8.5);
+            if (!string.IsNullOrEmpty(liveTip)) sb.ToolTip = liveTip;
             sb.Margin = new Thickness(6, 0, 0, 0);
             Grid.SetColumn(sb, 2); hdr.Children.Add(sb);
             sp.Children.Add(hdr);

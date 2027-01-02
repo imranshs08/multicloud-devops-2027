@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Stop"
 $dir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $wpf = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\WPF"
@@ -36,7 +36,7 @@ if ((Test-Path $wv2Core) -and (Test-Path $wv2Wpf)) {
   Write-Host "WebView2 + xterm.js vendor detected -> building with VS Code-grade ConPTY + xterm.js!" -ForegroundColor Green
   $wv2Args = @("/define:HAS_WEBVIEW2", "/reference:$wv2Core", "/reference:$wv2Wpf")
 } else {
-  Write-Host "Compiling DevOps2027Tracker.exe (conhost fallback — run setup-terminal-vendor.ps1 for xterm.js)..." -ForegroundColor Cyan
+  Write-Host "Compiling DevOps2027Tracker.exe (conhost fallback - run setup-terminal-vendor.ps1 for xterm.js)..." -ForegroundColor Cyan
 }
 
 & $csc `
