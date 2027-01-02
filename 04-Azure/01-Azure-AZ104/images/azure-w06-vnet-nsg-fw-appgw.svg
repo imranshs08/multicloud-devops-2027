@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <style>
+      .bg { fill: #0b1120; }
+      .panel { fill: #11192a; stroke: #334155; stroke-width: 2; rx: 14; }
+      .box-sky { fill: #0f253c; stroke: #38bdf8; stroke-width: 2; rx: 10; }
+      .box-grn { fill: #072f29; stroke: #34d399; stroke-width: 2; rx: 10; }
+      .box-amb { fill: #2c200b; stroke: #fbbf24; stroke-width: 2; rx: 10; }
+      .box-pur { fill: #1e1b4b; stroke: #818cf8; stroke-width: 2; rx: 10; }
+      .box-red { fill: #2d121a; stroke: #f87171; stroke-width: 2; rx: 10; }
+      .chip { fill: #0f172a; stroke: #475569; stroke-width: 1.5; rx: 8; }
+      .t { font-family: 'Segoe UI', Arial, sans-serif; fill: #f8fafc; font-weight: 700; }
+      .m { font-family: 'Segoe UI', Arial, sans-serif; fill: #94a3b8; font-weight: 500; }
+      .sky { font-family: 'Segoe UI', Arial, sans-serif; fill: #7dd3fc; font-weight: 700; }
+      .grn { font-family: 'Segoe UI', Arial, sans-serif; fill: #6ee7b7; font-weight: 700; }
+      .amb { font-family: 'Segoe UI', Arial, sans-serif; fill: #fcd34d; font-weight: 700; }
+      .pur { font-family: 'Segoe UI', Arial, sans-serif; fill: #c7d2fe; font-weight: 700; }
+      .red { font-family: 'Segoe UI', Arial, sans-serif; fill: #fca5a5; font-weight: 700; }
+      .line-sky { stroke: #38bdf8; stroke-width: 2.4; fill: none; }
+      .line-amb { stroke: #fbbf24; stroke-width: 2.2; fill: none; }
+    </style>
+    <marker id="arrSky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrAmb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#fbbf24"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="720" class="bg"/>
+  <text x="640" y="44" text-anchor="middle" class="t" font-size="27">Azure W06 (M17–M23): VNet Peering, Double NSG, Firewall, NAT &amp; AppGW</text>
+  <text x="640" y="70" text-anchor="middle" class="m" font-size="14.5">Non-Transitive Hub-Spoke UDRs · Subnet→NIC NSG Evaluation · DNAT→Net→App Firewall Order · L4 vs L7 Routing</text>
+
+  <!-- Panel 1: Double NSG & Reserved Subnets -->
+  <rect x="28" y="94" width="388" height="474" class="panel"/>
+  <text x="222" y="124" text-anchor="middle" class="sky" font-size="16">1. VNet, Double NSG &amp; ASGs</text>
+  <text x="222" y="144" text-anchor="middle" class="m" font-size="11.5">Stateful · Priority 100–4096 (Lowest Wins!)</text>
+
+  <rect x="48" y="164" width="348" height="120" class="box-red"/>
+  <text x="222" y="190" text-anchor="middle" class="t" font-size="14">Double NSG Evaluation Trap!</text>
+  <text x="222" y="212" text-anchor="middle" class="sky" font-size="12">Inbound:  Subnet NSG → NIC NSG (BOTH allow!)</text>
+  <text x="222" y="232" text-anchor="middle" class="amb" font-size="12">Outbound: NIC NSG → Subnet NSG (BOTH allow!)</text>
+  <text x="222" y="254" text-anchor="middle" class="grn" font-size="11.5">ASGs group VMs logically (zero brittle IP lists)</text>
+  <text x="222" y="272" text-anchor="middle" class="m" font-size="11">Service Tags: Internet · Storage · AzureLoadBalancer</text>
+
+  <rect x="48" y="302" width="348" height="126" class="box-sky"/>
+  <text x="222" y="328" text-anchor="middle" class="t" font-size="14">Mandatory Reserved Subnet Names</text>
+  <text x="222" y="350" text-anchor="middle" class="sky" font-size="12">AzureFirewallSubnet → min /26 (64 IPs)</text>
+  <text x="222" y="370" text-anchor="middle" class="sky" font-size="12">AzureBastionSubnet → min /26 (64 IPs)</text>
+  <text x="222" y="390" text-anchor="middle" class="m" font-size="12">GatewaySubnet → min /27 (no NSG attached!)</text>
+  <text x="222" y="410" text-anchor="middle" class="m" font-size="12">RouteServerSubnet → min /27 · Always -5 IPs</text>
+
+  <rect x="48" y="446" width="348" height="102" class="chip"/>
+  <text x="222" y="472" text-anchor="middle" class="grn" font-size="13.5">VNet Peering Rules (Local &amp; Global)</text>
+  <text x="222" y="494" text-anchor="middle" class="red" font-size="12">NON-TRANSITIVE: A↔B + B↔C ≠ A↔C!</text>
+  <text x="222" y="514" text-anchor="middle" class="m" font-size="11.5">Fix: Hub Firewall + UDRs (both spokes symmetric)</text>
+  <text x="222" y="534" text-anchor="middle" class="m" font-size="11">Billed on BOTH ingress &amp; egress traffic</text>
+
+  <!-- Panel 2: Azure Firewall & NAT Gateway -->
+  <rect x="442" y="94" width="396" height="474" class="panel"/>
+  <text x="640" y="124" text-anchor="middle" class="amb" font-size="16">2. Azure Firewall &amp; NAT Gateway</text>
+  <text x="640" y="144" text-anchor="middle" class="m" font-size="11.5">Central Egress Inspection + 64,512 SNAT Ports/IP</text>
+
+  <rect x="464" y="164" width="352" height="136" class="box-amb"/>
+  <text x="640" y="190" text-anchor="middle" class="t" font-size="14">Azure Firewall Exact Rule Order</text>
+  <text x="640" y="214" text-anchor="middle" class="sky" font-size="12.5">1. DNAT Rules (Inbound IP/Port translation)</text>
+  <text x="640" y="236" text-anchor="middle" class="grn" font-size="12.5">2. Network Rules (L3/L4 IP, Port, Proto)</text>
+  <text x="640" y="258" text-anchor="middle" class="pur" font-size="12.5">3. Application Rules (L7 FQDN, HTTP/S, SQL)</text>
+  <text x="640" y="282" text-anchor="middle" class="m" font-size="11">Premium adds IDPS + TLS Inspection · Logs → LAW</text>
+
+  <rect x="464" y="318" width="352" height="114" class="box-grn"/>
+  <text x="640" y="344" text-anchor="middle" class="t" font-size="14">Azure NAT Gateway (Modern Egress)</text>
+  <text x="640" y="366" text-anchor="middle" class="grn" font-size="12">64,512 Dynamic SNAT Ports / Standard PIP</text>
+  <text x="640" y="386" text-anchor="middle" class="m" font-size="11.5">Up to 16 PIPs = 1,032,192 SNAT ports/subnet</text>
+  <text x="640" y="406" text-anchor="middle" class="sky" font-size="11.5">Overrides Default Outbound · Beats LB SNAT!</text>
+  <text x="640" y="422" text-anchor="middle" class="m" font-size="11">Set disable_outbound_snat = true on LB rules</text>
+
+  <rect x="464" y="450" width="352" height="98" class="box-red"/>
+  <text x="640" y="476" text-anchor="middle" class="t" font-size="14">Forced Tunneling UDR Trap</text>
+  <text x="640" y="498" text-anchor="middle" class="red" font-size="11.5">0.0.0.0/0 → VirtualAppliance (Firewall IP)</text>
+  <text x="640" y="518" text-anchor="middle" class="m" font-size="11.5">Breaks KMS/AKS/mgmt unless FW allows tags!</text>
+  <text x="640" y="536" text-anchor="middle" class="m" font-size="11">Verify live: az network nic show-effective-route-table</text>
+
+  <!-- Panel 3: L4 vs L7 Routing & Private Link -->
+  <rect x="864" y="94" width="388" height="474" class="panel"/>
+  <text x="1058" y="124" text-anchor="middle" class="pur" font-size="16">3. L4 vs L7 LB &amp; Private Link</text>
+  <text x="1058" y="144" text-anchor="middle" class="m" font-size="11.5">Picking the exact Azure load-balancing service</text>
+
+  <rect x="884" y="164" width="348" height="84" class="box-sky"/>
+  <text x="1058" y="190" text-anchor="middle" class="t" font-size="14">Standard Load Balancer (L4 Regional)</text>
+  <text x="1058" y="212" text-anchor="middle" class="sky" font-size="12">TCP/UDP · 99.99% SLA · Ultra-low latency</text>
+  <text x="1058" y="232" text-anchor="middle" class="m" font-size="11.5">HA Ports for NVA · Basic LB retired Sep 2025</text>
+
+  <rect x="884" y="266" width="348" height="106" class="box-pur"/>
+  <text x="1058" y="292" text-anchor="middle" class="t" font-size="14">Application Gateway v2 + WAF (L7)</text>
+  <text x="1058" y="314" text-anchor="middle" class="pur" font-size="12">HTTP/HTTPS · SSL Offload / E2E TLS · OWASP</text>
+  <text x="1058" y="334" text-anchor="middle" class="m" font-size="11.5">URL path (/api) &amp; host routing · Cookie affinity</text>
+  <text x="1058" y="354" text-anchor="middle" class="grn" font-size="11.5">AKS: AGIC (legacy) → AppGW for Containers (AGC)</text>
+
+  <rect x="884" y="390" width="348" height="72" class="box-grn"/>
+  <text x="1058" y="416" text-anchor="middle" class="t" font-size="14">Azure Front Door (Global L7 Anycast)</text>
+  <text x="1058" y="438" text-anchor="middle" class="grn" font-size="12">Global HTTP/TLS edge + CDN + WAF + failover</text>
+  <text x="1058" y="454" text-anchor="middle" class="m" font-size="11">Beats Traffic Manager (instant vs DNS TTL lag)</text>
+
+  <rect x="884" y="480" width="348" height="68" class="chip"/>
+  <text x="1058" y="505" text-anchor="middle" class="sky" font-size="13">Private Endpoint vs Service Endpoint</text>
+  <text x="1058" y="527" text-anchor="middle" class="m" font-size="11.5">Private EP = Real 10.x IP + Private DNS (zero public!)</text>
+
+  <!-- Bottom Strip -->
+  <rect x="28" y="588" width="1224" height="104" class="panel"/>
+  <text x="640" y="616" text-anchor="middle" class="t" font-size="15">AZ-104 W06 Must-Know Networking Rules (M17–M23)</text>
+
+  <rect x="48" y="632" width="224" height="44" class="chip"/>
+  <text x="160" y="659" text-anchor="middle" class="red" font-size="13">NSG = Subnet + NIC</text>
+
+  <rect x="288" y="632" width="224" height="44" class="chip"/>
+  <text x="400" y="659" text-anchor="middle" class="amb" font-size="13">DNAT → Net → App</text>
+
+  <rect x="528" y="632" width="224" height="44" class="chip"/>
+  <text x="640" y="659" text-anchor="middle" class="grn" font-size="13">NAT GW = 64K SNAT</text>
+
+  <rect x="768" y="632" width="224" height="44" class="chip"/>
+  <text x="880" y="659" text-anchor="middle" class="sky" font-size="13">Peering ≠ Transitive</text>
+
+  <rect x="1008" y="632" width="224" height="44" class="chip"/>
+  <text x="1120" y="659" text-anchor="middle" class="pur" font-size="13">L4 LB vs L7 AppGW</text>
+</svg>

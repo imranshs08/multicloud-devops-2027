@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <style>
+      .bg { fill: #0b1120; }
+      .panel { fill: #11192a; stroke: #334155; stroke-width: 2; rx: 14; }
+      .box-sky { fill: #0f253c; stroke: #38bdf8; stroke-width: 2; rx: 10; }
+      .box-grn { fill: #072f29; stroke: #34d399; stroke-width: 2; rx: 10; }
+      .box-amb { fill: #2c200b; stroke: #fbbf24; stroke-width: 2; rx: 10; }
+      .box-pur { fill: #1e1b4b; stroke: #818cf8; stroke-width: 2; rx: 10; }
+      .box-red { fill: #2d121a; stroke: #f87171; stroke-width: 2; rx: 10; }
+      .chip { fill: #0f172a; stroke: #475569; stroke-width: 1.5; rx: 8; }
+      .t { font-family: 'Segoe UI', Arial, sans-serif; fill: #f8fafc; font-weight: 700; }
+      .m { font-family: 'Segoe UI', Arial, sans-serif; fill: #94a3b8; font-weight: 500; }
+      .sky { font-family: 'Segoe UI', Arial, sans-serif; fill: #7dd3fc; font-weight: 700; }
+      .grn { font-family: 'Segoe UI', Arial, sans-serif; fill: #6ee7b7; font-weight: 700; }
+      .amb { font-family: 'Segoe UI', Arial, sans-serif; fill: #fcd34d; font-weight: 700; }
+      .pur { font-family: 'Segoe UI', Arial, sans-serif; fill: #c7d2fe; font-weight: 700; }
+      .red { font-family: 'Segoe UI', Arial, sans-serif; fill: #fca5a5; font-weight: 700; }
+    </style>
+  </defs>
+
+  <rect width="1280" height="720" class="bg"/>
+  <text x="640" y="44" text-anchor="middle" class="t" font-size="27">Azure W05 (M09–M16): VMs, Managed Disks, Storage Tiers, VMSS &amp; App Service</text>
+  <text x="640" y="70" text-anchor="middle" class="m" font-size="14.5">Compute SLA Ladder · Dual VM/Disk IOPS Cap · Blob Tiers &amp; Rehydration · DNS &amp; Zero-Downtime Slot Swaps</text>
+
+  <!-- Panel 1: VMs, Disks & Resilience -->
+  <rect x="28" y="94" width="388" height="474" class="panel"/>
+  <text x="222" y="124" text-anchor="middle" class="sky" font-size="16">1. VMs, Disks &amp; Compute SLA</text>
+  <text x="222" y="144" text-anchor="middle" class="m" font-size="11.5">AZ-1 (AvSet) &amp; AZ-2 (Zone-Redundant VMSS)</text>
+
+  <rect x="48" y="164" width="348" height="114" class="box-sky"/>
+  <text x="222" y="190" text-anchor="middle" class="t" font-size="14">Azure Compute SLA Ladder</text>
+  <text x="222" y="212" text-anchor="middle" class="m" font-size="12">Single VM (Std SSD): 99.5% · Prem SSD: 99.9%</text>
+  <text x="222" y="232" text-anchor="middle" class="sky" font-size="12">Availability Set (2–3 FD / 20 UD): 99.95%</text>
+  <text x="222" y="252" text-anchor="middle" class="grn" font-size="12.5">Availability Zones (2+ VMs / VMSS): 99.99%!</text>
+  <text x="222" y="270" text-anchor="middle" class="m" font-size="11">Bastion (443) + Serial Console = Zero Public IP</text>
+
+  <rect x="48" y="296" width="348" height="122" class="box-amb"/>
+  <text x="222" y="322" text-anchor="middle" class="t" font-size="14">Managed Disks &amp; Dual IOPS Cap</text>
+  <text x="222" y="344" text-anchor="middle" class="m" font-size="11.5">Std HDD → Std SSD → Prem SSD / v2 → Ultra</text>
+  <text x="222" y="364" text-anchor="middle" class="amb" font-size="12">Effective IOPS = min(VM SKU Cap, Disk Cap)</text>
+  <text x="222" y="384" text-anchor="middle" class="m" font-size="11.5">OS Cache: ReadWrite · DB Data: ReadOnly · Logs: None</text>
+  <text x="222" y="404" text-anchor="middle" class="red" font-size="11.5">Temp Disk (D:/mnt) = Ephemeral (wiped on stop!)</text>
+
+  <rect x="48" y="436" width="348" height="112" class="box-red"/>
+  <text x="222" y="462" text-anchor="middle" class="t" font-size="14">VM Orphan Bill &amp; Credit Traps</text>
+  <text x="222" y="484" text-anchor="middle" class="red" font-size="12">Deleting VM leaves Disk, NIC &amp; PIP behind!</text>
+  <text x="222" y="504" text-anchor="middle" class="m" font-size="11.5">Fix: deleteOption = Delete + orphan disk audit</text>
+  <text x="222" y="524" text-anchor="middle" class="m" font-size="11.5">B-series: depleting CPU credits throttles VM</text>
+
+  <!-- Panel 2: Storage Accounts, Access Tiers & Redundancy -->
+  <rect x="442" y="94" width="396" height="474" class="panel"/>
+  <text x="640" y="124" text-anchor="middle" class="grn" font-size="16">2. Storage Tiers &amp; Redundancy</text>
+  <text x="640" y="144" text-anchor="middle" class="m" font-size="11.5">GPv2: Blob · Azure Files (SMB/NFS) · Table · Queue</text>
+
+  <rect x="464" y="164" width="352" height="146" class="box-grn"/>
+  <text x="640" y="190" text-anchor="middle" class="t" font-size="14">Blob Access Tiers &amp; Min Retention</text>
+  <text x="640" y="214" text-anchor="middle" class="sky" font-size="12">Hot: Frequent access · 0d min · Lowest ops $</text>
+  <text x="640" y="234" text-anchor="middle" class="grn" font-size="12">Cool: Infrequent · 30d early-delete penalty</text>
+  <text x="640" y="254" text-anchor="middle" class="amb" font-size="12">Cold: Rarely read · 90d early-delete penalty</text>
+  <text x="640" y="274" text-anchor="middle" class="red" font-size="12">Archive: Offline · 180d min · Rehydrate 1–15h!</text>
+  <text x="640" y="296" text-anchor="middle" class="m" font-size="11">Automate tiering via Lifecycle Management Policy</text>
+
+  <rect x="464" y="328" width="352" height="114" class="box-sky"/>
+  <text x="640" y="354" text-anchor="middle" class="t" font-size="14">Redundancy Durability Ladder</text>
+  <text x="640" y="376" text-anchor="middle" class="m" font-size="12">LRS (11 nines · 1 DC) → ZRS (12 nines · 3 AZs)</text>
+  <text x="640" y="396" text-anchor="middle" class="sky" font-size="12">GRS / RA-GRS (16 nines · Paired Region async)</text>
+  <text x="640" y="416" text-anchor="middle" class="grn" font-size="12">GZRS / RA-GZRS (16 nines · 3 AZs + Paired Reg)</text>
+  <text x="640" y="432" text-anchor="middle" class="m" font-size="11">Prod default: ZRS (HA) or GZRS (DR)</text>
+
+  <rect x="464" y="460" width="352" height="88" class="chip"/>
+  <text x="640" y="486" text-anchor="middle" class="amb" font-size="13.5">Storage Access Security Rule</text>
+  <text x="640" y="508" text-anchor="middle" class="m" font-size="12">Prefer Entra ID RBAC (Storage Blob Data Reader)</text>
+  <text x="640" y="528" text-anchor="middle" class="m" font-size="11.5">Avoid Shared Account Keys · Use User Delegation SAS</text>
+
+  <!-- Panel 3: DNS, Network Watcher, VMSS & App Service -->
+  <rect x="864" y="94" width="388" height="474" class="panel"/>
+  <text x="1058" y="124" text-anchor="middle" class="pur" font-size="16">3. DNS, VMSS &amp; App Service Slots</text>
+  <text x="1058" y="144" text-anchor="middle" class="m" font-size="11.5">Zero-downtime PaaS swaps &amp; elastic scaling</text>
+
+  <rect x="884" y="164" width="348" height="114" class="box-pur"/>
+  <text x="1058" y="190" text-anchor="middle" class="t" font-size="14">App Service Deployment Slots</text>
+  <text x="1058" y="212" text-anchor="middle" class="pur" font-size="12">Requires Standard / Premium Plan</text>
+  <text x="1058" y="232" text-anchor="middle" class="grn" font-size="12">Staging Warm-Up → Instant VIP Blue/Green Swap</text>
+  <text x="1058" y="252" text-anchor="middle" class="red" font-size="11.5">Trap: Mark Prod DB Strings as Slot-Sticky!</text>
+  <text x="1058" y="268" text-anchor="middle" class="m" font-size="11">Otherwise swap injects staging DB into prod!</text>
+
+  <rect x="884" y="296" width="348" height="114" class="box-sky"/>
+  <text x="1058" y="322" text-anchor="middle" class="t" font-size="14">Azure DNS &amp; Network Watcher</text>
+  <text x="1058" y="344" text-anchor="middle" class="sky" font-size="12">Public Zone (NS delegation) vs Private DNS</text>
+  <text x="1058" y="364" text-anchor="middle" class="m" font-size="11.5">Private DNS VNet Link + Auto-Registration</text>
+  <text x="1058" y="384" text-anchor="middle" class="grn" font-size="11.5">Watcher: IP Flow Verify · Next Hop · Flow Logs</text>
+  <text x="1058" y="400" text-anchor="middle" class="m" font-size="11">Diagnoses NSG/UDR blocks without SSH!</text>
+
+  <rect x="884" y="428" width="348" height="120" class="box-grn"/>
+  <text x="1058" y="454" text-anchor="middle" class="t" font-size="14">VMSS Scaling &amp; Live W05 Projects</text>
+  <text x="1058" y="476" text-anchor="middle" class="m" font-size="12">Uniform (Rolling Policy) vs Flexible (Spot+Mix)</text>
+  <text x="1058" y="496" text-anchor="middle" class="grn" font-size="12">Asymmetric Autoscale: &gt;70% (5m) / &lt;25% (10m)</text>
+  <text x="1058" y="518" text-anchor="middle" class="sky" font-size="11.5">Shipped: AZ-1 (VMs+AvSet) &amp; AZ-2 (VMSS+LB)</text>
+  <text x="1058" y="536" text-anchor="middle" class="m" font-size="11">07-Projects-Portfolio/azure/az-01 &amp; az-02</text>
+
+  <!-- Bottom Strip -->
+  <rect x="28" y="588" width="1224" height="104" class="panel"/>
+  <text x="640" y="616" text-anchor="middle" class="t" font-size="15">AZ-104 W05 Exam &amp; Production Golden Rules (M09–M16)</text>
+
+  <rect x="48" y="632" width="224" height="44" class="chip"/>
+  <text x="160" y="659" text-anchor="middle" class="red" font-size="13">Archive = Rehydrate!</text>
+
+  <rect x="288" y="632" width="224" height="44" class="chip"/>
+  <text x="400" y="659" text-anchor="middle" class="amb" font-size="13">Dual VM + Disk IOPS</text>
+
+  <rect x="528" y="632" width="224" height="44" class="chip"/>
+  <text x="640" y="659" text-anchor="middle" class="pur" font-size="13">Slot-Sticky DB Vars</text>
+
+  <rect x="768" y="632" width="224" height="44" class="chip"/>
+  <text x="880" y="659" text-anchor="middle" class="sky" font-size="13">IP Flow Verify (NSG)</text>
+
+  <rect x="1008" y="632" width="224" height="44" class="chip"/>
+  <text x="1120" y="659" text-anchor="middle" class="grn" font-size="13">deleteOption: Delete</text>
+</svg>

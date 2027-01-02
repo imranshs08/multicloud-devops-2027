@@ -6,7 +6,7 @@
 | Pillar | Done / Total | Status | Standard |
 |--------|--------------|--------|----------|
 | **🎥 Videos / Playlists** | **0 / 3** | ⬜ Pending | Auto-updates via `Sync Trackers Now` / `Commit & Push` |
-| **📝 Deep Visual Notes** | **10 / 10 gates** | ✅ Complete | [azure-notes.md](azure-notes.md) + 2 dark-mode diagrams (AZ-104 Hierarchy & W04 Entra/RBAC/Policy/KV) |
+| **📝 Deep Visual Notes** | **10 / 10 gates** | ✅ Complete | [azure-notes.md](azure-notes.md) + 4 dark-mode diagrams (AZ-104 Hierarchy, W04 Entra/RBAC/KV, W05 VMs/Storage/AppSvc & W06 VNet/NSG/FW/AppGW) |
 | **🎤 Senior 5-YOE Q&A Bank** | **0 / 22** | ⬜ Pending | Drill cold in Desktop App `Q&A Bank` tab |
 | **🛠️ Hands-On Labs** | Per Week Gate | ⬜ Pending | Zero-skip — finish & clean up every lab |
 
@@ -58,5 +58,5 @@
 
 ## Zero-Skip Next Steps
 1. Watch the targeted resources above (check them off in the Desktop App so auto-sync flips rows to `✅ Done`).
-2. Complete the live W04 hands-on project [AZ-4 — Entra IAM, RBAC, MFA & Key Vault](../../07-Projects-Portfolio/azure/az-04-entra-iam-rbac-mfa-keyvault/README.md) (`make check-all` + optional live sandbox deploy/destroy).
+2. Complete the live hands-on Azure portfolio projects: [AZ-4 (W04)](../../07-Projects-Portfolio/azure/az-04-entra-iam-rbac-mfa-keyvault/README.md), [AZ-1 (W05)](../../07-Projects-Portfolio/azure/az-01-vms-avset-advisor/README.md), and [AZ-2 (W05)](../../07-Projects-Portfolio/azure/az-02-ha-vmss-load-balancer/README.md).
 3. Complete all labs/exit gates, master all 22 Q&As cold, then check off **Microsoft Azure** in [syllabus-tracker.md](../../01-Roadmap/syllabus-tracker.md).

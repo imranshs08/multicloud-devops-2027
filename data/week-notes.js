@@ -100,7 +100,7 @@ window.WEEK_NOTES = {
                 },
                 {
                     "type":  "📝 Deep SRE Notes",
-                    "title":  "Microsoft Azure (AZ-104) Field Manual (10/10 Gates · 2 Diagrams)",
+                    "title":  "Microsoft Azure (AZ-104) Field Manual (10/10 Gates · 4 Diagrams)",
                     "file":  "04-Azure/01-Azure-AZ104/azure-notes.md"
                 }
             ],
@@ -112,7 +112,7 @@ window.WEEK_NOTES = {
                 },
                 {
                     "type":  "📝 Deep SRE Notes",
-                    "title":  "Microsoft Azure (AZ-104) Field Manual (10/10 Gates · 2 Diagrams)",
+                    "title":  "Microsoft Azure (AZ-104) Field Manual (10/10 Gates · 4 Diagrams)",
                     "file":  "04-Azure/01-Azure-AZ104/azure-notes.md"
                 }
             ],
@@ -124,7 +124,7 @@ window.WEEK_NOTES = {
                 },
                 {
                     "type":  "📝 Deep SRE Notes",
-                    "title":  "Microsoft Azure (AZ-104) Field Manual (10/10 Gates · 2 Diagrams)",
+                    "title":  "Microsoft Azure (AZ-104) Field Manual (10/10 Gates · 4 Diagrams)",
                     "file":  "04-Azure/01-Azure-AZ104/azure-notes.md"
                 }
             ],
@@ -136,7 +136,7 @@ window.WEEK_NOTES = {
                 },
                 {
                     "type":  "📝 Deep SRE Notes",
-                    "title":  "Microsoft Azure (AZ-104) Field Manual (10/10 Gates · 2 Diagrams)",
+                    "title":  "Microsoft Azure (AZ-104) Field Manual (10/10 Gates · 4 Diagrams)",
                     "file":  "04-Azure/01-Azure-AZ104/azure-notes.md"
                 }
             ],
@@ -148,7 +148,7 @@ window.WEEK_NOTES = {
                 },
                 {
                     "type":  "📝 Deep SRE Notes",
-                    "title":  "Microsoft Azure (AZ-104) Field Manual (10/10 Gates · 2 Diagrams)",
+                    "title":  "Microsoft Azure (AZ-104) Field Manual (10/10 Gates · 4 Diagrams)",
                     "file":  "04-Azure/01-Azure-AZ104/azure-notes.md"
                 }
             ],
@@ -326,7 +326,7 @@ window.WEEK_NOTES = {
                 },
                 {
                     "type":  "📝 Deep SRE Notes",
-                    "title":  "Microsoft Azure (AZ-104) Field Manual (10/10 Gates · 2 Diagrams)",
+                    "title":  "Microsoft Azure (AZ-104) Field Manual (10/10 Gates · 4 Diagrams)",
                     "file":  "04-Azure/01-Azure-AZ104/azure-notes.md"
                 },
                 {

@@ -53,15 +53,55 @@ Azure organizes every resource in a strict **4-level inheritance tree**: **Manag
 
 ---
 
-## 2. Hub-Spoke Networking, NSG, ASG & Private Connectivity
+## 2. W06 Deep Dive (M17–M23): Hub-Spoke VNet, Peering, Double NSG, NAT, Firewall & AppGW
+
+![Azure W06 (M17–M23): VNet Peering, Double NSG, Firewall, NAT & AppGW](images/azure-w06-vnet-nsg-fw-appgw.png)
+
+### 2.1 VNet Architecture, Reserved Subnets & Peering (`M17–M18`)
 - **5 Reserved IPs per subnet** (same rule as AWS: `.0`, `.1` default GW, `.2`/`.3` DNS, broadcast → `/28` = **`11` usable IPs!**).
-- **VNet Peering is NON-transitive:** Spoke 1 ↔ Hub ↔ Spoke 2 does **NOT** let Spoke 1 talk to Spoke 2 unless you add a **UDR (User Defined Route)** `0.0.0.0/0 → Azure Firewall IP` + enable **IP forwarding** / **Gateway Transit**.
-- **NSG (Network Security Group):** Stateful L4 rules (`priority 100–4096`, lower number wins!) attached to NICs and/or subnets. Note: **BOTH** subnet NSG and NIC NSG must allow traffic!
-- **Private Endpoint vs Service Endpoint:** **Service Endpoint** routes over Microsoft's backbone (still public IP); **Private Endpoint (Private Link)** assigns a **real private IP inside your VNet** with Private DNS (`privatelink.blob.core.windows.net`)!
+- **Mandatory Reserved Azure Subnet Names:**
+  | Exact Subnet Name | Minimum Prefix | Special Rule |
+  |-------------------|----------------|--------------|
+  | `AzureFirewallSubnet` | **`/26`** (64 IPs) | Required for Azure Firewall (no UDR loops!) |
+  | `AzureBastionSubnet` | **`/26`** (64 IPs) | Dedicated subnet for Bastion HTTPS 443 proxy |
+  | `GatewaySubnet` | **`/27`** (32 IPs) | VPN / ExpressRoute Gateway — **never attach an NSG!** |
+  | `RouteServerSubnet` | **`/27`** (32 IPs) | BGP dynamic routing with NVAs |
+- **VNet Peering (Local & Global) is NON-transitive:** Spoke 1 ↔ Hub ↔ Spoke 2 does **NOT** let Spoke 1 talk to Spoke 2 unless you add symmetric **UDRs (User Defined Routes)** pointing Spoke CIDRs to an **Azure Firewall / NVA** in the Hub (with IP forwarding enabled) or deploy **Azure Virtual WAN**. Enable `Allow Gateway Transit` on the Hub and `Use Remote Gateways` on Spokes to share a single VPN/ExpressRoute gateway.
+
+### 2.2 Double NSG Evaluation, ASGs, NAT Gateway & Azure Firewall (`M19–M21`)
+- **Double NSG Evaluation Trap (`100–4096`, lowest priority wins):** NSGs are stateful L4 filters, but evaluated **TWICE**:
+  - **Inbound:** **Subnet NSG → NIC NSG** (*both must ALLOW!* Allowing `:443` on the NIC NSG still fails if the Subnet NSG denies it!).
+  - **Outbound:** **NIC NSG → Subnet NSG** (*both must ALLOW!*).
+  - Use **ASGs (Application Security Groups)** to group Web/App/DB VMs logically inside NSG rules without brittle IP addresses, and **Service Tags** (`AzureLoadBalancer`, `Storage`, `Internet`, `VirtualNetwork`).
+- **Azure NAT Gateway (`M20`):** Attaches to subnets providing **`64,512` dynamic SNAT ports per Standard Public IP** (up to `16 PIPs = 1,032,192` ports!), overrides Azure's deprecated Default Outbound Access, and eliminates Load Balancer SNAT port exhaustion (`disable_outbound_snat = true` on LB rules!).
+- **Azure Firewall Exact Rule Processing Order (`M21`):**
+  1. **DNAT Rules** (inbound public IP/port translation — implicitly adds matching network allow)
+  2. **Network Rules** (L3/L4 IP, port, protocol, Service Tags)
+  3. **Application Rules** (L7 FQDN filtering, HTTP/HTTPS/MSSQL, Web Categories; Premium adds **IDPS + TLS Inspection**)
+  - **Forced Tunneling Gotcha:** Routing `0.0.0.0/0 → VirtualAppliance` (Firewall IP) breaks Azure KMS activation and AKS control-plane calls unless required Azure service tags/FQDNs are allowed in Firewall Policy!
+
+### 2.3 L4 Load Balancer vs L7 App Gateway + WAF vs Front Door & Private Link (`M22–M23`)
+| Service | Layer & Scope | Key Features | Best Fit |
+|---------|---------------|--------------|----------|
+| **Standard Load Balancer** | **L4 · Regional** | TCP/UDP, `99.99%` SLA, zone-redundant, HA Ports for NVAs | High-PPS L4 backends, VMSS (`AZ-2`), NVA clusters |
+| **Application Gateway v2 + WAF** | **L7 · Regional** | SSL termination / E2E TLS, URL path/host routing, cookie affinity, OWASP WAF | Regional web/API apps needing L7 routing + WAF |
+| **Azure Front Door** | **L7 · Global Anycast** | Global edge TLS/CDN, instant failover (no DNS TTL lag!), global WAF | Multi-region global apps |
+| **Traffic Manager** | **DNS · Global** | Priority/Weighted/Performance/Geo DNS routing (subject to DNS TTL!) | Non-HTTP global DNS failover |
+
+- **AKS L7 Ingress Evolution:** Legacy **AGIC** (*Application Gateway Ingress Controller*) updates AppGW ARM config slowly (minutes on large clusters); modern **Application Gateway for Containers (AGC)** uses Kubernetes **Gateway API** with near-instant data-plane updates!
+- **Private Endpoint vs Service Endpoint:** **Service Endpoint** routes over Microsoft's backbone (still public IP); **Private Endpoint (Private Link)** assigns a **real private IP inside your VNet** with Private DNS (`privatelink.blob.core.windows.net`) — zero public exposure!
+
+### Worked W06 Scenarios (SNAT & Hub-Spoke Routing Math)
+1. **SNAT Exhaustion Comparison:** A 10-node VMSS behind an LB Outbound Rule with 1 PIP allocates static blocks (~`1,024` SNAT ports/node) — one bursty node making `1,200` outbound API calls/min immediately suffers SNAT timeouts. Switching to **1 Azure NAT Gateway** pools all **`64,512` SNAT ports dynamically** across the subnet (`63×` headroom on the busy node!).
+2. **Symmetric Hub-Spoke UDRs:** Hub (`10.0.0.0/16`, AzFW `10.0.2.4`), Spoke-A (`10.1.0.0/16`), Spoke-B (`10.2.0.0/16`). Spoke-A needs UDR `10.2.0.0/16 → 10.0.2.4` AND Spoke-B **must** have symmetric UDR `10.1.0.0/16 → 10.0.2.4` — forgetting the return UDR creates **asymmetric routing** and Azure Firewall drops every `SYN-ACK`!
 
 ---
 
-## 3. Storage Redundancy, Compute HA & Monitor
+## 3. W05 Deep Dive (M09–M16): Storage Tiers, Managed Disks, VMs, DNS, VMSS & App Service
+
+![Azure W05 (M09–M16): VMs, Managed Disks, Storage Tiers, VMSS & App Service](images/azure-w05-vms-storage-vmss-appsvc.png)
+
+### 3.1 Storage Accounts, Redundancy & Blob Access Tiers (`M10`)
 | Redundancy | Copies & Scope | Durability | Use Case |
 |------------|----------------|------------|----------|
 | **`LRS`** | 3× inside 1 DC | `11 nines` | Dev/test, reproducible blobs |
@@ -69,8 +109,33 @@ Azure organizes every resource in a strict **4-level inheritance tree**: **Manag
 | **`GRS` / `RA-GRS`** | 3× local + 3× paired region | `16 nines` | Regional DR (async lag!) |
 | **`GZRS`** | ZRS + paired region | `16 nines` | Mission-critical enterprise |
 
-- **Compute SLA:** Single VM w/ Premium SSD = `99.9%` · **Availability Set** (Fault Domains = power/rack, Update Domains = reboot waves) = `99.95%` · **Availability Zones** (separate buildings!) = **`99.99%`!**
-- **Disk IOPS Trap:** Both the **Managed Disk** AND the **VM SKU** enforce uncached IOPS/MBps caps — sizing a 20K IOPS disk on a tiny `D2s_v5` still throttles at the VM cap!
+| Blob Access Tier | Storage Cost | Access / Ops Cost | Early-Delete Min | Key Gotcha |
+|------------------|--------------|-------------------|------------------|------------|
+| **Hot** | Highest | Lowest | None | Active app assets & frequent reads |
+| **Cool** | Lower | Medium | **30 days** | Short-term backups, logs |
+| **Cold** | Very Low | Higher | **90 days** | Infrequently read compliance archives |
+| **Archive** | Lowest | Highest (offline!) | **180 days** | **Cannot read directly — must Rehydrate first (`Standard ≤15h` / `High <1h`)!** |
+
+### 3.2 Azure VMs, Managed Disks, DNS, Network Watcher, VMSS & App Service (`M09`, `M11–M16`)
+- **Compute SLA Ladder:** Single VM w/ Standard SSD = `99.5%` · Single VM w/ Premium SSD = `99.9%` · **Availability Set** (2–3 Fault Domains = rack/power, up to 20 Update Domains = reboot waves) = `99.95%` · **Availability Zones** (separate physical datacenters!) = **`99.99%`!**
+- **Disk IOPS & Orphan Traps:**
+  - Both the **Managed Disk** AND the **VM SKU** enforce separate uncached IOPS/MBps caps — attaching a `P30` (`5,000 IOPS`) disk to a `Standard_D2s_v5` (`3,200 IOPS` VM cap) throttles at **`3,200 IOPS`**!
+  - Deleting a VM **leaves its OS Disk, NIC, and Public IP behind** unless `deleteOption = Delete` is configured (major hidden bill leak!).
+  - Temp disks (`D:` / `/mnt`) are local ephemeral NVMe/SSD wiped on stop-deallocate or host maintenance — never store persistent data on them!
+- **Azure DNS & Network Watcher (`M13–M14`):**
+  - **Public DNS Zone:** Does **not** register domains — delegate your registrar's `NS` records to Azure DNS name servers.
+  - **Private DNS Zone:** Link to VNets and enable **Auto-Registration** so VM hostnames automatically register `A` records internally.
+  - **Network Watcher:** Use **IP Flow Verify** (pinpoints exact NSG rule blocking a flow), **Next Hop** (verifies UDRs), and **Connection Troubleshoot** without needing SSH!
+- **VMSS & App Service Deployment Slots (`M15–M16`):**
+  - **VMSS:** **Uniform** (single scale-set model, native Rolling Upgrades + `zone_balance`) vs **Flexible** (mix Spot + On-Demand VMs, fault domains). Pair with asymmetric CPU autoscale (`>70%` for `5m` out; `<25%` for `10m` in).
+  - **App Service Slots:** Available on **Standard/Premium** plans. Swapping `staging` → `production` warms up staging first for zero downtime, **but swaps non-sticky App Settings too** — always mark production DB connection strings and feature flags as **Deployment Slot Settings (sticky)**!
+- 👉 **Live Shipped W05 Portfolio Projects:**
+  - [AZ-1 — Deploy & Manage Azure VMs (Win/Linux, AvSet, Backup, Auto-Shutdown & Advisor)](../../07-Projects-Portfolio/azure/az-01-vms-avset-advisor/README.md)
+  - [AZ-2 — Zone-Redundant HA VMSS + Standard Load Balancer & NAT Gateway](../../07-Projects-Portfolio/azure/az-02-ha-vmss-load-balancer/README.md)
+
+### Worked W05 Scenarios (Capacity & FinOps Math)
+1. **Dual IOPS Cap Sizing:** You attach a `1 TiB` `P30` Premium SSD (`5,000 IOPS`, `200 MB/s`) to a `Standard_D2s_v5` (`3,200` uncached IOPS). Your effective ceiling is `min(3200, 5000) = 3,200 IOPS` — `36%` of paid disk performance is unreachable until you resize to `Standard_D4s_v5` (`6,400 IOPS`).
+2. **Archive Early-Deletion Penalty:** You move `10 TB` of logs to `Archive`, then delete them after `30` days. Azure still bills `180 − 30 = 150` prorated days of Archive storage penalty! Use **Cool** (`30d` min) or **Cold** (`90d` min) for short-lived archives.
 
 ---
 
@@ -98,6 +163,27 @@ az role assignment create --assignee-object-id "$UAMI_OID" --assignee-principal-
 # W04: Audit active Resource Locks & Policy compliance state
 az lock list -g rg-az104-w04 -o table
 az policy state summarize -g rg-az104-w04 --query "results.nonCompliantResources"
+
+# W05: Find orphaned unattached Managed Disks & unassociated Public IPs (FinOps audit!)
+az disk list --query "[?diskState=='Unattached'].{name:name,rg:resourceGroup,gb:diskSizeGb,sku:sku.name}" -o table
+az network public-ip list --query "[?ipConfiguration==null].{name:name,rg:resourceGroup,ip:ipAddress}" -o table
+
+# W05: Diagnose NSG blocks without SSH using Network Watcher IP Flow Verify
+az network watcher test-ip-flow --direction Inbound --protocol TCP \
+  --local 10.20.1.4:80 --remote 203.0.113.10:50000 --vm vm-lnx-demo --resource-group rg-az104-w05
+
+# W05: Mark prod DB string slot-sticky & perform zero-downtime App Service swap
+az webapp config appsettings set -g rg-az104-w05 -n app-web-demo \
+  --slot-settings "DB_CONNECTION_STRING=Server=prod-db;..."
+az webapp deployment slot swap -g rg-az104-w05 -n app-web-demo --slot staging --target-slot production
+
+# W06: Global VNet Peering + Symmetric Hub Firewall UDR + Next Hop Verification
+az network vnet peering create -g rg-az104-w06 -n peer-spokeA-to-hub --vnet-name vnet-spoke-a \
+  --remote-vnet "$HUB_VNET_ID" --allow-vnet-access --allow-forwarded-traffic
+az network route-table create -g rg-az104-w06 -n rt-spoke-a
+az network route-table route create -g rg-az104-w06 --route-table-name rt-spoke-a -n to-spoke-b-via-fw \
+  --address-prefix 10.2.0.0/16 --next-hop-type VirtualAppliance --next-hop-ip-address 10.0.2.4
+az network watcher show-next-hop -g rg-az104-w06 --vm vm-spoke-a --source-ip 10.1.1.4 --dest-ip 10.2.1.4 -o table
 
 # $0 NIGHTLY KILL-SWITCH (deletes everything inside the RG asynchronously!)
 az group delete -n rg-az104-w04 --yes --no-wait
@@ -161,3 +247,21 @@ AzureActivity
 
 8. **Q: How do you enforce Resource Group tag inheritance in Azure — and how do you roll out Conditional Access MFA without locking out admins?**  
    - **A:** Azure does **not** inherit tags from a Resource Group to child resources automatically; assign the built-in Azure Policy **`Inherit a tag from the resource group if missing`** using the **`Modify`** effect (which stamps new resources at creation and fixes existing ones via a Remediation Task). For Conditional Access MFA, always exclude **two cloud-only FIDO2 Break-Glass accounts** and deploy first in **`enabledForReportingButNotEnforced`** (Report-Only) mode to audit Entra Sign-In Logs before enabling enforcement.
+
+9. **Q: Deleting an Azure VM still left ongoing monthly charges on your subscription — what stayed behind and how do you prevent it?**  
+   - **A:** By default, deleting a VM only removes the compute resource while leaving the **OS Managed Disk, Data Disks, NIC, and Static Public IP** orphaned and still billing. Prevent it by setting **`deleteOption = Delete`** (`delete_os_disk_on_deletion = true` in Terraform `azurerm` provider features), isolating labs per Resource Group, and running periodic orphan audits (`az disk list --query "[?diskState=='Unattached']"`).
+
+10. **Q: A developer tried to download an `Archive`-tier Blob after switching it to `Hot`, and it failed immediately. Why?**  
+    - **A:** `Archive` is an **offline storage tier** — blobs cannot be read or modified directly until Azure **rehydrates** them to `Hot` or `Cool` (`Standard` priority takes up to **15 hours**; `High` priority takes `<1 hour` for objects `<10 GB`). Also watch the **180-day early-deletion penalty**: moving or deleting an Archive blob before 180 days still bills the remaining days.
+
+11. **Q: Right after swapping an App Service `staging` slot into `production`, prod traffic started writing to the staging database! Why did that happen and how do you fix it?**  
+    - **A:** During an App Service slot swap, **non-sticky App Settings and Connection Strings swap along with the code**. Any environment-specific secret (production DB string, Redis endpoint, feature flags) MUST be marked as a **Deployment Slot Setting (`--slot-settings`)** so it stays pinned to its slot across swaps.
+
+12. **Q: An engineer added an inbound `Allow 443` rule on a VM's NIC NSG, yet HTTPS traffic still drops. What is Azure's NSG evaluation order and how do ASGs simplify rules?**  
+    - **A:** Azure evaluates NSGs **twice**: **Subnet NSG → NIC NSG** for inbound traffic, and **NIC NSG → Subnet NSG** for outbound traffic — **both must explicitly allow** the flow (lowest priority `100–4096` wins). Run **`az network watcher test-ip-flow`** or inspect Effective Security Rules to see which NSG dropped the packet. Use **Application Security Groups (ASGs)** to group Web/App/DB NICs logically inside NSG rules instead of maintaining fragile IP CIDR lists.
+
+13. **Q: What is Azure Firewall's exact rule processing order, and what happens if a UDR sends `0.0.0.0/0` to the Firewall without planning return routes?**  
+    - **A:** Azure Firewall evaluates **DNAT rules → Network rules (L3/L4) → Application rules (L7 FQDN)** in strict order (first match stops evaluation; default deny all). Forced tunneling (`0.0.0.0/0 → Firewall IP`) must be paired with **symmetric UDRs** on both spokes (otherwise stateful return packets bypass the Firewall and get dropped) and explicit allow rules for Azure platform services (KMS, AKS API, Azure Monitor).
+
+14. **Q: When do you choose Standard Load Balancer vs Application Gateway v2 + WAF vs Azure Front Door — and how does AGC improve on AGIC for AKS?**  
+    - **A:** Use **Standard Load Balancer** for ultra-low-latency regional L4 TCP/UDP traffic (`99.99%` SLA); **Application Gateway v2 + WAF** for regional L7 HTTP/HTTPS path/host routing, TLS offload, and OWASP WAF; and **Azure Front Door** for global Anycast L7 routing, CDN caching, and instant multi-region failover without DNS TTL lag. On AKS, **Application Gateway for Containers (AGC)** replaces legacy **AGIC** using Kubernetes **Gateway API**, delivering near-instant data-plane updates instead of slow ARM control-plane reconciles.
