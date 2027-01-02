@@ -3599,6 +3599,13 @@ namespace DevOps2027Tracker
                     delegate { _docMaximized = !_docMaximized; RenderActiveTab(_eng.CurrentWeek()); });
                 return;
             }
+            if (_activeTab == "sandbox")
+            {
+                _bodyScroll.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
+                _bodyScroll.Padding = new Thickness(14, 10, 14, 10);
+                _content.Content = SandboxLabUI.BuildTab(_eng, Dispatcher, delegate { RenderTabs(); RenderActiveTab(_eng.CurrentWeek()); });
+                return;
+            }
             _bodyScroll.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
             _bodyScroll.Padding = new Thickness(18, 14, 16, 14);
 
@@ -3632,7 +3639,6 @@ namespace DevOps2027Tracker
                 delegate { RenderTabs(); RenderActiveTab(_eng.CurrentWeek()); });
             else if (_activeTab == "audit") _content.Content = WebTabsUI.BuildHoursAudit(_eng, _auditFilter, delegate(string f) { _auditFilter = f; RenderActiveTab(_eng.CurrentWeek()); });
             else if (_activeTab == "recap") _content.Content = WebTabsUI.BuildSpacedRecap(_eng, _recapFilter, delegate(string f) { _recapFilter = f; RenderActiveTab(_eng.CurrentWeek()); });
-            else if (_activeTab == "sandbox") _content.Content = SandboxLabUI.BuildTab(_eng, Dispatcher, delegate { RenderTabs(); RenderActiveTab(_eng.CurrentWeek()); });
             else if (_activeTab == "labs")
             {
                 if (_labMaximized && _labsPlaygroundMode) _bodyScroll.Padding = new Thickness(10, 8, 10, 8);

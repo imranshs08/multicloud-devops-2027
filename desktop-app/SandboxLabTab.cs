@@ -129,6 +129,9 @@ namespace DevOps2027Tracker
         private static string _opDetails = "";
         private static string _opShortTag = "";   // Shown in global top header blade while an action is in-flight
         private static SandboxCardSpec _opCard = null;
+        private static bool _showConsolePane = true;
+        private static string _quickCmdInput = "";
+        private static bool _cmdRunning = false;
 
         public static void FocusSandbox(string idOrQuery)
         {
@@ -313,13 +316,39 @@ namespace DevOps2027Tracker
             }
         }
 
+        private static string StripAnsi(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            return System.Text.RegularExpressions.Regex.Replace(s, "\x1B\\[[0-9;?]*[ -/]*[@-~]", "");
+        }
+
         private static void AppendLineRaw(string text)
         {
             lock (_logLock)
             {
-                _console.AppendLine(text);
+                _console.AppendLine(StripAnsi(text));
                 if (_console.Length > 45000) _console.Remove(0, _console.Length - 32000);
             }
+        }
+
+        private static void RunQuickCmdAsync(string rawCmd, Dispatcher disp, Action refreshUi)
+        {
+            string cmd = (rawCmd ?? "").Trim();
+            if (cmd.Length == 0 || _cmdRunning) return;
+            _cmdRunning = true;
+            _showConsolePane = true;
+            AppendLineRaw("\n[" + DateTime.Now.ToString("HH:mm:ss") + "] $ " + cmd);
+            refreshUi();
+            Task.Run(delegate
+            {
+                WslExecResult r = LabPlaygroundUI.RunWslCommand(cmd, 60000);
+                disp.BeginInvoke(new Action(delegate
+                {
+                    AppendOut("$ " + cmd, r);
+                    _cmdRunning = false;
+                    refreshUi();
+                }));
+            });
         }
 
         private static string ProbeHostRamLine()
@@ -450,11 +479,13 @@ namespace DevOps2027Tracker
             lock (_logLock)
             {
                 _console.AppendLine();
-                _console.AppendLine("=== " + header + " ===");
-                if (!string.IsNullOrEmpty(res.Stdout)) _console.AppendLine(res.Stdout);
-                if (!string.IsNullOrEmpty(res.Stderr)) _console.AppendLine("[stderr] " + res.Stderr);
+                _console.AppendLine("=== " + StripAnsi(header) + " ===");
+                string so = StripAnsi(res.Stdout);
+                string se = StripAnsi(res.Stderr);
+                if (!string.IsNullOrEmpty(so)) _console.AppendLine(so);
+                if (!string.IsNullOrEmpty(se)) _console.AppendLine("[stderr] " + se);
                 _console.AppendLine("[EXIT " + res.ExitCode + " · " + res.ElapsedMs + " ms]");
-                if (_console.Length > 35000) _console.Remove(0, _console.Length - 25000);
+                if (_console.Length > 45000) _console.Remove(0, _console.Length - 32000);
             }
         }
 
@@ -824,6 +855,12 @@ namespace DevOps2027Tracker
                 refreshUi();
             };
             br.Children.Add(wslCfgBtn);
+
+            Button logPaneBtn = Theme.ActionButton(_showConsolePane ? "Logs Pane: ON" : "Show Logs Pane", _showConsolePane ? Theme.GreenBg : Theme.Card, _showConsolePane ? Theme.GreenBorder : Theme.BorderStrong, _showConsolePane ? Theme.GreenText : Theme.Sky, 10, 5, 10.8);
+            logPaneBtn.Margin = new Thickness(0, 0, 5, 0);
+            logPaneBtn.ToolTip = "Toggle docked right-side Execution Console & Quick WSL2 Command runner";
+            logPaneBtn.Click += delegate { _showConsolePane = !_showConsolePane; refreshUi(); };
+            br.Children.Add(logPaneBtn);
 
             Button killAll = Theme.ActionButton("Destroy All", Theme.Card, Theme.Danger, Theme.Danger, 10, 5, 10.8);
             killAll.IsEnabled = !_busy;
@@ -1206,38 +1243,165 @@ namespace DevOps2027Tracker
             renderCards();
             root.Children.Add(gridHost);
 
-            // Live Console Output
-            Border conCard = new Border { Background = Theme.Panel, BorderBrush = Theme.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(13, 10, 13, 10), Margin = new Thickness(0, 10, 0, 0) };
-            StackPanel csp = new StackPanel();
-            Grid ch = new Grid { Margin = new Thickness(0, 0, 0, 5) };
-            ch.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            ch.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            ch.Children.Add(new TextBlock { Text = "SANDBOX EXECUTION CONSOLE (STANDARD LIFECYCLE REPORTS + LIVE OUTPUT)", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Theme.Green, VerticalAlignment = VerticalAlignment.Center });
-            WrapPanel cBtns = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
-            Button cpLog = LabPlaygroundUI.MakeCopyButton(_console.ToString(), "Copy Logs");
-            cpLog.Margin = new Thickness(0, 0, 5, 0);
-            cBtns.Children.Add(cpLog);
-            Button clr = Theme.ActionButton("Clear", Theme.Card, Theme.Border, Theme.Muted, 8, 2, 10);
-            clr.Click += delegate { _console.Clear(); refreshUi(); };
-            cBtns.Children.Add(clr);
-            Grid.SetColumn(cBtns, 1); ch.Children.Add(cBtns);
-            csp.Children.Add(ch);
-            TextBox outTb = new TextBox
-            {
-                Text = _console.Length > 0 ? _console.ToString() : "Click 'Start' on ANY of the 39 KodeKloud-style sandboxes above — live output streams right here!",
-                IsReadOnly = true, Height = 180,
-                Background = Theme.BrushHex("#04070F"), Foreground = Theme.BrushHex("#CBD5E1"),
-                BorderBrush = Theme.Border, BorderThickness = new Thickness(1),
-                FontFamily = new MediaFontFamily("Consolas"), FontSize = 11,
-                TextWrapping = TextWrapping.Wrap, VerticalContentAlignment = VerticalAlignment.Top,
-                VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Padding = new Thickness(9, 7, 9, 7)
-            };
-            outTb.Loaded += delegate { outTb.ScrollToEnd(); };
-            csp.Children.Add(outTb);
-            conCard.Child = csp;
-            root.Children.Add(conCard);
+            // Split Viewport Layout: Independently scrollable Sandbox Catalog (Left) + Docked Live Console & Command Runner (Right)
+            Grid shellGrid = new Grid();
+            shellGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = 420 });
 
-            return root;
+            ScrollViewer leftScroll = new ScrollViewer
+            {
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                Padding = new Thickness(0, 0, _showConsolePane ? 6 : 0, 8),
+                Content = root
+            };
+            Grid.SetColumn(leftScroll, 0);
+            shellGrid.Children.Add(leftScroll);
+
+            if (_showConsolePane)
+            {
+                shellGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(6) });
+                shellGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(440), MinWidth = 310 });
+
+                GridSplitter splitter = new GridSplitter
+                {
+                    Width = 4,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Stretch,
+                    ResizeDirection = GridResizeDirection.Columns,
+                    ResizeBehavior = GridResizeBehavior.PreviousAndNext,
+                    Background = Theme.Border,
+                    ToolTip = "Drag to resize Sandbox Console pane"
+                };
+                Grid.SetColumn(splitter, 1);
+                shellGrid.Children.Add(splitter);
+
+                Border conCard = new Border
+                {
+                    Background = Theme.Panel,
+                    BorderBrush = Theme.BorderStrong,
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(12),
+                    Padding = new Thickness(11, 10, 11, 10),
+                    Margin = new Thickness(4, 0, 0, 0),
+                    VerticalAlignment = VerticalAlignment.Stretch
+                };
+                Grid cGrid = new Grid();
+                cGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Header
+                cGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Quick Diag Chips
+                cGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); // Full-Height Live Logs
+                cGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Quick Command Input
+
+                // Row 0: Header
+                Grid ch = new Grid { Margin = new Thickness(0, 0, 0, 6) };
+                ch.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                ch.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                ch.Children.Add(new TextBlock
+                {
+                    Text = _cmdRunning ? "● RUNNING COMMAND..." : "EXECUTION CONSOLE & CMD",
+                    FontSize = 10.2,
+                    FontWeight = FontWeights.Bold,
+                    Foreground = _cmdRunning ? Theme.Warn : Theme.Green,
+                    VerticalAlignment = VerticalAlignment.Center
+                });
+                WrapPanel cBtns = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+                Button cpLog = LabPlaygroundUI.MakeCopyButton(_console.ToString(), "Copy");
+                cpLog.Margin = new Thickness(0, 0, 4, 0);
+                cBtns.Children.Add(cpLog);
+                Button clr = Theme.ActionButton("Clear", Theme.Card, Theme.Border, Theme.Muted, 7, 2, 9.6);
+                clr.Margin = new Thickness(0, 0, 4, 0);
+                clr.Click += delegate { _console.Clear(); refreshUi(); };
+                cBtns.Children.Add(clr);
+                Button hideBtn = Theme.ActionButton("✕", Theme.Card, Theme.Border, Theme.Muted, 7, 2, 9.6);
+                hideBtn.ToolTip = "Collapse right-side console pane (re-open via 'Show Logs Pane' button)";
+                hideBtn.Click += delegate { _showConsolePane = false; refreshUi(); };
+                cBtns.Children.Add(hideBtn);
+                Grid.SetColumn(cBtns, 1); ch.Children.Add(cBtns);
+                Grid.SetRow(ch, 0); cGrid.Children.Add(ch);
+
+                // Row 1: 1-Click Diagnostic Command Chips
+                WrapPanel qChips = new WrapPanel { Margin = new Thickness(0, 0, 0, 6) };
+                string[,] diagCmds = new string[,]
+                {
+                    { "docker ps", "docker ps --format 'table {{.Names}}\\t{{.Image}}\\t{{.Status}}\\t{{.Ports}}'" },
+                    { "docker stats", "docker stats --no-stream --format 'table {{.Name}}\\t{{.CPUPerc}}\\t{{.MemUsage}}'" },
+                    { "k3d list", "k3d cluster list" },
+                    { "kubectl nodes", "kubectl get nodes -o wide" },
+                    { "free -h", "free -h && df -h /" }
+                };
+                for (int di = 0; di < diagCmds.GetLength(0); di++)
+                {
+                    string dLbl = diagCmds[di, 0];
+                    string dCmd = diagCmds[di, 1];
+                    Button db = Theme.ActionButton(dLbl, Theme.Card, Theme.Border, Theme.Sky, 7, 2, 9.4);
+                    db.IsEnabled = !_cmdRunning;
+                    db.Margin = new Thickness(0, 0, 4, 4);
+                    db.ToolTip = "Run: " + dCmd;
+                    db.Click += delegate { RunQuickCmdAsync(dCmd, disp, refreshUi); };
+                    qChips.Children.Add(db);
+                }
+                Grid.SetRow(qChips, 1); cGrid.Children.Add(qChips);
+
+                // Row 2: Full-Height Live Output Console
+                TextBox outTb = new TextBox
+                {
+                    Text = _console.Length > 0 ? _console.ToString() : "Click 'Start', 'Stop', 'Destroy', or any Quick Command on the left — live lifecycle reports, detected versions & command output stream right here!",
+                    IsReadOnly = true,
+                    Background = Theme.BrushHex("#04070F"), Foreground = Theme.BrushHex("#CBD5E1"),
+                    BorderBrush = Theme.Border, BorderThickness = new Thickness(1),
+                    FontFamily = new MediaFontFamily("Consolas"), FontSize = 10.6,
+                    TextWrapping = TextWrapping.Wrap, VerticalContentAlignment = VerticalAlignment.Top,
+                    VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Padding = new Thickness(8, 7, 8, 7)
+                };
+                outTb.Loaded += delegate { outTb.ScrollToEnd(); };
+                Grid.SetRow(outTb, 2); cGrid.Children.Add(outTb);
+
+                // Row 3: Interactive Quick WSL2 Command Runner
+                Grid cmdRow = new Grid { Margin = new Thickness(0, 7, 0, 0) };
+                cmdRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                cmdRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                cmdRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                cmdRow.Children.Add(new TextBlock { Text = "$ ", FontFamily = new MediaFontFamily("Consolas"), FontSize = 12, FontWeight = FontWeights.Bold, Foreground = Theme.GreenText, VerticalAlignment = VerticalAlignment.Center });
+
+                TextBox cmdTb = new TextBox
+                {
+                    Text = _quickCmdInput,
+                    Height = 28,
+                    Background = Theme.BrushHex("#060B16"),
+                    Foreground = Theme.Text,
+                    CaretBrush = Theme.Sky,
+                    BorderBrush = Theme.BorderStrong,
+                    BorderThickness = new Thickness(1),
+                    FontFamily = new MediaFontFamily("Consolas"),
+                    FontSize = 10.8,
+                    Padding = new Thickness(7, 4, 7, 4),
+                    VerticalContentAlignment = VerticalAlignment.Center,
+                    ToolTip = "Type any WSL2 command (e.g. docker logs sb-jenkins, kubectl get pods -A) and press Enter"
+                };
+                cmdTb.TextChanged += delegate { _quickCmdInput = cmdTb.Text; };
+                cmdTb.KeyDown += delegate(object ks, KeyEventArgs ke)
+                {
+                    if (ke.Key == Key.Enter && !_cmdRunning)
+                    {
+                        string toRun = cmdTb.Text;
+                        ke.Handled = true;
+                        RunQuickCmdAsync(toRun, disp, refreshUi);
+                    }
+                };
+                Grid.SetColumn(cmdTb, 1); cmdRow.Children.Add(cmdTb);
+
+                Button runBtn = Theme.ActionButton(_cmdRunning ? "..." : "Run", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 10, 4, 10.2);
+                runBtn.IsEnabled = !_cmdRunning;
+                runBtn.Margin = new Thickness(5, 0, 0, 0);
+                runBtn.Click += delegate { RunQuickCmdAsync(cmdTb.Text, disp, refreshUi); };
+                Grid.SetColumn(runBtn, 2); cmdRow.Children.Add(runBtn);
+
+                Grid.SetRow(cmdRow, 3); cGrid.Children.Add(cmdRow);
+                conCard.Child = cGrid;
+                Grid.SetColumn(conCard, 2);
+                shellGrid.Children.Add(conCard);
+            }
+
+            return shellGrid;
         }
 
         private static Border BuildPlaygroundCard(SandboxCardSpec c, Dispatcher disp, Action refreshUi)
@@ -1255,7 +1419,7 @@ namespace DevOps2027Tracker
             {
                 Background = bg, BorderBrush = bd, BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(11), Padding = new Thickness(12, 10, 12, 10),
-                Margin = new Thickness(0, 0, 8, 8), Width = 420
+                Margin = new Thickness(0, 0, 8, 8), Width = 390
             };
             StackPanel sp = new StackPanel();
             sp.Children.Add(new Border { Height = 3, Background = accent, CornerRadius = new CornerRadius(2), Margin = new Thickness(0, 0, 0, 7) });
@@ -1356,10 +1520,18 @@ namespace DevOps2027Tracker
                 TextBox qcTb = LabPlaygroundUI.MakeSelectableText("$ " + c.QuickCmd, Theme.GreenText, 9.8, "Consolas", false);
                 qcTb.VerticalAlignment = VerticalAlignment.Center;
                 qcRow.Children.Add(qcTb);
-                Button cpCmd = LabPlaygroundUI.MakeCopyButton(c.QuickCmd, "Copy Cmd");
-                cpCmd.Margin = new Thickness(6, 0, 0, 0);
+                WrapPanel qcBtns = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+                Button runQc = Theme.ActionButton("Run", Theme.GreenBg, Theme.GreenBorder, Theme.GreenText, 7, 2, 9.4);
+                runQc.IsEnabled = !_cmdRunning;
+                runQc.Margin = new Thickness(6, 0, 4, 0);
+                runQc.ToolTip = "Run this quick command directly in the right-side Sandbox Console";
+                string capQCmd = c.QuickCmd;
+                runQc.Click += delegate { _quickCmdInput = capQCmd; RunQuickCmdAsync(capQCmd, disp, refreshUi); };
+                qcBtns.Children.Add(runQc);
+                Button cpCmd = LabPlaygroundUI.MakeCopyButton(c.QuickCmd, "Copy");
                 cpCmd.VerticalAlignment = VerticalAlignment.Center;
-                Grid.SetColumn(cpCmd, 1); qcRow.Children.Add(cpCmd);
+                qcBtns.Children.Add(cpCmd);
+                Grid.SetColumn(qcBtns, 1); qcRow.Children.Add(qcBtns);
                 gsp.Children.Add(qcRow);
             }
             WrapPanel gBtns = new WrapPanel { Margin = new Thickness(0, 5, 0, 0) };
