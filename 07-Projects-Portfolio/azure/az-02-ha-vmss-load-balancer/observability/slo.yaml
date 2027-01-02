@@ -1,0 +1,32 @@
+---
+service: az02-ha-vmss-load-balancer
+tier: multi-zone-ha-web
+window_days: 30
+slos:
+  - name: frontend_http_availability
+    objective_percent: 99.99
+    error_budget_minutes_30d: 4.32
+    sli_definition: "Standard LB VipAvailability and DipAvailability >= 100% across >= 2 Availability Zones"
+    burn_rate_alerts:
+      fast_page:
+        short_window: 5m
+        long_window: 1h
+        burn_rate: 14.4
+        severity: critical
+      slow_ticket:
+        short_window: 30m
+        long_window: 6h
+        burn_rate: 6.0
+        severity: warning
+  - name: health_probe_latency_p95
+    objective_ms: 150
+    sli_definition: "p95 HTTP /healthz response time across VMSS backend instances"
+    threshold_warning_ms: 100
+    threshold_critical_ms: 150
+  - name: autoscale_reaction_time
+    objective_minutes: 7
+    sli_definition: "Elapsed time from sustained CPU > 70% (5m window) to new healthy VMSS instance serving LB traffic"
+  - name: instance_self_healing_rto
+    rto_minutes: 10
+    rpo_minutes: 0
+    verification_command: "LIVE_VERIFY=true bash demo/verify.sh"

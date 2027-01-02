@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <style>
+      .bg { fill: #0b1120; }
+      .panel { fill: #11192a; stroke: #334155; stroke-width: 2; rx: 14; }
+      .box-sky { fill: #0f253c; stroke: #38bdf8; stroke-width: 2; rx: 10; }
+      .box-grn { fill: #072f29; stroke: #34d399; stroke-width: 2; rx: 10; }
+      .box-amb { fill: #2c200b; stroke: #fbbf24; stroke-width: 2; rx: 10; }
+      .box-pur { fill: #1e1b4b; stroke: #818cf8; stroke-width: 2; rx: 10; }
+      .box-red { fill: #2d121a; stroke: #f87171; stroke-width: 2; rx: 10; }
+      .chip { fill: #0f172a; stroke: #475569; stroke-width: 1.5; rx: 8; }
+      .t { font-family: 'Segoe UI', Arial, sans-serif; fill: #f8fafc; font-weight: 700; }
+      .m { font-family: 'Segoe UI', Arial, sans-serif; fill: #94a3b8; font-weight: 500; }
+      .sky { font-family: 'Segoe UI', Arial, sans-serif; fill: #7dd3fc; font-weight: 700; }
+      .grn { font-family: 'Segoe UI', Arial, sans-serif; fill: #6ee7b7; font-weight: 700; }
+      .amb { font-family: 'Segoe UI', Arial, sans-serif; fill: #fcd34d; font-weight: 700; }
+      .pur { font-family: 'Segoe UI', Arial, sans-serif; fill: #c7d2fe; font-weight: 700; }
+      .red { font-family: 'Segoe UI', Arial, sans-serif; fill: #fca5a5; font-weight: 700; }
+      .line-sky { stroke: #38bdf8; stroke-width: 2.4; fill: none; }
+      .line-grn { stroke: #34d399; stroke-width: 2.4; fill: none; }
+      .line-amb { stroke: #fbbf24; stroke-width: 2.2; fill: none; stroke-dasharray: 6 5; }
+      .line-pur { stroke: #818cf8; stroke-width: 2.2; fill: none; }
+    </style>
+    <marker id="arrSky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrGrn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrAmb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arrPur" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#818cf8"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="720" class="bg"/>
+
+  <!-- Title -->
+  <text x="640" y="44" text-anchor="middle" class="t" font-size="27">AZ-2: Zone-Redundant HA VMSS + Standard Load Balancer &amp; NAT Gateway</text>
+  <text x="640" y="70" text-anchor="middle" class="m" font-size="14.5">99.99% SLA Ingress · Zones 1, 2, 3 Private VMSS (0 Instance Public IPs) · Rolling Upgrades · CPU Autoscale (2–5)</text>
+
+  <!-- Column 1: Client Ingress & Standard Load Balancer -->
+  <rect x="26" y="92" width="252" height="476" class="panel"/>
+  <text x="152" y="122" text-anchor="middle" class="sky" font-size="16">1. Ingress &amp; Standard LB</text>
+  <text x="152" y="142" text-anchor="middle" class="m" font-size="11.5">L4 Zone-Redundant · 99.99% SLA</text>
+
+  <rect x="44" y="162" width="216" height="74" class="box-pur"/>
+  <text x="152" y="188" text-anchor="middle" class="t" font-size="14.5">Client HTTP Traffic</text>
+  <text x="152" y="208" text-anchor="middle" class="m" font-size="11.5">Allowed Operator CIDRs (:80)</text>
+  <text x="152" y="224" text-anchor="middle" class="pur" font-size="11.5">Static Standard PIP (Z1,Z2,Z3)</text>
+
+  <rect x="44" y="264" width="216" height="122" class="box-sky"/>
+  <text x="152" y="290" text-anchor="middle" class="t" font-size="14.5">Standard Public LB</text>
+  <text x="152" y="310" text-anchor="middle" class="sky" font-size="11.5">HTTP Probe: /healthz (5s × 2)</text>
+  <text x="152" y="330" text-anchor="middle" class="m" font-size="11.5">TCP :80 → Backend Pool</text>
+  <text x="152" y="348" text-anchor="middle" class="grn" font-size="11.5">disable_outbound_snat = true</text>
+  <text x="152" y="368" text-anchor="middle" class="m" font-size="11">AllMetrics → Log Analytics</text>
+
+  <rect x="44" y="412" width="216" height="136" class="box-red"/>
+  <text x="152" y="438" text-anchor="middle" class="t" font-size="14">NSG Perimeter Boundary</text>
+  <text x="152" y="460" text-anchor="middle" class="grn" font-size="11.5">Allow :80 AzureLoadBalancer</text>
+  <text x="152" y="480" text-anchor="middle" class="sky" font-size="11.5">Allow :80 Allowed CIDRs</text>
+  <text x="152" y="500" text-anchor="middle" class="red" font-size="11.5">Deny :22 SSH (0.0.0.0/0)</text>
+  <text x="152" y="522" text-anchor="middle" class="m" font-size="11">Subnet: 10.20.1.0/24</text>
+
+  <line x1="152" y1="236" x2="152" y2="260" class="line-sky" marker-end="url(#arrSky)"/>
+
+  <!-- Column 2: VNet & Private 3-Zone VMSS -->
+  <rect x="304" y="92" width="600" height="476" class="panel"/>
+  <text x="604" y="122" text-anchor="middle" class="grn" font-size="16">2. Private VNet (10.20.0.0/16) · App Subnet (10.20.1.0/24) · Linux VMSS</text>
+  <text x="604" y="142" text-anchor="middle" class="m" font-size="11.5">Zero Instance Public IPs · SSH Key Only · System-Assigned MI · Rolling Upgrades (20% Batch)</text>
+
+  <!-- Three Availability Zones -->
+  <rect x="326" y="164" width="174" height="176" class="box-grn"/>
+  <text x="413" y="190" text-anchor="middle" class="grn" font-size="14">Availability Zone 1</text>
+  <text x="413" y="212" text-anchor="middle" class="t" font-size="13.5">VMSS Instance</text>
+  <text x="413" y="234" text-anchor="middle" class="m" font-size="11.5">Ubuntu 24.04 · B1s</text>
+  <text x="413" y="254" text-anchor="middle" class="sky" font-size="11.5">Nginx / + /healthz</text>
+  <text x="413" y="274" text-anchor="middle" class="m" font-size="11">IMDS Host &amp; Zone</text>
+  <text x="413" y="294" text-anchor="middle" class="m" font-size="11">AppHealthLinux Ext</text>
+  <text x="413" y="318" text-anchor="middle" class="grn" font-size="11">Private IP Only</text>
+
+  <rect x="517" y="164" width="174" height="176" class="box-grn"/>
+  <text x="604" y="190" text-anchor="middle" class="grn" font-size="14">Availability Zone 2</text>
+  <text x="604" y="212" text-anchor="middle" class="t" font-size="13.5">VMSS Instance</text>
+  <text x="604" y="234" text-anchor="middle" class="m" font-size="11.5">Ubuntu 24.04 · B1s</text>
+  <text x="604" y="254" text-anchor="middle" class="sky" font-size="11.5">Nginx / + /healthz</text>
+  <text x="604" y="274" text-anchor="middle" class="m" font-size="11">IMDS Host &amp; Zone</text>
+  <text x="604" y="294" text-anchor="middle" class="m" font-size="11">AppHealthLinux Ext</text>
+  <text x="604" y="318" text-anchor="middle" class="grn" font-size="11">Private IP Only</text>
+
+  <rect x="708" y="164" width="174" height="176" class="box-grn"/>
+  <text x="795" y="190" text-anchor="middle" class="grn" font-size="14">Availability Zone 3</text>
+  <text x="795" y="212" text-anchor="middle" class="t" font-size="13.5">VMSS Scale-Out</text>
+  <text x="795" y="234" text-anchor="middle" class="m" font-size="11.5">zone_balance = true</text>
+  <text x="795" y="254" text-anchor="middle" class="sky" font-size="11.5">Auto Instance Repair</text>
+  <text x="795" y="274" text-anchor="middle" class="m" font-size="11">Grace: 10m · Rolling</text>
+  <text x="795" y="294" text-anchor="middle" class="m" font-size="11">AppHealthLinux Ext</text>
+  <text x="795" y="318" text-anchor="middle" class="grn" font-size="11">Private IP Only</text>
+
+  <!-- NAT Gateway Egress Box -->
+  <rect x="326" y="366" width="272" height="106" class="box-amb"/>
+  <text x="462" y="392" text-anchor="middle" class="t" font-size="14.5">Azure NAT Gateway (Egress)</text>
+  <text x="462" y="414" text-anchor="middle" class="amb" font-size="11.5">Dedicated Standard Static PIP</text>
+  <text x="462" y="434" text-anchor="middle" class="m" font-size="11.5">64,512 SNAT Ports / IP · Zero Exhaustion</text>
+  <text x="462" y="454" text-anchor="middle" class="m" font-size="11">Deterministic apt / cloud-init egress</text>
+
+  <!-- Autoscale Box -->
+  <rect x="614" y="366" width="268" height="106" class="box-pur"/>
+  <text x="748" y="392" text-anchor="middle" class="t" font-size="14.5">Azure Monitor Autoscale</text>
+  <text x="748" y="414" text-anchor="middle" class="pur" font-size="11.5">Min: 2 · Default: 2 · Max: 5</text>
+  <text x="748" y="434" text-anchor="middle" class="grn" font-size="11.5">CPU &gt; 70% (5m) → +1 (5m cool)</text>
+  <text x="748" y="454" text-anchor="middle" class="sky" font-size="11.5">CPU &lt; 25% (10m) → -1 (10m cool)</text>
+
+  <rect x="326" y="492" width="556" height="56" class="chip"/>
+  <text x="604" y="516" text-anchor="middle" class="sky" font-size="13">Self-Healing Loop: LB /healthz + ApplicationHealthLinux → Automatic Instance Repair</text>
+  <text x="604" y="536" text-anchor="middle" class="m" font-size="11.5">Rolling Upgrades keep &gt;=80% healthy capacity during OS / cloud-init updates</text>
+
+  <!-- Column 3: Observability & Metric Alerts -->
+  <rect x="930" y="92" width="324" height="476" class="panel"/>
+  <text x="1092" y="122" text-anchor="middle" class="amb" font-size="16">3. Observability &amp; SRE Ops</text>
+  <text x="1092" y="142" text-anchor="middle" class="m" font-size="11.5">Log Analytics (30d) + Metric Alerts</text>
+
+  <rect x="948" y="164" width="288" height="90" class="box-sky"/>
+  <text x="1092" y="190" text-anchor="middle" class="t" font-size="14.5">Log Analytics Workspace</text>
+  <text x="1092" y="212" text-anchor="middle" class="m" font-size="12">PerGB2018 · 30d Lab Retention</text>
+  <text x="1092" y="232" text-anchor="middle" class="sky" font-size="11.5">AzureMetrics + AzureActivity</text>
+
+  <rect x="948" y="274" width="288" height="142" class="box-amb"/>
+  <text x="1092" y="300" text-anchor="middle" class="t" font-size="14">4 Azure Monitor Alerts</text>
+  <text x="1092" y="324" text-anchor="middle" class="red" font-size="11.5">1. LB DipAvailability &lt; 100% (Sev1)</text>
+  <text x="1092" y="344" text-anchor="middle" class="red" font-size="11.5">2. LB VipAvailability &lt; 100% (Sev1)</text>
+  <text x="1092" y="364" text-anchor="middle" class="amb" font-size="11.5">3. NAT Failed SNAT Conn &gt; 0 (Sev2)</text>
+  <text x="1092" y="384" text-anchor="middle" class="pur" font-size="11.5">4. VMSS CPU &gt; 85% for 5m (Sev2)</text>
+  <text x="1092" y="404" text-anchor="middle" class="m" font-size="11">+ Autoscale Activity KQL Audit</text>
+
+  <rect x="948" y="434" width="288" height="114" class="box-grn"/>
+  <text x="1092" y="460" text-anchor="middle" class="t" font-size="14">Action Group &amp; Runbooks</text>
+  <text x="1092" y="482" text-anchor="middle" class="grn" font-size="11.5">• Backend Probe Failure (502/Reset)</text>
+  <text x="1092" y="502" text-anchor="middle" class="grn" font-size="11.5">• NAT SNAT Port Exhaustion</text>
+  <text x="1092" y="522" text-anchor="middle" class="grn" font-size="11.5">• Autoscale Stuck / Quota Thrash</text>
+
+  <!-- Cross-Column Arrows -->
+  <line x1="260" y1="316" x2="322" y2="252" class="line-sky" marker-end="url(#arrSky)"/>
+  <line x1="462" y1="340" x2="462" y2="362" class="line-amb" marker-end="url(#arrAmb)"/>
+  <line x1="748" y1="366" x2="748" y2="344" class="line-pur" marker-end="url(#arrPur)"/>
+  <line x1="882" y1="248" x2="944" y2="208" class="line-amb" marker-end="url(#arrAmb)"/>
+  <line x1="1092" y1="254" x2="1092" y2="270" class="line-amb" marker-end="url(#arrAmb)"/>
+  <line x1="1092" y1="416" x2="1092" y2="430" class="line-grn" marker-end="url(#arrGrn)"/>
+
+  <!-- Bottom Strip -->
+  <rect x="26" y="586" width="1228" height="106" class="panel"/>
+  <text x="640" y="614" text-anchor="middle" class="t" font-size="15">AZ-2 Engineering Quality Gates &amp; FinOps Guardrails</text>
+
+  <rect x="46" y="630" width="224" height="44" class="chip"/>
+  <text x="158" y="657" text-anchor="middle" class="sky" font-size="13">3-Zone HA + Balanced</text>
+
+  <rect x="286" y="630" width="224" height="44" class="chip"/>
+  <text x="398" y="657" text-anchor="middle" class="grn" font-size="13">$0 Terraform Mock Tests</text>
+
+  <rect x="526" y="630" width="224" height="44" class="chip"/>
+  <text x="638" y="657" text-anchor="middle" class="pur" font-size="13">GitHub OIDC CI/CD Gate</text>
+
+  <rect x="766" y="630" width="224" height="44" class="chip"/>
+  <text x="878" y="657" text-anchor="middle" class="amb" font-size="13">Short Lab: &lt; $1 (destroy.sh)</text>
+
+  <rect x="1006" y="630" width="228" height="44" class="chip"/>
+  <text x="1120" y="657" text-anchor="middle" class="red" font-size="13">Trivy + Gitleaks Clean</text>
+</svg>

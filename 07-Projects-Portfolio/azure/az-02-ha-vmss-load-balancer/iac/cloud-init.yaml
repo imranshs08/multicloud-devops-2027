@@ -1,0 +1,53 @@
+#cloud-config
+---
+package_update: true
+packages:
+  - nginx
+  - curl
+  - jq
+write_files:
+  - path: /etc/nginx/sites-available/default
+    permissions: "0644"
+    content: |
+      server {
+          listen 80 default_server;
+          listen [::]:80 default_server;
+          server_name _;
+
+          location = /healthz {
+              access_log off;
+              add_header Content-Type text/plain;
+              return 200 "ok\n";
+          }
+
+          location / {
+              root /var/www/html;
+              index index.html;
+              add_header Cache-Control "no-store";
+          }
+      }
+  - path: /usr/local/bin/render-az02-index.sh
+    permissions: "0755"
+    content: |
+      #!/usr/bin/env bash
+      set -euo pipefail
+      HOST="$(hostname)"
+      IMDS_JSON="$(curl -sS --max-time 3 -H 'Metadata:true' 'http://169.254.169.254/metadata/instance/compute?api-version=2021-02-01' || echo '{}')"
+      ZONE="$(echo "${IMDS_JSON}" | jq -r '.zone // "unknown"')"
+      LOC="$(echo "${IMDS_JSON}" | jq -r '.location // "unknown"')"
+      VM_SIZE="$(echo "${IMDS_JSON}" | jq -r '.vmSize // "unknown"')"
+      cat > /var/www/html/index.html <<HTML
+      <!doctype html>
+      <html lang="en">
+      <head><meta charset="utf-8"><title>AZ-2 HA VMSS</title></head>
+      <body style="font-family:monospace;background:#0b1120;color:#e2e8f0;padding:24px;">
+        <h2>AZ-2 HA VMSS + Standard Load Balancer</h2>
+        <p>instance=${HOST} zone=${ZONE} region=${LOC} sku=${VM_SIZE}</p>
+      </body>
+      </html>
+      HTML
+runcmd:
+  - /usr/local/bin/render-az02-index.sh
+  - nginx -t
+  - systemctl enable --now nginx
+  - systemctl reload nginx

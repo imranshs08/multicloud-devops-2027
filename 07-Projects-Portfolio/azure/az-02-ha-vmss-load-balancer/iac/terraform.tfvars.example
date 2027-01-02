@@ -1,0 +1,25 @@
+# Copy to terraform.tfvars for local sandbox runs. Never commit real terraform.tfvars!
+project_id   = "AZ-2"
+project_slug = "az02-ha-vmss"
+environment  = "dev"
+region       = "eastus"
+owner        = "imran-devops-2027"
+cost_center  = "portfolio-lab"
+
+# Replace with your workstation public IPv4 /32 CIDR before deploying live (never 0.0.0.0/0):
+allowed_http_cidrs = ["203.0.113.10/32"]
+
+# Replace with your OpenSSH public key (e.g., cat ~/.ssh/id_ed25519.pub):
+ssh_public_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIReplaceWithYourRealOpenSshPublicKeyHere0000 operator@workstation"
+
+vmss_sku          = "Standard_B1s"
+min_instances     = 2
+default_instances = 2
+max_instances     = 5
+
+log_retention_days  = 30
+alert_email_address = ""
+
+extra_tags = {
+  PortfolioTrack = "multicloud-devops-2027"
+}

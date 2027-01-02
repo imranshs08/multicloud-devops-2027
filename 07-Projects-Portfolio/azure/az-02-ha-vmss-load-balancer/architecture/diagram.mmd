@@ -1,0 +1,34 @@
+flowchart LR
+    subgraph INGRESS["1. Ingress & Standard Load Balancer (99.99% SLA)"]
+        CLIENT["Client HTTP Traffic<br/>Allowed CIDRs :80"]
+        PIP["Zone-Redundant Standard PIP<br/>Zones 1, 2, 3"]
+        LB["Standard Public LB<br/>Probe: /healthz (5s)<br/>disable_outbound_snat=true"]
+        NSG["Subnet NSG<br/>Allow :80 LB+CIDR · Deny :22"]
+    end
+
+    subgraph VMSS["2. VNet 10.20.0.0/16 · App Subnet 10.20.1.0/24"]
+        Z1["Zone 1 VMSS Instance<br/>Nginx / + /healthz · Private IP"]
+        Z2["Zone 2 VMSS Instance<br/>Nginx / + /healthz · Private IP"]
+        Z3["Zone 3 VMSS Scale-Out<br/>Rolling Upgrade + Auto-Repair"]
+        NAT["Azure NAT Gateway<br/>64,512 SNAT Ports / PIP"]
+        AS["Autoscale Profile<br/>Min 2 / Max 5 · CPU 70% / 25%"]
+    end
+
+    subgraph OBS["3. Observability & Alerts"]
+        LAW["Log Analytics (30d)<br/>AzureMetrics + AzureActivity"]
+        ALERTS["4 Metric Alerts<br/>DipAvail · VipAvail · SNAT · CPU"]
+        RB["Action Group + RUNBOOK.md"]
+    end
+
+    CLIENT --> PIP --> LB --> NSG
+    NSG --> Z1
+    NSG --> Z2
+    NSG --> Z3
+    Z1 -. egress .-> NAT
+    Z2 -. egress .-> NAT
+    Z3 -. egress .-> NAT
+    AS --> Z1
+    AS --> Z2
+    AS --> Z3
+    LB -. AllMetrics .-> LAW
+    LAW --> ALERTS --> RB

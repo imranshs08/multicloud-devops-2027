@@ -19,7 +19,7 @@
 |---|---|---|---|---|---|:---:|:---:|:---:|:---:|:---:|:---:|
 | **AZ-4** | W04 | Azure · Entra ID · Key Vault | Entra IAM, RBAC, MFA & Key Vault | [azure/az-04-entra-iam-rbac-mfa-keyvault/README.md](azure/az-04-entra-iam-rbac-mfa-keyvault/README.md) | ✅ Shipped | ☑ | ☑ | ☑ | ☑ | ☑ | ☑ |
 | **AZ-1** | W05 | Azure · VMs · AvSet · Advisor | Deploy & Manage Azure VMs (AvSet + Advisor) | `azure/az-01-vms-avset-advisor` | ⬜ Planned | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| **AZ-2** | W05 | Azure · VMSS · Load Balancer | HA Web App (VMSS + Azure Load Balancer) | `azure/az-02-ha-vmss-load-balancer` | ⬜ Planned | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
+| **AZ-2** | W05 | Azure · VMSS · Load Balancer | HA Web App (VMSS + Azure Load Balancer) | [azure/az-02-ha-vmss-load-balancer/README.md](azure/az-02-ha-vmss-load-balancer/README.md) | ✅ Shipped | ☑ | ☑ | ☑ | ☑ | ☑ | ☑ |
 | **AZ-3** | W06 | Azure · VNet · Peering · NSG | Secure VNet + Global Peering + NSGs | `azure/az-03-secure-vnet-global-peering-nsg` | ⬜ Planned | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | **AZ-8** | W26 | Azure · Terraform Modules | Reusable Azure Terraform Modules (15+ Services) | `azure/az-08-reusable-terraform-modules` | ⬜ Planned | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | **AZ-5** | W28 | Azure · Python · Docker · ACR | Python Docker CI/CD (SBOM + Cosign + ACR) | `azure/az-05-python-docker-cicd-sbom-cosign` | ⬜ Planned | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |

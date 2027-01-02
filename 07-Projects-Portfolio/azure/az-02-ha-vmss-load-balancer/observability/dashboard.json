@@ -1,0 +1,76 @@
+{
+  "title": "AZ-2 — HA VMSS, Standard Load Balancer & NAT Gateway Operations",
+  "uid": "az02-ha-vmss-lb-ops",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "tags": ["azure", "az-2", "vmss", "load-balancer", "nat-gateway", "autoscale"],
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Standard LB Health Probe (DipAvailability & VipAvailability %)",
+      "datasource": "Azure Monitor Logs",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "queryType": "Azure Log Analytics",
+          "kql": "AzureMetrics | where ResourceProvider == \"MICROSOFT.NETWORK\" and MetricName in (\"DipAvailability\", \"VipAvailability\") | summarize avg(Average) by bin(TimeGenerated, 5m), MetricName"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "NAT Gateway SNAT Connections & Packet Drops",
+      "datasource": "Azure Monitor Metrics",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "queryType": "Azure Monitor",
+          "metricNamespace": "Microsoft.Network/natGateways",
+          "metricName": "SNATConnectionCount",
+          "aggregation": "Total"
+        },
+        {
+          "queryType": "Azure Monitor",
+          "metricNamespace": "Microsoft.Network/natGateways",
+          "metricName": "PacketDropCount",
+          "aggregation": "Total"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "VMSS Percentage CPU vs. Autoscale Thresholds (70% Out / 25% In)",
+      "datasource": "Azure Monitor Metrics",
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "queryType": "Azure Monitor",
+          "metricNamespace": "Microsoft.Compute/virtualMachineScaleSets",
+          "metricName": "Percentage CPU",
+          "aggregation": "Average"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "table",
+      "title": "VMSS Autoscale Activity & Scale Failures (AzureActivity)",
+      "datasource": "Azure Monitor Logs",
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "queryType": "Azure Log Analytics",
+          "kql": "AzureActivity | where OperationNameValue has \"autoscalesettings\" | project TimeGenerated, OperationNameValue, ActivityStatusValue, ActivitySubstatusValue, ResourceGroup | order by TimeGenerated desc"
+        }
+      ]
+    }
+  ]
+}
