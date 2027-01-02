@@ -117,6 +117,12 @@ namespace DevOps2027Tracker
         private static string _hostSummary = "Click 'Refresh Status' to probe Docker, CLIs & all 39 playgrounds.";
         private static int _availRamMb = -1;
 
+        public static void FocusSandbox(string idOrQuery)
+        {
+            _catFilter = "All";
+            _searchText = idOrQuery ?? "";
+        }
+
         private static string InjectResourceLimits(string yaml, string ramEst)
         {
             if (string.IsNullOrEmpty(yaml) || yaml.Contains("mem_limit:")) return yaml;

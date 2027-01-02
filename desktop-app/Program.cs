@@ -2830,6 +2830,36 @@ namespace DevOps2027Tracker
             if (_bodyScroll != null) _bodyScroll.ScrollToTop();
         }
 
+        private void OpenCommandPalette()
+        {
+            List<PaletteItem> idx = CommandPalette.BuildIndex(
+                _eng,
+                delegate(string t) { SwitchToTab(t); },
+                delegate(string labId)
+                {
+                    LabPlaygroundUI.SelectChallenge(labId);
+                    _labsPlaygroundMode = true;
+                    SwitchToTab("labs");
+                },
+                delegate(string sbId)
+                {
+                    SandboxLabUI.FocusSandbox(sbId);
+                    SwitchToTab("sandbox");
+                },
+                delegate(string relDoc) { OpenDocInApp(relDoc); },
+                delegate(string q)
+                {
+                    _qaQuery = q ?? "";
+                    _qaCompletedOnly = false;
+                    SwitchToTab("qa");
+                },
+                delegate { _host.ToggleTimer(); UpdateTopBar(); if (_activeTab == "today") RefreshTimerOnly(); },
+                delegate { _eng.RefreshRepoAsync(); },
+                delegate { ResourceGuard.TrimIdleMemory(); if (_activeTab == "notes") RenderActiveTab(_eng.CurrentWeek()); }
+            );
+            CommandPalette.Show(this, idx);
+        }
+
         private void BuildShell()
         {
             Grid root = new Grid();
@@ -2961,6 +2991,12 @@ namespace DevOps2027Tracker
             _topPaceBtn.Click += delegate { SwitchToTab("pace"); };
             tbRight.Children.Add(_topPaceBtn);
 
+            Button cmdKBtn = Theme.ActionButton("⌘ Ctrl+K", Theme.Card, Theme.BorderStrong, Theme.Sky, 9, 4, 10.5);
+            cmdKBtn.Margin = new Thickness(0, 0, 8, 0);
+            cmdKBtn.ToolTip = "Global Command Palette (Ctrl+K) — jump to any Lab, Sandbox, Doc, Skill or Q&A";
+            cmdKBtn.Click += delegate { OpenCommandPalette(); };
+            tbRight.Children.Add(cmdKBtn);
+
             _topTimerBtn = Theme.ActionButton("▶ " + _host.TimerText + " · " + _host.TimerLabel, Theme.Card, Theme.Border, Theme.BlueText, 10, 4, 11);
             _topTimerBtn.Margin = new Thickness(0, 0, 8, 0);
             _topTimerBtn.ToolTip = "Click to start / pause Focus Timer from any tab";
@@ -3002,7 +3038,7 @@ namespace DevOps2027Tracker
             ftr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             _gitStatusTxt = new TextBlock { FontSize = 10.5, Foreground = Theme.Subtle, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
             ftr.Children.Add(_gitStatusTxt);
-            TextBlock hintTxt = new TextBlock { Text = "Ctrl+1–9 Tabs  ·  Ctrl+R Refresh  ·  Ctrl+/− Zoom  ·  Esc Exit Max Reader", FontSize = 10, Foreground = Theme.Subtle, VerticalAlignment = VerticalAlignment.Center };
+            TextBlock hintTxt = new TextBlock { Text = "Ctrl+K Command Palette  ·  Ctrl+1–9 Tabs  ·  Ctrl+R Refresh  ·  Ctrl+/− Zoom  ·  Esc Exit Max", FontSize = 10, Foreground = Theme.Subtle, VerticalAlignment = VerticalAlignment.Center };
             Grid.SetColumn(hintTxt, 1);
             ftr.Children.Add(hintTxt);
             ftrWrap.Child = ftr;
@@ -3017,6 +3053,12 @@ namespace DevOps2027Tracker
 
             PreviewKeyDown += delegate(object s, KeyEventArgs ke)
             {
+                if (ke.Key == Key.K && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
+                {
+                    OpenCommandPalette();
+                    ke.Handled = true;
+                    return;
+                }
                 if (ke.Key == Key.Escape && _activeTab == "docs" && _docMaximized)
                 {
                     _docMaximized = false;
