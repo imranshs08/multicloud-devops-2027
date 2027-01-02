@@ -1,12 +1,12 @@
 # Microsoft Azure — Mastery Tracker & Resource Checklist
 
-> **Domain:** Cloud · **Weeks:** `W04–W08, W22` · **Topic Page:** [detail.html?topic=azure](../../detail.html?topic=azure) · **Last Synced:** `2026-12-30`
+> **Domain:** Cloud · **Weeks:** `W04–W08, W22` · **Topic Page:** [detail.html?topic=azure](../../detail.html?topic=azure) · **Last Synced:** `2027-01-02`
 
 ## Mastery Scorecard (Auto-Synced w/ Desktop App)
 | Pillar | Done / Total | Status | Standard |
 |--------|--------------|--------|----------|
 | **🎥 Videos / Playlists** | **0 / 3** | ⬜ Pending | Auto-updates via `Sync Trackers Now` / `Commit & Push` |
-| **📝 Deep Visual Notes** | **10 / 10 gates** | ✅ Complete | [azure-notes.md](azure-notes.md) + 1 diagram (AZ-104 Hierarchy & Hub-Spoke) |
+| **📝 Deep Visual Notes** | **10 / 10 gates** | ✅ Complete | [azure-notes.md](azure-notes.md) + 2 dark-mode diagrams (AZ-104 Hierarchy & W04 Entra/RBAC/Policy/KV) |
 | **🎤 Senior 5-YOE Q&A Bank** | **0 / 22** | ⬜ Pending | Drill cold in Desktop App `Q&A Bank` tab |
 | **🛠️ Hands-On Labs** | Per Week Gate | ⬜ Pending | Zero-skip — finish & clean up every lab |
 
@@ -58,5 +58,5 @@
 
 ## Zero-Skip Next Steps
 1. Watch the targeted resources above (check them off in the Desktop App so auto-sync flips rows to `✅ Done`).
-2. Write `azure-notes.md` passing all 10 rubric gates (with custom `images/` diagrams).
+2. Complete the live W04 hands-on project [AZ-4 — Entra IAM, RBAC, MFA & Key Vault](../../07-Projects-Portfolio/azure/az-04-entra-iam-rbac-mfa-keyvault/README.md) (`make check-all` + optional live sandbox deploy/destroy).
 3. Complete all labs/exit gates, master all 22 Q&As cold, then check off **Microsoft Azure** in [syllabus-tracker.md](../../01-Roadmap/syllabus-tracker.md).

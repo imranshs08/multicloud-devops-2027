@@ -15,10 +15,41 @@ Azure organizes every resource in a strict **4-level inheritance tree**: **Manag
 
 ![Microsoft Azure AZ-104 Hierarchy, RBAC & Hub-Spoke Networking](images/azure-az104-architecture.png)
 
-### Key AZ-104 Mechanics
-- **System-Assigned vs User-Assigned Managed Identity:** System-assigned shares the exact lifecycle of 1 VM/App (deleted with it); User-assigned is standalone and reusable across 20 VMs/AKS pods.
-- **RBAC + Policy Evaluation:** RBAC permissions are **additive** (union of all assigned roles); **Azure Policy explicit `Deny`** *overrides* RBAC `Owner`!
-- **Locks (`CanNotDelete` / `ReadOnly`):** Always place `CanNotDelete` on prod Key Vault, Storage, and DBs — note that a `ReadOnly` lock on a Storage Account blocks writing blobs AND listing account keys!
+### Key AZ-104 W04 Mechanics (Modules M01–M08)
+- **Hierarchy & Hard Limits:** Max **6 levels** of Management Groups (excluding Root MG & Subscriptions), up to **980 Resource Groups** per Subscription, **Paired Regions** sit `300+` miles apart (sequential platform updates + GRS replication target). **Tags are NOT inherited** from Resource Group → Resources by default — enforce inheritance with Azure Policy (`Modify` / `Append`).
+- **Entra ID Roles vs Azure RBAC Roles:**
+  | Dimension | Microsoft Entra ID Roles | Azure RBAC Roles |
+  |-----------|--------------------------|------------------|
+  | **Scope** | Tenant directory objects (Users, Groups, Apps, CA) | ARM scopes (`MG → Sub → RG → Resource`) |
+  | **Key Roles** | Global Admin, User Admin, Application Admin | Owner, Contributor *(no RBAC grant!)*, User Access Admin, Reader |
+  | **Data Plane** | Directory Graph API | Separate data-plane roles (`Key Vault Secrets User`, `Storage Blob Data Reader`) |
+- **Azure Policy Effects (Evaluation & Remediation):**
+  | Effect | When It Runs | Production Use Case |
+  |--------|--------------|---------------------|
+  | **`Deny`** | Pre-write (blocks ARM request) | Enforce allowed regions, block public IPs, require approved VM SKUs (**overrides Owner!**) |
+  | **`Audit`** | Post-eval (logs non-compliance) | Safe dry-run visibility before flipping to `Deny` |
+  | **`Append`** | Pre-write (adds fields) | Inject mandatory IP firewall rule or tag on creation |
+  | **`Modify`** | Pre-write + Remediation task | **Inherit/add/replace tags** from Resource Group onto child resources |
+  | **`DeployIfNotExists` (DINE)** | Post-write (deploys ARM template) | Auto-attach Diagnostic Settings or Backup to new VMs/Key Vaults (requires Managed Identity!) |
+- **Service Principal vs Managed Identity (`IMDS`):**
+  | Identity Type | Secret Management | Lifecycle | Best Fit |
+  |---------------|-------------------|-----------|----------|
+  | **Service Principal (Client Secret)** | Manual rotation (**high leak risk!**) | Standalone Entra App | Legacy non-Azure tooling only |
+  | **System-Assigned Managed Identity** | **Zero secrets** (Azure IMDS `169.254.169.254`) | Coupled 1:1 to a single VM / App Service | Single-resource identity |
+  | **User-Assigned Managed Identity (UAMI)** | **Zero secrets** (IMDS / Workload Identity) | Standalone; reusable across N VMs / VMSS / AKS | Shared app tiers & pre-provisioned Terraform RBAC |
+- **MFA, Conditional Access & Break-Glass:** Conditional Access evaluates `If [User/Group + Cloud App + Risk/Location/Device] → Then [Require MFA / Compliant Device / Block]` (requires **Entra ID P1/P2**). Always roll out in **`enabledForReportingButNotEnforced`** (Report-Only) first and exclude **2 cloud-only (`*.onmicrosoft.com`) FIDO2 Break-Glass accounts** from every policy.
+- **Azure Key Vault (`rbac_authorization_enabled = true`):** Always choose **Azure RBAC** over legacy Vault Access Policies (per-secret scoping, PIM support, `AzureActivity` audit trail). Keep **Soft-Delete (`7–90d`)** + **Purge Protection** enabled in production and stream `AuditEvent` to Log Analytics.
+  - 👉 **Live Production IaC & `$0` Mock Tests:** [AZ-4 Portfolio Project — Entra IAM, RBAC, MFA & Key Vault](../../07-Projects-Portfolio/azure/az-04-entra-iam-rbac-mfa-keyvault/README.md)
+
+![Azure W04 (M01–M08): Entra ID, RBAC, Policy Precedence & Key Vault](images/azure-w04-entra-rbac-policy-kv.png)
+
+### Worked W04 Evaluation Scenarios (AZ-104 Exam Classics!)
+1. **Effective Permission Precedence:** Alice is in Group A (`Contributor` on Subscription) and Group B (`Reader` on `rg-prod`). `rg-prod` has a `CanNotDelete` Lock, and an Azure Policy `Deny` restricts locations to `eastus`.
+   - *Can Alice create a VM in `eastus`?* **YES** (RBAC is additive: `Contributor ∪ Reader = Contributor`).
+   - *Can Alice grant Bob `Reader` on `rg-prod`?* **NO** (`Contributor` lacks `Microsoft.Authorization/roleAssignments/write`).
+   - *Can Alice create a VM in `westeurope`?* **NO** (Azure Policy `Deny` blocks even `Owner`/`Contributor`).
+   - *Can Alice delete `rg-prod`?* **NO** (`CanNotDelete` lock overrides RBAC until removed).
+2. **Key Vault Soft-Delete & Purge Collision:** A `prod` vault named `kv-payments-prod` is deleted with `soft_delete_retention_days = 7` and `purge_protection_enabled = true`. Even a Subscription Owner **cannot purge it early** — recreating `kv-payments-prod` fails with `VaultAlreadyExists` for 7 full days unless recovered (`az keyvault recover`) or deployed with a random suffix (`kv-az04-dev-<6chars>`).
 
 ---
 
@@ -56,8 +87,34 @@ az network vnet create -g rg-az104-w04 -n vnet-hub --address-prefix 10.10.0.0/16
 az network nic show-effective-route-table -g rg-az104-w04 -n vm-app-nic -o table
 az network nic list-effective-nsg -g rg-az104-w04 -n vm-app-nic -o table
 
+# W04: Create RBAC-mode Key Vault + User-Assigned Managed Identity + Least-Privilege Secret Read
+az identity create -g rg-az104-w04 -n uami-w04-app
+UAMI_OID="$(az identity show -g rg-az104-w04 -n uami-w04-app --query principalId -o tsv)"
+az keyvault create -g rg-az104-w04 -n "kv-w04-${RANDOM}" -l centralindia --enable-rbac-authorization true --retention-days 7
+KV_ID="$(az keyvault list -g rg-az104-w04 --query '[0].id' -o tsv)"
+az role assignment create --assignee-object-id "$UAMI_OID" --assignee-principal-type ServicePrincipal \
+  --role "Key Vault Secrets User" --scope "$KV_ID"
+
+# W04: Audit active Resource Locks & Policy compliance state
+az lock list -g rg-az104-w04 -o table
+az policy state summarize -g rg-az104-w04 --query "results.nonCompliantResources"
+
 # $0 NIGHTLY KILL-SWITCH (deletes everything inside the RG asynchronously!)
 az group delete -n rg-az104-w04 --yes --no-wait
+```
+
+### W04 KQL Security Audit Queries (Log Analytics)
+```kusto
+// 1. Detect repeated Key Vault 403 / Forbidden access attempts (RBAC drift or probing)
+AzureDiagnostics
+| where ResourceProvider == "MICROSOFT.KEYVAULT"
+| where toint(httpStatusCode_d) == 403 or ResultType == "Forbidden"
+| summarize DeniedCount = count() by bin(TimeGenerated, 5m), Resource, CallerIPAddress, identity_claim_oid_g
+
+// 2. Detect unexpected Azure RBAC privilege escalation (roleAssignments/write)
+AzureActivity
+| where OperationNameValue has "Microsoft.Authorization/roleAssignments/write"
+| project TimeGenerated, Caller, CallerIpAddress, ResourceGroup, ActivityStatusValue
 ```
 
 ---
@@ -95,3 +152,12 @@ az group delete -n rg-az104-w04 --yes --no-wait
 
 5. **Q: How do you safely keep Azure lab bills at `$0`?**  
    - **A:** Isolate every lab inside its own dated Resource Group, attach a **Budget Alert**, avoid always-on Bastion/Firewall/NAT GW/AppGW overnight, and end every session with **`az group delete -n <rg> --yes --no-wait`**.
+
+6. **Q: Why does a user with `Contributor` on a Resource Group still get `403 Forbidden` when reading a Key Vault secret or Storage Blob via Entra ID?**  
+   - **A:** `Contributor` is a **control-plane** role — it can manage the Key Vault or Storage Account resource itself, but grants **zero data-plane** permissions and cannot assign RBAC (`Microsoft.Authorization/roleAssignments/write` requires `Owner` or `User Access Administrator`). To read secrets or blobs via Entra ID, you must explicitly assign a data-plane role such as **`Key Vault Secrets User`** or **`Storage Blob Data Reader`**.
+
+7. **Q: When do you pick a User-Assigned Managed Identity over a System-Assigned Managed Identity or Service Principal?**  
+   - **A:** Service Principals with client secrets require manual secret rotation and risk leakage in CI/CD. **System-Assigned Managed Identities** are great for a single resource because their lifecycle deletes with that VM/App. **User-Assigned Managed Identities** are standalone resources reusable across 20 VMs, VMSS, or AKS pods — letting Terraform pre-assign `Key Vault Secrets User` RBAC once before compute even exists, with IMDS (`169.254.169.254`) vending short-lived tokens automatically.
+
+8. **Q: How do you enforce Resource Group tag inheritance in Azure — and how do you roll out Conditional Access MFA without locking out admins?**  
+   - **A:** Azure does **not** inherit tags from a Resource Group to child resources automatically; assign the built-in Azure Policy **`Inherit a tag from the resource group if missing`** using the **`Modify`** effect (which stamps new resources at creation and fixes existing ones via a Remediation Task). For Conditional Access MFA, always exclude **two cloud-only FIDO2 Break-Glass accounts** and deploy first in **`enabledForReportingButNotEnforced`** (Report-Only) mode to audit Entra Sign-In Logs before enabling enforcement.
