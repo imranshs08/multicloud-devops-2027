@@ -243,6 +243,58 @@ namespace DevOps2027Tracker
         private static Dictionary<string, string> _lastStatus = new Dictionary<string, string>();
         private static readonly HashSet<string> _setupDoneIds = new HashSet<string>();
         private static bool _toolboxOpen = true;
+        private static string _searchQuery = "";
+        private static string _masteryFilter = "all"; // "all" | "pending" | "peeked" | "solo"
+
+        public static string CurrentLabId { get { return _selectedId; } }
+
+        public static string LookupLabLabel(string repoRoot, string labId)
+        {
+            if (string.IsNullOrEmpty(labId)) return "";
+            List<PhasePack> packs = LoadAllPhases(repoRoot);
+            for (int i = 0; i < packs.Count; i++)
+            {
+                List<PgChallenge> list = packs[i].Challenges;
+                for (int j = 0; j < list.Count; j++)
+                {
+                    if (list[j].Id == labId)
+                    {
+                        string t = list[j].Title;
+                        if (t.Length > 34) t = t.Substring(0, 34) + "...";
+                        return list[j].Code + " · " + t;
+                    }
+                }
+            }
+            return labId;
+        }
+
+        private static string ResolveNoteForTopic(TrackerEngine eng, string topic)
+        {
+            if (string.IsNullOrEmpty(topic)) return "01-Roadmap/interview-memory-short-notes.md";
+            string t = topic.Trim().ToLowerInvariant();
+            string found;
+            if (eng != null && eng.Repo != null && eng.Repo.NotePathByTopic != null &&
+                eng.Repo.NotePathByTopic.TryGetValue(t, out found) && !string.IsNullOrEmpty(found))
+                return found;
+            if (t == "hardware" || t == "raid") return "02-Foundations/01-Hardware-and-Networking/hardware-notes.md";
+            if (t == "networking" || t == "dns" || t == "cidr") return "02-Foundations/01-Hardware-and-Networking/networking-notes.md";
+            if (t == "linux" || t == "bash") return "02-Foundations/02-Linux-and-Bash/README.md";
+            if (t == "git") return "02-Foundations/03-Git-and-GitHub/README.md";
+            if (t == "azure") return "04-Azure/README.md";
+            if (t == "docker" || t == "kubernetes" || t == "helm" || t == "argocd") return "05-DevOps-Tools/README.md";
+            if (t == "aws" || t == "db-ops") return "03-AWS/README.md";
+            if (t == "openshift") return "11-OpenShift/README.md";
+            if (t == "rag-mcp") return "06-GenAI-AIOps/README.md";
+            return "01-Roadmap/interview-memory-short-notes.md";
+        }
+
+        private static int MasteryRank(string mv)
+        {
+            if (mv == "solo") return 3;
+            if (mv == "hints") return 2;
+            if (mv == "peeked") return 1;
+            return 0;
+        }
 
         // #6: 15-Minute Timed CKA / SRE Incident Drill Mode (3 random labs + live Cert Readiness sync)
         private static bool _drillActive = false;
@@ -771,7 +823,7 @@ namespace DevOps2027Tracker
                 "  ·  Passed labs auto-synced to Cert Exam Domain Readiness Matrix (AZ-104 · CKA · SAA-C03)!";
         }
 
-        public static UIElement BuildPlayground(TrackerEngine eng, Dispatcher disp, Action refreshUi, bool isMaximized, Action onToggleMaximize)
+        public static UIElement BuildPlayground(TrackerEngine eng, Dispatcher disp, Action refreshUi, bool isMaximized, Action onToggleMaximize, Action<string> onOpenNote)
         {
             EnsureShell(disp);
             StackPanel sp = new StackPanel();
@@ -785,12 +837,15 @@ namespace DevOps2027Tracker
             _selectedPhase = curPack.Phase;
             List<PgChallenge> all = curPack.Challenges;
             List<PgChallenge> grandAll = new List<PgChallenge>();
-            for (int pi = 0; pi < packs.Count; pi++) grandAll.AddRange(packs[pi].Challenges);
-
-            List<PgChallenge> visible = _selectedSec == "all" ? all : all.Where(c => c.Section == _selectedSec).ToList();
-            if (visible.Count == 0) { _selectedSec = "all"; visible = all; }
-            PgChallenge cur = visible.FirstOrDefault(c => c.Id == _selectedId) ?? all.FirstOrDefault(c => c.Id == _selectedId) ?? visible[0];
-            _selectedId = cur.Id;
+            Dictionary<string, string> labToPhase = new Dictionary<string, string>();
+            for (int pi = 0; pi < packs.Count; pi++)
+            {
+                for (int ci = 0; ci < packs[pi].Challenges.Count; ci++)
+                {
+                    grandAll.Add(packs[pi].Challenges[ci]);
+                    labToPhase[packs[pi].Challenges[ci].Id] = packs[pi].Phase;
+                }
+            }
 
             if (eng.State.LabsDone == null) eng.State.LabsDone = new Dictionary<string, bool>();
             if (eng.State.LabsMastery == null) eng.State.LabsMastery = new Dictionary<string, string>();
@@ -801,6 +856,42 @@ namespace DevOps2027Tracker
                 string mv = "";
                 return eng.State.LabsMastery.TryGetValue(lid, out mv) && !string.IsNullOrEmpty(mv);
             };
+            Func<string, string> getMastery = delegate(string lid)
+            {
+                string mv = "";
+                eng.State.LabsMastery.TryGetValue(lid, out mv);
+                return mv ?? "";
+            };
+
+            string qTrim = (_searchQuery ?? "").Trim();
+            bool isSearchActive = !string.IsNullOrEmpty(qTrim);
+            List<PgChallenge> visible;
+            if (isSearchActive)
+            {
+                string ql = qTrim.ToLowerInvariant();
+                visible = grandAll.Where(c =>
+                    (c.Code ?? "").ToLowerInvariant().Contains(ql) ||
+                    (c.Title ?? "").ToLowerInvariant().Contains(ql) ||
+                    (c.Topic ?? "").ToLowerInvariant().Contains(ql) ||
+                    (c.Scenario ?? "").ToLowerInvariant().Contains(ql) ||
+                    (c.SolutionCmd ?? "").ToLowerInvariant().Contains(ql)).ToList();
+            }
+            else
+            {
+                visible = _selectedSec == "all" ? all : all.Where(c => c.Section == _selectedSec).ToList();
+                if (_masteryFilter == "pending") visible = visible.Where(c => !isLabDone(c.Id)).ToList();
+                else if (_masteryFilter == "peeked") visible = visible.Where(c => getMastery(c.Id) == "peeked").ToList();
+                else if (_masteryFilter == "solo") visible = visible.Where(c => getMastery(c.Id) == "solo").ToList();
+            }
+            PgChallenge cur = (visible.Count > 0 ? visible.FirstOrDefault(c => c.Id == _selectedId) : null)
+                ?? all.FirstOrDefault(c => c.Id == _selectedId)
+                ?? (visible.Count > 0 ? visible[0] : all[0]);
+            _selectedId = cur.Id;
+            if (!string.Equals(eng.State.LastLabId, cur.Id, StringComparison.Ordinal))
+            {
+                eng.State.LastLabId = cur.Id;
+                eng.SaveStateQuiet();
+            }
             if (_pendingStartDrill)
             {
                 _pendingStartDrill = false;
@@ -965,14 +1056,18 @@ namespace DevOps2027Tracker
                 sp.Children.Add(dsBox);
             }
 
-            // Dynamic Section Filter Pills for Active Phase
-            WrapPanel secBar = new WrapPanel { Margin = new Thickness(0, 0, 0, 7) };
+            // Dynamic Section Filter Pills + Global 106-Lab Search & Mastery Filter Bar
+            Grid filterRow = new Grid { Margin = new Thickness(0, 0, 0, 7) };
+            filterRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            filterRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            WrapPanel secBar = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
             List<string[]> secDefs = new List<string[]>(curPack.Sections);
             secDefs.Add(new string[] { "all", "All" });
             for (int si = 0; si < secDefs.Count; si++)
             {
                 string sk = secDefs[si][0];
-                bool sAct = (_selectedSec == sk);
+                bool sAct = (!isSearchActive && _selectedSec == sk);
                 int sTotal = all.Count(c => sk == "all" || c.Section == sk);
                 int sDone = all.Count(c => (sk == "all" || c.Section == sk) && isLabDone(c.Id));
                 bool sFull = (sTotal > 0 && sDone == sTotal);
@@ -980,10 +1075,11 @@ namespace DevOps2027Tracker
                 MediaBrush sBd = sAct ? Theme.Sky : (sFull ? Theme.GreenBorder : Theme.Border);
                 MediaBrush sFg = sAct ? Theme.Sky : (sFull ? Theme.GreenText : (sDone > 0 ? Theme.Green : Theme.Muted));
                 string cleanLbl = RegexStripCount(secDefs[si][1]);
-                Button sbBtn = Theme.ActionButton(cleanLbl + " (" + sDone + "/" + sTotal + ")", sBg, sBd, sFg, 10, 4, 10.8);
-                sbBtn.Margin = new Thickness(0, 0, 6, 4);
+                Button sbBtn = Theme.ActionButton(cleanLbl + " (" + sDone + "/" + sTotal + ")", sBg, sBd, sFg, 10, 4, 10.6);
+                sbBtn.Margin = new Thickness(0, 0, 5, 4);
                 sbBtn.Click += delegate
                 {
+                    _searchQuery = "";
                     _selectedSec = sk;
                     PgChallenge first = sk == "all" ? all[0] : all.FirstOrDefault(c => c.Section == sk);
                     if (first != null) _selectedId = first.Id;
@@ -992,10 +1088,82 @@ namespace DevOps2027Tracker
                 };
                 secBar.Children.Add(sbBtn);
             }
-            sp.Children.Add(secBar);
+
+            // Mastery Status Filter Pills (Pending / Re-do PEEK / SOLO)
+            int pendCnt = all.Count(c => !isLabDone(c.Id));
+            int peekCnt = all.Count(c => getMastery(c.Id) == "peeked");
+            int soloCnt = all.Count(c => getMastery(c.Id) == "solo");
+            string[][] mPills = new string[][] {
+                new string[] { "pending", "Unsolved (" + pendCnt + ")" },
+                new string[] { "peeked", "Re-do PEEK (" + peekCnt + ")" },
+                new string[] { "solo", "SOLO (" + soloCnt + ")" }
+            };
+            for (int mi = 0; mi < mPills.Length; mi++)
+            {
+                string mk = mPills[mi][0];
+                bool mAct = (!isSearchActive && _masteryFilter == mk);
+                MediaBrush mBg = mAct ? (mk == "peeked" ? Theme.BrushHex("#1E1B4B") : (mk == "solo" ? Theme.GreenBg : Theme.WarnBg)) : Theme.PanelSoft;
+                MediaBrush mBd = mAct ? (mk == "peeked" ? Theme.Indigo : (mk == "solo" ? Theme.GreenBorder : Theme.Warn)) : Theme.Border;
+                MediaBrush mFg = mAct ? (mk == "peeked" ? Theme.Indigo : (mk == "solo" ? Theme.GreenText : Theme.Warn)) : Theme.Muted;
+                Button mb = Theme.ActionButton(mPills[mi][1], mBg, mBd, mFg, 8, 4, 10);
+                mb.Margin = new Thickness(0, 0, 5, 4);
+                mb.ToolTip = "Filter current phase labs by mastery status (click again to clear)";
+                string capMk = mk;
+                mb.Click += delegate
+                {
+                    _searchQuery = "";
+                    _masteryFilter = (_masteryFilter == capMk) ? "all" : capMk;
+                    refreshUi();
+                };
+                secBar.Children.Add(mb);
+            }
+            filterRow.Children.Add(secBar);
+
+            // Global Search across ALL 106 Labs (P1-P12)
+            StackPanel searchBar = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 4) };
+            TextBox searchBox = new TextBox
+            {
+                Text = _searchQuery ?? "",
+                Width = 190,
+                Background = Theme.PanelSoft,
+                Foreground = Theme.Text,
+                CaretBrush = Theme.Sky,
+                BorderBrush = isSearchActive ? Theme.Sky : Theme.BorderStrong,
+                BorderThickness = new Thickness(1),
+                Padding = new Thickness(8, 4, 8, 4),
+                FontSize = 11,
+                ToolTip = "Search ALL 106 labs across P1-P12 (e.g. OOM, CIDR, OIDC, SCC, Vault) & press Enter"
+            };
+            Button goSearch = Theme.ActionButton(isSearchActive ? "Search (" + visible.Count + ")" : "Search 106", isSearchActive ? Theme.BlueBg : Theme.Card, isSearchActive ? Theme.Sky : Theme.Border, isSearchActive ? Theme.Sky : Theme.Text, 9, 4, 10.2);
+            goSearch.Margin = new Thickness(4, 0, 0, 0);
+            goSearch.Click += delegate { _searchQuery = (searchBox.Text ?? "").Trim(); refreshUi(); };
+            searchBox.KeyDown += delegate(object s, KeyEventArgs ke)
+            {
+                if (ke.Key == Key.Enter) { _searchQuery = (searchBox.Text ?? "").Trim(); refreshUi(); ke.Handled = true; }
+                else if (ke.Key == Key.Escape) { _searchQuery = ""; refreshUi(); ke.Handled = true; }
+            };
+            searchBar.Children.Add(searchBox);
+            searchBar.Children.Add(goSearch);
+            if (isSearchActive || _masteryFilter != "all")
+            {
+                Button clrSearch = Theme.ActionButton("×", Theme.Card, Theme.Border, Theme.Muted, 7, 4, 10.5);
+                clrSearch.Margin = new Thickness(4, 0, 0, 0);
+                clrSearch.ToolTip = "Clear search & mastery filter";
+                clrSearch.Click += delegate { _searchQuery = ""; _masteryFilter = "all"; refreshUi(); };
+                searchBar.Children.Add(clrSearch);
+            }
+            Grid.SetColumn(searchBar, 1);
+            filterRow.Children.Add(searchBar);
+            sp.Children.Add(filterRow);
 
             // Challenge Picker Tiles (synced with BOTH LabsDone & LabsMastery!)
             WrapPanel picker = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
+            if (visible.Count == 0)
+            {
+                Border emptyB = Theme.SectionCard(new Thickness(12, 8, 12, 8), new Thickness(0, 0, 0, 4), Theme.Border);
+                emptyB.Child = new TextBlock { Text = isSearchActive ? ("No labs matched '" + qTrim + "' across P1-P12. Click × to clear search.") : "No labs match this filter in " + curPack.ShortLabel + " — click the filter pill again to view all.", FontSize = 11.2, Foreground = Theme.Muted };
+                picker.Children.Add(emptyB);
+            }
             for (int i = 0; i < visible.Count; i++)
             {
                 PgChallenge c = visible[i];
@@ -1014,13 +1182,15 @@ namespace DevOps2027Tracker
                     Padding = new Thickness(10, 6, 10, 6),
                     Margin = new Thickness(0, 0, 6, 5),
                     Cursor = Cursors.Hand,
-                    Width = _selectedSec == "all" ? 168 : 186
+                    Width = (_selectedSec == "all" || isSearchActive) ? 168 : 186
                 };
                 StackPanel ts = new StackPanel();
                 Grid tr = new Grid();
                 tr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 tr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-                tr.Children.Add(new TextBlock { Text = (cDone ? "✓ " : "") + c.Code, FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = cDone ? Theme.GreenText : Theme.Sky });
+                string phPrefix = "";
+                if (isSearchActive && labToPhase.ContainsKey(c.Id)) phPrefix = "[" + labToPhase[c.Id] + "] ";
+                tr.Children.Add(new TextBlock { Text = (cDone ? "✓ " : "") + phPrefix + c.Code, FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = cDone ? Theme.GreenText : Theme.Sky });
                 string badgeLbl = mv == "solo" ? "SOLO" : (mv == "hints" ? "HINTS" : (mv == "peeked" ? "PEEK" : (cDone ? "DONE" : c.EstMinutes + "m")));
                 MediaBrush badgeFg = (mv == "solo" || (cDone && string.IsNullOrEmpty(mv))) ? Theme.GreenText : (mv == "hints" ? Theme.Warn : (mv == "peeked" ? Theme.Indigo : Theme.Muted));
                 TextBlock mt = new TextBlock { Text = badgeLbl, FontSize = 9, FontWeight = FontWeights.Bold, Foreground = badgeFg };
@@ -1033,6 +1203,11 @@ namespace DevOps2027Tracker
                 string pickId = c.Id;
                 tile.MouseLeftButtonUp += delegate
                 {
+                    if (isSearchActive && labToPhase.ContainsKey(pickId))
+                    {
+                        _selectedPhase = labToPhase[pickId];
+                        _selectedSec = "all";
+                    }
                     _selectedId = pickId;
                     _hintLevel = 0; _solOpen = false;
                     if (_blindMode) StartBlindTimer(c.EstMinutes);
@@ -1101,7 +1276,58 @@ namespace DevOps2027Tracker
                 }
                 hdrRow.Children.Add(metaRow);
 
-                // Manual Mark Done / Undo Checkbox (synced with Classic LabsDone + Pace!)
+                // Right Header Actions: Notes ↗ + Prev / Next Lab + Manual Mark Done
+                WrapPanel hdrRight = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+                if (onOpenNote != null)
+                {
+                    string noteRel = ResolveNoteForTopic(eng, cur.Topic);
+                    Button noteBtn = Theme.ActionButton("Notes ↗", Theme.Card, Theme.BorderStrong, Theme.BlueText, 8, 3, 10);
+                    noteBtn.Margin = new Thickness(0, 0, 5, 0);
+                    noteBtn.ToolTip = "Open matching SRE field manual in app: " + noteRel;
+                    string capNote = noteRel;
+                    noteBtn.Click += delegate { onOpenNote(capNote); };
+                    hdrRight.Children.Add(noteBtn);
+                }
+                List<PgChallenge> navList = visible.Count > 0 ? visible : all;
+                int curPos = navList.FindIndex(x => x.Id == cur.Id);
+                Button prevLabBtn = Theme.ActionButton("←", Theme.Card, Theme.Border, curPos > 0 ? Theme.Text : Theme.Subtle, 7, 3, 10.5);
+                prevLabBtn.IsEnabled = curPos > 0;
+                prevLabBtn.Opacity = curPos > 0 ? 1.0 : 0.4;
+                prevLabBtn.Margin = new Thickness(0, 0, 3, 0);
+                prevLabBtn.ToolTip = "Previous lab";
+                prevLabBtn.Click += delegate
+                {
+                    if (curPos > 0)
+                    {
+                        PgChallenge targetLab = navList[curPos - 1];
+                        if (labToPhase.ContainsKey(targetLab.Id)) _selectedPhase = labToPhase[targetLab.Id];
+                        _selectedId = targetLab.Id;
+                        _hintLevel = 0; _solOpen = false;
+                        if (_blindMode) StartBlindTimer(targetLab.EstMinutes);
+                        refreshUi();
+                    }
+                };
+                hdrRight.Children.Add(prevLabBtn);
+
+                Button nextLabBtn = Theme.ActionButton("→", Theme.Card, Theme.Border, (curPos >= 0 && curPos < navList.Count - 1) ? Theme.Text : Theme.Subtle, 7, 3, 10.5);
+                nextLabBtn.IsEnabled = (curPos >= 0 && curPos < navList.Count - 1);
+                nextLabBtn.Opacity = nextLabBtn.IsEnabled ? 1.0 : 0.4;
+                nextLabBtn.Margin = new Thickness(0, 0, 8, 0);
+                nextLabBtn.ToolTip = "Next lab";
+                nextLabBtn.Click += delegate
+                {
+                    if (curPos >= 0 && curPos < navList.Count - 1)
+                    {
+                        PgChallenge targetLab = navList[curPos + 1];
+                        if (labToPhase.ContainsKey(targetLab.Id)) _selectedPhase = labToPhase[targetLab.Id];
+                        _selectedId = targetLab.Id;
+                        _hintLevel = 0; _solOpen = false;
+                        if (_blindMode) StartBlindTimer(targetLab.EstMinutes);
+                        refreshUi();
+                    }
+                };
+                hdrRight.Children.Add(nextLabBtn);
+
                 CheckBox doneCb = new CheckBox
                 {
                     Content = curDone ? " Completed" : " Mark Done",
@@ -1128,8 +1354,9 @@ namespace DevOps2027Tracker
                     eng.SaveState();
                     refreshUi();
                 };
-                Grid.SetColumn(doneCb, 1);
-                hdrRow.Children.Add(doneCb);
+                hdrRight.Children.Add(doneCb);
+                Grid.SetColumn(hdrRight, 1);
+                hdrRow.Children.Add(hdrRight);
                 tc.Children.Add(hdrRow);
                 tc.Children.Add(new TextBlock { Text = cur.Title, FontSize = 14.5, FontWeight = FontWeights.Bold, Foreground = curDone ? Theme.GreenText : Theme.Text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 7) });
 
@@ -1257,7 +1484,7 @@ namespace DevOps2027Tracker
                             {
                                 string rank = _solOpen ? "peeked" : (_hintLevel > 0 ? "hints" : "solo");
                                 string prev;
-                                if (!eng.State.LabsMastery.TryGetValue(chCap.Id, out prev) || string.IsNullOrEmpty(prev))
+                                if (!eng.State.LabsMastery.TryGetValue(chCap.Id, out prev) || string.IsNullOrEmpty(prev) || MasteryRank(rank) > MasteryRank(prev))
                                     eng.State.LabsMastery[chCap.Id] = rank;
                                 eng.State.LabsDone[chCap.Id] = true;
                                 eng.SaveState();

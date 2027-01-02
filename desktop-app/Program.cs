@@ -72,6 +72,18 @@ namespace DevOps2027Tracker
         public int Reps { get; set; }
     }
 
+    public class ExamScoreRecord
+    {
+        public string DateIso { get; set; }
+        public string ExamCode { get; set; }
+        public int Correct { get; set; }
+        public int Total { get; set; }
+        public int Pct { get; set; }
+        public bool Passed { get; set; }
+        public int DurationSec { get; set; }
+        public string WeakestDomain { get; set; }
+    }
+
     public class ProgressState
     {
         public Dictionary<string, bool> Weeks { get; set; }
@@ -98,6 +110,11 @@ namespace DevOps2027Tracker
         public string DelaySnoozeUntilIso { get; set; }
         public bool AutoGitBackup { get; set; }
         public string LastGitBackupIso { get; set; }
+        public List<string> PinnedDocs { get; set; }
+        public string LastTab { get; set; }
+        public string LastLabId { get; set; }
+        public string LastDocRel { get; set; }
+        public List<ExamScoreRecord> ExamHistory { get; set; }
         public CareerState Career { get; set; }
 
         public ProgressState()
@@ -126,6 +143,11 @@ namespace DevOps2027Tracker
             DelaySnoozeUntilIso = "";
             AutoGitBackup = true;
             LastGitBackupIso = "";
+            PinnedDocs = new List<string>();
+            LastTab = "today";
+            LastLabId = "";
+            LastDocRel = "";
+            ExamHistory = new List<ExamScoreRecord>();
             Career = new CareerState();
         }
     }
@@ -2988,6 +3010,22 @@ namespace DevOps2027Tracker
                 }
             };
 
+            // Restore last opened doc & lab memory across restarts
+            if (_eng != null && _eng.State != null)
+            {
+                if (!string.IsNullOrEmpty(_eng.State.LastDocRel))
+                {
+                    _docRel = _eng.State.LastDocRel.Replace('\\', '/').TrimStart('/');
+                    _docHistory.Clear();
+                    _docHistory.Add(_docRel);
+                    _docHistIdx = 0;
+                }
+                if (!string.IsNullOrEmpty(_eng.State.LastLabId))
+                {
+                    LabPlaygroundUI.SelectChallenge(_eng.State.LastLabId);
+                }
+            }
+
             BuildShell();
             RefreshAll();
         }
@@ -2996,6 +3034,11 @@ namespace DevOps2027Tracker
         {
             if (string.IsNullOrEmpty(tabId)) return;
             _activeTab = tabId;
+            if (_eng != null && _eng.State != null && !string.Equals(_eng.State.LastTab, tabId, StringComparison.Ordinal))
+            {
+                _eng.State.LastTab = tabId;
+                _eng.SaveStateQuiet();
+            }
             if (tabId != "docs") _docMaximized = false;
             if (tabId == "pace" || tabId == "notes") _eng.RefreshGitOnlyAsync();
             RenderTabs();
@@ -3555,7 +3598,16 @@ namespace DevOps2027Tracker
         private void NavigateDoc(string relPath)
         {
             string norm = relPath.Replace('\\', '/').TrimStart('/');
-            if (string.Equals(_docRel, norm, StringComparison.OrdinalIgnoreCase)) return;
+            if (_eng != null && _eng.State != null && !string.Equals(_eng.State.LastDocRel, norm, StringComparison.OrdinalIgnoreCase))
+            {
+                _eng.State.LastDocRel = norm;
+                _eng.SaveStateQuiet();
+            }
+            if (string.Equals(_docRel, norm, StringComparison.OrdinalIgnoreCase))
+            {
+                RenderActiveTab(_eng.CurrentWeek());
+                return;
+            }
             if (_docHistIdx < _docHistory.Count - 1)
                 _docHistory.RemoveRange(_docHistIdx + 1, _docHistory.Count - _docHistIdx - 1);
             _docHistory.Add(norm);
@@ -3662,7 +3714,8 @@ namespace DevOps2027Tracker
                     labsHost.Children.Add(LabPlaygroundUI.BuildPlayground(_eng, Dispatcher,
                         delegate { RenderActiveTab(_eng.CurrentWeek()); },
                         _labMaximized,
-                        delegate { _labMaximized = !_labMaximized; RenderActiveTab(_eng.CurrentWeek()); }));
+                        delegate { _labMaximized = !_labMaximized; RenderActiveTab(_eng.CurrentWeek()); },
+                        delegate(string rel) { OpenDocInApp(rel); }));
                 else
                     labsHost.Children.Add(WebTabsUI.BuildPhase1Labs(_eng, _labsFilter, _labsCompletedOnly,
                         delegate(string f) { _labsFilter = f; RenderActiveTab(_eng.CurrentWeek()); },
@@ -3766,6 +3819,63 @@ namespace DevOps2027Tracker
             hs.Children.Add(blocks);
             hero.Child = hs;
             sp.Children.Add(hero);
+
+            // 1-Click "Resume Where You Left Off" Session Memory Strip
+            bool hasResumeLab = !string.IsNullOrEmpty(_eng.State.LastLabId);
+            bool hasResumeDoc = !string.IsNullOrEmpty(_eng.State.LastDocRel);
+            bool hasPins = (_eng.State.PinnedDocs != null && _eng.State.PinnedDocs.Count > 0);
+            if (hasResumeLab || hasResumeDoc || hasPins)
+            {
+                Border resBar = new Border
+                {
+                    Background = Theme.PanelSoft,
+                    BorderBrush = Theme.BorderStrong,
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(10),
+                    Padding = new Thickness(12, 7, 12, 7),
+                    Margin = new Thickness(0, 0, 0, 12)
+                };
+                WrapPanel rw = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+                rw.Children.Add(new TextBlock { Text = "▶ RESUME WHERE YOU LEFT OFF  ", FontSize = 9.8, FontWeight = FontWeights.Bold, Foreground = Theme.Sky, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 2) });
+                if (hasResumeLab)
+                {
+                    string lbl = LabPlaygroundUI.LookupLabLabel(_eng.RepoRoot, _eng.State.LastLabId);
+                    string capLab = _eng.State.LastLabId;
+                    Button rLabBtn = Theme.ActionButton("Lab: " + lbl + " →", Theme.BlueBg, Theme.BlueBorder, Theme.BlueText, 9, 4, 10.5);
+                    rLabBtn.Margin = new Thickness(0, 0, 6, 2);
+                    rLabBtn.Click += delegate { LabPlaygroundUI.SelectChallenge(capLab); _labsPlaygroundMode = true; SwitchToTab("labs"); };
+                    rw.Children.Add(rLabBtn);
+                }
+                if (hasResumeDoc)
+                {
+                    string capDoc = _eng.State.LastDocRel;
+                    string dName = IOPath.GetFileName(capDoc);
+                    Button rDocBtn = Theme.ActionButton("Note: " + dName + " →", Theme.Card, Theme.BorderStrong, Theme.GreenText, 9, 4, 10.5);
+                    rDocBtn.Margin = new Thickness(0, 0, 6, 2);
+                    rDocBtn.ToolTip = capDoc;
+                    rDocBtn.Click += delegate { OpenDocInApp(capDoc); };
+                    rw.Children.Add(rDocBtn);
+                }
+                if (hasPins)
+                {
+                    int maxPins = Math.Min(2, _eng.State.PinnedDocs.Count);
+                    for (int pi = 0; pi < maxPins; pi++)
+                    {
+                        string capPin = _eng.State.PinnedDocs[pi];
+                        Button pBtn = Theme.ActionButton("★ " + IOPath.GetFileName(capPin), Theme.WarnBg, Theme.Warn, Theme.Warn, 8, 4, 10.2);
+                        pBtn.Margin = new Thickness(0, 0, 6, 2);
+                        pBtn.ToolTip = "Pinned doc: " + capPin;
+                        pBtn.Click += delegate { OpenDocInApp(capPin); };
+                        rw.Children.Add(pBtn);
+                    }
+                }
+                Button mockExamBtn = Theme.ActionButton("Timed Cert Mock ↗", Theme.BrushHex("#1A1838"), Theme.Indigo, Theme.Indigo, 9, 4, 10.5);
+                mockExamBtn.Margin = new Thickness(0, 0, 0, 2);
+                mockExamBtn.Click += delegate { ExamSimulator.Show(this, _eng, delegate { RefreshAll(); }); };
+                rw.Children.Add(mockExamBtn);
+                resBar.Child = rw;
+                sp.Children.Add(resBar);
+            }
 
             // Responsive 2-Column Workspace Grid
             Grid twoCol = new Grid();
@@ -4035,6 +4145,15 @@ namespace DevOps2027Tracker
                 "ENGLISH & SPEAKING  ·  STREAK: " + engStreak + "D", "15m Duolingo + 5m Explain Aloud", ex.EngPrompt, viewLog.EnglishDone, Theme.Warn,
                 delegate(bool v) { viewLog.EnglishDone = v; _eng.SaveState(); },
                 "Duolingo ↗", "https://www.duolingo.com/", "Interview Hooks", "doc:01-Roadmap/interview-memory-short-notes.md");
+            // Embed 60-Second Spoken Interview Recorder & Playback inside the English card
+            Grid engGrid = engCard.Child as Grid;
+            if (engGrid != null)
+            {
+                engGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                UIElement voiceBar = VoiceRecorderUI.BuildCompactRecorder(_eng.BackupDir, Dispatcher);
+                Grid.SetRow(voiceBar, 3);
+                engGrid.Children.Add(voiceBar);
+            }
             engCard.Margin = new Thickness(0, 0, 0, 12);
             rightCol.Children.Add(engCard);
 
@@ -5370,6 +5489,9 @@ namespace DevOps2027Tracker
 
             sp.Children.Add(deck);
 
+            // 1-Click 6-Point Environment & Sync Doctor (WSL2, Docker, .wslconfig, Disk, Git, Backups)
+            sp.Children.Add(SystemDoctorUI.BuildDoctorCard(_eng, Dispatcher, delegate { RenderActiveTab(_eng.CurrentWeek()); }));
+
             // Runtime Resource & Health Guard Card (live CPU, RAM, Handles, Hung & Timeout telemetry)
             HealthSnapshot hs = ResourceGuard.Sample();
             Border healthCard = Theme.SectionCard(new Thickness(16, 12, 16, 12), new Thickness(0, 0, 0, 14), hs.PtyCircuitOpen ? Theme.Danger : Theme.GreenBorder);
@@ -5879,6 +6001,7 @@ namespace DevOps2027Tracker
         private void ExitApp()
         {
             IsExiting = true;
+            try { VoiceRecorderUI.StopAny(); } catch { }
             try { PersistTimerSnapshot(TimerRunning); } catch { }
             if (_focusTick != null) _focusTick.Stop();
             if (_clock != null) _clock.Stop();

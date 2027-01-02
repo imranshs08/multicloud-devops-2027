@@ -22,6 +22,8 @@ $src = @(
   (Join-Path $dir "CheatSheetDrawer.cs"),
   (Join-Path $dir "CertReadiness.cs"),
   (Join-Path $dir "ResourceGuard.cs"),
+  (Join-Path $dir "SystemDoctor.cs"),
+  (Join-Path $dir "VoiceRecorder.cs"),
   (Join-Path $dir "StudyAnalytics.cs"),
   (Join-Path $dir "SandboxCatalog35.cs"),
   (Join-Path $dir "SandboxLabTab.cs")

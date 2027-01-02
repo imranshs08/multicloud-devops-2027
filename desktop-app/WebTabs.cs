@@ -923,6 +923,25 @@ namespace DevOps2027Tracker
 
                 ScrollViewer sideScroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Padding = new Thickness(0, 0, 4, 0) };
                 StackPanel side = new StackPanel();
+                if (eng.State.PinnedDocs != null && eng.State.PinnedDocs.Count > 0)
+                {
+                    side.Children.Add(new TextBlock { Text = "★ PINNED DOCS (" + eng.State.PinnedDocs.Count + ")", FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = Theme.Warn, Margin = new Thickness(2, 0, 0, 5) });
+                    for (int pi = 0; pi < eng.State.PinnedDocs.Count; pi++)
+                    {
+                        string pRel = eng.State.PinnedDocs[pi].Replace('\\', '/');
+                        bool pAct = string.Equals(selectedRel.Replace('\\', '/'), pRel, StringComparison.OrdinalIgnoreCase);
+                        string pName = IOPath.GetFileName(pRel);
+                        Button pb = Theme.ActionButton("★ " + pName, pAct ? Theme.BlueBg : Theme.WarnBg, pAct ? Theme.BlueBorder : Theme.Warn, pAct ? Theme.BlueText : Theme.Warn, 9, 4, 10.8);
+                        pb.HorizontalContentAlignment = HorizontalAlignment.Left;
+                        pb.Margin = new Thickness(0, 0, 0, 3);
+                        pb.ToolTip = pRel;
+                        string capP = pRel;
+                        pb.Click += delegate { onSelect(capP); };
+                        side.Children.Add(pb);
+                        sideItems.Add(new KeyValuePair<string, Button>(("pinned " + pName + " " + pRel).ToLowerInvariant(), pb));
+                    }
+                    side.Children.Add(new Border { Height = 1, Background = Theme.Border, Margin = new Thickness(0, 5, 0, 7) });
+                }
                 side.Children.Add(new TextBlock { Text = "QUICK DOCS & NOTES", FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = Theme.Muted, Margin = new Thickness(2, 0, 0, 6) });
                 HashSet<string> shown = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 for (int i = 0; i < DocsCatalog.Length; i++)
@@ -1169,6 +1188,37 @@ namespace DevOps2027Tracker
             maxBtn.Margin = new Thickness(0, 0, 8, 4);
             rTop.Children.Add(maxBtn);
 
+            string normRel = selectedRel.Replace('\\', '/').TrimStart('/');
+            string fullPath = IOPath.Combine(eng.RepoRoot, normRel.Replace('/', IOPath.DirectorySeparatorChar));
+            string content = File.Exists(fullPath) ? File.ReadAllText(fullPath, Encoding.UTF8) : ("File not found:\n" + fullPath);
+            string baseDir = normRel.Contains("/") ? normRel.Substring(0, normRel.LastIndexOf('/') + 1) : "";
+
+            // Pin / Bookmark current doc button
+            if (eng.State.PinnedDocs == null) eng.State.PinnedDocs = new List<string>();
+            bool isPinned = eng.State.PinnedDocs.Any(x => string.Equals(x.Replace('\\', '/'), normRel, StringComparison.OrdinalIgnoreCase));
+            Button pinBtn = Theme.ActionButton(isPinned ? "★ Pinned" : "☆ Pin", isPinned ? Theme.WarnBg : Theme.Card, isPinned ? Theme.Warn : Theme.Border, isPinned ? Theme.Warn : Theme.Muted, 9, 3, 10.5);
+            pinBtn.Margin = new Thickness(0, 0, 6, 4);
+            pinBtn.ToolTip = isPinned ? "Remove from Pinned Docs" : "Pin this note to the top of Docs sidebar & Today's Resume strip";
+            pinBtn.Click += delegate
+            {
+                if (eng.State.PinnedDocs == null) eng.State.PinnedDocs = new List<string>();
+                int exIdx = eng.State.PinnedDocs.FindIndex(x => string.Equals(x.Replace('\\', '/'), normRel, StringComparison.OrdinalIgnoreCase));
+                if (exIdx >= 0) eng.State.PinnedDocs.RemoveAt(exIdx);
+                else eng.State.PinnedDocs.Insert(0, normRel);
+                eng.SaveStateQuiet();
+                onSelect(normRel);
+            };
+            rTop.Children.Add(pinBtn);
+
+            // Render at base 13.5pt and apply smooth GPU vector Zoom so A+/A- never resets scroll!
+            List<DocHeadingEntry> headings = new List<DocHeadingEntry>();
+            FlowDocument fd = RenderMarkdownToFlowDoc(content, baseDir, eng.RepoRoot, 13.5, onSelect, headings);
+
+            Button tocBtn = Theme.ActionButton(_docTocOpen ? "TOC (" + headings.Count + ") ▾" : "TOC (" + headings.Count + ")", _docTocOpen ? Theme.BlueBg : Theme.Card, _docTocOpen ? Theme.BlueBorder : Theme.Border, _docTocOpen ? Theme.BlueText : Theme.Muted, 9, 3, 10.5);
+            tocBtn.Margin = new Thickness(0, 0, 6, 4);
+            tocBtn.ToolTip = "Toggle clickable Table of Contents (H1/H2/H3 section jump drawer)";
+            rTop.Children.Add(tocBtn);
+
             Button openWebBtn = Theme.ActionButton("Web ↗", Theme.Card, Theme.Border, Theme.Sky, 9, 3, 10.5);
             openWebBtn.Margin = new Thickness(0, 0, 6, 4);
             openWebBtn.Click += delegate { TrackerEngine.OpenUrl(Catalog.WebBase + "viewer.html?file=" + Uri.EscapeDataString(selectedRel.Replace('\\', '/'))); };
@@ -1182,13 +1232,6 @@ namespace DevOps2027Tracker
             Grid.SetRow(rTop, 0);
             rGrid.Children.Add(rTop);
 
-            string normRel = selectedRel.Replace('\\', '/').TrimStart('/');
-            string fullPath = IOPath.Combine(eng.RepoRoot, normRel.Replace('/', IOPath.DirectorySeparatorChar));
-            string content = File.Exists(fullPath) ? File.ReadAllText(fullPath, Encoding.UTF8) : ("File not found:\n" + fullPath);
-            string baseDir = normRel.Contains("/") ? normRel.Substring(0, normRel.LastIndexOf('/') + 1) : "";
-
-            // Render at base 13.5pt and apply smooth GPU vector Zoom so A+/A- never resets scroll!
-            FlowDocument fd = RenderMarkdownToFlowDoc(content, baseDir, eng.RepoRoot, 13.5, onSelect);
             FlowDocumentScrollViewer viewer = new FlowDocumentScrollViewer
             {
                 Document = fd,
@@ -1279,13 +1322,90 @@ namespace DevOps2027Tracker
                 catch { }
             };
 
+            // Collapsible Right-Side Table of Contents (H1/H2/H3 Jump Drawer)
+            Grid bodyGrid = new Grid();
+            ColumnDefinition docCol = new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) };
+            ColumnDefinition tocCol = new ColumnDefinition { Width = (_docTocOpen && headings.Count > 1) ? new GridLength(228) : new GridLength(0) };
+            bodyGrid.ColumnDefinitions.Add(docCol);
+            bodyGrid.ColumnDefinitions.Add(tocCol);
+
+            Border tocPane = new Border
+            {
+                Background = Theme.PanelSoft,
+                BorderBrush = Theme.Border,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(8),
+                Margin = new Thickness(8, 0, 0, 0),
+                Padding = new Thickness(8, 8, 6, 8),
+                Visibility = (_docTocOpen && headings.Count > 1) ? Visibility.Visible : Visibility.Collapsed
+            };
+            Grid tocGrid = new Grid();
+            tocGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            tocGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+            tocGrid.Children.Add(new TextBlock { Text = "OUTLINE · JUMP TO SECTION", FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = Theme.Sky, Margin = new Thickness(2, 0, 0, 6) });
+            ScrollViewer tocSv = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+            StackPanel tocStack = new StackPanel();
+            tocSv.Content = tocStack;
+            Grid.SetRow(tocSv, 1);
+            tocGrid.Children.Add(tocSv);
+            tocPane.Child = tocGrid;
+
+            Action<List<DocHeadingEntry>> populateToc = delegate(List<DocHeadingEntry> list)
+            {
+                tocStack.Children.Clear();
+                for (int hi = 0; hi < list.Count; hi++)
+                {
+                    DocHeadingEntry he = list[hi];
+                    int indent = he.Level <= 1 ? 0 : (he.Level == 2 ? 4 : 12);
+                    Button hb = new Button
+                    {
+                        Content = new TextBlock
+                        {
+                            Text = he.Title,
+                            FontSize = he.Level <= 2 ? 10.6 : 10.0,
+                            FontWeight = he.Level <= 2 ? FontWeights.SemiBold : FontWeights.Normal,
+                            Foreground = he.Level == 1 ? Theme.Text : (he.Level == 2 ? Theme.BlueText : Theme.Muted),
+                            TextWrapping = TextWrapping.Wrap
+                        },
+                        Background = Brushes.Transparent,
+                        BorderThickness = new Thickness(0),
+                        HorizontalContentAlignment = HorizontalAlignment.Left,
+                        Padding = new Thickness(4 + indent, 3, 4, 3),
+                        Margin = new Thickness(0, 0, 0, 2),
+                        Cursor = Cursors.Hand
+                    };
+                    Paragraph targetBlock = he.Block;
+                    hb.Click += delegate
+                    {
+                        try { if (targetBlock != null) targetBlock.BringIntoView(); } catch { }
+                    };
+                    tocStack.Children.Add(hb);
+                }
+            };
+            populateToc(headings);
+
+            tocBtn.Click += delegate
+            {
+                _docTocOpen = !_docTocOpen;
+                bool show = _docTocOpen && headings.Count > 1;
+                tocCol.Width = show ? new GridLength(228) : new GridLength(0);
+                tocPane.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+                tocBtn.Content = _docTocOpen ? ("TOC (" + headings.Count + ") ▾") : ("TOC (" + headings.Count + ")");
+                tocBtn.Background = _docTocOpen ? Theme.BlueBg : Theme.Card;
+                tocBtn.BorderBrush = _docTocOpen ? Theme.BlueBorder : Theme.Border;
+                tocBtn.Foreground = _docTocOpen ? Theme.BlueText : Theme.Muted;
+            };
+
             Action<bool> runFind = delegate(bool scrollFirst)
             {
                 string q = (findBox.Text ?? "").Trim();
                 onFind(findBox.Text ?? "");
                 matches.Clear();
                 matchIdx = -1;
-                FlowDocument fresh = RenderMarkdownToFlowDoc(content, baseDir, eng.RepoRoot, 13.5, onSelect);
+                List<DocHeadingEntry> freshHeadings = new List<DocHeadingEntry>();
+                FlowDocument fresh = RenderMarkdownToFlowDoc(content, baseDir, eng.RepoRoot, 13.5, onSelect, freshHeadings);
+                headings = freshHeadings;
+                populateToc(headings);
                 viewer.Document = fresh;
                 if (string.IsNullOrEmpty(q))
                 {
@@ -1326,14 +1446,26 @@ namespace DevOps2027Tracker
                 else findCount.Text = "0 matches";
             }
 
-            Grid.SetRow(viewer, 1);
-            rGrid.Children.Add(viewer);
+            Grid.SetColumn(viewer, 0);
+            bodyGrid.Children.Add(viewer);
+            Grid.SetColumn(tocPane, 1);
+            bodyGrid.Children.Add(tocPane);
+            Grid.SetRow(bodyGrid, 1);
+            rGrid.Children.Add(bodyGrid);
             reader.Child = rGrid;
             Grid.SetColumn(reader, maximized ? 0 : 1);
             g.Children.Add(reader);
             return g;
         }
 
+        public class DocHeadingEntry
+        {
+            public int Level { get; set; }
+            public string Title { get; set; }
+            public Paragraph Block { get; set; }
+        }
+
+        private static bool _docTocOpen = true;
         private static string _lastDocRel = "";
         private static double _savedDocScrollRatio = 0.0;
 
@@ -1394,6 +1526,11 @@ namespace DevOps2027Tracker
         }
 
         public static FlowDocument RenderMarkdownToFlowDoc(string md, string baseDir, string repoRoot, double fontSize, Action<string> onOpenMd)
+        {
+            return RenderMarkdownToFlowDoc(md, baseDir, repoRoot, fontSize, onOpenMd, null);
+        }
+
+        public static FlowDocument RenderMarkdownToFlowDoc(string md, string baseDir, string repoRoot, double fontSize, Action<string> onOpenMd, List<DocHeadingEntry> outHeadings)
         {
             FlowDocument doc = new FlowDocument();
             doc.Background = Theme.BrushHex("#080D18");
@@ -1611,6 +1748,11 @@ namespace DevOps2027Tracker
                     if (lvl <= 2) { hp.BorderBrush = Theme.Border; hp.BorderThickness = new Thickness(0, 0, 0, 1); hp.Padding = new Thickness(0, 0, 0, 4); }
                     AddInlineMarkdown(hp.Inlines, htxt, baseDir, onOpenMd, true, hSize);
                     doc.Blocks.Add(hp);
+                    if (outHeadings != null && lvl <= 3)
+                    {
+                        string plainTitle = Regex.Replace(htxt, @"[\*`]", "").Trim();
+                        outHeadings.Add(new DocHeadingEntry { Level = lvl, Title = plainTitle, Block = hp });
+                    }
                     continue;
                 }
 
