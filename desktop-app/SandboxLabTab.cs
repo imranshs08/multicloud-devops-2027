@@ -114,6 +114,7 @@ namespace DevOps2027Tracker
         private static readonly object _logLock = new object();
         private static readonly StringBuilder _console = new StringBuilder();
         private static bool _busy = false;
+        private static bool _autoProbedOnce = false;
         private static string _catFilter = "All";
         private static string _searchText = "";
         private static string _hostSummary = "Click 'Refresh Status' to probe Docker, CLIs & all 39 playgrounds.";
@@ -376,6 +377,14 @@ namespace DevOps2027Tracker
             List<SandboxCardSpec> allCards = SandboxCatalog35.BuildAll39();
             StackPanel root = new StackPanel();
 
+            // Auto-probe Docker, CLIs & running containers once per app launch so 5/5 prereqs turn green automatically!
+            if (!_autoProbedOnce && !_busy)
+            {
+                _autoProbedOnce = true;
+                _hostSummary = "Probing WSL2, Docker & all 39 sandboxes...";
+                disp.BeginInvoke(new Action(delegate { RefreshAllAsync(prereqs, allCards, disp, refreshUi); }));
+            }
+
             int upCnt = RunningCount();
             int preOk = prereqs.Count(p => _status.ContainsKey(p.Id) && _status[p.Id] == "UP");
 
@@ -485,11 +494,11 @@ namespace DevOps2027Tracker
                 root.Children.Add(warnKube);
             }
 
-            // Collapsible Prerequisites Strip (5 1-Click Installers)
+            // Collapsible Prerequisites Strip (5 1-Click Installers — stays collapsed while probing or once 5/5 Ready!)
             Expander preExp = new Expander
             {
                 Header = "One-Time Prerequisites (" + preOk + "/5 Ready) — Docker Engine + CLI Packs (kubectl, helm, k3d, oc, terraform, ansible, trivy, aws, az, gh, act, maven, venv)",
-                IsExpanded = (preOk < 5),
+                IsExpanded = (!_busy && preOk < 5),
                 Foreground = Theme.GreenText,
                 FontSize = 10.8,
                 FontWeight = FontWeights.SemiBold,
